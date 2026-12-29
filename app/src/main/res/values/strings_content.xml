@@ -187,11 +187,11 @@
     <string name="c_sep">{a} e {b} in componenti diverse</string>
     <string name="s_sep">{a} e {b} separati</string>
     <string name="c_dist">Cammino minimo tra {a} e {b}: {arcs}</string>
-    <string name="s_dist">Minimo {a}–{b}: {v}</string>
+    <string name="s_dist">Minimo: {v} tra {a} e {b}</string>
     <string name="c_path">Esiste un cammino tra {a} e {b} di {arcs}</string>
-    <string name="s_path">Cammino {a}–{b} di {v}</string>
+    <string name="s_path">Cammino di {v} tra {a} e {b}</string>
     <string name="c_nsp">Cammini minimi diversi tra {a} e {b}: {v}</string>
-    <string name="s_nsp">Minimi diversi {a}–{b}: {v}</string>
+    <string name="s_nsp">{v} minimi diversi tra {a} e {b}</string>
     <string name="c_ecc">Eccentricità di {a} = {v}</string>
     <string name="s_ecc">Eccentricità {a}: {v}</string>
     <string name="c_diam">Diametro = {v}</string>
@@ -233,9 +233,9 @@
     <string name="c_dinmax">{a} ha la centralità di grado entrante massima</string>
     <string name="s_dinmax">{a} entrante max</string>
     <string name="c_ddist">Cammino minimo da {a} a {b}: {arcs}</string>
-    <string name="s_ddist">Minimo da {a} a {b}: {v}</string>
+    <string name="s_ddist">Minimo: {v} da {a} a {b}</string>
     <string name="c_dpath">Esiste un cammino da {a} a {b} di {arcs}</string>
-    <string name="s_dpath">Cammino da {a} a {b} di {v}</string>
+    <string name="s_dpath">Cammino di {v} da {a} a {b}</string>
     <string name="c_nor">Da {a} non si raggiunge {b}</string>
     <string name="s_nor">Da {a} mai a {b}</string>
     <string name="c_wcc">Componenti debolmente connesse: {v}</string>
@@ -255,7 +255,7 @@
     <string name="c_proj">Archi nella proiezione sui tondi: {v}</string>
     <string name="s_proj">Proiezione: {v} archi</string>
     <string name="c_pdeg">Grado di {a} nella proiezione = {v}</string>
-    <string name="s_pdeg">Proiezione, grado {a}: {v}</string>
+    <string name="s_pdeg">Grado {v} di {a} in proiezione</string>
     <string name="c_connected">Il grafo è connesso</string>
     <string name="s_connected">Connesso</string>
     <string name="c_no_bridges">Nessun ponte</string>

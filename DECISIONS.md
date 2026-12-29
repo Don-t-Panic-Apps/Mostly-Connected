@@ -25,6 +25,7 @@ Tre direzioni valutate a parole, senza bozzetti:
 3. **Costellazioni:** suggestiva, ma scura per natura e con poco contrasto per i valori sulla tavola.
 
 - **Palette sobria.** La prima versione aveva un colore acceso per mondo e nodi con la faccia. Il committente l'ha trovata troppo infantile e faticosa. Ora c'è un fondo neutro, un colore principale e un accento riservato a errori ed evidenze. I mondi si distinguono per nome e metriche. Le facce sono un aspetto facoltativo.
+- **Contrasti misurati sui colori della palette:** testo e controlli stanno almeno a 5,2:1 nel tema chiaro e a 6,9:1 in quello scuro, oltre il 4,5:1 richiesto da WCAG AA.
 - **Trascinare collega, tenere premuto sposta.** Nel prototipo il trascinamento spostava i nodi. Collegare è il gesto più frequente e merita quello più diretto.
 - **Schede dei vincoli compatte:** con 7 vincoli e 10 nodi tutto sta in 360×640 dp. La frase completa compare sotto la tavola quando tocchi il vincolo.
 - **I vincoli non diventano verdi in tempo reale.** Serve una verifica, oppure la Sonda, che ha un costo.
@@ -58,5 +59,5 @@ Per attivarla serviranno:
 ## Non ancora verificato
 
 - Prove su telefoni reali: prestazioni, vibrazione, suoni, TalkBack.
-- Contrasto WCAG misurato con strumenti.
+- TalkBack ascoltato da una persona: etichette e azioni ci sono e i test le usano, ma l'esperienza va provata.
 - Equilibrio della difficoltà e dei tempi con giocatori veri.
