@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,6 +66,7 @@ import com.dontpanicapps.graphsudoku.ui.Sheet
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.nextDailyTime
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
+import com.dontpanicapps.graphsudoku.ui.theme.capped
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -126,13 +125,12 @@ fun ProfileChip(progress: Progress, modifier: Modifier, onClick: () -> Unit) {
     ) {
         AvatarBadge(progress.profile, progress.settings.mascot, 46.dp)
         Column {
-            Text(progress.profile.name.ifBlank { stringResource(R.string.app_name) }, color = p.ink, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.profile_line, Points.level(total), number(total)), color = p.faded(0.85f), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(progress.profile.name.ifBlank { stringResource(R.string.app_name) }, color = p.ink, style = MaterialTheme.typography.titleLarge, fontSize = capped(19), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.profile_line, Points.level(total), number(total)), color = p.faded(0.85f), style = MaterialTheme.typography.labelMedium, fontSize = capped(14), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
@@ -146,15 +144,15 @@ fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 AvatarBadge(profile, progress.settings.mascot, 88.dp)
                 NameField(profile.name, vm::rename)
             }
-            if (progress.settings.mascot) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (progress.settings.mascot) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 for (a in Avatar.entries) {
                     val label = stringResource(a.label)
                     Box(
-                        Modifier.size(48.dp).clip(CircleShape).border(if (a == profile.avatar) 2.5.dp else 1.dp, if (a == profile.avatar) p.primary else p.line, CircleShape)
+                        Modifier.size(46.dp).clip(CircleShape).border(if (a == profile.avatar) 2.5.dp else 1.dp, if (a == profile.avatar) p.primary else p.line, CircleShape)
                             .testTag("avatar-$a").selectable(a == profile.avatar, role = Role.RadioButton) { vm.avatar(a) }
                             .semantics { contentDescription = label },
                         contentAlignment = Alignment.Center,
-                    ) { Edgar(a.mood, 42.dp) }
+                    ) { Edgar(a.mood, 40.dp) }
                 }
             }
             Text(stringResource(R.string.profile_level, level), Modifier.padding(top = 6.dp), color = p.ink, style = MaterialTheme.typography.headlineMedium)

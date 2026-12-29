@@ -92,7 +92,7 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                     Line(stringResource(if (2 * ok > c.size) R.string.lost_close else R.string.lost_count, ok, c.size))
                 }
                 if (outcome.points > 0) Text(
-                    pluralStringResource(R.plurals.points_gained, outcome.points, outcome.points) + outcome.levelUp?.let { " " + stringResource(R.string.level_up, it) }.orEmpty(),
+                    pluralStringResource(R.plurals.points_gained, outcome.points, outcome.points) + outcome.levelUp?.let { ". " + stringResource(R.string.level_up, it) }.orEmpty(),
                     Modifier.testTag("points"), color = p.primary, style = MaterialTheme.typography.titleMedium,
                 )
                 outcome.insight?.let { InsightNote(it) }

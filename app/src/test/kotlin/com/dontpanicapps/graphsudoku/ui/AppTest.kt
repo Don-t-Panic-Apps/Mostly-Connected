@@ -352,7 +352,7 @@ class AppTest {
     fun `profilo - nome, avatar e dettaglio dei punti`() {
         val store = MemoryStore()
         val vm = launch(store)
-        vm.win("1-1"); vm.leaveGame()
+        vm.win("1-1"); vm.leaveGame(); vm.openTab(Tab.HOME)
         rule.waitForIdle()
         rule.onNodeWithTag("profile").performClick()
         rule.waitForIdle()
@@ -387,7 +387,7 @@ class AppTest {
         rule.waitForIdle()
         assertTrue(vm.state.value.progress.settings.online)
         assertEquals(mapOf(Board.POINTS to 80L), boards.sent.last())
-        assertEquals(Board.POINTS to Span.WEEK, boards.asked.last())
+        assertEquals(Board.POINTS to Span.ALL, boards.asked.last())
         vm.showBoard(Ranking.DAILY)
         assertEquals("Fascia di chi non ha finito il primo mondo", Board.DAILY_BEGINNERS to Span.TODAY, boards.asked.last())
         vm.leaveBoards()
@@ -414,7 +414,7 @@ class AppTest {
     @Test
     fun `i livelli sbloccati per prova non entrano in classifica`() {
         assertTrue(scores(Progress(stars = mapOf("1-1" to 3), unlockAll = true), 20270101).isEmpty())
-        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.graphsudoku.game.DailyResult(0, 1, true, band = com.dontpanicapps.graphsudoku.game.DailyBand.EXPLORERS)), seriesBest = 4)
+        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.graphsudoku.game.DailyResult(0, 1, true, band = com.dontpanicapps.graphsudoku.game.DailyBand.EXPLORERS)), dailyPoints = 100, seriesBest = 4)
         assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 4L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
         assertEquals("Il risultato di ieri non vale oggi", setOf(Board.POINTS, Board.SERIES), scores(p, 20270102).keys)
     }

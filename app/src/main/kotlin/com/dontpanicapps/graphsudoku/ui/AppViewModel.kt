@@ -93,7 +93,7 @@ enum class BoardStatus { UNAVAILABLE, SIGNED_OUT, LOADING, READY, FAILED }
 
 data class BoardState(
     val ranking: Ranking = Ranking.POINTS,
-    val span: Span = Span.WEEK,
+    val span: Span = Span.ALL,
     val status: BoardStatus = BoardStatus.UNAVAILABLE,
     val entries: List<Entry> = emptyList(),
     /** L'accesso richiesto dal giocatore non è riuscito. */
@@ -190,7 +190,7 @@ class AppViewModel(
     }
 
     /** Ogni classifica ha solo i periodi che dicono qualcosa: oggi conta per la sfida, sempre per punti e serie. */
-    fun spans(r: Ranking) = if (r == Ranking.DAILY) listOf(Span.TODAY, Span.WEEK) else listOf(Span.WEEK, Span.ALL)
+    fun spans(r: Ranking) = if (r == Ranking.DAILY) listOf(Span.TODAY, Span.WEEK) else listOf(Span.ALL, Span.WEEK)
 
     fun showBoard(ranking: Ranking, span: Span = spans(ranking).first()) {
         _state.update { it.copy(board = it.board.copy(ranking = ranking, span = span)) }
