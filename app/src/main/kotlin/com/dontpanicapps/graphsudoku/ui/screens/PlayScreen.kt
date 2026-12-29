@@ -113,6 +113,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
             val wide = maxWidth > 700.dp && maxWidth > maxHeight
             val roomy = LocalDensity.current.fontScale <= 1.3f
             val boardHeight = maxHeight * 0.55f
+            val listHeight = maxHeight * 0.42f
             if (wide) Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.width(360.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,7 +125,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
             }
             else if (roomy) Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TopBar(g, vm)
-                Constraints(g, vm, columns = 2, Modifier.heightIn(max = maxHeight * 0.42f))
+                Constraints(g, vm, columns = 2, Modifier.heightIn(max = listHeight))
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxWidth())
                 MessageRow(state, g) { offer = it }
                 Actions(g, vm)
