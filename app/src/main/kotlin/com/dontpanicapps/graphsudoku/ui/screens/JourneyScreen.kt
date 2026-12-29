@@ -171,13 +171,11 @@ private fun WorldPage(world: Int, state: UiState, vm: AppViewModel, visible: Boo
             Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.journey_world, world), color = p.primary, style = MaterialTheme.typography.labelMedium)
-                    Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(30), maxLines = 1)
-                }
+            Row {
+                Text(stringResource(R.string.journey_world, world), Modifier.weight(1f), color = p.primary, style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.journey_progress, progress.worldStars(world), 3 * levels.size), color = p.ink, style = MaterialTheme.typography.labelMedium)
             }
+            Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(30), maxLines = 1)
             Text(stringResource(worldAbout(world)), color = p.ink, style = MaterialTheme.typography.bodyLarge)
             WorldGraph(world, progress, current, chosen, visible, graph) { chosen = it }
             LevelPanel(world, chosen, progress, vm)
