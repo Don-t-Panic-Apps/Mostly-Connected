@@ -26,6 +26,8 @@ data class Evidence(
     val nodeValues: Map<Int, Double> = emptyMap(),
     val edgeValues: Map<Edge, Double> = emptyMap(),
     val projected: List<Edge> = emptyList(),
+    /** Per i cammini: a quale passo si attraversa ogni arco, partendo da 1. */
+    val steps: Map<Edge, Int> = emptyMap(),
 )
 
 data class Check(val constraint: Constraint, val ok: Boolean, val reading: Reading)
@@ -174,6 +176,11 @@ object Checker {
 
     // --- Evidenze ---------------------------------------------------------------------------
 
+    private fun walk(shape: Shape, nodes: List<Int>, path: List<Int>?): Evidence {
+        val edges = edgesOf(shape, path)
+        return Evidence(nodes, edges, steps = edges.withIndex().associate { (i, e) -> e to i + 1 })
+    }
+
     private fun edgesOf(shape: Shape, path: List<Int>?) = path.orEmpty().zipWithNext { x, y -> shape.edge(x, y) }
 
     fun evidence(g: Graph, c: Constraint): Evidence {
@@ -188,10 +195,15 @@ object Checker {
             ConstraintType.WEAK_COMPONENTS -> groups(Metrics.components(g.undirected()))
             ConstraintType.STRONG_COMPONENTS, ConstraintType.SAME_STRONG -> groups(Metrics.strongComponents(g)).copy(nodes = ab)
             ConstraintType.SHORTEST_PATH, ConstraintType.DIRECTED_SHORTEST_PATH, ConstraintType.UNREACHABLE ->
-                Evidence(ab, edgesOf(g.shape, Metrics.shortestPath(g, c.a, c.b)))
+                walk(g.shape, ab, Metrics.shortestPath(g, c.a, c.b))
             ConstraintType.PATH, ConstraintType.DIRECTED_PATH ->
-                Evidence(ab, edgesOf(g.shape, Metrics.simplePath(g, c.a, c.b, c.v)))
-            ConstraintType.SHORTEST_COUNT -> Evidence(ab, Metrics.shortestPathEdges(g, c.a, c.b))
+                walk(g.shape, ab, Metrics.simplePath(g, c.a, c.b, c.v))
+            ConstraintType.SHORTEST_COUNT -> {
+                // Più cammini insieme: il passo di un arco è la distanza da cui parte, più uno.
+                val d = Metrics.distances(g, c.a)
+                val edges = Metrics.shortestPathEdges(g, c.a, c.b)
+                Evidence(ab, edges, steps = edges.associateWith { minOf(d[it.u], d[it.v]) + 1 })
+            }
             ConstraintType.ECCENTRICITY -> farthest(g, listOf(c.a)) ?: Evidence(ab)
             ConstraintType.DIAMETER -> farthest(g, (1..g.n).toList()) ?: groups(Metrics.components(g))
             ConstraintType.TRIANGLES -> Evidence(edges = g.edges().filter { g.adj[it.u] and g.adj[it.v] != 0 })
@@ -229,7 +241,7 @@ object Checker {
         val d = Metrics.distances(g, a)
         val b = (1..g.n).maxBy { d[it] }
         if (d[b] == INFINITE) return null
-        return Evidence(listOf(a, b).distinct(), edgesOf(g.shape, Metrics.shortestPath(g, a, b)))
+        return walk(g.shape, listOf(a, b).distinct(), Metrics.shortestPath(g, a, b))
     }
 
     /** Il ciclo dispari più corto: dal livello BFS di un arco che unisce nodi alla stessa distanza. */

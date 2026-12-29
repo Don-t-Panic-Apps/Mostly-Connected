@@ -1,10 +1,13 @@
 package com.dontpanicapps.graphsudoku.content
 
 import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.Constraint
+import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Prng
+import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.engine.Solver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,6 +54,30 @@ class ContentTest {
             val level = com.dontpanicapps.graphsudoku.engine.Level("t", t.shape, t.shape.allowedEdges.size, listOf(t.goal), emptyList())
             assertNotNull(t.metric.name, Solver.solve(level, Prng(1), start = t.edges))
         }
+    }
+
+    @Test
+    fun `gli archi di schede e soluzioni sono normalizzati e senza doppioni`() {
+        val all = Content.tutorials.values.map { Triple(it.metric.name, it.shape, it.edges) } + Content.levels.map { Triple(it.id, it.shape, it.solution) }
+        for ((name, shape, edges) in all) {
+            assertEquals(name, edges, edges.map { shape.edge(it.u, it.v) })
+            assertEquals(name, edges.size, edges.toSet().size)
+            assertTrue(name, edges.all { shape.allows(it.u, it.v) })
+        }
+    }
+
+    /** L'interfaccia colora un arco solo se compare identico tra quelli disegnati. */
+    @Test
+    fun `ogni evidenza usa archi disegnati sulla tavola`() {
+        fun check(name: String, shape: Shape, edges: List<Edge>, c: Constraint) {
+            val e = Checker.evidence(Graph(shape, edges), c)
+            assertTrue("$name ${c.type}: ${e.edges - edges.toSet()}", edges.containsAll(e.edges + e.steps.keys + e.edgeValues.keys))
+        }
+        for (t in Content.tutorials.values) {
+            check(t.metric.name, t.shape, t.edges, t.goal)
+            for (e in t.edges) check(t.metric.name, t.shape, t.edges - e, t.goal)
+        }
+        for (l in Content.levels) for (c in l.constraints) for (k in 0..l.solution.size) check(l.id, l.shape, l.solution.take(k), c)
     }
 
     @Test

@@ -264,6 +264,16 @@ class AppTest {
     }
 
     @Test
+    fun `gli archi iniziali di una scheda si tolgono e non si duplicano`() {
+        val vm = launch(MemoryStore(progressAt(60)))
+        for (t in Content.tutorials.values) for (e in t.edges) {
+            vm.openCard(t.metric, CardOrigin.NOTEBOOK)
+            if (t.shape.directed) vm.cardLink(e.u, e.v) else vm.cardLink(e.v, e.u)
+            assertEquals("${t.metric} $e", t.edges - e, vm.state.value.card?.edges)
+        }
+    }
+
+    @Test
     fun `navigazione tra le sezioni`() {
         val vm = launch(MemoryStore(progressAt(12)))
         for (t in listOf(Tab.JOURNEY, Tab.LAB, Tab.NOTEBOOK)) {

@@ -42,7 +42,7 @@ object Content {
     }
 
     fun parseTutorials(text: String): List<Tutorial> = Json.parseToJsonElement(text).jsonArray.map { t ->
-        Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges"), parseConstraint(t.jsonObject.getValue("goal")))
+        Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges", t.shape()), parseConstraint(t.jsonObject.getValue("goal")))
     }
 
     fun parseLevel(l: JsonElement) = Level(
@@ -50,7 +50,7 @@ object Content {
         shape = l.shape(),
         maxEdges = l.int("maxEdges"),
         constraints = l.jsonObject.getValue("constraints").jsonArray.map(::parseConstraint),
-        solution = l.edges("solution"),
+        solution = l.edges("solution", l.shape()),
     )
 
     private fun parseConstraint(c: JsonElement) = Constraint(
@@ -67,7 +67,8 @@ object Content {
         sideA = this["sideA"]?.jsonArray?.map { it.jsonPrimitive.int }?.toSet().orEmpty(),
     )
 
-    private fun JsonElement.edges(key: String) = jsonObject.getValue(key).jsonArray.map { e ->
-        Edge(e.jsonArray[0].jsonPrimitive.int, e.jsonArray[1].jsonPrimitive.int)
+    /** Gli archi passano da [Shape.edge], che li normalizza: nei file 5-2 e 2-5 sono lo stesso arco. */
+    private fun JsonElement.edges(key: String, shape: Shape): List<Edge> = jsonObject.getValue(key).jsonArray.map { e ->
+        shape.edge(e.jsonArray[0].jsonPrimitive.int, e.jsonArray[1].jsonPrimitive.int)
     }
 }

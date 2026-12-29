@@ -114,6 +114,38 @@ class EngineTest {
         }
     }
 
+    /** Un cammino evidenziato deve essere completo, continuo e numerato dal primo all'ultimo arco. */
+    @Test
+    fun `i cammini evidenziati sono completi e numerati in ordine`() {
+        val rng = Prng(6)
+        for (directed in listOf(false, true)) repeat(300) {
+            val g = randomGraph(rng, if (directed) GraphKind.DIRECTED else GraphKind.UNDIRECTED)
+            val a = 1 + rng.int(g.n)
+            val b = 1 + (a + rng.int(g.n - 1)) % g.n
+            val d = Metrics.distances(g, a)[b]
+            val shortest = if (directed) ConstraintType.DIRECTED_SHORTEST_PATH else ConstraintType.SHORTEST_PATH
+            val any = if (directed) ConstraintType.DIRECTED_PATH else ConstraintType.PATH
+            fun follow(e: Evidence, length: Int) {
+                assertEquals(length, e.edges.size)
+                assertEquals((1..length).toList(), e.steps.values.sorted())
+                var at = a
+                for ((edge, _) in e.steps.entries.sortedBy { it.value }) {
+                    assertTrue("$edge manca nel grafo", edge in g.edges())
+                    assertTrue(edge.u == at || (!directed && edge.v == at))
+                    at = if (edge.u == at) edge.v else edge.u
+                }
+                assertEquals(b, at)
+            }
+            if (d != INFINITE) follow(Checker.evidence(g, Constraint(shortest, a, b, v = d)), d)
+            for (k in 2..4) if (Metrics.simplePath(g, a, b, k) != null) follow(Checker.evidence(g, Constraint(any, a, b, v = k)), k)
+            if (!directed && d != INFINITE) {
+                val e = Checker.evidence(g, Constraint(ConstraintType.SHORTEST_COUNT, a, b))
+                assertEquals(e.edges.toSet(), e.steps.keys)
+                assertEquals((1..d).toSet(), e.steps.values.toSet())
+            }
+        }
+    }
+
     @Test
     fun `una verifica completa resta sotto i 16 millisecondi`() {
         val g = Graph(exam.shape, exam.shape.allowedEdges.filterIndexed { i, _ -> i % 9 < 4 })

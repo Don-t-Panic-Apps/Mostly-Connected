@@ -58,6 +58,8 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 const frac=(p,q)=>{if(!q||!p)return'0';const d=gcd(p,q);return q/d===1?String(p/d):p/d+'/'+q/d};
 const inf=(x,s)=>x===Infinity?s:String(x);
 const pathE=p=>p?p.slice(1).map((v,i)=>[p[i],v]):[];
+/* archi di un cammino e ordine di attraversamento */
+const walk=(g,p)=>{const e=pathE(p),s={};e.forEach(([u,v],i)=>s[g.dir||u<v?u+'-'+v:v+'-'+u]=i+1);return{e,s}};
 const pairs=x=>{const b=bits(x),r=[];b.forEach((u,i)=>b.slice(i+1).forEach(v=>r.push([u,v])));return r};
 const eq=(x,v)=>Math.abs(x-v)<1e-9;
 
@@ -81,17 +83,17 @@ const T={
  dens:{k:'dens',txt:c=>`Densità = ${c.p}/${c.q}`,val:g=>m(g)/tot(g),want:c=>c.p/c.q,say:(x,c,g)=>frac(m(g),tot(g)),ev:g=>({e:edges(g)})},
  comps:{k:'comps',txt:c=>c.v===1?'Il grafo è connesso':`Componenti: ${c.v}`,val:g=>comps(g).length,say:x=>`${x} component${x===1?'e':'i'}`,ev:g=>({g:comps(g).map(bits)})},
  sep:{k:'comps',txt:c=>`{${c.a}} e {${c.b}} in componenti diverse`,val:(g,c)=>reach(g,c.a)>>c.b&1,ok:x=>!x,say:x=>x?'stessa componente':'separati',ev:(g,c)=>({g:comps(g).map(bits)})},
- dist:{k:'dist',txt:c=>`Cammino minimo tra {${c.a}} e {${c.b}}: ${c.v} arc${c.v===1?'o':'hi'}`,val:(g,c)=>dists(g,c.a)[c.b],say:x=>x===Infinity?'non collegati':`${x}`,ev:(g,c)=>({n:[c.a,c.b],e:pathE(short(g,c.a,c.b))})},
- path:{k:'path',txt:c=>`Esiste un cammino tra {${c.a}} e {${c.b}} di ${c.v} archi`,val:(g,c)=>simple(g,c.a,c.b,c.v)?1:0,ok:x=>!!x,say:x=>x?'esiste':'non esiste',ev:(g,c)=>({n:[c.a,c.b],e:pathE(simple(g,c.a,c.b,c.v))})},
- ecc:{k:'ecc',txt:c=>`Eccentricità di {${c.a}} = ${c.v}`,val:(g,c)=>ecc(g,c.a),say:x=>inf(x,'infinita: non connesso'),ev:(g,c)=>{const d=dists(g,c.a),x=ecc(g,c.a),b=d.indexOf(x,1);return x===Infinity?{n:[c.a]}:{n:[c.a,b],e:pathE(short(g,c.a,b))}}},
- diam:{k:'diam',txt:c=>`Diametro = ${c.v}`,val:diam,say:x=>inf(x,'infinito: non connesso'),ev:g=>{const x=diam(g);if(x===Infinity)return{};for(let a=1;a<=g.n;a++){const b=dists(g,a).indexOf(x,1);if(b>0)return{n:[a,b],e:pathE(short(g,a,b))}}return{}}},
+ dist:{k:'dist',txt:c=>`Cammino minimo tra {${c.a}} e {${c.b}}: ${c.v} arc${c.v===1?'o':'hi'}`,val:(g,c)=>dists(g,c.a)[c.b],say:x=>x===Infinity?'non collegati':`${x}`,ev:(g,c)=>({n:[c.a,c.b],...walk(g,short(g,c.a,c.b))})},
+ path:{k:'path',txt:c=>`Esiste un cammino tra {${c.a}} e {${c.b}} di ${c.v} archi`,val:(g,c)=>simple(g,c.a,c.b,c.v)?1:0,ok:x=>!!x,say:x=>x?'esiste':'non esiste',ev:(g,c)=>({n:[c.a,c.b],...walk(g,simple(g,c.a,c.b,c.v))})},
+ ecc:{k:'ecc',txt:c=>`Eccentricità di {${c.a}} = ${c.v}`,val:(g,c)=>ecc(g,c.a),say:x=>inf(x,'infinita: non connesso'),ev:(g,c)=>{const d=dists(g,c.a),x=ecc(g,c.a),b=d.indexOf(x,1);return x===Infinity?{n:[c.a]}:{n:[c.a,b],...walk(g,short(g,c.a,b))}}},
+ diam:{k:'diam',txt:c=>`Diametro = ${c.v}`,val:diam,say:x=>inf(x,'infinito: non connesso'),ev:g=>{const x=diam(g);if(x===Infinity)return{};for(let a=1;a<=g.n;a++){const b=dists(g,a).indexOf(x,1);if(b>0)return{n:[a,b],...walk(g,short(g,a,b))}}return{}}},
  tri:{k:'tri',txt:c=>`Triangoli: ${c.v}`,val:tri,say:x=>`${x}`,ev:g=>({e:edges(g).filter(([u,v])=>g.a[u]&g.a[v])})},
  cc:{k:'cc',txt:c=>`Clustering di {${c.a}} = ${c.q===1?c.p:c.p+'/'+c.q}`,val:(g,c)=>{const d=deg(g,c.a);return d<2?0:links(g,c.a)/(d*(d-1)/2)},want:c=>c.p/c.q,say:(x,c,g)=>{const d=deg(g,c.a);return d<2?'0 (meno di 2 vicini)':frac(links(g,c.a),d*(d-1)/2)},ev:(g,c)=>({n:[c.a],e:pairs(g.a[c.a]).filter(([u,v])=>has(g,u,v))})},
  bridge:{k:'bridge',txt:c=>`L'arco {${c.a}}–{${c.b}} è un ponte`,val:(g,c)=>isBridge(g,c.a,c.b)?1:0,ok:x=>!!x,say:(x,c,g)=>x?'è un ponte':has(g,c.a,c.b)?'non è un ponte':'arco assente',ev:(g,c)=>({n:[c.a,c.b],e:has(g,c.a,c.b)?[[c.a,c.b]]:[]})},
  bridges:{k:'bridge',txt:c=>c.v?`Ponti: ${c.v}`:'Nessun ponte',val:g=>bridges(g).length,say:x=>`${x}`,ev:g=>({e:bridges(g)})},
  cut:{k:'cut',txt:c=>`{${c.a}} è un punto di articolazione`,val:(g,c)=>cuts(g).includes(c.a)?1:0,ok:x=>!!x,say:x=>x?'lo è':'non lo è',ev:(g,c)=>({n:[c.a]})},
  cuts:{k:'cut',txt:c=>`Punti di articolazione: ${c.v}`,val:g=>cuts(g).length,say:x=>`${x}`,ev:g=>({n:cuts(g)})},
- nsp:{k:'nsp',txt:c=>`Cammini minimi diversi tra {${c.a}} e {${c.b}}: ${c.v}`,val:(g,c)=>nsp(g,c.a,c.b),say:x=>`${x}`,ev:(g,c)=>({n:[c.a,c.b],e:spE(g,c.a,c.b)})},
+ nsp:{k:'nsp',txt:c=>`Cammini minimi diversi tra {${c.a}} e {${c.b}}: ${c.v}`,val:(g,c)=>nsp(g,c.a,c.b),say:x=>`${x}`,ev:(g,c)=>{const e=spE(g,c.a,c.b),d=dists(g,c.a);return{n:[c.a,c.b],e,s:Object.fromEntries(e.map(([u,v])=>[u+'-'+v,Math.min(d[u],d[v])+1]))}}},
  cdegmax:rank('cdeg','centralità di grado',cdegV,true),cdegmin:rank('cdeg','centralità di grado',cdegV,false),
  clomax:rank('clo','closeness',cloV,true),clomin:rank('clo','closeness',cloV,false),
  clo1:{...rank('clo','closeness',cloV,true),txt:c=>`Closeness di {${c.a}} = 1`,want:()=>1,val:(g,c)=>pc(reach(g,c.a))<3?0:cloV(g)[c.a],ok:null,say:(x,c,g)=>pc(reach(g,c.a))<3?N3:dec(x)},
@@ -101,9 +103,9 @@ const T={
  dout:{k:'dir',txt:c=>`Grado uscente di {${c.a}} = ${c.v}`,val:(g,c)=>deg(g,c.a),say:x=>`${x}`,ev:(g,c)=>({n:[c.a],e:bits(g.a[c.a]).map(v=>[c.a,v])})},
  din:{k:'dir',txt:c=>`Grado entrante di {${c.a}} = ${c.v}`,val:(g,c)=>pc(rev(g).a[c.a]),say:x=>`${x}`,ev:(g,c)=>({n:[c.a],e:edges(g).filter(e=>e[1]===c.a)})},
  dinmax:rank('dir','centralità di grado entrante',inV,true,und),
- ddist:{k:'dpath',txt:c=>`Cammino minimo da {${c.a}} a {${c.b}}: ${c.v} arc${c.v===1?'o':'hi'}`,val:(g,c)=>dists(g,c.a)[c.b],say:x=>x===Infinity?'non raggiungibile':`${x}`,ev:(g,c)=>({n:[c.a,c.b],e:pathE(short(g,c.a,c.b))})},
- dpath:{k:'dpath',txt:c=>`Esiste un cammino da {${c.a}} a {${c.b}} di ${c.v} archi`,val:(g,c)=>simple(g,c.a,c.b,c.v)?1:0,ok:x=>!!x,say:x=>x?'esiste':'non esiste',ev:(g,c)=>({n:[c.a,c.b],e:pathE(simple(g,c.a,c.b,c.v))})},
- nor:{k:'dpath',txt:c=>`Da {${c.a}} non si raggiunge {${c.b}}`,val:(g,c)=>reach(g,c.a)>>c.b&1,ok:x=>!x,say:x=>x?'si raggiunge':'non si raggiunge',ev:(g,c)=>({n:[c.a,c.b],e:pathE(short(g,c.a,c.b))})},
+ ddist:{k:'dpath',txt:c=>`Cammino minimo da {${c.a}} a {${c.b}}: ${c.v} arc${c.v===1?'o':'hi'}`,val:(g,c)=>dists(g,c.a)[c.b],say:x=>x===Infinity?'non raggiungibile':`${x}`,ev:(g,c)=>({n:[c.a,c.b],...walk(g,short(g,c.a,c.b))})},
+ dpath:{k:'dpath',txt:c=>`Esiste un cammino da {${c.a}} a {${c.b}} di ${c.v} archi`,val:(g,c)=>simple(g,c.a,c.b,c.v)?1:0,ok:x=>!!x,say:x=>x?'esiste':'non esiste',ev:(g,c)=>({n:[c.a,c.b],...walk(g,simple(g,c.a,c.b,c.v))})},
+ nor:{k:'dpath',txt:c=>`Da {${c.a}} non si raggiunge {${c.b}}`,val:(g,c)=>reach(g,c.a)>>c.b&1,ok:x=>!x,say:x=>x?'si raggiunge':'non si raggiunge',ev:(g,c)=>({n:[c.a,c.b],...walk(g,short(g,c.a,c.b))})},
  wcc:{k:'scc',txt:c=>`Componenti debolmente connesse: ${c.v}`,val:g=>comps(und(g)).length,say:x=>`${x}`,ev:g=>({g:comps(und(g)).map(bits)})},
  scc:{k:'scc',txt:c=>`Componenti fortemente connesse: ${c.v}`,val:g=>sccs(g).length,say:x=>`${x}`,ev:g=>({g:sccs(g).map(bits)})},
  same:{k:'scc',txt:c=>`{${c.a}} e {${c.b}} nella stessa componente forte`,val:(g,c)=>reach(g,c.a)>>c.b&reach(g,c.b)>>c.a&1,ok:x=>!!x,say:x=>x?'sì':'no',ev:g=>({g:sccs(g).map(bits)})},

@@ -210,6 +210,7 @@ fun Board(
                 val painter = BoardPainter(this, model, geometry, palette, measurer, locale)
                 painter.background()
                 painter.projection()
+                painter.suggestion()
                 for (e in model.edges) {
                     val a = twang[e]?.value ?: 0f
                     painter.edge(e, if (a > 0f) a * sin(a * 26f) * radius * 0.35f else 0f)
@@ -229,6 +230,7 @@ fun Board(
                     painter.node(i, lift, gaze, blink = blinking == i, lifted = drag == Drag.MOVE && from == i)
                 }
                 painter.values()
+                painter.steps()
             }
             // Un elemento per nodo, invisibile, per TalkBack e per i test: i gesti restano alla tavola.
             for (i in 1..model.shape.n) NodeSemantics(model, i, geometry, density.density, onTap, onLink)
@@ -349,6 +351,44 @@ private class BoardPainter(
             val bow = min(size.width * 0.28f, kotlin.math.abs(b.y - a.y) * 0.4f + r)
             val path = Path().apply { moveTo(a.x, a.y); quadraticTo((a.x + b.x) / 2 + bow, (a.y + b.y) / 2, b.x, b.y) }
             drawPath(path, p.accent, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(1f, 9.dp.toPx()))))
+        }
+    }
+
+    /** Un arco evidenziato che ancora non c'è, come quello proposto da un aiuto: tratteggiato. */
+    fun suggestion() = with(scope) {
+        for (e in m.evidence.edges) if (e !in m.edges) {
+            val a = geo.at(m.positions, e.u)
+            val b = geo.at(m.positions, e.v)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 8.dp.toPx()))
+            drawLine(p.accent, a, b, 4.dp.toPx(), StrokeCap.Round, dash)
+            if (m.shape.directed) {
+                val d = (b - a) / max(1f, (b - a).getDistance())
+                val tip = b - d * (r + 3.dp.toPx())
+                val base = tip - d * 12.dp.toPx()
+                val n = Offset(-d.y, d.x) * 7.dp.toPx()
+                drawPath(Path().apply { moveTo(tip.x, tip.y); lineTo(base.x + n.x, base.y + n.y); lineTo(base.x - n.x, base.y - n.y); close() }, p.accent)
+            }
+        }
+    }
+
+    /** L'ordine in cui il cammino attraversa gli archi. Il numero si sposta lungo l'arco per non coprire altro. */
+    fun steps() = with(scope) {
+        val busy = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
+        val size = 9.5.dp.toPx()
+        for ((e, k) in m.evidence.steps.entries.sortedBy { it.value }) {
+            if (e !in m.edges) continue
+            val c = geo.curve(m, e, 0f)
+            val others = m.edges.filter { it != e }.map { o -> geo.curve(m, o, 0f) }
+            val at = listOf(0.5f, 0.42f, 0.58f, 0.35f, 0.65f).map { c.point(it) }.maxBy { q ->
+                val nodes = busy.minOf { (it - q).getDistance() }
+                val lines = others.minOfOrNull { o -> (1..19).minOf { (o.point(it / 20f) - q).getDistance() } } ?: Float.MAX_VALUE
+                min(nodes, 3 * size) + min(lines, 1.6f * size)
+            }
+            busy += at
+            drawCircle(p.accent, size, at)
+            drawCircle(p.ground, size, at, style = Stroke(1.5.dp.toPx()))
+            val t = measurer.measure("$k", TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 12.dp.toSp(), color = p.onStrong))
+            drawText(t, topLeft = Offset(at.x - t.size.width / 2f, at.y - t.size.height / 2f))
         }
     }
 

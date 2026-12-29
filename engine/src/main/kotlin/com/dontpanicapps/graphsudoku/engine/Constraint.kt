@@ -98,5 +98,9 @@ data class Level(
     val constraints: List<Constraint>,
     val solution: List<Edge>,
 ) {
+    init {
+        require(solution.all { it == shape.edge(it.u, it.v) }) { "$id: archi non normalizzati" }
+    }
+
     val metrics: List<Metric> get() = constraints.map { it.metric }.distinct()
 }

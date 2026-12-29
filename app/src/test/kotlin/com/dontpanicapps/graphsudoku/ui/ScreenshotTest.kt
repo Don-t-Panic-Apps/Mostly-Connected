@@ -115,6 +115,22 @@ class ScreenshotTest {
         }
     }
 
+    /** Evidenze sui cammini: archi colorati e numerati. */
+    @Test
+    fun cammini() {
+        val vm = launch()
+        for (m in listOf(Metric.SHORTEST_PATH, Metric.PATH, Metric.SHORTEST_COUNT, Metric.ECCENTRICITY, Metric.DIAMETER, Metric.DIRECTED_PATH)) {
+            vm.openCard(m, CardOrigin.NOTEBOOK)
+            if (m == Metric.PATH) vm.cardLink(4, 5)
+            if (m == Metric.SHORTEST_COUNT) vm.cardLink(4, 2)
+            if (m == Metric.DIRECTED_PATH) { vm.cardLink(2, 5); vm.cardLink(4, 1) }
+            shoot("cammino-${m.key}")
+        }
+        vm.closeCard()
+        vm.build("2-10"); vm.arrange(); vm.probe(); vm.select(2); shoot("cammino-livello")
+        vm.build("2-5", 3); repeat(3) { vm.hint(); rule.waitForIdle() }; shoot("cammino-aiuto")
+    }
+
     /** Edgar in tutti gli umori. */
     @Test
     fun edgar() {
