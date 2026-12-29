@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +49,7 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.World
 
 /** Scheda interattiva di una metrica: poche frasi, un grafo da toccare, il valore che cambia. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CardScreen(state: UiState, vm: AppViewModel) {
     val card = state.card ?: return
@@ -75,8 +78,8 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     }
                     GraphText(fill(stringResource(text.text)), style = MaterialTheme.typography.bodyLarge)
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GraphText(fill(stringResource(text.live)), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    GraphText(fill(stringResource(text.live)), style = MaterialTheme.typography.labelLarge)
                     Text(
                         readingText(t.goal, check.reading),
                         Modifier.testTag("live").semantics { liveRegion = LiveRegionMode.Polite },

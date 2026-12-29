@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">GraphSudoku</string>
+    <!-- Lingua dei testi, usata per il separatore decimale -->
+    <string name="locale">it</string>
 
     <!-- Navigazione -->
     <string name="nav_map">Mappa</string>
@@ -117,6 +119,7 @@
     <string name="win">Risolto!</string>
     <string name="lost_attempts">Tentativi finiti</string>
     <string name="lost_time">Tempo scaduto</string>
+    <string name="lost_count">Vincoli rispettati: %1$d su %2$d.</string>
     <string name="lost_close">Ci sei quasi: %1$d vincoli su %2$d tornavano.</string>
     <string name="star_solved">Livello risolto</string>
     <string name="star_first">Alla prima verifica</string>

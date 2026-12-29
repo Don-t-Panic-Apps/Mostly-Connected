@@ -24,7 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
@@ -62,10 +65,10 @@ fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", a
 private fun AnnotatedString.Builder.node(i: Int) = appendInlineContent("n$i", "$i")
 private fun AnnotatedString.Builder.strong(s: String) = withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(s) }
 
-private fun nodeBadges(background: Color, ink: Color) = (1..12).associate { i ->
-    "n$i" to InlineTextContent(Placeholder(1.45.em, 1.3.em, PlaceholderVerticalAlign.TextCenter)) {
+private fun nodeBadges(background: Color, ink: Color, size: TextUnit) = (1..12).associate { i ->
+    "n$i" to InlineTextContent(Placeholder(1.4.em, 1.3.em, PlaceholderVerticalAlign.TextCenter)) {
         Box(Modifier.fillMaxSize().background(background, CircleShape), contentAlignment = Alignment.Center) {
-            Text("$i", color = ink, fontSize = 0.82.em, lineHeight = 1.em, fontWeight = FontWeight.SemiBold)
+            Text("$i", color = ink, fontSize = size * 0.84f, lineHeight = size, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -83,7 +86,7 @@ fun GraphText(
     val p = LocalPalette.current
     Text(
         text, modifier, color = color, style = style, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-        inlineContent = nodeBadges(p.ink, p.onStrong),
+        inlineContent = nodeBadges(p.ink, p.onStrong, if (style.fontSize.isSpecified) style.fontSize else 16.sp),
     )
 }
 
@@ -101,8 +104,12 @@ fun constraintText(c: Constraint, short: Boolean = false): AnnotatedString {
 
 fun ratio(p: Int, q: Int) = if (q == 1 || p == 0) "$p" else "$p/$q"
 
-fun decimal(x: Double): String =
-    NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 3 }.format(x)
+/** I decimali seguono la lingua dei testi, non quella del telefono. */
+@Composable
+fun decimal(x: Double): String = decimal(x, Locale.forLanguageTag(stringResource(R.string.locale)))
+
+fun decimal(x: Double, locale: Locale): String =
+    NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3 }.format(x)
 
 /** Il valore attuale di un vincolo, in parole. */
 @Composable

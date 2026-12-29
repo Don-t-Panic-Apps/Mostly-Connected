@@ -219,13 +219,13 @@
     <string name="c_clo1">Closeness di {a} = 1</string>
     <string name="s_clo1">Closeness {a}: 1</string>
     <string name="c_betmax">{a} ha la betweenness massima</string>
-    <string name="s_betmax">{a} betweenness max</string>
+    <string name="s_betmax">{a} betw. max</string>
     <string name="c_bet0">Betweenness di {a} = 0</string>
-    <string name="s_bet0">Betweenness {a}: 0</string>
+    <string name="s_bet0">Betw. {a}: 0</string>
     <string name="c_ebetmax">L’arco {a}–{b} ha la betweenness massima</string>
-    <string name="s_ebetmax">{a}–{b} betweenness max</string>
+    <string name="s_ebetmax">{a}–{b} betw. max</string>
     <string name="c_ebetmin">L’arco {a}–{b} ha la betweenness minima</string>
-    <string name="s_ebetmin">{a}–{b} betweenness min</string>
+    <string name="s_ebetmin">{a}–{b} betw. min</string>
     <string name="c_dout">Grado uscente di {a} = {v}</string>
     <string name="s_dout">Uscenti da {a}: {v}</string>
     <string name="c_din">Grado entrante di {a} = {v}</string>

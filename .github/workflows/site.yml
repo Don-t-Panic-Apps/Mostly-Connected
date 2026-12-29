@@ -1,0 +1,44 @@
+name: Sito
+
+# Indipendente dall'app: si aggiorna solo quando cambia site/.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  sito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: schermate
+          path: site/schermate
+      - name: Controlla che i livelli del sito siano quelli dell'app
+        run: |
+          node site/genera-livelli.mjs
+          git diff --exit-code site/gioca/levels.js
+          rm -rf site/schermate/.git site/genera-livelli.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

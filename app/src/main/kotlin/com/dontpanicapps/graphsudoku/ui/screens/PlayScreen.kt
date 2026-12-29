@@ -202,7 +202,7 @@ private fun Budget(g: GameState) {
         Row {
             Text(
                 stringResource(if (g.level.shape.directed) R.string.budget_directed else R.string.budget, g.level.shape.n, max),
-                Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Text(stringResource(R.string.budget_used, used, max), Modifier.testTag("budget"), color = color, style = MaterialTheme.typography.labelMedium)
         }
@@ -260,7 +260,9 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
         ) {
             MetricIcon(c.metric, 26.dp)
             Box(Modifier.align(Alignment.BottomEnd).padding(1.dp).size(14.dp).background(p.ink, CircleShape), contentAlignment = Alignment.Center) {
-                Text("?", color = p.onStrong, fontSize = 10.sp, lineHeight = 10.sp, style = MaterialTheme.typography.labelMedium)
+                // Dimensione legata al cerchio, non al testo del telefono.
+                val mark = with(LocalDensity.current) { 10.dp.toSp() }
+                Text("?", color = p.onStrong, fontSize = mark, lineHeight = mark, style = MaterialTheme.typography.labelMedium)
             }
         }
         Row(

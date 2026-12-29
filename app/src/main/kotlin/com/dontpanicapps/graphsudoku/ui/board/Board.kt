@@ -70,6 +70,7 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
 import com.dontpanicapps.graphsudoku.ui.theme.Palette
 import com.dontpanicapps.graphsudoku.ui.theme.Rose
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -113,6 +114,7 @@ fun Board(
     val still = LocalReducedMotion.current
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val locale = Locale.forLanguageTag(stringResource(R.string.locale))
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val current by rememberUpdatedState(model)
     val tap by rememberUpdatedState(onTap)
@@ -209,7 +211,7 @@ fun Board(
 
         Box(Modifier.fillMaxSize().then(pointer)) {
             Canvas(Modifier.fillMaxSize()) {
-                val painter = BoardPainter(this, model, geometry, palette, measurer)
+                val painter = BoardPainter(this, model, geometry, palette, measurer, locale)
                 painter.background()
                 painter.projection()
                 for (e in model.edges) {
@@ -304,6 +306,7 @@ private class BoardPainter(
     private val geo: Geometry,
     private val p: Palette,
     private val measurer: TextMeasurer,
+    private val locale: Locale,
 ) {
     private val r = geo.radius
     private val lit = m.evidence.edges.toSet()
@@ -467,9 +470,9 @@ private class BoardPainter(
         for ((i, x) in m.evidence.nodeValues) {
             val c = geo.at(m.positions, i)
             val below = c.y + r * 2.4f < size.height
-            tag(decimal(x), Offset(c.x, if (below) c.y + r * 1.75f else c.y - r * 1.75f))
+            tag(decimal(x, locale), Offset(c.x, if (below) c.y + r * 1.75f else c.y - r * 1.75f))
         }
-        for ((e, x) in m.evidence.edgeValues) tag(decimal(x), geo.curve(m, e, 0f).point(0.5f))
+        for ((e, x) in m.evidence.edgeValues) tag(decimal(x, locale), geo.curve(m, e, 0f).point(0.5f))
     }
 
     private fun tag(text: String, at: Offset) = with(scope) {

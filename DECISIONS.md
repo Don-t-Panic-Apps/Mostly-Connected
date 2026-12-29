@@ -1,0 +1,61 @@
+# Decisioni
+
+## Regole e metriche
+
+- **Si validano i vincoli, mai la somiglianza con una soluzione.** Quasi ogni livello ammette molte soluzioni.
+- **Centralità per componente.** Si calcolano e si confrontano dentro la componente del nodo o dell'arco. Si chiede il massimo o il minimo, con parità ammessa. Uniche eccezioni: closeness = 1 e betweenness = 0.
+- **Almeno 3 nodi nella componente** per i vincoli di massimo e minimo. Altrimenti basterebbe isolare una coppia. Regola confermata dal committente.
+- **Cammino minimo e cammino sono vincoli diversi.** Il secondo chiede che esista un cammino semplice di quella lunghezza, anche se ce n'è uno più corto.
+- **Grafo non connesso:** eccentricità e diametro sono infiniti.
+- **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
+- **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
+
+## Livelli
+
+- **Livelli 1-9 e 1-10 semplificati** rispetto al prototipo: erano i più duri per il risolutore pur essendo nel primo mondo.
+- **La difficoltà è stimata, non provata con persone.** Combina iterazioni del risolutore, nodi, metriche e margine di budget. Va ricalibrata con giocatori veri. L'app non registra ancora i dati necessari: tempi e tentativi per livello.
+- **Ripasso di "grafo bipartito":** usa il livello 6-2 e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
+
+## Interfaccia
+
+Tre direzioni valutate a parole, senza bozzetti:
+
+1. **Pioli ed elastici:** nodi con la faccia, colori piatti, uno per mondo. **Scelta.** Rende fisico il gesto principale, tendere un arco, e dà carattere senza rubare spazio al grafo. È anche la direzione del prototipo web già provato.
+2. **Mappa della metropolitana:** molto leggibile, ma suggerisce percorsi e orari, non reti qualsiasi.
+3. **Costellazioni:** suggestiva, ma scura per natura e con poco contrasto per i valori sulla tavola.
+
+- **Trascinare collega, tenere premuto sposta.** Nel prototipo il trascinamento spostava i nodi. Collegare è il gesto più frequente e merita quello più diretto.
+- **Schede dei vincoli compatte:** con 7 vincoli e 10 nodi tutto sta in 360×640 dp. La frase completa compare sotto la tavola quando tocchi il vincolo.
+- **I vincoli non diventano verdi in tempo reale.** Serve una verifica, oppure la Sonda, che ha un costo.
+
+## Tecnica
+
+- **JSON letto e scritto a mano** nel salvataggio, senza plugin: il formato è piccolo, con versione, e tollera campi sconosciuti.
+- **Generatore deterministico:** PRNG proprio, limiti in iterazioni, `StrictMath`. Un test ne fissa l'impronta: se cambia, cambia anche la sfida del giorno.
+- **Nessuna libreria di navigazione né di icone:** poche schermate, icone disegnate per l'app.
+
+## Pubblicità: predisposta e spenta
+
+`AdsGateway` ha una sola implementazione, `NoAds`, che non fa nulla. `BuildConfig.ADS_ENABLED` è `false` in tutte le varianti. Il flusso di compilazione fallisce se l'APK chiede il permesso `INTERNET`.
+
+L'unico punto di chiamata è tra un livello vinto e il successivo, con almeno 6 livelli risolti. Un test lo verifica.
+
+Per attivarla serviranno:
+
+1. un SDK pubblicitario e un'implementazione di `AdsGateway`, scelta in `GraphSudokuApp`;
+2. i permessi di rete e la rimozione del controllo nella CI;
+3. la raccolta del consenso richiesta dal GDPR prima di qualsiasi annuncio;
+4. l'aggiornamento della dichiarazione sulla sicurezza dei dati nel Play Store, della privacy sul sito e del testo nelle impostazioni;
+5. la scelta del pubblico: se include minorenni, valgono le norme del Play Store per le famiglie.
+
+## Da confermare
+
+- **Identificativo del pacchetto:** `com.dontpanicapps.graphsudoku`. Dopo la prima pubblicazione non si può più cambiare.
+- **Licenza del codice e autore nei crediti.**
+- **Firma di rilascio:** oggi la CI produce solo l'APK di debug.
+
+## Non ancora verificato
+
+- Prove su telefoni reali: prestazioni, vibrazione, suoni, TalkBack.
+- Contrasto WCAG misurato con strumenti.
+- Equilibrio della difficoltà e dei tempi con giocatori veri.

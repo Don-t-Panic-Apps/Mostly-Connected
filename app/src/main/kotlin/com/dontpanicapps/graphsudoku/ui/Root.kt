@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -114,7 +115,9 @@ private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Icon(icon, null, Modifier.size(22.dp), tint = ink)
-                Text(stringResource(name), color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Le quattro etichette devono restare intere: qui il testo cresce al massimo di un quarto.
+                val size = with(LocalDensity.current) { (13.dp * fontScale.coerceIn(1f, 1.15f)).toSp() }
+                Text(stringResource(name), color = ink, style = MaterialTheme.typography.labelMedium, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

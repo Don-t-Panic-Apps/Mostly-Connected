@@ -90,7 +90,10 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesRun, state.progress.seriesBest))
                 won -> Line(stringResource(R.string.time_taken, clock(g.elapsed)))
             }
-            if (!won) g.checks?.let { c -> Line(stringResource(R.string.lost_close, c.count { it.ok }, c.size)) }
+            if (!won) g.checks?.let { c ->
+                val ok = c.count { it.ok }
+                Line(stringResource(if (2 * ok > c.size) R.string.lost_close else R.string.lost_count, ok, c.size))
+            }
             outcome.insight?.let { InsightNote(it) }
             for (a in outcome.unlocked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StarIcon(true, 24.dp)

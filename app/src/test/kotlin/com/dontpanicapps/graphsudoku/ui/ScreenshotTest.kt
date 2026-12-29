@@ -67,6 +67,15 @@ class ScreenshotTest {
         shoot("$prefix-scheda")
     }
 
+    @Test
+    fun inizio() {
+        val vm = AppViewModel(MemoryStore(), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        rule.setContent { Root(vm) }
+        shoot("inizio-mappa")
+        vm.playCurrent(); shoot("inizio-scheda")
+        vm.closeCard(); vm.link(1, 2); vm.tapNode(3); shoot("inizio-livello")
+    }
+
     @Test fun chiaro() = tour("chiaro")
     @Test fun scuro() = tour("scuro", Settings(theme = ThemeMode.DARK, look = NodeLook.CAT, board = BoardStyle.DOTS))
 

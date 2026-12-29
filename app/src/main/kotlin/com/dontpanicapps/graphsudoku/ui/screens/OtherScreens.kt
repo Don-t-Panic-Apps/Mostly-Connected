@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.BuildConfig
 import com.dontpanicapps.graphsudoku.R
@@ -240,7 +241,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 ) {
                     MetricIcon(c.metric, 28.dp)
                     Text(labName(c), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.bodyLarge)
-                    Text(readingText(c, Checker.reading(graph, c)), Modifier.weight(1f, fill = false), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                    Text(readingText(c, Checker.reading(graph, c)), Modifier.widthIn(max = 180.dp), color = p.ink, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
                 }
             }
         }
