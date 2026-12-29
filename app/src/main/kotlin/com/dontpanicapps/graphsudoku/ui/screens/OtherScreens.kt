@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -24,6 +25,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -41,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.BuildConfig
 import com.dontpanicapps.graphsudoku.R
+import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
@@ -61,7 +65,6 @@ import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.BoardStyle
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.NodeLook
-import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.game.ThemeMode
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
@@ -75,7 +78,6 @@ import com.dontpanicapps.graphsudoku.ui.StarIcon
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.board.Board
 import com.dontpanicapps.graphsudoku.ui.board.BoardModel
-import com.dontpanicapps.graphsudoku.ui.clock
 import com.dontpanicapps.graphsudoku.ui.fill
 import com.dontpanicapps.graphsudoku.ui.readingText
 import com.dontpanicapps.graphsudoku.ui.texts
@@ -105,54 +107,6 @@ private fun Body(text: String) = Text(text, color = LocalPalette.current.ink, st
 
 @Composable
 private fun Heading(text: String) = Text(text, color = LocalPalette.current.ink, style = MaterialTheme.typography.titleLarge)
-
-// --- Sfide ----------------------------------------------------------------------------------
-
-@Composable
-fun ChallengesScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
-    val p = state.progress
-    Page(padding, stringResource(R.string.nav_challenges)) {
-        Sheet {
-            Heading(stringResource(R.string.daily_title))
-            Body(stringResource(R.string.daily_about))
-            val today = p.daily[state.today]
-            if (today != null) Text(
-                if (today.won) stringResource(R.string.daily_won, clock(today.seconds.toDouble())) else stringResource(R.string.daily_lost),
-                color = LocalPalette.current.ink, style = MaterialTheme.typography.titleMedium,
-            )
-            ActionButton(
-                stringResource(if (state.busy) R.string.preparing else if (today == null) R.string.daily_play else R.string.daily_retry),
-                vm::playDaily, Modifier.fillMaxWidth().testTag("daily"), strong = today == null, enabled = !state.busy,
-            )
-        }
-        Sheet {
-            Heading(stringResource(R.string.series_title))
-            Body(stringResource(R.string.series_about))
-            if (p.seriesBest > 0) Text(stringResource(R.string.series_best, p.seriesBest), color = LocalPalette.current.ink, style = MaterialTheme.typography.titleMedium)
-            if (!p.seriesOpen) Body(stringResource(R.string.series_locked, Progress.SERIES_METRICS))
-            ActionButton(
-                when {
-                    state.busy -> stringResource(R.string.preparing)
-                    p.seriesRun > 0 -> stringResource(R.string.series_continue, p.seriesRun + 1)
-                    else -> stringResource(R.string.series_play)
-                },
-                vm::playSeries, Modifier.fillMaxWidth().testTag("series"), strong = p.seriesOpen, enabled = p.seriesOpen && !state.busy,
-            )
-        }
-        Sheet {
-            Heading(stringResource(R.string.review_title))
-            val m = p.toReview
-            if (m == null) Body(stringResource(R.string.review_none))
-            else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MetricIcon(m, 40.dp)
-                    Body(stringResource(R.string.review_about, stringResource(m.texts.title)))
-                }
-                ActionButton(stringResource(R.string.review_play), { vm.playReview(m) }, Modifier.fillMaxWidth(), enabled = !state.busy)
-            }
-        }
-    }
-}
 
 // --- Laboratorio ----------------------------------------------------------------------------
 
@@ -198,7 +152,10 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
     val lab = state.lab
     var shown by rememberSaveable { mutableIntStateOf(-1) }
-    val list = labConstraints(lab.shape.kind, lab.picked)
+    // Solo le misure già incontrate: le altre si annunciano senza nominarle.
+    val every = labConstraints(lab.shape.kind, lab.picked)
+    val list = every.filter { it.metric in state.progress.pool || it.metric == Metric.EDGES }
+    val hidden = every.map { it.metric }.distinct().size - list.map { it.metric }.distinct().size
     val graph = remember(lab.shape, lab.edges) { Graph(lab.shape, lab.edges) }
     val pick = list.getOrNull(shown)
     Column(
@@ -244,6 +201,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                     Text(readingText(c, Checker.reading(graph, c)), Modifier.widthIn(max = 180.dp), color = p.ink, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
                 }
             }
+            if (hidden > 0) Text(pluralStringResource(R.plurals.lab_hidden, hidden, hidden), Modifier.padding(8.dp), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -284,9 +242,15 @@ fun NotebookScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                     }
                 }
             }
-        } else for (w in 1..6) Sheet(padding = 8.dp) {
+        } else for (w in 1..Content.worlds.size) Sheet(padding = 8.dp) {
             Text(stringResource(worldName(w)), Modifier.padding(start = 8.dp, top = 4.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)
-            for (m in Metric.entries.filter { it.world == w }) Row(
+            for (m in Metric.entries.filter { it.world == w }) if (m !in state.progress.pool) Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Icon(AppIcons.Lock, null, Modifier.size(20.dp), tint = p.faded(0.5f)) }
+                Text(stringResource(R.string.mastery_new), color = p.faded(0.8f), style = MaterialTheme.typography.labelLarge)
+            } else Row(
                 Modifier
                     .fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
                     .testTag("metric-${m.key}")
@@ -324,7 +288,7 @@ private fun MasteryBar(m: Mastery) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MetricScreen(metric: Metric, vm: AppViewModel, padding: PaddingValues) {
+fun MetricScreen(metric: Metric, known: Set<Metric>, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
     val t = metric.texts
     Page(padding, stringResource(t.title), onBack = { vm.back() }) {
@@ -344,9 +308,10 @@ fun MetricScreen(metric: Metric, vm: AppViewModel, padding: PaddingValues) {
             Heading(stringResource(R.string.metric_tip))
             Body(stringResource(t.tip))
         }
-        Heading(stringResource(R.string.metric_related))
+        val related = t.related.filter { it in known }
+        if (related.isNotEmpty()) Heading(stringResource(R.string.metric_related))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (m in t.related) ActionButton(stringResource(m.texts.title), { vm.openMetric(m) })
+            for (m in related) ActionButton(stringResource(m.texts.title), { vm.openMetric(m) })
         }
     }
 }
@@ -362,6 +327,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         Sheet {
             Toggle(stringResource(R.string.set_sound), null, s.sound) { on -> vm.settings { it.copy(sound = on) } }
             Toggle(stringResource(R.string.set_haptics), null, s.haptics) { on -> vm.settings { it.copy(haptics = on) } }
+            Toggle(stringResource(R.string.set_mascot), stringResource(R.string.set_mascot_d), s.mascot) { on -> vm.settings { it.copy(mascot = on) } }
             Toggle(stringResource(R.string.set_no_timer), stringResource(R.string.set_no_timer_d), s.noTimer) { on -> vm.settings { it.copy(noTimer = on) } }
         }
         Sheet {

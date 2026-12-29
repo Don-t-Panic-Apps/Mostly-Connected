@@ -54,6 +54,7 @@ object Codec {
             obj(
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
                 "theme" to text(it.theme.name), "look" to text(it.look.name), "board" to text(it.board.name),
+                "mascot" to JsonPrimitive(it.mascot),
             )
         },
         "unlockAll" to JsonPrimitive(p.unlockAll),
@@ -84,6 +85,7 @@ object Codec {
                 theme = enum<ThemeMode>(s["theme"].string()) ?: d.theme,
                 look = enum<NodeLook>(s["look"].string()) ?: d.look,
                 board = enum<BoardStyle>(s["board"].string()) ?: d.board,
+                mascot = s.bool("mascot") ?: d.mascot,
             ),
             unlockAll = o.bool("unlockAll") ?: false,
         )

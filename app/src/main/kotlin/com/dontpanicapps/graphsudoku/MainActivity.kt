@@ -12,16 +12,18 @@ import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.Root
 
 class MainActivity : ComponentActivity() {
+    private var coldStart = true
     private val model: AppViewModel by viewModels {
         viewModelFactory {
             initializer {
                 val app = application as GraphSudokuApp
-                AppViewModel(app.store, app.feedback, app.ads)
+                AppViewModel(app.store, app.feedback, app.ads, opening = coldStart)
             }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        coldStart = savedInstanceState == null
         installSplashScreen().setKeepOnScreenCondition { !model.state.value.loaded }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

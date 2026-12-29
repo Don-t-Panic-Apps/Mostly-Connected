@@ -16,11 +16,11 @@
     <string name="tut_deg_mistake">La somma dei gradi è sempre pari: non puoi avere un solo nodo di grado dispari.</string>
     <string name="tut_deg_tip">Parti dal nodo con il grado più alto: ha meno scelte libere.</string>
     <string name="tut_dens_title">Densità</string>
-    <string name="tut_dens_text">La densità è la frazione di archi presenti rispetto a tutti quelli possibili. Con 5 nodi gli archi possibili sono 10. Nei grafi diretti raddoppiano, nei bipartiti sono solo quelli tra i due insiemi.</string>
+    <string name="tut_dens_text">La densità è la frazione di archi presenti rispetto a tutti quelli possibili. Con 5 nodi gli archi possibili sono 10, con 6 sono 15.</string>
     <string name="tut_dens_live">Densità</string>
     <string name="tut_dens_goal">Arriva a 1/2, cioè 5 archi su 10</string>
     <string name="tut_dens_formula">m / [n(n−1)/2]</string>
-    <string name="tut_dens_mistake">Una densità bassa non vuol dire grafo sconnesso: una catena è connessa e poco densa.</string>
+    <string name="tut_dens_mistake">Contare ogni coppia di nodi due volte: 1 con 2 e 2 con 1 sono lo stesso arco.</string>
     <string name="tut_dens_tip">Trasforma la densità in un numero di archi: moltiplicala per gli archi possibili.</string>
     <string name="tut_comps_title">Componenti</string>
     <string name="tut_comps_text">Una componente è un gruppo di nodi raggiungibili tra loro. Un nodo isolato è una componente da solo. Se la componente è una sola, il grafo è connesso.</string>
@@ -30,7 +30,7 @@
     <string name="tut_comps_mistake">Dimenticare i nodi isolati: ognuno conta come una componente.</string>
     <string name="tut_comps_tip">Decidi prima quali nodi stanno insieme, poi collega ogni gruppo.</string>
     <string name="tut_dist_title">Cammino minimo</string>
-    <string name="tut_dist_text">Il cammino minimo tra due nodi è quello con meno archi, e la sua lunghezza è la distanza. Se il vincolo dice 2, non deve esistere una strada più corta. Aggiungere un arco può solo accorciare la distanza, mai allungarla.</string>
+    <string name="tut_dist_text">Un cammino è una fila di archi che porta da un nodo a un altro. Il cammino minimo è quello con meno archi, e la sua lunghezza è la distanza. Se il vincolo dice 2, non deve esistere una strada più corta.</string>
     <string name="tut_dist_live">Cammino minimo tra {1} e {2}</string>
     <string name="tut_dist_goal">Portalo a 2</string>
     <string name="tut_dist_formula">d(u,v) = archi del cammino più corto</string>
@@ -44,7 +44,7 @@
     <string name="tut_path_mistake">Confonderlo con il cammino minimo: qui una strada più corta non dà fastidio.</string>
     <string name="tut_path_tip">Un cammino di k archi usa k+1 nodi diversi: scegli quelli intermedi.</string>
     <string name="tut_nsp_title">Quanti cammini minimi</string>
-    <string name="tut_nsp_text">Tra due nodi possono esserci più cammini minimi, tutti della stessa lunghezza. Qui conta quanti sono. Serviranno per la betweenness, che divide il merito tra tutti.</string>
+    <string name="tut_nsp_text">Tra due nodi possono esserci più cammini minimi, tutti della stessa lunghezza. Qui conta quanti sono. Bastano pochi nodi intermedi per averne parecchi.</string>
     <string name="tut_nsp_live">Cammini minimi tra {1} e {2}</string>
     <string name="tut_nsp_goal">Creane 3 diversi</string>
     <string name="tut_nsp_formula">σ(u,v) = numero di cammini di lunghezza d(u,v)</string>
@@ -79,11 +79,11 @@
     <string name="tut_cc_mistake">Contare anche gli archi del nodo stesso: valgono solo quelli tra i suoi vicini.</string>
     <string name="tut_cc_tip">Il denominatore ti dice quanti vicini servono: con 2/3 ne bastano 3.</string>
     <string name="tut_bridge_title">Ponte</string>
-    <string name="tut_bridge_text">Un ponte è un arco che, se lo togli, spezza una componente in due. Un arco che fa parte di un ciclo non è mai un ponte, perché resta sempre un’altra strada.</string>
+    <string name="tut_bridge_text">Un ponte è un arco che, se lo togli, spezza una componente in due. Gli archi di un ciclo, cioè di un giro chiuso, non sono mai ponti: resta sempre l’altra metà del giro.</string>
     <string name="tut_bridge_live">Ponti</string>
     <string name="tut_bridge_goal">Lasciane uno solo</string>
     <string name="tut_bridge_formula">arco la cui rimozione aumenta le componenti</string>
-    <string name="tut_bridge_mistake">Pensare che un ponte debba unire due gruppi grandi: anche l’arco di una foglia è un ponte.</string>
+    <string name="tut_bridge_mistake">Pensare che un ponte debba unire due gruppi grandi: anche l’arco di un nodo con grado 1 è un ponte.</string>
     <string name="tut_bridge_tip">Un arco dentro un ciclo non è un ponte: chiudi o apri i cicli.</string>
     <string name="tut_cut_title">Punto di articolazione</string>
     <string name="tut_cut_text">Un punto di articolazione è un nodo che, se lo togli con i suoi archi, spezza una componente. È l’equivalente del ponte, ma per i nodi. Può esistere anche senza ponti.</string>
@@ -121,7 +121,7 @@
     <string name="tut_ebet_mistake">Dimenticare che conta quanti nodi stanno da una parte e dall’altra.</string>
     <string name="tut_ebet_tip">Per un ponte il valore è il prodotto dei nodi ai due lati: bilanciali.</string>
     <string name="tut_dir_title">Grafi diretti</string>
-    <string name="tut_dir_text">Ora gli archi hanno un verso: parti dal nodo di partenza e arriva a quello di destinazione. Il grado uscente conta le frecce che partono, quello entrante le frecce che arrivano. Tra due nodi possono esserci entrambi i versi, e contano come due archi.</string>
+    <string name="tut_dir_text">Ora gli archi hanno un verso: parti dal nodo di partenza e arriva a quello di destinazione. Il grado uscente conta le frecce che partono, quello entrante le frecce che arrivano. Tra due nodi possono esserci entrambi i versi: sono due archi, quindi gli archi possibili raddoppiano.</string>
     <string name="tut_dir_live">Grado entrante di {1}</string>
     <string name="tut_dir_goal">Portalo a 3</string>
     <string name="tut_dir_formula">entrante = frecce che arrivano; uscente = frecce che partono</string>
@@ -156,14 +156,14 @@
     <string name="tut_dag_mistake">Vedere un ciclo dove le frecce non girano tutte nello stesso verso.</string>
     <string name="tut_dag_tip">Metti i nodi in fila e disegna solo frecce in avanti.</string>
     <string name="tut_bip_title">Grafo bipartito</string>
-    <string name="tut_bip_text">I nodi si dividono in due insiemi e gli archi vanno solo da uno all’altro. Equivale a non avere cicli di lunghezza dispari: per questo triangoli e clustering valgono sempre 0 e qui non si usano.</string>
+    <string name="tut_bip_text">I nodi si dividono in due insiemi e gli archi vanno solo da uno all’altro. Equivale a non avere cicli con un numero dispari di archi. Quando i nodi sono tondi e quadrati gli insiemi sono già decisi: collega solo tondi con quadrati.</string>
     <string name="tut_bip_live">Bipartito?</string>
     <string name="tut_bip_goal">Togli un arco per eliminare il ciclo dispari</string>
     <string name="tut_bip_formula">due insiemi, nessun arco interno</string>
     <string name="tut_bip_mistake">Pensare che serva un grafo senza cicli: quelli di lunghezza pari vanno bene.</string>
-    <string name="tut_bip_tip">Prova a colorare i nodi con due colori, alternandoli lungo gli archi.</string>
+    <string name="tut_bip_tip">Prova a colorare i nodi con due colori, alternandoli lungo gli archi. Gli archi possibili sono solo quelli tra i due insiemi.</string>
     <string name="tut_sq_title">Cicli di 4 archi</string>
-    <string name="tut_sq_text">In un grafo bipartito il ciclo più corto possibile ha 4 archi: due tondi che condividono due quadrati. Prende il posto del triangolo. Qui i due insiemi sono fissati: collega solo tondi con quadrati.</string>
+    <string name="tut_sq_text">In un grafo bipartito non ci sono triangoli: il ciclo più corto ha 4 archi, con due tondi che condividono due quadrati. Contarli dice quanto spesso i nodi hanno contatti in comune.</string>
     <string name="tut_sq_live">Cicli di 4 archi</string>
     <string name="tut_sq_goal">Chiudine uno</string>
     <string name="tut_sq_formula">coppie di tondi × coppie di quadrati tutte collegate</string>

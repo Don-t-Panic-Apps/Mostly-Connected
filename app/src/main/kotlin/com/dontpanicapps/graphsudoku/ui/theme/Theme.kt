@@ -23,7 +23,7 @@ import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.game.ThemeMode
 
 /**
- * Una palette sobria: fondo neutro, un colore principale per azioni e progressi, un accento
+ * Una palette sobria: fondo caldo e neutro, un colore principale per azioni e progressi, un accento
  * riservato a errori ed evidenze. I mondi si distinguono per nome e metriche, non per colore.
  */
 @Immutable
@@ -37,6 +37,8 @@ data class Palette(
     val accent: Color,
     val ok: Color,
     val star: Color,
+    /** Il colore di Edgar, del nodo finale nel logo e delle novità. */
+    val sun: Color,
     /** Testo sopra [primary], [accent], [ok] e [ink]. */
     val onStrong: Color,
 ) {
@@ -48,13 +50,16 @@ data class Palette(
 }
 
 private val Light = Palette(
-    dark = false, ground = Color(0xFFF1F3F2), paper = Color(0xFFFFFFFF), ink = Color(0xFF1D2B32), primary = Color(0xFF24566A),
-    accent = Color(0xFFAD4326), ok = Color(0xFF2C6E52), star = Color(0xFFC2922E), onStrong = Color(0xFFFFFFFF),
+    dark = false, ground = Color(0xFFF8F1E7), paper = Color(0xFFFFFDF9), ink = Color(0xFF2E2825), primary = Color(0xFF23605F),
+    accent = Color(0xFFB0432A), ok = Color(0xFF3B6E45), star = Color(0xFFCB8A1E), sun = Color(0xFFF0A35B), onStrong = Color(0xFFFFFDF9),
 )
 private val Dark = Palette(
-    dark = true, ground = Color(0xFF11181C), paper = Color(0xFF1C262B), ink = Color(0xFFDFE6E6), primary = Color(0xFF93C3D1),
-    accent = Color(0xFFEB9A7D), ok = Color(0xFF86C7A6), star = Color(0xFFDDB968), onStrong = Color(0xFF11181C),
+    dark = true, ground = Color(0xFF1A1614), paper = Color(0xFF28221F), ink = Color(0xFFF0E7DC), primary = Color(0xFF97CEC6),
+    accent = Color(0xFFF29C7E), ok = Color(0xFF9CCB98), star = Color(0xFFE6B768), sun = Color(0xFFF0A35B), onStrong = Color(0xFF1A1614),
 )
+
+/** Inchiostro del viso di Edgar: resta scuro anche nel tema scuro. */
+val FaceInk = Color(0xFF2E2825)
 
 private val GroupHues = listOf(
     Color.White, Color(0xFF5B93A6), Color(0xFFC98B5E), Color(0xFF7FA06A), Color(0xFF9581AE), Color(0xFFBFA24C),
@@ -68,14 +73,15 @@ val AppFont = FontFamily(
     Font(R.font.figtree_regular, FontWeight.Normal),
     Font(R.font.figtree_medium, FontWeight.Medium),
     Font(R.font.figtree_semibold, FontWeight.SemiBold),
+    Font(R.font.figtree_extrabold, FontWeight.ExtraBold),
 )
 
 private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(fontFamily = AppFont, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
 private val Type = Typography(
-    displaySmall = style(30, 35, FontWeight.SemiBold),
-    headlineMedium = style(24, 29, FontWeight.SemiBold),
+    displaySmall = style(30, 34, FontWeight.ExtraBold),
+    headlineMedium = style(25, 29, FontWeight.ExtraBold),
     titleLarge = style(19, 24, FontWeight.SemiBold),
     titleMedium = style(16, 21, FontWeight.SemiBold),
     bodyLarge = style(16, 23),

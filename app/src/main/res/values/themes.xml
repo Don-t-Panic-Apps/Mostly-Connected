@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#24566A</color>
-    <color name="splash">#F1F3F2</color>
+    <color name="brand">#23605F</color>
+    <color name="splash">#F8F1E7</color>
 
     <style name="Theme.GraphSudoku" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>

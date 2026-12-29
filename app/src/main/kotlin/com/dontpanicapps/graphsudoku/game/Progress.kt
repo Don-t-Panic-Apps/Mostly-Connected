@@ -38,6 +38,7 @@ data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
+    val mascot: Boolean = true,
 )
 
 data class DailyResult(val seconds: Int, val attempts: Int, val won: Boolean)
@@ -72,6 +73,10 @@ data class Progress(
 
     /** Metriche utilizzabili nei livelli generati: solo quelle già incontrate. */
     val pool: Set<Metric> get() = if (unlockAll) Metric.entries.toSet() else seen
+    /** Il mondo più avanzato di cui si conoscono tutte le misure, compresi i precedenti. Zero all'inizio. */
+    val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
+    /** La sfida del giorno non usa mai misure sconosciute. */
+    val dailyOpen get() = knownWorlds >= 1
     val seriesOpen get() = pool.count { it.world < 5 } >= SERIES_METRICS
 
     fun has(look: NodeLook) = unlockAll || achievements.size >= look.achievements
@@ -148,7 +153,7 @@ object Scoring {
         if (s.mode == Mode.DAILY) add(Achievement.DAILY)
         if (p.seriesBest >= 5) add(Achievement.SERIES_5)
         if (s.level.id == "4-10") add(Achievement.EXAM)
-        if (Content.worlds.any { p.worldStars(it.id) == 30 }) add(Achievement.PERFECT_WORLD)
+        if (Content.worlds.any { p.worldStars(it.id) == 3 * it.levels.size }) add(Achievement.PERFECT_WORLD)
     }
 
     private fun treeOf(s: GameState): Insight? {
@@ -162,13 +167,17 @@ object Scoring {
 
 /** Scelta del tipo di livello nelle modalità generate. */
 object Challenges {
-    const val DAILY_TIER = 5
     /** Vittorie dopo le quali entrano grafi diretti e bipartiti. */
     const val SPECIAL_FROM = 4
 
-    fun dailyKind(date: Int): GraphKind = when (Prng(date xor 0x5EED).int(5)) {
-        3 -> GraphKind.DIRECTED
-        4 -> GraphKind.BIPARTITE
+    /** Stesso giorno e stesso mondo raggiunto: stesso livello per tutti. */
+    fun dailySeed(date: Int, world: Int) = date * 10 + world
+    fun dailyTier(world: Int) = minOf(6, 1 + world)
+    fun dailyMetrics(world: Int): Set<Metric> = Metric.entries.filter { it.world <= world }.toSet()
+
+    fun dailyKind(date: Int, world: Int): GraphKind = when (Prng(date xor 0x5EED).int(5)) {
+        3 -> if (world >= Metric.DIRECTED.world) GraphKind.DIRECTED else GraphKind.UNDIRECTED
+        4 -> if (world >= Metric.BIPARTITE.world) GraphKind.BIPARTITE else GraphKind.UNDIRECTED
         else -> GraphKind.UNDIRECTED
     }
 
