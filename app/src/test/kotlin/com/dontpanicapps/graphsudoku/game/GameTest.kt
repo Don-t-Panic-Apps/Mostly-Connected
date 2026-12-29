@@ -6,6 +6,8 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Puzzle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,7 +17,12 @@ import org.junit.Test
 class GameTest {
     private fun level(id: String) = checkNotNull(Content.level(id))
     private fun GameState.link(vararg e: Edge) = e.fold(this) { s, x -> Game.toggle(s, x.u, x.v).first }
-    private fun GameState.solve() = link(*level.solution.toTypedArray())
+    private fun GameState.solve(): GameState = when (play) {
+        Play.BUILD -> link(*level.solution.toTypedArray())
+        Play.TRACE -> level.answer.trail.fold(this) { s, n -> Game.touch(s, n).also { assertEquals("${level.id} $n", Move.DONE, it.second) }.first }
+        Play.ATTACK -> level.answer.edges.fold(level.answer.nodes.fold(this) { s, n -> Game.touch(s, n).first }) { s, e -> Game.pair(s, e.u, e.v).first }
+        Play.PREDICT -> level.answer.pairs.entries.fold(this) { s, (i, e) -> Game.pair(s.copy(selected = i), e.u, e.v).first }
+    }
 
     @Test
     fun `tutti i livelli si vincono seguendo la soluzione`() {
@@ -37,7 +44,7 @@ class GameTest {
 
     @Test
     fun `un arco nello stesso insieme viene rifiutato senza costi`() {
-        val s = Game.campaign(level("6-3"))
+        val s = Game.campaign(level("10-3"))
         val (after, move) = Game.toggle(s, 1, 2)
         assertEquals(Move.SAME_SIDE, move)
         assertEquals(s, after)
@@ -97,7 +104,7 @@ class GameTest {
 
     @Test
     fun `gli aiuti portano alla soluzione`() {
-        for (id in listOf("1-6", "2-9", "3-8", "4-4", "5-6", "6-6")) {
+        for (id in listOf("1-6", "2-9", "3-9", "4-8", "5-4", "6-9", "7-5", "8-9", "9-6", "10-6")) {
             var s = Game.campaign(level(id))
             assertTrue(Coach.nextHint(s) is Hint.Focus)
             assertTrue(Coach.nextHint(s.copy(hintsUsed = 1)) is Hint.Tip)
@@ -115,7 +122,7 @@ class GameTest {
 
     @Test
     fun `la partita salvata si riprende identica`() {
-        for (id in listOf("1-4", "5-9", "6-10")) {
+        for (id in listOf("1-4", "9-9", "10-10", "6-9")) {
             var s = Game.verify(Game.probe(Game.campaign(level(id)).link(level(id).solution[0], level(id).solution[1])))
             s = Game.tick(Game.move(Game.undo(s), 2, Point(0.25f, 0.75f)), 12.5)
             assertEquals(s, Codec.game(Codec.encode(s)))
@@ -172,7 +179,7 @@ class GameTest {
 
     @Test
     fun `l'osservazione finale parla di cio che e successo`() {
-        val s = Game.verify(Game.campaign(level("4-3")).solve())
+        val s = Game.verify(Game.campaign(level("5-3")).solve())
         val insight = Coach.insight(s)
         assertTrue("$insight", insight is Insight.CloseWithFewEdges && insight.node == 1 && insight.degree == 2)
     }
@@ -180,11 +187,129 @@ class GameTest {
     @Test
     fun `il riordino tiene i nodi dentro la tavola e separati`() {
         for (l in Content.levels) {
-            val p = Layout.arrange(l.shape, l.solution)
+            val p = Layout.arrange(l.shape, l.solution.ifEmpty { l.given })
             assertEquals(l.shape.n, p.size)
             assertTrue(l.id, p.all { it.x in 0f..1f && it.y in 0f..1f })
             for (i in p.indices) for (j in 0 until i)
                 assertTrue("${l.id}: ${i + 1} e ${j + 1}", kotlin.math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) > 0.08f)
         }
+    }
+
+    @Test
+    fun `percorso - mosse vietate, ritorno e annulla`() {
+        val s = Game.campaign(level("3-5"))
+        val one = Game.touch(s, 1).first
+        assertEquals(Puzzle.Refusal.NO_EDGE, Game.touch(one, 4).third)
+        val two = Game.touch(one, 2).first
+        assertEquals(listOf(1, 2), two.marks.trail)
+        assertEquals(Puzzle.Refusal.EDGE_USED, Game.touch(two, 1).third)
+        assertEquals("Ritoccare l'ultimo nodo torna indietro", one.marks, Game.touch(two, 2).first.marks)
+        assertEquals(one.marks, Game.undo(two).marks)
+        assertEquals(two.marks, Game.redo(Game.undo(two)).marks)
+        val ham = Game.campaign(level("3-8")).let { Game.touch(Game.touch(it, 3).first, 2).first }
+        assertEquals(Puzzle.Refusal.NODE_USED, listOf(5, 4, 1).fold(ham) { s, n -> Game.touch(s, n).first }.let { Game.touch(it, 2).third })
+    }
+
+    @Test
+    fun `attacco - budget, nodi protetti e archi`() {
+        val s = Game.campaign(level("7-6"))
+        val one = Game.touch(s, 1).first
+        assertEquals(Puzzle.Refusal.NO_MOVES_LEFT, Game.touch(one, 2).third)
+        assertEquals(emptyList<Int>(), Game.touch(one, 1).first.marks.nodes)
+        val cut = Game.campaign(level("7-8"))
+        assertEquals(Puzzle.Refusal.NO_EDGE, Game.pair(cut, 1, 2).third)
+        assertEquals(1, Game.pair(cut, 1, 3).first.used)
+        assertEquals(cut, Game.touch(cut, 4).first)
+    }
+
+    @Test
+    fun `previsioni - la risposta va alla domanda scelta e poi si passa alla successiva`() {
+        val s = Game.campaign(level("8-7"))
+        assertEquals(0, s.selected)
+        val given = s.level.given.first()
+        assertEquals(Puzzle.Refusal.ALREADY_LINKED, Game.pair(s, given.u, given.v).third)
+        val one = Game.pair(s, 5, 8).first
+        assertEquals(Edge(5, 8), one.marks.pairs[0])
+        assertEquals(1, one.selected)
+        assertEquals("La sonda darebbe la risposta", s, Game.probe(s))
+        val wrong = Game.verify(one)
+        assertEquals(listOf(true, false, false), wrong.checks!!.map { it.ok })
+    }
+
+    @Test
+    fun `gli aiuti risolvono anche i giochi con il grafo dato`() {
+        for (l in Content.levels.filter { it.play != Play.BUILD }) {
+            var s = Game.campaign(l).copy(hintsUsed = 2)
+            var moves = 0
+            while (!Puzzle.isSolved(l, s.marks) && moves++ < 30) {
+                val h = checkNotNull(Coach.nextHint(s)) { l.id }
+                s = Game.hint(s, h)
+                s = when (h) {
+                    is Hint.Next -> h.node?.let { Game.touch(s, it).first } ?: Game.undo(s)
+                    is Hint.Remove -> Game.touch(s, h.node).first
+                    is Hint.Cut -> Game.pair(s, h.edge.u, h.edge.v).first
+                    is Hint.Guess -> Game.pair(s, h.edge.u, h.edge.v).first
+                    else -> error("$h")
+                }
+            }
+            assertTrue(l.id, Puzzle.isSolved(l, s.marks))
+            assertEquals(l.id, 2, Game.stars(Game.verify(s), false))
+        }
+    }
+
+    @Test
+    fun `le partite dei giochi nuovi si salvano e si riprendono`() {
+        for (l in Content.levels.filter { it.play != Play.BUILD }) {
+            val s = Game.undo(Game.campaign(l).solve())
+            assertEquals(l.id, s, Codec.game(Codec.encode(s)))
+            assertEquals(l.id, Status.OUT_OF_TIME, Game.tick(Game.daily(l, 20270101), 301.0).status)
+            assertTrue(l.id, Game.reveal(Game.verify(Game.campaign(l))).checks!!.all { it.ok })
+        }
+    }
+
+    @Test
+    fun `i progressi della versione precedente passano ai mondi rinumerati`() {
+        val old = """{"version":1,"stars":{"1-1":3,"2-10":2,"3-1":1,"4-10":3,"5-3":2,"6-10":1},"achievements":["EXAM","TREE"],"seen":["tri"]}"""
+        val p = Codec.progress(old)
+        assertEquals(mapOf("1-1" to 3, "2-10" to 2, "4-1" to 1, "5-10" to 3, "9-3" to 2, "10-10" to 1), p.stars)
+        assertEquals("Un traguardo rimosso si ignora", setOf(Achievement.TREE), p.achievements)
+        assertEquals("La conversione avviene una volta sola", p, Codec.progress(Codec.encode(p)))
+        assertTrue("I mondi già iniziati restano aperti", p.isWorldOpen(4) && p.isWorldOpen(5) && p.isWorldOpen(9))
+    }
+
+    @Test
+    fun `sfida del giorno e serie usano anche i giochi nuovi`() {
+        val all = Metric.entries.toSet()
+        val days = (20270101..20270131).map { Challenges.dailyLevel(it, 10) }
+        assertEquals(Play.entries.toSet(), days.map { it.play }.toSet())
+        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 2).let { l -> l.play == Play.BUILD && l.metrics.all { it.world <= 2 } } })
+        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 7).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 7 } } })
+        val series = (1..120).map { Challenges.seriesLevel(6, all, it * 991) }
+        assertEquals(Play.entries.toSet(), series.map { it.play }.toSet())
+        assertTrue((1..40).all { Challenges.seriesLevel(0, all, it).play == Play.BUILD })
+    }
+
+    @Test
+    fun `il ripasso propone sempre la misura richiesta`() {
+        for (m in Metric.entries) for (seed in 1..12) {
+            val pool = Metric.entries.filter { it.world <= m.world }.toSet()
+            assertTrue("$m $seed", m in Challenges.reviewLevel(m, pool, seed * 7919).metrics)
+        }
+    }
+
+    @Test
+    fun `traguardi nuovi`() {
+        fun win(id: String, p: Progress = Progress()) = Scoring.record(p, Game.verify(Game.campaign(level(id)).solve())).second.unlocked
+        assertTrue(Achievement.ONE_STROKE in win("3-5"))
+        assertTrue(Achievement.WEAK_SPOT in win("7-6"))
+        assertFalse(Achievement.ORACLE in win("8-4"))
+        assertTrue(Achievement.ORACLE in win("8-7"))
+        assertTrue(Achievement.BOSS in win("3-10"))
+        assertTrue(Achievement.HALFWAY in win("1-1", Progress(stars = Content.levels.drop(1).take(49).associate { it.id to 1 })))
+        assertTrue(Achievement.JOURNEY in win("1-1", Progress(stars = Content.levels.drop(1).associate { it.id to 1 })))
+        assertTrue(Achievement.COMEBACK in win("1-1", Progress(mastery = mapOf(Metric.EDGES to Mastery(3, 0.4)))))
+        val week = (1..6).associate { 20270100 + it to DailyResult(60, 1, true) }
+        val out = Scoring.record(Progress(daily = week), Game.verify(Game.daily(level("1-1"), 20270120).solve())).second
+        assertTrue(Achievement.DAILY_7 in out.unlocked)
     }
 }

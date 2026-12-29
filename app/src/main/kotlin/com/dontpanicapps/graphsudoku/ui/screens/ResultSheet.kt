@@ -53,6 +53,7 @@ import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.StarIcon
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.clock
+import com.dontpanicapps.graphsudoku.ui.decimal
 import com.dontpanicapps.graphsudoku.ui.fill
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
@@ -152,6 +153,11 @@ private fun InsightNote(i: Insight) {
         is Insight.BusySquare -> fill(stringResource(R.string.insight_square), i.node, v = "${i.pairs}")
         is Insight.Tree -> fill(stringResource(R.string.insight_tree), v = "${i.nodes}")
         is Insight.SpareBudget -> fill(stringResource(R.string.insight_spare), v = "${i.edges}")
+        is Insight.EulerEnds -> fill(stringResource(if (i.odd == 0) R.string.insight_euler_0 else R.string.insight_euler_2))
+        Insight.NoHamiltonCycle -> fill(stringResource(R.string.insight_no_ham))
+        is Insight.TargetedAttack -> fill(stringResource(R.string.insight_attack), v = "${i.left}", r = decimal(Math.round(i.random * 10) / 10.0))
+        is Insight.ManyForecasts -> fill(stringResource(R.string.insight_forecasts), v = "${i.pairs}")
+        is Insight.EdgesSafeNodesNot -> fill(stringResource(R.string.insight_nodes_weak), i.node)
         is Insight.Handshake -> fill(stringResource(R.string.insight_handshake), v = "${i.edges}", r = "${2 * i.edges}")
     }
     Row(
@@ -190,25 +196,43 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
 val Achievement.title: Int
     get() = when (this) {
         Achievement.FIRST_WIN -> R.string.ach_first_win
-        Achievement.TREE -> R.string.ach_tree
         Achievement.UNDER_BUDGET -> R.string.ach_under_budget
+        Achievement.TREE -> R.string.ach_tree
         Achievement.LAST_CHANCE -> R.string.ach_last_chance
-        Achievement.DAILY -> R.string.ach_daily
-        Achievement.SERIES_5 -> R.string.ach_series_5
+        Achievement.ONE_STROKE -> R.string.ach_one_stroke
+        Achievement.WEAK_SPOT -> R.string.ach_weak_spot
+        Achievement.ORACLE -> R.string.ach_oracle
+        Achievement.BOSS -> R.string.ach_boss
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world
-        Achievement.EXAM -> R.string.ach_exam
+        Achievement.HALFWAY -> R.string.ach_halfway
+        Achievement.JOURNEY -> R.string.ach_journey
+        Achievement.DAILY -> R.string.ach_daily
+        Achievement.DAILY_7 -> R.string.ach_daily_7
+        Achievement.SERIES_5 -> R.string.ach_series_5
+        Achievement.SERIES_10 -> R.string.ach_series_10
+        Achievement.SOLID_10 -> R.string.ach_solid_10
+        Achievement.COMEBACK -> R.string.ach_comeback
         Achievement.ALL_CARDS -> R.string.ach_all_cards
     }
 
 val Achievement.about: Int
     get() = when (this) {
         Achievement.FIRST_WIN -> R.string.ach_first_win_d
-        Achievement.TREE -> R.string.ach_tree_d
         Achievement.UNDER_BUDGET -> R.string.ach_under_budget_d
+        Achievement.TREE -> R.string.ach_tree_d
         Achievement.LAST_CHANCE -> R.string.ach_last_chance_d
-        Achievement.DAILY -> R.string.ach_daily_d
-        Achievement.SERIES_5 -> R.string.ach_series_5_d
+        Achievement.ONE_STROKE -> R.string.ach_one_stroke_d
+        Achievement.WEAK_SPOT -> R.string.ach_weak_spot_d
+        Achievement.ORACLE -> R.string.ach_oracle_d
+        Achievement.BOSS -> R.string.ach_boss_d
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world_d
-        Achievement.EXAM -> R.string.ach_exam_d
+        Achievement.HALFWAY -> R.string.ach_halfway_d
+        Achievement.JOURNEY -> R.string.ach_journey_d
+        Achievement.DAILY -> R.string.ach_daily_d
+        Achievement.DAILY_7 -> R.string.ach_daily_7_d
+        Achievement.SERIES_5 -> R.string.ach_series_5_d
+        Achievement.SERIES_10 -> R.string.ach_series_10_d
+        Achievement.SOLID_10 -> R.string.ach_solid_10_d
+        Achievement.COMEBACK -> R.string.ach_comeback_d
         Achievement.ALL_CARDS -> R.string.ach_all_cards_d
     }

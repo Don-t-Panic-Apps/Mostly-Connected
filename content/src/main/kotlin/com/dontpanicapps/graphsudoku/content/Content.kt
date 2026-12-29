@@ -4,12 +4,15 @@ import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Marks
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Shape
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -50,8 +53,21 @@ object Content {
         shape = l.shape(),
         maxEdges = l.int("maxEdges"),
         constraints = l.jsonObject.getValue("constraints").jsonArray.map(::parseConstraint),
-        solution = l.edges("solution", l.shape()),
+        solution = l.edgesOrEmpty("solution"),
+        play = (l.jsonObject["play"]?.jsonPrimitive?.content ?: "build").let { name -> Play.entries.first { it.name.equals(name, ignoreCase = true) } },
+        given = l.edgesOrEmpty("given"),
+        answer = l.jsonObject["answer"]?.let { a ->
+            Marks(
+                trail = a.ints("trail"), nodes = a.ints("nodes"), edges = if ("edges" in a.jsonObject) a.edges("edges", l.shape()) else emptyList(),
+                pairs = if ("pairs" in a.jsonObject) a.edges("pairs", l.shape()).withIndex().associate { it.index to it.value } else emptyMap(),
+            )
+        } ?: Marks(),
+        cutsEdges = l.jsonObject["cutsEdges"]?.jsonPrimitive?.boolean ?: false,
+        layout = l.jsonObject["layout"]?.jsonArray?.map { it.jsonArray.let { (x, y) -> x.jsonPrimitive.float to y.jsonPrimitive.float } }.orEmpty(),
     )
+
+    private fun JsonElement.ints(key: String) = jsonObject[key]?.jsonArray?.map { it.jsonPrimitive.int }.orEmpty()
+    private fun JsonElement.edgesOrEmpty(key: String) = if (key in jsonObject) edges(key, shape()) else emptyList()
 
     private fun parseConstraint(c: JsonElement) = Constraint(
         ConstraintType.of(c.text("t")), c.int("a", 0), c.int("b", 0), c.int("v", 0), c.int("p", 0), c.int("q", 1),
@@ -65,6 +81,7 @@ object Content {
         n = int("nodes"),
         directed = (this as JsonObject)["directed"]?.jsonPrimitive?.boolean ?: false,
         sideA = this["sideA"]?.jsonArray?.map { it.jsonPrimitive.int }?.toSet().orEmpty(),
+        typeB = this["typeB"]?.jsonArray?.map { it.jsonPrimitive.int }?.toSet().orEmpty(),
     )
 
     /** Gli archi passano da [Shape.edge], che li normalizza: nei file 5-2 e 2-5 sono lo stesso arco. */

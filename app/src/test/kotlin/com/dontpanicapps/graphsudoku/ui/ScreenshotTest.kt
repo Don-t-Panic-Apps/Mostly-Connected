@@ -40,7 +40,7 @@ class ScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val rich = progressAt(33).copy(
+    private val rich = progressAt(43).copy(
         mastery = mapOf(
             Metric.DEGREE to Mastery(8, 0.95), Metric.DENSITY to Mastery(4, 0.7), Metric.PATH to Mastery(3, 0.3), Metric.SHORTEST_PATH to Mastery(6, 0.9),
         ),
@@ -72,9 +72,9 @@ class ScreenshotTest {
         vm.openTab(Tab.JOURNEY)
         rule.mainClock.advanceTimeBy(1500)
         shoot("$prefix-viaggio")
-        vm.build("4-10", 7); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5)
+        vm.build("5-10", 7); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5)
         shoot("$prefix-verifica")
-        vm.build("4-8"); vm.arrange(); vm.verify()
+        vm.build("5-8"); vm.arrange(); vm.verify()
         rule.mainClock.advanceTimeBy(2500)
         shoot("$prefix-vittoria")
         vm.showResult(false)
@@ -108,7 +108,7 @@ class ScreenshotTest {
                 }
             }
         }
-        for (w in 0..5) {
+        for (w in Content.worlds.indices) {
             done.value = w * 10 + 6
             rule.mainClock.advanceTimeBy(1500)
             shoot("mondo-${w + 1}")
@@ -129,6 +129,28 @@ class ScreenshotTest {
         vm.closeCard()
         vm.build("2-10"); vm.arrange(); vm.probe(); vm.select(2); shoot("cammino-livello")
         vm.build("2-5", 3); repeat(3) { vm.hint(); rule.waitForIdle() }; shoot("cammino-aiuto")
+    }
+
+    /** I tre giochi con il grafo dato e le misure dei mondi nuovi. */
+    @Test
+    fun giochi() {
+        val vm = launch()
+        vm.unlockAll(true)
+        vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("giochi-traccia")
+        vm.play("7-7"); vm.closeAll(); vm.tapNode(3); vm.tapNode(6); vm.verify(); shoot("giochi-attacco-errore")
+        vm.play("7-10"); vm.closeAll(); listOf(1, 8, 9).forEach(vm::tapNode); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("giochi-attacco-vinto")
+        vm.play("7-8"); vm.closeAll(); vm.link(3, 7); shoot("giochi-taglio")
+        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); shoot("giochi-previsioni")
+        vm.link(2, 7); vm.verify(); shoot("giochi-previsioni-verifica")
+        vm.play("6-1"); vm.closeAll(); vm.link(1, 2); vm.tapNode(3); shoot("giochi-omofilia")
+    }
+
+    private fun AppViewModel.closeAll() { while (state.value.screen == Screen.Card) closeCard() }
+
+    @Test
+    fun schedeNuove() {
+        val vm = launch()
+        for (m in Metric.entries.filter { it.world in listOf(3, 6, 7, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
     }
 
     /** Edgar in tutti gli umori. */
@@ -166,6 +188,7 @@ class ScreenshotTest {
     fun sezioni() {
         val vm = launch()
         vm.openTab(Tab.LAB); vm.labTap(3); shoot("sezioni-laboratorio")
+        vm.unlockAll(true); vm.labTap(3); vm.labTypes(true); shoot("sezioni-laboratorio-tipi")
         vm.openTab(Tab.NOTEBOOK); shoot("sezioni-quaderno")
         vm.openMetric(Metric.CLOSENESS); shoot("sezioni-metrica")
         vm.back(); vm.openSettings(); shoot("sezioni-impostazioni")
@@ -175,8 +198,8 @@ class ScreenshotTest {
     fun tipi() {
         val vm = launch()
         vm.unlockAll(true)
-        vm.build("5-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
-        vm.build("6-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
+        vm.build("9-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
+        vm.build("10-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
         vm.settings { it.copy(look = NodeLook.FACE, board = BoardStyle.DOTS) }
         vm.build("2-5", 2); vm.link(1, 2); repeat(3) { vm.verify() }; shoot("tipi-sconfitta")
         vm.labShape(GraphKind.DIRECTED, 6); vm.leaveGame(); vm.openTab(Tab.LAB); shoot("tipi-laboratorio-diretto")
@@ -187,7 +210,7 @@ class ScreenshotTest {
     fun grande() {
         val vm = launch()
         shoot("grande-home")
-        vm.build("4-10"); vm.arrange(); shoot("grande-partita")
+        vm.build("5-10"); vm.arrange(); shoot("grande-partita")
         vm.openCard(Metric.STRONG_COMPONENTS, CardOrigin.LEVEL_START); shoot("grande-scheda")
     }
 
@@ -197,14 +220,14 @@ class ScreenshotTest {
         val vm = launch()
         shoot("tablet-home")
         vm.openTab(Tab.JOURNEY); shoot("tablet-viaggio")
-        vm.build("4-10"); vm.arrange(); shoot("tablet-partita")
+        vm.build("5-10"); vm.arrange(); shoot("tablet-partita")
     }
 
     @Test
     @Config(fontScale = 2f)
     fun testoDoppio() {
         val vm = launch()
-        vm.build("4-10", 5); vm.verify(); shoot("testo200-partita")
+        vm.build("5-10", 5); vm.verify(); shoot("testo200-partita")
         vm.openCard(Metric.CLOSENESS, CardOrigin.NOTEBOOK); shoot("testo200-scheda")
         vm.closeCard(); vm.back(); vm.openTab(Tab.HOME); shoot("testo200-home")
         vm.openTab(Tab.JOURNEY); shoot("testo200-viaggio")

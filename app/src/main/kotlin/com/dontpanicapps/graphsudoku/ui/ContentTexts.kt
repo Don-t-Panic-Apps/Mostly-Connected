@@ -19,6 +19,81 @@ class MetricText(
 
 val Metric.texts: MetricText
     get() = when (this) {
+        Metric.CYCLE -> MetricText(
+            R.string.tut_cyc_title, R.string.tut_cyc_text, R.string.tut_cyc_live, R.string.tut_cyc_goal,
+            R.string.tut_cyc_formula, R.string.tut_cyc_mistake, R.string.tut_cyc_tip,
+            listOf(Metric.PATH, Metric.TREE),
+        )
+        Metric.TREE -> MetricText(
+            R.string.tut_tree_title, R.string.tut_tree_text, R.string.tut_tree_live, R.string.tut_tree_goal,
+            R.string.tut_tree_formula, R.string.tut_tree_mistake, R.string.tut_tree_tip,
+            listOf(Metric.CYCLE, Metric.COMPONENTS),
+        )
+        Metric.EULER -> MetricText(
+            R.string.tut_euler_title, R.string.tut_euler_text, R.string.tut_euler_live, R.string.tut_euler_goal,
+            R.string.tut_euler_formula, R.string.tut_euler_mistake, R.string.tut_euler_tip,
+            listOf(Metric.DEGREE, Metric.HAMILTON),
+        )
+        Metric.HAMILTON -> MetricText(
+            R.string.tut_ham_title, R.string.tut_ham_text, R.string.tut_ham_live, R.string.tut_ham_goal,
+            R.string.tut_ham_formula, R.string.tut_ham_mistake, R.string.tut_ham_tip,
+            listOf(Metric.EULER, Metric.PATH),
+        )
+        Metric.HOMOPHILY -> MetricText(
+            R.string.tut_hom_title, R.string.tut_hom_text, R.string.tut_hom_live, R.string.tut_hom_goal,
+            R.string.tut_hom_formula, R.string.tut_hom_mistake, R.string.tut_hom_tip,
+            listOf(Metric.ASSORTATIVITY, Metric.CLOSURE),
+        )
+        Metric.TIE_STRENGTH -> MetricText(
+            R.string.tut_tie_title, R.string.tut_tie_text, R.string.tut_tie_live, R.string.tut_tie_goal,
+            R.string.tut_tie_formula, R.string.tut_tie_mistake, R.string.tut_tie_tip,
+            listOf(Metric.CLOSURE, Metric.BRIDGE, Metric.HOMOPHILY),
+        )
+        Metric.CLOSURE -> MetricText(
+            R.string.tut_closure_title, R.string.tut_closure_text, R.string.tut_closure_live, R.string.tut_closure_goal,
+            R.string.tut_closure_formula, R.string.tut_closure_mistake, R.string.tut_closure_tip,
+            listOf(Metric.TRIANGLES, Metric.CLUSTERING, Metric.TIE_STRENGTH),
+        )
+        Metric.ASSORTATIVITY -> MetricText(
+            R.string.tut_assort_title, R.string.tut_assort_text, R.string.tut_assort_live, R.string.tut_assort_goal,
+            R.string.tut_assort_formula, R.string.tut_assort_mistake, R.string.tut_assort_tip,
+            listOf(Metric.DEGREE, Metric.HOMOPHILY),
+        )
+        Metric.EDGE_FAULTS -> MetricText(
+            R.string.tut_econn_title, R.string.tut_econn_text, R.string.tut_econn_live, R.string.tut_econn_goal,
+            R.string.tut_econn_formula, R.string.tut_econn_mistake, R.string.tut_econn_tip,
+            listOf(Metric.BRIDGE, Metric.NODE_FAULTS),
+        )
+        Metric.NODE_FAULTS -> MetricText(
+            R.string.tut_nconn_title, R.string.tut_nconn_text, R.string.tut_nconn_live, R.string.tut_nconn_goal,
+            R.string.tut_nconn_formula, R.string.tut_nconn_mistake, R.string.tut_nconn_tip,
+            listOf(Metric.ARTICULATION, Metric.EDGE_FAULTS, Metric.ATTACK),
+        )
+        Metric.ATTACK -> MetricText(
+            R.string.tut_giant_title, R.string.tut_giant_text, R.string.tut_giant_live, R.string.tut_giant_goal,
+            R.string.tut_giant_formula, R.string.tut_giant_mistake, R.string.tut_giant_tip,
+            listOf(Metric.NODE_FAULTS, Metric.BETWEENNESS),
+        )
+        Metric.COMMON_NEIGHBOURS -> MetricText(
+            R.string.tut_cn_title, R.string.tut_cn_text, R.string.tut_cn_live, R.string.tut_cn_goal,
+            R.string.tut_cn_formula, R.string.tut_cn_mistake, R.string.tut_cn_tip,
+            listOf(Metric.CLOSURE, Metric.JACCARD),
+        )
+        Metric.JACCARD -> MetricText(
+            R.string.tut_jac_title, R.string.tut_jac_text, R.string.tut_jac_live, R.string.tut_jac_goal,
+            R.string.tut_jac_formula, R.string.tut_jac_mistake, R.string.tut_jac_tip,
+            listOf(Metric.COMMON_NEIGHBOURS, Metric.ADAMIC_ADAR),
+        )
+        Metric.PREFERENTIAL -> MetricText(
+            R.string.tut_pa_title, R.string.tut_pa_text, R.string.tut_pa_live, R.string.tut_pa_goal,
+            R.string.tut_pa_formula, R.string.tut_pa_mistake, R.string.tut_pa_tip,
+            listOf(Metric.DEGREE, Metric.COMMON_NEIGHBOURS),
+        )
+        Metric.ADAMIC_ADAR -> MetricText(
+            R.string.tut_aa_title, R.string.tut_aa_text, R.string.tut_aa_live, R.string.tut_aa_goal,
+            R.string.tut_aa_formula, R.string.tut_aa_mistake, R.string.tut_aa_tip,
+            listOf(Metric.COMMON_NEIGHBOURS, Metric.JACCARD),
+        )
         Metric.EDGES -> MetricText(
             R.string.tut_edges_title, R.string.tut_edges_text, R.string.tut_edges_live, R.string.tut_edges_goal,
             R.string.tut_edges_formula, R.string.tut_edges_mistake, R.string.tut_edges_tip,
@@ -189,5 +264,44 @@ val ConstraintType.texts: Pair<Int, Int>
         "sq" -> R.string.c_sq to R.string.s_sq
         "proj" -> R.string.c_proj to R.string.s_proj
         "pdeg" -> R.string.c_pdeg to R.string.s_pdeg
+        "cyc" -> R.string.c_cyc to R.string.s_cyc
+        "tree" -> R.string.c_tree to R.string.s_tree
+        "leaves" -> R.string.c_leaves to R.string.s_leaves
+        "eupath" -> R.string.c_eupath to R.string.s_eupath
+        "eucyc" -> R.string.c_eucyc to R.string.s_eucyc
+        "hampath" -> R.string.c_hampath to R.string.s_hampath
+        "hamcyc" -> R.string.c_hamcyc to R.string.s_hamcyc
+        "hom" -> R.string.c_hom to R.string.s_hom
+        "homhi" -> R.string.c_homhi to R.string.s_homhi
+        "homlo" -> R.string.c_homlo to R.string.s_homlo
+        "ovl" -> R.string.c_ovl to R.string.s_ovl
+        "lbridge" -> R.string.c_lbridge to R.string.s_lbridge
+        "lbridges" -> R.string.c_lbridges to R.string.s_lbridges
+        "trans" -> R.string.c_trans to R.string.s_trans
+        "asspos" -> R.string.c_asspos to R.string.s_asspos
+        "assneg" -> R.string.c_assneg to R.string.s_assneg
+        "econn" -> R.string.c_econn to R.string.s_econn
+        "nconn" -> R.string.c_nconn to R.string.s_nconn
+        "giant" -> R.string.c_giant to R.string.s_giant
+        "robust" -> R.string.c_robust to R.string.s_robust
+        "cn" -> R.string.c_cn to R.string.s_cn
+        "cnmax" -> R.string.c_cnmax to R.string.s_cnmax
+        "jac" -> R.string.c_jac to R.string.s_jac
+        "jacmax" -> R.string.c_jacmax to R.string.s_jacmax
+        "pa" -> R.string.c_pa to R.string.s_pa
+        "pamax" -> R.string.c_pamax to R.string.s_pamax
+        "aamax" -> R.string.c_aamax to R.string.s_aamax
+        "t_euler" -> R.string.c_t_euler to R.string.s_t_euler
+        "t_ham" -> R.string.c_t_ham to R.string.s_t_ham
+        "t_cyc" -> R.string.c_t_cyc to R.string.s_t_cyc
+        "t_closed" -> R.string.c_t_closed to R.string.s_t_closed
+        "t_from" -> R.string.c_t_from to R.string.s_t_from
+        "t_to" -> R.string.c_t_to to R.string.s_t_to
+        "a_giant" -> R.string.c_a_giant to R.string.s_a_giant
+        "a_sep" -> R.string.c_a_sep to R.string.s_a_sep
+        "p_cn" -> R.string.c_p_cn to R.string.s_p_cn
+        "p_jac" -> R.string.c_p_jac to R.string.s_p_jac
+        "p_pa" -> R.string.c_p_pa to R.string.s_p_pa
+        "p_aa" -> R.string.c_p_aa to R.string.s_p_aa
         else -> error("Vincolo senza testo: $key")
     }

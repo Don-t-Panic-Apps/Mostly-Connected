@@ -90,7 +90,14 @@ data class BoardModel(
     val enabled: Boolean = true,
     val look: NodeLook = NodeLook.PLAIN,
     val style: BoardStyle = BoardStyle.PLAIN,
-)
+    /** Nodi e archi tolti da un attacco: restano visibili, ma spenti. */
+    val removed: Set<Int> = emptySet(),
+    val cut: Set<Edge> = emptySet(),
+    /** Percorsi: trascinando si attraversano i nodi uno dopo l'altro. */
+    val sweep: Boolean = false,
+) {
+    fun gone(e: Edge) = e in cut || removed.any { e.touches(it) }
+}
 
 /**
  * La tavola: nodi ed elastici tesi tra loro. Con gli aspetti sbloccabili i nodi hanno una faccia.
@@ -174,6 +181,7 @@ fun Board(
                 finger = down.position
                 drag = Drag.NONE
                 var last = down.uptimeMillis
+                var at = node
                 while (true) {
                     val wait = viewConfiguration.longPressTimeoutMillis - (last - down.uptimeMillis)
                     val event = if (drag == Drag.NONE && node != 0) withTimeoutOrNull(max(1L, wait)) { awaitPointerEvent() } else awaitPointerEvent()
@@ -188,15 +196,22 @@ fun Board(
                         change.consume()
                         when (drag) {
                             Drag.NONE -> if (node != 0) tap(node) else geo.edgeAt(current, change.position, edgeHit)?.let { link(it.u, it.v) }
-                            Drag.BAND -> geo.nodeAt(current.positions, change.position, hit * 1.2f).let { if (it != 0 && it != node) link(node, it) }
+                            Drag.BAND -> if (!current.sweep) geo.nodeAt(current.positions, change.position, hit * 1.2f).let { if (it != 0 && it != node) link(node, it) }
                             Drag.MOVE, Drag.IGNORE -> Unit
                         }
                         break
                     }
                     if (!change.pressed) break
-                    if (drag == Drag.NONE && (change.position - down.position).getDistance() > viewConfiguration.touchSlop)
+                    if (drag == Drag.NONE && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                         drag = if (node != 0) Drag.BAND else Drag.IGNORE
+                        // Il percorso riparte dal nodo sotto il dito, se non è già l'ultimo.
+                        if (current.sweep && node != 0 && node != current.picked) tap(node)
+                    }
                     finger = change.position
+                    if (drag == Drag.BAND && current.sweep) {
+                        val next = geo.nodeAt(current.positions, change.position, hit * 0.8f)
+                        if (next != 0 && next != at && current.shape.edge(at, next) in current.edges) { at = next; tap(next) }
+                    }
                     if (drag == Drag.MOVE) move(node, geo.toPoint(change.position))
                     if (drag != Drag.IGNORE) change.consume()
                 }
@@ -211,13 +226,14 @@ fun Board(
                 painter.background()
                 painter.projection()
                 painter.suggestion()
+                painter.predictions()
                 for (e in model.edges) {
                     val a = twang[e]?.value ?: 0f
                     painter.edge(e, if (a > 0f) a * sin(a * 26f) * radius * 0.35f else 0f)
                 }
                 if (drag == Drag.BAND && from != 0) {
                     val target = geometry.nodeAt(model.positions, finger, radius * 1.7f)
-                    painter.band(from, if (target != 0 && target != from) geometry.at(model.positions, target) else finger, target != 0 && target != from)
+                    painter.band(if (model.sweep && model.picked != 0) model.picked else from, if (target != 0 && target != from) geometry.at(model.positions, target) else finger, target != 0 && target != from)
                 }
                 for (i in 1..model.shape.n) {
                     val phase = (jump.value * 1.6f - i * 0.05f).coerceIn(0f, 1f)
@@ -240,7 +256,7 @@ fun Board(
 
 @Composable
 private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Float, onTap: (Int) -> Unit, onLink: (Int, Int) -> Unit) {
-    val near = model.edges.filter { it.touches(i) }
+    val near = model.edges.filter { it.touches(i) && !model.gone(it) }
     val base = if (model.shape.directed) stringResource(R.string.cd_node_directed, i, near.count { it.v == i }, near.count { it.u == i })
     else stringResource(R.string.cd_node, i, near.size)
     val side = when {
@@ -248,9 +264,15 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
         i in model.shape.sideA -> stringResource(R.string.cd_node_side_a)
         else -> stringResource(R.string.cd_node_side_b)
     }
+    val kind = when {
+        i in model.removed -> stringResource(R.string.cd_node_removed)
+        i in model.shape.typeB -> stringResource(R.string.cd_node_type_b)
+        model.shape.typeB.isNotEmpty() -> stringResource(R.string.cd_node_type_a)
+        else -> null
+    }
     val linked = near.map { if (it.u == i) it.v else it.u }.distinct().sorted()
     val to = if (linked.isEmpty()) null else stringResource(R.string.cd_node_neighbours, linked.joinToString(", "))
-    val action = if (model.picked == 0 || model.picked == i) stringResource(R.string.cd_node_select) else stringResource(R.string.cd_node_link, model.picked)
+    val action = if (model.picked == 0 || model.picked == i) stringResource(R.string.cd_node_select) else stringResource(if (model.sweep) R.string.cd_node_step else R.string.cd_node_link, model.picked)
     val c = geo.at(model.positions, i)
     val half = 24 * density
     Box(
@@ -259,7 +281,7 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
             .size(48.dp)
             .testTag("node-$i")
             .semantics {
-                contentDescription = listOfNotNull(base, side, to).joinToString(", ")
+                contentDescription = listOfNotNull(base, kind, side, to).joinToString(", ")
                 role = Role.Button
                 selected = model.picked == i
                 if (model.enabled) onClick(action) {
@@ -371,6 +393,13 @@ private class BoardPainter(
         }
     }
 
+    /** Coppie non collegate con il loro punteggio. */
+    fun predictions() = with(scope) {
+        val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 7.dp.toPx()))
+        for (e in m.evidence.pairValues.keys) if (e !in m.evidence.edges)
+            drawLine(p.primary, geo.at(m.positions, e.u), geo.at(m.positions, e.v), 3.5.dp.toPx(), StrokeCap.Round, dash)
+    }
+
     /** L'ordine in cui il cammino attraversa gli archi. Il numero si sposta lungo l'arco per non coprire altro. */
     fun steps() = with(scope) {
         val busy = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
@@ -397,6 +426,11 @@ private class BoardPainter(
         val color = if (on) p.accent else p.faded(0.8f)
         val w = (if (on) 5.5.dp else 3.dp).toPx()
         val c = geo.curve(m, e, bend)
+        if (m.gone(e)) {
+            drawLine(p.faded(0.3f), c.a, c.b, 2.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 7.dp.toPx())))
+            if (e in m.cut) cross(c.point(0.5f), 7.dp.toPx())
+            return@with
+        }
         if (!m.shape.directed) {
             drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, c.b.x, c.b.y) }, color, style = Stroke(w, cap = StrokeCap.Round))
             return@with
@@ -427,23 +461,35 @@ private class BoardPainter(
         else drawCircle(p.primary, 5.dp.toPx(), to)
     }
 
+    private fun cross(at: Offset, s: Float) = with(scope) {
+        for (k in listOf(1f, -1f)) drawLine(p.accent, at - Offset(s, s * k), at + Offset(s, s * k), 3.dp.toPx(), StrokeCap.Round)
+    }
+
     fun node(i: Int, lift: Float, gaze: Offset?, blink: Boolean, lifted: Boolean) = with(scope) {
         val home = geo.at(m.positions, i)
         val c = home + Offset(0f, lift - if (lifted) r * 0.25f else 0f)
         val square = m.shape.sideA.isNotEmpty() && i !in m.shape.sideA
         val group = m.evidence.groups.indexOfFirst { i in it }
-        val fill = if (group >= 0) p.group(group) else p.paper
+        val fill = if (group >= 0) p.group(group) else if (i in m.shape.typeB) p.group(1) else p.paper
         val hot = i in litNodes
         fun body(at: Offset, color: Color, grow: Float = 0f, stroke: Stroke? = null) {
             val q = r * 0.92f + grow
             if (square) drawRoundRect(color, at - Offset(q, q), Size(2 * q, 2 * q), CornerRadius(r * 0.35f + grow), style = stroke ?: Fill)
             else drawCircle(color, r + grow, at, style = stroke ?: Fill)
         }
+        if (i in m.removed) {
+            body(c, p.ground)
+            body(c, p.faded(0.35f), stroke = Stroke(1.8.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))))
+            number(i, c, r * 0.95f)
+            return@with cross(c, r * 0.72f)
+        }
         body(home + Offset(0f, r * (if (lifted) 0.35f else 0.18f)), Color.Black.copy(alpha = if (p.dark) 0.4f else 0.12f))
         if (m.picked == i) body(c, p.primary, r * 0.35f, Stroke(4.dp.toPx()))
         ears(c)
         body(c, fill)
         body(c, if (hot) p.accent else p.ink, stroke = Stroke((if (hot) 3.5.dp else 1.8.dp).toPx()))
+        // Il secondo tipo si riconosce anche senza colore: ha un doppio anello.
+        if (i in m.shape.typeB) body(c, if (hot) p.accent else p.ink, -5.dp.toPx(), Stroke(1.5.dp.toPx()))
         face(i, c, gaze, blink)
     }
 
@@ -514,6 +560,7 @@ private class BoardPainter(
             tag(decimal(x, locale), Offset(c.x, if (below) c.y + r * 1.75f else c.y - r * 1.75f))
         }
         for ((e, x) in m.evidence.edgeValues) tag(decimal(x, locale), geo.curve(m, e, 0f).point(0.5f))
+        for ((e, x) in m.evidence.pairValues) tag(decimal(x, locale), geo.at(m.positions, e.u) * 0.55f + geo.at(m.positions, e.v) * 0.45f)
     }
 
     private fun tag(text: String, at: Offset) = with(scope) {

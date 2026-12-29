@@ -13,11 +13,17 @@ enum class GraphKind { UNDIRECTED, DIRECTED, BIPARTITE }
  * Descrizione della tavola: numero di nodi (1..n), verso degli archi e, per i bipartiti,
  * i nodi del primo insieme.
  */
-data class Shape(val n: Int, val directed: Boolean = false, val sideA: Set<Int> = emptySet()) {
+data class Shape(
+    val n: Int,
+    val directed: Boolean = false,
+    val sideA: Set<Int> = emptySet(),
+    /** Nodi del secondo tipo, per omofilia ed eterofilia. Non limita gli archi ammessi. */
+    val typeB: Set<Int> = emptySet(),
+) {
     init {
         require(n in 1..MAX_NODES) { "Numero di nodi non valido: $n" }
         require(!directed || sideA.isEmpty()) { "Un grafo diretto non può avere due insiemi" }
-        require(sideA.all { it in 1..n })
+        require(sideA.all { it in 1..n } && typeB.all { it in 1..n })
     }
 
     val kind: GraphKind

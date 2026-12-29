@@ -26,7 +26,11 @@ class ProgressionTest {
     private val terms = mapOf(
         "grado" to Metric.DEGREE, "densit" to Metric.DENSITY, "component" to Metric.COMPONENTS, "conness" to Metric.COMPONENTS,
         "cammin" to Metric.SHORTEST_PATH, "distanz" to Metric.SHORTEST_PATH, "eccentric" to Metric.ECCENTRICITY, "diametr" to Metric.DIAMETER,
-        "triangol" to Metric.TRIANGLES, "clustering" to Metric.CLUSTERING, "ponte" to Metric.BRIDGE, "ponti" to Metric.BRIDGE, "cicl" to Metric.BRIDGE,
+        "triangol" to Metric.TRIANGLES, "clustering" to Metric.CLUSTERING, "ponte" to Metric.BRIDGE, "ponti" to Metric.BRIDGE,
+        "cicl" to Metric.CYCLE, "alber" to Metric.TREE, "fogli" to Metric.TREE, "eulerian" to Metric.EULER, "Eulero" to Metric.EULER,
+        "hamiltonian" to Metric.HAMILTON, "Hamilton" to Metric.HAMILTON, "omofil" to Metric.HOMOPHILY, "eterofil" to Metric.HOMOPHILY,
+        "ponte local" to Metric.TIE_STRENGTH, "ponti local" to Metric.TIE_STRENGTH, "triadic" to Metric.CLOSURE, "assortativ" to Metric.ASSORTATIVITY,
+        "jaccard" to Metric.JACCARD, "attaccamento preferenziale" to Metric.PREFERENTIAL, "adamic" to Metric.ADAMIC_ADAR,
         "articolazione" to Metric.ARTICULATION, "centralit" to Metric.DEGREE_CENTRALITY, "closeness" to Metric.CLOSENESS,
         "betweenness" to Metric.BETWEENNESS, "dirett" to Metric.DIRECTED, "frecc" to Metric.DIRECTED, "reciproc" to Metric.RECIPROCITY,
         "aciclic" to Metric.ACYCLIC, "bipartit" to Metric.BIPARTITE, "tondi" to Metric.BIPARTITE, "proiezion" to Metric.PROJECTION,
@@ -71,12 +75,15 @@ class ProgressionTest {
 
     @Test
     fun `la sfida del giorno rispetta il mondo raggiunto`() {
-        for (world in 1..6) for (day in 20270101..20270131) {
-            val kind = Challenges.dailyKind(day, world)
-            val l = com.dontpanicapps.graphsudoku.engine.Generator.generate(
-                Challenges.dailySeed(day, world), Challenges.dailyTier(world), Challenges.dailyMetrics(world), kind,
-            )
-            assertTrue(l.metrics.all { it.world <= world })
-        }
+        for (world in 1..Content.worlds.size) for (day in 20270101..20270131)
+            assertTrue(Challenges.dailyLevel(day, world).metrics.all { it.world <= world })
+    }
+
+    @Test
+    fun `ogni mondo, traguardo e vincolo ha il suo testo`() {
+        for (w in Content.worlds.indices) assertTrue(context.getString(com.dontpanicapps.graphsudoku.ui.screens.worldName(w + 1)).isNotBlank())
+        assertEquals(Metric.entries.size, Metric.entries.map { context.getString(it.texts.title) }.toSet().size)
+        for (t in com.dontpanicapps.graphsudoku.engine.ConstraintType.entries) assertTrue(context.getString(t.texts.first).isNotBlank())
+        assertTrue(context.getString(R.string.ach_all_cards_d).contains("${Metric.entries.size}"))
     }
 }

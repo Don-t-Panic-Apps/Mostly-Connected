@@ -267,4 +267,211 @@ object Metrics {
     fun projectedEdges(g: Graph): List<Edge> = buildList {
         g.sideMask.forEachBit { a -> projectedNeighbours(g, a).forEachBit { if (a < it) add(Edge(a, it)) } }
     }
+
+    // --- Cicli e percorsi -------------------------------------------------------------------
+
+    /** Un ciclo semplice con esattamente [k] archi: nodi in ordine, con il primo ripetuto alla fine. */
+    fun cycleOf(g: Graph, k: Int): List<Int>? {
+        if (k < 3) return null
+        // Il nodo più piccolo del ciclo fa da partenza: ogni ciclo si cerca una volta sola.
+        for (s in 1..g.n) {
+            val lower = (1 shl s) - 1
+            g.adj[s].forEachBit { v ->
+                if (v > s) simplePath(g, v, s, k - 1, lower or (1 shl v))?.let { return listOf(s) + it }
+            }
+        }
+        return null
+    }
+
+    fun anyCycle(g: Graph): List<Int>? = (3..g.n).firstNotNullOfOrNull { cycleOf(g, it) }
+
+    fun isTree(g: Graph) = g.edgeCount == g.n - 1 && components(g).size == 1
+
+    fun leaves(g: Graph) = (1..g.n).filter { degree(g, it) == 1 }
+
+    fun oddNodes(g: Graph) = (1..g.n).filter { degree(g, it) % 2 == 1 }
+
+    /** Archi tutti nella stessa componente: i nodi isolati non contano. */
+    private fun edgesTogether(g: Graph) = g.edgeCount > 0 && components(g).count { it.countOneBits() > 1 } == 1
+
+    fun hasEulerPath(g: Graph) = edgesTogether(g) && oddNodes(g).size <= 2
+    fun hasEulerCycle(g: Graph) = edgesTogether(g) && oddNodes(g).isEmpty()
+
+    /** Un percorso che usa ogni arco una volta sola (Hierholzer), oppure null. */
+    fun eulerPath(g: Graph, from: Int = 0): List<Int>? {
+        if (!hasEulerPath(g)) return null
+        val odd = oddNodes(g)
+        val start = if (from > 0) from else odd.firstOrNull() ?: (1..g.n).first { degree(g, it) > 0 }
+        if (degree(g, start) == 0 || (odd.isNotEmpty() && start !in odd)) return null
+        val left = g.adj.copyOf()
+        val stack = ArrayDeque(listOf(start))
+        val out = ArrayList<Int>()
+        while (stack.isNotEmpty()) {
+            val u = stack.last()
+            if (left[u] == 0) out.add(stack.removeLast())
+            else {
+                val v = left[u].countTrailingZeroBits()
+                left[u] = left[u] and (1 shl v).inv()
+                left[v] = left[v] and (1 shl u).inv()
+                stack.addLast(v)
+            }
+        }
+        return out.reversed()
+    }
+
+    /** `ends[insieme]` = nodi in cui può finire un cammino che visita esattamente quell'insieme partendo da [from]. */
+    private fun hamiltonTable(g: Graph, from: Int): IntArray {
+        val ends = IntArray(1 shl g.n)
+        for (i in 1..g.n) if (from == 0 || i == from) ends[1 shl (i - 1)] = 1 shl i
+        for (set in 1 until ends.size) ends[set].forEachBit { u ->
+            (g.adj[u] and (set shl 1).inv()).forEachBit { v -> ends[set or (1 shl (v - 1))] = ends[set or (1 shl (v - 1))] or (1 shl v) }
+        }
+        return ends
+    }
+
+    /** Un cammino che visita ogni nodo una volta sola, con estremi facoltativi, oppure null. */
+    fun hamiltonPath(g: Graph, from: Int = 0, to: Int = 0): List<Int>? {
+        val ends = hamiltonTable(g, from)
+        var set = ends.size - 1
+        val last = if (to > 0) ends[set] and (1 shl to) else ends[set]
+        if (last == 0) return null
+        var v = last.countTrailingZeroBits()
+        val out = mutableListOf(v)
+        while (set.countOneBits() > 1) {
+            set = set and (1 shl (v - 1)).inv()
+            v = (ends[set] and g.adj[v]).countTrailingZeroBits()
+            out.add(v)
+        }
+        return out.reversed()
+    }
+
+    fun hasHamiltonPath(g: Graph) = hamiltonTable(g, 0).last() != 0
+    fun hasHamiltonCycle(g: Graph) = g.n >= 3 && hamiltonTable(g, 1).last() and g.adj[1] != 0
+
+    /** Un ciclo che visita ogni nodo, con il primo ripetuto alla fine. */
+    fun hamiltonCycle(g: Graph): List<Int>? = if (!hasHamiltonCycle(g)) null else cycleOf(g, g.n)
+
+    // --- Affinità e legami ------------------------------------------------------------------
+
+    internal fun sameType(shape: Shape, e: Edge) = (e.u in shape.typeB) == (e.v in shape.typeB)
+    fun sameTypeEdges(g: Graph) = g.edges().filter { sameType(g.shape, it) }
+
+    /** Coppie di nodi dello stesso tipo: su tutte le coppie, è la quota attesa se gli archi fossero a caso. */
+    fun sameTypePairs(shape: Shape): Int {
+        val b = shape.typeB.size
+        val a = shape.n - b
+        return (a * (a - 1) + b * (b - 1)) / 2
+    }
+
+    /** Correlazione tra i gradi agli estremi degli archi; null se tutti gli estremi hanno lo stesso grado. */
+    fun assortativity(g: Graph): Double? {
+        val m = g.edgeCount
+        if (m == 0) return null
+        var product = 0L
+        var sum = 0L
+        var squares = 0L
+        for (e in g.edges()) {
+            val x = degree(g, e.u).toLong()
+            val y = degree(g, e.v).toLong()
+            product += x * y; sum += x + y; squares += x * x + y * y
+        }
+        // Tutto in interi fino all'ultimo: la varianza nulla si riconosce esattamente.
+        val spread = 2L * m * squares - sum * sum
+        return if (spread == 0L) null else (4L * m * product - sum * sum).toDouble() / spread
+    }
+
+    internal fun common(g: Graph, a: Int, b: Int) = g.adj[a] and g.adj[b]
+
+    /** Amici in comune sul totale degli amici, esclusi i due estremi: la forza di un legame. */
+    internal fun overlap(g: Graph, a: Int, b: Int): Pair<Int, Int> {
+        val all = (g.adj[a] or g.adj[b]) and ((1 shl a) or (1 shl b)).inv()
+        return common(g, a, b).countOneBits() to all.countOneBits()
+    }
+
+    fun isLocalBridge(g: Graph, e: Edge) = g.has(e) && common(g, e.u, e.v) == 0
+    fun localBridges(g: Graph) = g.edges().filter { isLocalBridge(g, it) }
+
+    /** Coppie di vicini di uno stesso nodo. */
+    internal fun openAndClosedTriples(g: Graph): Int = (1..g.n).sumOf { degree(g, it).let { d -> d * (d - 1) / 2 } }
+
+    // --- Resilienza -------------------------------------------------------------------------
+
+    /** La componente più grande tolti i nodi in [removed] (maschera). */
+    internal fun giant(g: Graph, removed: Int = 0): Int {
+        var best = 0
+        var done = removed
+        for (i in 1..g.n) if (!(done hasBit i)) {
+            var seen = 1 shl i
+            var front = seen
+            while (front != 0) {
+                var next = 0
+                front.forEachBit { next = next or g.adj[it] }
+                front = next and seen.inv() and removed.inv()
+                seen = seen or front
+            }
+            done = done or seen
+            best = maxOf(best, seen.countOneBits())
+        }
+        return best
+    }
+
+    fun giantWithout(g: Graph, node: Int) = giant(g, 1 shl node)
+
+    /** Il guasto singolo peggiore: quanto resta della componente più grande. */
+    fun worstLoss(g: Graph) = (1..g.n).minOf { giantWithout(g, it) }
+
+    /** Il più piccolo insieme di nodi che, tolto, disconnette il resto. Null se il grafo è completo. */
+    fun nodeCut(g: Graph): List<Int>? {
+        for (k in 0..g.n - 2) subsets(g.n, k) { set -> if (giant(g, set) < g.n - k) return set.bits() }
+        return null
+    }
+
+    fun nodeConnectivity(g: Graph) = nodeCut(g)?.size ?: (g.n - 1)
+
+    /** Il più piccolo insieme di archi che, tolto, disconnette il grafo: prova ogni divisione in due gruppi. */
+    fun edgeCut(g: Graph): List<Edge> {
+        var best = Int.MAX_VALUE
+        var side = 0
+        for (half in 0 until (1 shl (g.n - 1)) - 1) {
+            val s = (half shl 2) or 2
+            var k = 0
+            s.forEachBit { k += (g.adj[it] and s.inv()).countOneBits() }
+            if (k < best) { best = k; side = s }
+        }
+        return g.edges().filter { (side hasBit it.u) != (side hasBit it.v) }
+    }
+
+    fun edgeConnectivity(g: Graph) = if (g.n < 2) 0 else edgeCut(g).size
+
+    internal inline fun subsets(n: Int, k: Int, f: (Int) -> Unit) {
+        if (k == 0) return f(0)
+        var x = (1 shl k) - 1
+        val end = 1 shl n
+        while (x < end) {
+            f(x shl 1)
+            // Prossima maschera con lo stesso numero di bit (Gosper).
+            val low = x and -x
+            val up = x + low
+            x = (((up xor x) ushr 2) / low) or up
+        }
+    }
+
+    // --- Previsione di legami ---------------------------------------------------------------
+
+    enum class Score { COMMON_NEIGHBOURS, JACCARD, PREFERENTIAL, ADAMIC_ADAR }
+
+    fun score(g: Graph, s: Score, a: Int, b: Int): Double = when (s) {
+        Score.COMMON_NEIGHBOURS -> common(g, a, b).countOneBits().toDouble()
+        Score.JACCARD -> (g.adj[a] or g.adj[b]).countOneBits().let { if (it == 0) 0.0 else common(g, a, b).countOneBits().toDouble() / it }
+        Score.PREFERENTIAL -> (degree(g, a) * degree(g, b)).toDouble()
+        Score.ADAMIC_ADAR -> {
+            var x = 0.0
+            common(g, a, b).forEachBit { x += 1 / StrictMath.log(degree(g, it).toDouble()) }
+            x
+        }
+    }
+
+    /** Punteggio di tutte le coppie non collegate. */
+    fun scores(g: Graph, s: Score): Map<Edge, Double> =
+        g.shape.allowedEdges.filterNot { g.has(it) }.associateWith { score(g, s, it.u, it.v) }
 }

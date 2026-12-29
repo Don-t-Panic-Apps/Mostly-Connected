@@ -1,11 +1,12 @@
 package com.dontpanicapps.graphsudoku.data
 
-import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Marks
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.BoardStyle
@@ -35,7 +36,7 @@ import kotlinx.serialization.json.intOrNull
  * un aggiornamento dell'app non deve mai far perdere stelle.
  */
 object Codec {
-    const val VERSION = 1
+    const val VERSION = 2
 
     // --- Progressi --------------------------------------------------------------------------
 
@@ -92,7 +93,16 @@ object Codec {
     }
 
     /** Qui vanno le conversioni tra versioni successive del formato. */
-    private fun migrate(o: JsonObject): JsonObject = o
+    private fun migrate(o: JsonObject): JsonObject = if ((o.int("version") ?: 1) < 2) toVersion2(o) else o
+
+    /** Versione 2: quattro mondi nuovi si inseriscono tra i sei esistenti, che cambiano numero. */
+    private fun toVersion2(o: JsonObject): JsonObject {
+        val stars = o.child("stars").mapKeys { (id, _) -> newId(id) }
+        return JsonObject(o + ("stars" to JsonObject(stars)))
+    }
+
+    private val Moved = mapOf("3" to "4", "4" to "5", "5" to "9", "6" to "10")
+    private fun newId(id: String) = id.substringBefore('-').let { w -> (Moved[w] ?: w) + id.removePrefix(w) }
 
     // --- Partita in corso -------------------------------------------------------------------
 
@@ -114,11 +124,16 @@ object Codec {
         "selected" to num(s.selected),
         "status" to text(s.status.name),
         "tag" to num(s.tag),
+        "marks" to marks(s.marks),
+        "past" to JsonArray(s.past.map(::marks)),
+        "future" to JsonArray(s.future.map(::marks)),
     ).toString()
 
     /** Null se non c'è una partita o se non è più leggibile: meglio ricominciare che bloccarsi. */
     fun game(json: String?): GameState? = runCatching {
         val o = parse(json) ?: return null
+        // Una partita salvata prima dei nuovi mondi ha identificativi superati: si ricomincia dal livello.
+        if ((o.int("version") ?: 1) < 2) return null
         val level = level(o.child("level"))
         val s = GameState(
             mode = Mode.valueOf(o["mode"].string()!!),
@@ -136,9 +151,12 @@ object Codec {
             selected = o.int("selected") ?: -1,
             status = Status.valueOf(o["status"].string()!!),
             tag = o.int("tag") ?: 0,
+            marks = o["marks"].marks(),
+            past = o.list("past").map { it.marks() },
+            future = o.list("future").map { it.marks() },
         )
         require(s.positions.size == level.shape.n && s.selected < level.constraints.size)
-        if (o.bool("checked") == true) s.copy(checks = Checker.checkAll(s.graph, level)) else s
+        if (o.bool("checked") == true) s.copy(checks = s.evaluate()) else s
     }.getOrNull()
 
     private fun encodeLevel(l: Level) = obj(
@@ -151,17 +169,40 @@ object Codec {
             obj("t" to text(it.type.key), "a" to num(it.a), "b" to num(it.b), "v" to num(it.v), "p" to num(it.p), "q" to num(it.q))
         }),
         "solution" to edges(l.solution),
+        "typeB" to JsonArray(l.shape.typeB.map { num(it) }),
+        "play" to text(l.play.name),
+        "given" to edges(l.given),
+        "answer" to marks(l.answer),
+        "cutsEdges" to JsonPrimitive(l.cutsEdges),
+        "layout" to JsonArray(l.layout.map { JsonArray(listOf(num(it.first), num(it.second))) }),
     )
+
+    private fun marks(m: Marks) = obj(
+        "trail" to JsonArray(m.trail.map { num(it) }), "nodes" to JsonArray(m.nodes.map { num(it) }), "edges" to edges(m.edges),
+        "pairs" to JsonObject(m.pairs.entries.associate { (i, e) -> "$i" to JsonArray(listOf(num(e.u), num(e.v))) }),
+    )
+
+    private fun JsonElement?.marks(): Marks = obj().let { o ->
+        Marks(
+            o.list("trail").mapNotNull { it.int() }, o.list("nodes").mapNotNull { it.int() }, (o["edges"] ?: JsonArray(emptyList())).edges(),
+            o.child("pairs").entries.associate { (i, e) -> i.toInt() to JsonArray(listOf(e)).edges().first() },
+        )
+    }
 
     private fun level(o: JsonObject) = Level(
         id = o["id"].string()!!,
-        shape = Shape(o.int("nodes")!!, o.bool("directed") ?: false, o.list("sideA").mapNotNull { it.int() }.toSet()),
+        shape = Shape(o.int("nodes")!!, o.bool("directed") ?: false, o.list("sideA").mapNotNull { it.int() }.toSet(), o.list("typeB").mapNotNull { it.int() }.toSet()),
         maxEdges = o.int("maxEdges")!!,
         constraints = o.list("constraints").map { e ->
             val c = e.obj()
             Constraint(ConstraintType.of(c["t"].string()!!), c.int("a")!!, c.int("b")!!, c.int("v")!!, c.int("p")!!, c.int("q")!!)
         },
         solution = o["solution"].edges(),
+        play = Play.valueOf(o["play"].string()!!),
+        given = o["given"].edges(),
+        answer = o["answer"].marks(),
+        cutsEdges = o.bool("cutsEdges") ?: false,
+        layout = o.list("layout").map { p -> (p as JsonArray).let { it[0].double()!!.toFloat() to it[1].double()!!.toFloat() } },
     )
 
     // --- Utilità ----------------------------------------------------------------------------

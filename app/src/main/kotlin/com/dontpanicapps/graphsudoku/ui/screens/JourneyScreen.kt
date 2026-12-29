@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.game.Point
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.ui.ActionButton
@@ -94,10 +96,18 @@ private val Shapes = listOf(
     Default,
     // Cammini: una strada lunga, con le scorciatoie in vista.
     WorldShape("8,4 38,8 68,2 94,16 74,34 40,32 8,44 24,68 60,62 88,90", "1-6 3-5 5-9 7-8"),
+    // Cicli e percorsi: un disegno a penna continua che torna vicino all'inizio.
+    WorldShape("50,50 22,24 6,52 24,80 50,96 76,80 94,52 78,24 62,2 38,4", "10-2 8-1 1-4 1-6 10-8"),
     // Struttura: triangoli uniti da ponti.
     WorldShape("50,2 14,16 86,16 50,36 14,56 50,64 86,52 86,80 14,86 50,98", "1-3 2-4 5-7 4-6 8-10 7-9"),
     // Centralità: una spirale verso il centro, dove sta la prova finale.
     WorldShape("50,2 82,12 97,38 90,68 66,92 34,92 10,68 3,38 18,12 50,50", "1-10 2-10 3-10 4-10 5-10 6-10 7-10 8-10"),
+    // Affinità e legami: due gruppi fitti uniti da un legame solo.
+    WorldShape("22,2 6,20 34,16 14,40 46,36 58,60 88,56 66,80 94,82 78,98", "1-3 2-4 3-5 1-4 2-3 6-8 7-9 8-10 7-8 9-10 6-7"),
+    // Resilienza: un anello doppio, con sempre un'altra strada.
+    WorldShape("50,2 86,16 96,48 84,80 50,96 16,80 4,48 14,16 40,34 60,62", "8-1 9-1 9-7 10-3 10-5 9-2 10-6"),
+    // Previsioni: due sponde e i legami che mancano.
+    WorldShape("12,4 40,18 84,6 66,36 92,54 52,58 10,46 26,76 66,82 90,98", "2-4 1-7 3-5 6-8 5-9 2-7 6-9"),
     // Diretti: un anello di frecce.
     WorldShape("28,4 62,2 90,18 94,46 82,74 54,92 22,86 5,60 12,30 48,46", arrows = true),
     // Bipartiti: due colonne, tondi e quadrati.
@@ -274,6 +284,14 @@ private fun LevelNode(
     }
 }
 
+@Composable
+private fun levelSummary(l: Level): String = when (l.play) {
+    Play.BUILD -> stringResource(R.string.journey_size, l.shape.n, l.maxEdges)
+    Play.TRACE -> stringResource(R.string.journey_trace)
+    Play.ATTACK -> stringResource(R.string.journey_attack)
+    Play.PREDICT -> stringResource(R.string.journey_predict)
+}
+
 /** Cosa aspettarsi dal livello scelto, prima di entrarci. */
 @Composable
 private fun LevelPanel(world: Int, index: Int, progress: Progress, vm: AppViewModel) {
@@ -291,7 +309,7 @@ private fun LevelPanel(world: Int, index: Int, progress: Progress, vm: AppViewMo
                 Text(if (index == levels.lastIndex) stringResource(R.string.journey_boss) else stringResource(R.string.journey_level, index + 1), color = p.ink, style = MaterialTheme.typography.titleMedium)
                 progress.stars[level.id]?.let { StarRow(it, 15.dp) }
             }
-            Text(stringResource(R.string.journey_size, level.shape.n, level.maxEdges), color = p.ink, style = MaterialTheme.typography.bodyMedium)
+            Text(levelSummary(level), color = p.ink, style = MaterialTheme.typography.bodyMedium)
             when {
                 !progress.isWorldOpen(world) -> Text(stringResource(R.string.world_locked, Content.TO_UNLOCK_NEXT, stringResource(worldName(world - 1))), color = p.ink, style = MaterialTheme.typography.bodyMedium)
                 !open -> Text(stringResource(R.string.journey_locked, index), color = p.ink, style = MaterialTheme.typography.bodyMedium)

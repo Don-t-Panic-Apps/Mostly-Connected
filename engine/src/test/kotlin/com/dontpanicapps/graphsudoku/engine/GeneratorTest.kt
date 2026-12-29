@@ -41,8 +41,24 @@ class GeneratorTest {
         val print = GraphKind.entries.joinToString("|") { k ->
             Generator.generate(20270101, 5, all, k).let { l -> l.constraints.joinToString(",") { "${it.type.key}:${it.a}:${it.b}:${it.v}:${it.p}/${it.q}" } + "#" + l.maxEdges }
         }
-        assertEquals(1, Generator.VERSION)
+        assertEquals(2, Generator.VERSION)
         assertEquals(FINGERPRINT, print)
+    }
+
+    @Test
+    fun `i giochi con il grafo dato si generano risolvibili e non ovvi`() {
+        for (play in Play.entries - Play.BUILD) {
+            val t = System.nanoTime()
+            for (seed in 1..400) {
+                val l = Generator.special(play, seed * 17, seed % 9, all)
+                assertTrue("$play $seed", Puzzle.isSolved(l, l.answer))
+                assertFalse("$play $seed", Puzzle.isSolved(l, Marks()))
+                assertEquals(l, Generator.special(play, seed * 17, seed % 9, all))
+                if (play == Play.ATTACK) assertTrue(Puzzle.randomFailure(l.shape, l.given, l.maxEdges) > l.constraints[0].v)
+                if (play == Play.TRACE) assertTrue(Puzzle.finishTrail(l, emptyList()) != null)
+            }
+            println("$play: ${(System.nanoTime() - t) / 800_000_000.0 * 1000} ms a livello")
+        }
     }
 
     @Test
@@ -61,8 +77,8 @@ class GeneratorTest {
 
     private companion object {
         const val FINGERPRINT =
-            "deg:7:0:1:0/1,comps:0:0:2:0/1,dist:5:8:2:0/1,tri:0:0:0:0/1,cuts:0:0:3:0/1#7" +
-                "|dens:0:0:0:3/14,dout:1:0:0:0/1,din:5:0:3:0/1,ddist:4:5:2:0/1#14" +
-                "|comps:0:0:1:0/1,path:4:7:3:0/1,nsp:1:4:2:0/1,cdegmax:4:0:0:0/1,pdeg:2:0:2:0/1#8"
+            "comps:0:0:2:0/1,cc:4:0:0:1/3,bet0:1:0:0:0/1,leaves:0:0:2:0/1#9" +
+                "|dens:0:0:0:3/14,din:5:0:2:0/1,ddist:2:1:2:0/1,scc:0:0:7:0/1#14" +
+                "|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
     }
 }

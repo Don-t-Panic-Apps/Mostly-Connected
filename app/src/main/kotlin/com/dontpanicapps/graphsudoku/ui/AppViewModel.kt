@@ -10,10 +10,11 @@ import com.dontpanicapps.graphsudoku.audio.SilentFeedback
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.data.Store
 import com.dontpanicapps.graphsudoku.engine.Edge
-import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.GraphKind
 import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.game.Challenges
 import com.dontpanicapps.graphsudoku.game.Coach
@@ -57,6 +58,7 @@ sealed interface Message {
     data object Start : Message
     data object OverBudget : Message
     data object SameSide : Message
+    data class Refused(val why: Puzzle.Refusal) : Message
     data class Wrong(val count: Int, val left: Int) : Message
     data object Probing : Message
     data class Hinting(val hint: Hint) : Message
@@ -199,7 +201,7 @@ class AppViewModel(
 
     private fun seriesLevel(run: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
         val seed = Random.nextInt()
-        Generator.generate(seed, run, pool, Challenges.seriesKind(run, pool, seed))
+        Challenges.seriesLevel(run, pool, seed)
     }
 
     fun playDaily() {
@@ -208,20 +210,14 @@ class AppViewModel(
         val day = today()
         val world = p.knownWorlds
         generate {
-            Game.daily(withContext(background) {
-                Generator.generate(Challenges.dailySeed(day, world), Challenges.dailyTier(world), Challenges.dailyMetrics(world), Challenges.dailyKind(day, world))
-            }, day)
+            Game.daily(withContext(background) { Challenges.dailyLevel(day, world) }, day)
         }
     }
 
     fun playReview(metric: Metric) {
         val pool = _state.value.progress.pool + metric
         generate {
-            // "Il grafo è bipartito" non si genera: con gli insiemi già dati sarebbe sempre vero.
-            if (metric == Metric.BIPARTITE) Game.review(checkNotNull(Content.level("6-2")))
-            else Game.review(withContext(background) {
-                Generator.generate(Random.nextInt(), 2, pool, Generator.kindFor(metric), focus = metric)
-            })
+            Game.review(withContext(background) { Challenges.reviewLevel(metric, pool, Random.nextInt()) })
         }
     }
 
@@ -249,12 +245,14 @@ class AppViewModel(
         if (after == before) return
         _state.update { it.copy(game = after) }
         if (before.playing && !after.playing) finish(after)
-        else if (after.edges != before.edges || after.attemptsLeft != before.attemptsLeft || after.probe != before.probe) saveGame(after)
+        else if (after.edges != before.edges || after.marks != before.marks || after.attemptsLeft != before.attemptsLeft || after.probe != before.probe) saveGame(after)
     }
 
     fun tapNode(node: Int) {
         val s = _state.value
         val g = s.game?.takeIf { it.playing } ?: return
+        // Nei percorsi e negli attacchi ai nodi basta un tocco.
+        if (g.play == Play.TRACE || (g.play == Play.ATTACK && !g.level.cutsEdges)) return act(Game.touch(g, node))
         when (s.picked) {
             0 -> { cue(Cue.TAP); _state.update { it.copy(picked = node) } }
             node -> _state.update { it.copy(picked = 0) }
@@ -264,6 +262,7 @@ class AppViewModel(
 
     fun link(a: Int, b: Int) {
         val g = _state.value.game ?: return
+        if (g.play != Play.BUILD) return act(Game.pair(g, a, b))
         val (next, move) = Game.toggle(g, a, b)
         _state.update {
             it.copy(
@@ -280,7 +279,20 @@ class AppViewModel(
             Move.LINKED -> cue(Cue.LINK)
             Move.UNLINKED -> cue(Cue.UNLINK)
             Move.OVER_BUDGET, Move.SAME_SIDE -> cue(Cue.BLOCKED)
-            Move.NONE -> Unit
+            else -> Unit
+        }
+        game { next }
+    }
+
+    /** Esito di una mossa nei giochi con il grafo dato. */
+    private fun act(result: Triple<GameState, Move, Puzzle.Refusal?>) {
+        val (next, move, why) = result
+        _state.update { it.copy(picked = 0, message = if (why != null) Message.Refused(why) else if (move == Move.NONE) it.message else null) }
+        when (move) {
+            Move.DONE -> cue(Cue.LINK)
+            Move.UNDONE -> cue(Cue.UNLINK)
+            Move.REFUSED -> cue(Cue.BLOCKED)
+            else -> Unit
         }
         game { next }
     }
@@ -305,7 +317,7 @@ class AppViewModel(
         viewModelScope.launch {
             val h = withContext(background) { Coach.nextHint(g) }
             // Il grafo può essere cambiato mentre il risolutore lavorava.
-            if (_state.value.game?.edges != g.edges) return@launch
+            if (_state.value.game?.let { it.edges != g.edges || it.marks != g.marks } != false) return@launch
             _state.update { it.copy(message = h?.let(Message::Hinting) ?: Message.AllGood) }
             if (h != null) game { Game.hint(it, h) }
         }
@@ -392,13 +404,18 @@ class AppViewModel(
     fun labShape(kind: GraphKind, n: Int) = lab {
         val size = n.coerceIn(3, 10)
         val shape = when (kind) {
-            GraphKind.UNDIRECTED -> Shape(size)
+            GraphKind.UNDIRECTED -> Shape(size, typeB = if (it.shape.typeB.isEmpty()) emptySet() else secondHalf(size))
             GraphKind.DIRECTED -> Shape(size, directed = true)
             GraphKind.BIPARTITE -> Shape(size, sideA = (1..(size + 1) / 2).toSet())
         }
         val kept = it.edges.filter { e -> shape.allows(e.u, e.v) }.map { e -> shape.edge(e.u, e.v) }.distinct()
         LabState(shape, kept)
     }
+
+    private fun secondHalf(n: Int) = (n / 2 + 1..n).toSet()
+
+    /** Divide i nodi in due tipi, o li rende di nuovo uguali. */
+    fun labTypes(on: Boolean) = lab { it.copy(shape = it.shape.copy(typeB = if (on) secondHalf(it.shape.n) else emptySet())) }
 
     fun labTap(node: Int) {
         val l = _state.value.lab

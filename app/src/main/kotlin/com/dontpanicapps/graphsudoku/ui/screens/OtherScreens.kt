@@ -63,6 +63,7 @@ import com.dontpanicapps.graphsudoku.engine.GraphKind
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.BoardStyle
+import com.dontpanicapps.graphsudoku.game.Lab
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.ThemeMode
@@ -110,29 +111,6 @@ private fun Heading(text: String) = Text(text, color = LocalPalette.current.ink,
 
 // --- Laboratorio ----------------------------------------------------------------------------
 
-private fun labConstraints(kind: GraphKind, node: Int): List<Constraint> {
-    val global = when (kind) {
-        GraphKind.UNDIRECTED -> listOf(
-            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER, ConstraintType.TRIANGLES,
-            ConstraintType.BRIDGES, ConstraintType.ARTICULATIONS, ConstraintType.IS_BIPARTITE,
-        )
-        GraphKind.DIRECTED -> listOf(
-            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.STRONG_COMPONENTS, ConstraintType.WEAK_COMPONENTS,
-            ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC,
-        )
-        GraphKind.BIPARTITE -> listOf(
-            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER, ConstraintType.FOUR_CYCLES,
-            ConstraintType.PROJECTED_EDGES,
-        )
-    }.map { Constraint(it, v = 1) }
-    val local = when (kind) {
-        GraphKind.UNDIRECTED -> listOf(ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX, ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX)
-        GraphKind.DIRECTED -> listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE)
-        GraphKind.BIPARTITE -> listOf(ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.DEGREE_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.PROJECTED_DEGREE)
-    }.map { Constraint(it, a = node) }
-    return if (node == 0) global else local + global
-}
-
 @Composable
 private fun labName(c: Constraint): String = stringResource(
     when (c.type) {
@@ -143,6 +121,16 @@ private fun labName(c: Constraint): String = stringResource(
         ConstraintType.PROJECTED_DEGREE -> R.string.lab_projected_degree
         ConstraintType.BRIDGES -> R.string.lab_bridges
         ConstraintType.ARTICULATIONS -> R.string.lab_cuts
+        ConstraintType.HAS_CYCLE -> R.string.lab_cycle
+        ConstraintType.LOCAL_BRIDGES -> R.string.lab_local_bridges
+        ConstraintType.GIANT_WITHOUT -> R.string.lab_without
+        ConstraintType.ROBUST -> R.string.lab_worst
+        ConstraintType.EDGE_CONNECTIVITY -> R.string.lab_edge_faults
+        ConstraintType.NODE_CONNECTIVITY -> R.string.lab_node_faults
+        ConstraintType.COMMON_MAX -> R.string.lab_next_cn
+        ConstraintType.JACCARD_MAX -> R.string.lab_next_jac
+        ConstraintType.PREFERENTIAL_MAX -> R.string.lab_next_pa
+        ConstraintType.ADAMIC_MAX -> R.string.lab_next_aa
         else -> c.metric.texts.title
     },
 )
@@ -153,11 +141,12 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val lab = state.lab
     var shown by rememberSaveable { mutableIntStateOf(-1) }
     // Solo le misure già incontrate: le altre si annunciano senza nominarle.
-    val every = labConstraints(lab.shape.kind, lab.picked)
+    val graph = remember(lab.shape, lab.edges) { Graph(lab.shape, lab.edges) }
+    val every = remember(graph, lab.picked) { Lab.items(graph, lab.picked) }
     val list = every.filter { it.metric in state.progress.pool || it.metric == Metric.EDGES }
     val hidden = every.map { it.metric }.distinct().size - list.map { it.metric }.distinct().size
-    val graph = remember(lab.shape, lab.edges) { Graph(lab.shape, lab.edges) }
-    val pick = list.getOrNull(shown)
+    val pick = list.getOrNull(shown)?.takeIf { it.reading != null }?.constraint
+    val canType = lab.shape.kind == GraphKind.UNDIRECTED && Metric.HOMOPHILY in state.progress.pool
     Column(
         Modifier.fillMaxSize().background(p.ground).padding(padding).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -186,7 +175,12 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         ) {
             val head = if (lab.picked == 0) fill(stringResource(R.string.lab_pick_node)) else fill(stringResource(R.string.lab_node), lab.picked)
             GraphText(head, Modifier.padding(horizontal = 8.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
-            list.forEachIndexed { i, c ->
+            if (canType) Choice(stringResource(R.string.lab_types), lab.shape.typeB.isNotEmpty(), Modifier.fillMaxWidth().padding(horizontal = 6.dp).testTag("lab-types")) {
+                shown = -1
+                vm.labTypes(lab.shape.typeB.isEmpty())
+            }
+            list.forEachIndexed { i, item ->
+                val c = item.constraint
                 Row(
                     Modifier
                         .fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
@@ -198,7 +192,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 ) {
                     MetricIcon(c.metric, 28.dp)
                     Text(labName(c), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.bodyLarge)
-                    Text(readingText(c, Checker.reading(graph, c)), Modifier.widthIn(max = 180.dp), color = p.ink, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
+                    Text(item.reading?.let { readingText(c, it) } ?: stringResource(R.string.lab_none), Modifier.widthIn(max = 180.dp), color = p.ink, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End)
                 }
             }
             if (hidden > 0) Text(pluralStringResource(R.plurals.lab_hidden, hidden, hidden), Modifier.padding(8.dp), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)

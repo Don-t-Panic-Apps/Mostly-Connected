@@ -40,6 +40,9 @@
     <string name="journey_boss">Prova finale</string>
     <string name="journey_size">%1$d nodi, massimo %2$d archi</string>
     <string name="journey_new">Novità: %1$s</string>
+    <string name="journey_trace">Traccia: percorri il grafo con il dito</string>
+    <string name="journey_attack">Attacco: colpisci dove fa più male</string>
+    <string name="journey_predict">Prossimo legame: prevedi chi si collegherà</string>
     <string name="journey_play">Gioca</string>
     <string name="journey_locked">Risolvi prima il livello %1$d.</string>
     <string name="journey_more">Il viaggio continua</string>
@@ -48,16 +51,24 @@
     <!-- Mondi -->
     <string name="world_1">Basi</string>
     <string name="world_2">Cammini</string>
-    <string name="world_3">Struttura</string>
-    <string name="world_4">Centralità</string>
-    <string name="world_5">Diretti</string>
-    <string name="world_6">Bipartiti</string>
+    <string name="world_3">Cicli e percorsi</string>
+    <string name="world_4">Struttura</string>
+    <string name="world_5">Centralità</string>
+    <string name="world_6">Affinità e legami</string>
+    <string name="world_7">Resilienza</string>
+    <string name="world_8">Previsioni</string>
+    <string name="world_9">Diretti</string>
+    <string name="world_10">Bipartiti</string>
     <string name="world_1_about">Archi, grado, densità, componenti</string>
     <string name="world_2_about">Strade corte, strade lunghe, distanze</string>
-    <string name="world_3_about">Triangoli, clustering, ponti, nodi critici</string>
-    <string name="world_4_about">Chi conta di più, e perché</string>
-    <string name="world_5_about">Frecce, ritorni e sensi unici</string>
-    <string name="world_6_about">Due insiemi, quadrati, proiezioni</string>
+    <string name="world_3_about">Giri chiusi, alberi, disegni senza staccare la penna</string>
+    <string name="world_4_about">Triangoli, clustering, ponti, nodi critici</string>
+    <string name="world_5_about">Chi conta di più, e perché</string>
+    <string name="world_6_about">Chi si somiglia si piglia. O no?</string>
+    <string name="world_7_about">Guasti, attacchi e strade di riserva</string>
+    <string name="world_8_about">Quale legame nascerà adesso?</string>
+    <string name="world_9_about">Frecce, ritorni e sensi unici</string>
+    <string name="world_10_about">Due insiemi, quadrati, proiezioni</string>
     <string name="world_locked">Si apre con %1$d livelli risolti in %2$s</string>
     <string name="level_name">%1$s %2$d</string>
     <string name="cd_level">Livello %1$s %2$d, %3$s</string>
@@ -72,7 +83,18 @@
     <string name="budget">%1$d nodi, massimo %2$d archi</string>
     <string name="budget_directed">%1$d nodi, massimo %2$d archi diretti</string>
     <string name="budget_used">%1$d/%2$d</string>
-    <string name="cd_budget_used">Usati %1$d archi su %2$d</string>
+    <string name="budget_trace_edges">Archi percorsi</string>
+    <string name="budget_trace_nodes">Nodi visitati</string>
+    <string name="budget_predict">Previsioni</string>
+    <plurals name="budget_attack_nodes">
+        <item quantity="one">Togli al massimo %d nodo</item>
+        <item quantity="other">Togli al massimo %d nodi</item>
+    </plurals>
+    <plurals name="budget_attack_edges">
+        <item quantity="one">Taglia al massimo %d arco</item>
+        <item quantity="other">Taglia al massimo %d archi</item>
+    </plurals>
+    <string name="cd_budget_used">Usati %1$d su %2$d</string>
     <string name="cd_attempts">Tentativi rimasti: %1$d</string>
     <string name="cd_time">Tempo: %1$s</string>
     <string name="undo">Annulla</string>
@@ -90,6 +112,20 @@
     <string name="msg_start">Trascina da un nodo all’altro, oppure toccali.</string>
     <string name="msg_start_directed">Parti dall’origine e arriva alla destinazione.</string>
     <string name="msg_start_bipartite">Collega solo tondi con quadrati.</string>
+    <string name="msg_start_types">I nodi con il doppio anello sono di un altro tipo.</string>
+    <string name="msg_start_trace">Tocca un nodo per iniziare, poi segui gli archi con il dito.</string>
+    <string name="msg_start_attack">Tocca un nodo per toglierlo, ritoccalo per rimetterlo.</string>
+    <string name="msg_start_cut">Tocca un arco per tagliarlo, ritoccalo per rimetterlo.</string>
+    <string name="msg_start_predict">Per ogni previsione tocca due nodi non ancora collegati.</string>
+    <string name="msg_trace_back">Ritocca l’ultimo nodo per tornare indietro di un passo.</string>
+    <string name="msg_picked_pair">{a} e chi altro? Tocca il secondo nodo della coppia.</string>
+    <string name="msg_picked_cut">Ora tocca l’altro capo dell’arco che parte da {a}.</string>
+    <string name="no_edge">Lì non c’è nessun arco.</string>
+    <string name="no_edge_used">Da quell’arco sei già passato.</string>
+    <string name="no_node_used">Quel nodo lo hai già visitato.</string>
+    <string name="no_moves_left">Mosse finite: rimetti qualcosa prima di togliere altro.</string>
+    <string name="no_protected">I nodi da separare non si possono togliere.</string>
+    <string name="no_already_linked">Quei due sono già collegati: cerca un legame che manca.</string>
     <string name="msg_picked">Ora tocca il nodo da collegare a {a}.</string>
     <string name="msg_picked_directed">Ora tocca il nodo a cui arriva la freccia da {a}.</string>
     <string name="msg_over_budget">Budget esaurito: massimo %1$d archi. Togline uno.</string>
@@ -109,14 +145,21 @@
     <string name="hint_remove">Prova a togliere l’arco {a}–{b}.</string>
     <string name="hint_add_directed">Prova ad aggiungere l’arco da {a} a {b}.</string>
     <string name="hint_remove_directed">Prova a togliere l’arco da {a} a {b}.</string>
+    <string name="hint_next">Continua verso {a}.</string>
+    <string name="hint_back">Da {a} non si può più finire: torna indietro.</string>
+    <string name="hint_remove_node">Prova a togliere {a}.</string>
+    <string name="hint_restore_node">Rimetti {a}: c’è un bersaglio migliore.</string>
+    <string name="hint_cut">Prova a tagliare l’arco {a}–{b}.</string>
+    <string name="hint_restore_edge">Rimetti l’arco {a}–{b}: ce n’è uno migliore.</string>
+    <string name="hint_guess">Guarda la coppia {a}–{b}.</string>
     <string name="hint_none">Tutti i vincoli tornano: premi Verifica.</string>
     <string name="hint_title">Aiuto</string>
     <string name="hint_offer_1">Ti indico il vincolo da affrontare per primo. Non costa nulla.</string>
     <string name="hint_offer_2">Ti do un’idea utile su quel vincolo. Non costa nulla.</string>
-    <string name="hint_offer_3_stars">Ti suggerisco un arco. Il livello varrà al massimo 2 stelle.</string>
-    <string name="hint_offer_3_paid">Ti suggerisco un altro arco. Hai già pagato: non costa nulla.</string>
-    <string name="hint_offer_3_time">Ti suggerisco un arco. Costa 30 secondi.</string>
-    <string name="hint_offer_3_free">Ti suggerisco un arco. Nel ripasso non costa nulla.</string>
+    <string name="hint_offer_3_stars">Ti suggerisco una mossa. Il livello varrà al massimo 2 stelle.</string>
+    <string name="hint_offer_3_paid">Ti suggerisco un’altra mossa. Hai già pagato: non costa nulla.</string>
+    <string name="hint_offer_3_time">Ti suggerisco una mossa. Costa 30 secondi.</string>
+    <string name="hint_offer_3_free">Ti suggerisco una mossa. Nel ripasso non costa nulla.</string>
     <string name="probe_title">Sonda</string>
     <string name="probe_offer_stars">Vedi i valori di tutti i vincoli mentre giochi. Il livello varrà al massimo 2 stelle.</string>
     <string name="probe_offer_time">Vedi i valori di tutti i vincoli mentre giochi. Costa 30 secondi.</string>
@@ -132,6 +175,10 @@
     <string name="r_few_neighbours">0: servono 2 vicini</string>
     <string name="r_yes">sì</string>
     <string name="r_no">no</string>
+    <string name="r_versus">%1$s, a caso %2$s</string>
+    <string name="r_undefined">non definita: gradi tutti uguali</string>
+    <string name="r_already_linked">già collegati</string>
+    <string name="r_missing">nessuna risposta</string>
     <string name="r_ranked_max">%1$s, il massimo è %2$s</string>
     <string name="r_ranked_min">%1$s, il minimo è %2$s</string>
     <string name="r_exists">esiste</string>
@@ -181,6 +228,12 @@
     <string name="insight_square">Il quadrato {a} da solo crea {v} archi nella proiezione: proiettare gonfia i gruppi numerosi.</string>
     <string name="insight_tree">Hai usato il minimo di archi per tenere uniti {v} nodi: se ne togli uno qualsiasi, il gruppo si spezza.</string>
     <string name="insight_spare">Ti sono avanzati {v} archi: hai trovato una soluzione più economica del budget.</string>
+    <string name="insight_euler_0">Tutti i nodi hanno grado pari: per questo sei tornato al punto di partenza. Avresti potuto iniziare ovunque.</string>
+    <string name="insight_euler_2">Due nodi hanno grado dispari, e sono per forza l’inizio e la fine: ogni volta che attraversi un nodo usi due archi.</string>
+    <string name="insight_no_ham">Hai visitato tutti i nodi, ma qui un ciclo che li tocchi tutti e torni all’inizio non esiste.</string>
+    <string name="insight_attack">Dopo il tuo attacco restano insieme {v} nodi. Con guasti casuali ne resterebbero in media {r}.</string>
+    <string name="insight_forecasts">Stessa rete, {v} previsioni diverse: ogni misura ha una sua idea di come nascono i legami.</string>
+    <string name="insight_nodes_weak">Puoi perdere un arco qualsiasi, ma non {a}: reggere i guasti degli archi non basta.</string>
     <string name="insight_handshake">Hai usato {v} archi, quindi la somma dei gradi è {r}: è sempre il doppio.</string>
 
     <!-- Schede -->
@@ -195,7 +248,7 @@
 
     <!-- Sfide -->
     <string name="series_title">Serie infinita</string>
-    <string name="series_about">Livelli sempre più difficili, a tempo. Alla prima sconfitta la serie finisce.</string>
+    <string name="series_about">Livelli e giochi sempre più difficili, a tempo. Alla prima sconfitta la serie finisce.</string>
     <string name="series_continue">Continua dalla %1$d</string>
     <string name="series_best">Record: %1$d</string>
     <string name="daily_title">Sfida del giorno</string>
@@ -226,6 +279,18 @@
     <string name="lab_bridges">Ponti</string>
     <string name="lab_cuts">Punti di articolazione</string>
     <string name="lab_projected_degree">Grado nella proiezione</string>
+    <string name="lab_cycle">Ciclo più corto</string>
+    <string name="lab_local_bridges">Ponti locali</string>
+    <string name="lab_without">Gruppo più grande senza il nodo</string>
+    <string name="lab_worst">Gruppo più grande dopo il guasto peggiore</string>
+    <string name="lab_edge_faults">Archi da togliere per spezzarla</string>
+    <string name="lab_node_faults">Nodi da togliere per spezzarla</string>
+    <string name="lab_next_cn">Prossimo legame: vicini in comune</string>
+    <string name="lab_next_jac">Prossimo legame: Jaccard</string>
+    <string name="lab_next_pa">Prossimo legame: attaccamento preferenziale</string>
+    <string name="lab_next_aa">Prossimo legame: Adamic-Adar</string>
+    <string name="lab_types">Due tipi di nodi</string>
+    <string name="lab_none">nessuno</string>
     <plurals name="lab_hidden">
         <item quantity="one">Un’altra misura comparirà qui quando la incontrerai nel viaggio.</item>
         <item quantity="other">Altre %d misure compariranno qui quando le incontrerai nel viaggio.</item>
@@ -246,24 +311,44 @@
     <string name="metric_related">Collegata a</string>
     <string name="metric_try">Apri la scheda interattiva</string>
 
+
+    <!-- Traguardi -->
     <string name="ach_first_win">Primo elastico</string>
     <string name="ach_first_win_d">Risolvi un livello</string>
-    <string name="ach_tree">Lo stretto necessario</string>
-    <string name="ach_tree_d">In un livello da almeno 6 nodi, tieni uniti tutti i nodi con il minimo di archi</string>
     <string name="ach_under_budget">Risparmio energetico</string>
     <string name="ach_under_budget_d">Risolvi un livello con almeno 2 archi di avanzo</string>
+    <string name="ach_tree">Lo stretto necessario</string>
+    <string name="ach_tree_d">In un livello da almeno 6 nodi, tieni uniti tutti i nodi con il minimo di archi</string>
     <string name="ach_last_chance">All’ultimo respiro</string>
     <string name="ach_last_chance_d">Risolvi un livello all’ultima verifica</string>
-    <string name="ach_daily">Uno al giorno</string>
-    <string name="ach_daily_d">Risolvi una sfida del giorno</string>
-    <string name="ach_series_5">In serie</string>
-    <string name="ach_series_5_d">Vinci 5 livelli di fila nella serie infinita</string>
+    <string name="ach_one_stroke">Tutto d’un fiato</string>
+    <string name="ach_one_stroke_d">Completa una Traccia alla prima verifica</string>
+    <string name="ach_weak_spot">Punto debole</string>
+    <string name="ach_weak_spot_d">Completa un Attacco alla prima verifica</string>
+    <string name="ach_oracle">Oracolo</string>
+    <string name="ach_oracle_d">In Prossimo legame, indovina almeno 3 previsioni alla prima verifica</string>
+    <string name="ach_boss">Prova superata</string>
+    <string name="ach_boss_d">Ottieni 3 stelle nella prova finale di un mondo</string>
     <string name="ach_perfect_world">Mondo perfetto</string>
     <string name="ach_perfect_world_d">Ottieni tutte le 30 stelle di un mondo</string>
-    <string name="ach_exam">Più bravo dell’esame</string>
-    <string name="ach_exam_d">Risolvi Centralità 10: la soluzione stampata nell’esercizio originale era sbagliata</string>
+    <string name="ach_halfway">Metà strada</string>
+    <string name="ach_halfway_d">Risolvi 50 livelli del viaggio</string>
+    <string name="ach_journey">Giramondo</string>
+    <string name="ach_journey_d">Risolvi tutti i 100 livelli del viaggio</string>
+    <string name="ach_daily">Uno al giorno</string>
+    <string name="ach_daily_d">Risolvi una sfida del giorno</string>
+    <string name="ach_daily_7">Abitudinario</string>
+    <string name="ach_daily_7_d">Risolvi 7 sfide del giorno, anche non consecutive</string>
+    <string name="ach_series_5">In serie</string>
+    <string name="ach_series_5_d">Vinci 5 livelli di fila nella serie infinita</string>
+    <string name="ach_series_10">Inarrestabile</string>
+    <string name="ach_series_10_d">Vinci 10 livelli di fila nella serie infinita</string>
+    <string name="ach_solid_10">Basi solide</string>
+    <string name="ach_solid_10_d">Porta 10 misure al livello Solida</string>
+    <string name="ach_comeback">Rivincita</string>
+    <string name="ach_comeback_d">Recupera una misura che era da ripassare</string>
     <string name="ach_all_cards">Enciclopedia</string>
-    <string name="ach_all_cards_d">Scopri tutte le 25 misure</string>
+    <string name="ach_all_cards_d">Scopri tutte le 40 misure</string>
 
     <!-- Impostazioni -->
     <string name="set_sound">Suoni</string>
@@ -301,6 +386,10 @@
     <string name="cd_node_directed">Nodo %1$d, entranti %2$d, uscenti %3$d</string>
     <string name="cd_node_side_a">tondo</string>
     <string name="cd_node_side_b">quadrato</string>
+    <string name="cd_node_type_a">primo tipo</string>
+    <string name="cd_node_type_b">secondo tipo</string>
+    <string name="cd_node_removed">tolto</string>
+    <string name="cd_node_step">Prosegui da %1$d</string>
     <string name="cd_node_neighbours">collegato a %1$s</string>
     <string name="cd_node_select">Seleziona</string>
     <string name="cd_node_link">Collega o scollega da %1$d</string>

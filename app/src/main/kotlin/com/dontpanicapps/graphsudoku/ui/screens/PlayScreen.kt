@@ -63,6 +63,8 @@ import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Evidence
+import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.game.Game
 import com.dontpanicapps.graphsudoku.game.GameState
 import com.dontpanicapps.graphsudoku.game.Hint
@@ -84,6 +86,7 @@ import com.dontpanicapps.graphsudoku.ui.board.BoardModel
 import com.dontpanicapps.graphsudoku.ui.clock
 import com.dontpanicapps.graphsudoku.ui.constraintText
 import com.dontpanicapps.graphsudoku.ui.fill
+import com.dontpanicapps.graphsudoku.ui.pairName
 import com.dontpanicapps.graphsudoku.ui.readingText
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -194,16 +197,22 @@ private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel) {
 @Composable
 private fun Budget(g: GameState) {
     val p = LocalPalette.current
-    val used = g.edges.size
-    val max = g.level.maxEdges
-    val full = used >= max
+    val used = g.used
+    val max = g.total
+    // Nei percorsi e nelle previsioni riempire la barra è l'obiettivo, non il limite.
+    val full = used >= max && (g.play == Play.BUILD || g.play == Play.ATTACK)
     val fraction by animateFloatAsState(used / max.toFloat(), label = "budget")
     val color by animateColorAsState(if (full) p.accent else p.primary, label = "budgetColor")
     val label = stringResource(R.string.cd_budget_used, used, max)
     Column(Modifier.semantics(mergeDescendants = true) { stateDescription = label }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row {
             Text(
-                stringResource(if (g.level.shape.directed) R.string.budget_directed else R.string.budget, g.level.shape.n, max),
+                when (g.play) {
+                    Play.BUILD -> stringResource(if (g.level.shape.directed) R.string.budget_directed else R.string.budget, g.level.shape.n, max)
+                    Play.TRACE -> stringResource(if (g.countsNodes) R.string.budget_trace_nodes else R.string.budget_trace_edges)
+                    Play.ATTACK -> pluralStringResource(if (g.level.cutsEdges) R.plurals.budget_attack_edges else R.plurals.budget_attack_nodes, max, max)
+                    Play.PREDICT -> stringResource(R.string.budget_predict)
+                },
                 Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Text(stringResource(R.string.budget_used, used, max), Modifier.testTag("budget"), color = color, style = MaterialTheme.typography.labelMedium)
@@ -244,6 +253,7 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
     val name = stringResource(c.metric.texts.title)
     val explain = stringResource(R.string.cd_explain, name)
     val full = constraintText(c)
+    val answer = g.marks.pairs[i]
     Row(
         modifier
             .heightIn(min = 44.dp)
@@ -274,7 +284,7 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
                 .testTag("constraint-$i")
                 .clickable(role = Role.Button) { vm.select(i) }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = full.text
+                    contentDescription = full.text + answer?.let { ": " + pairName(it) }.orEmpty()
                     stateDescription = state
                     selected = on
                 }
@@ -286,8 +296,9 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
                     if (short) constraintText(c, short = true) else full,
                     style = MaterialTheme.typography.labelMedium, maxLines = if (short) 2 else 4,
                 )
-                if (g.probe || (!short && check != null && !check.ok)) {
-                    val live = check ?: Checker.check(g.graph, c)
+                if (answer != null) GraphText(fill("{a}–{b}", answer.u, answer.v), style = MaterialTheme.typography.labelMedium)
+                else if (g.probe || (!short && check != null && !check.ok)) {
+                    val live = check ?: g.evaluate()[i]
                     Text(
                         stringResource(R.string.now, readingText(c, live.reading)),
                         color = if (check?.ok == false) p.accent else p.faded(0.8f),
@@ -306,6 +317,15 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
 /** L'evidenza si vede solo dopo una verifica o con la sonda: prima si indicano solo i nodi del vincolo. */
 private fun evidenceFor(g: GameState): Evidence {
     (g.hint as? Hint.Move)?.let { return Evidence(listOf(it.edge.u, it.edge.v), listOf(it.edge)) }
+    val shown = if (g.play == Play.BUILD) Evidence() else Puzzle.evidence(g.level, g.marks, g.selected, explain = g.checks != null || g.probe)
+    when (val h = g.hint) {
+        is Hint.Next -> return shown.copy(nodes = listOf(h.node ?: g.marks.trail.last()))
+        is Hint.Remove -> return shown.copy(nodes = listOf(h.node))
+        is Hint.Cut -> return shown.copy(edges = listOf(h.edge))
+        is Hint.Guess -> return Evidence(listOf(h.edge.u, h.edge.v), listOf(h.edge))
+        else -> Unit
+    }
+    if (g.play != Play.BUILD) return shown
     val c = g.level.constraints.getOrNull(g.selected) ?: return Evidence()
     return if (g.checks != null || g.probe) Checker.evidence(g.graph, c) else Evidence(c.nodes)
 }
@@ -313,11 +333,12 @@ private fun evidenceFor(g: GameState): Evidence {
 @Composable
 private fun GameBoard(state: UiState, g: GameState, vm: AppViewModel, modifier: Modifier) {
     val solved = g.checks?.all { it.ok } == true && !g.playing
-    val evidence = remember(g.edges, g.selected, g.checks, g.probe, g.hint) { evidenceFor(g) }
+    val evidence = remember(g.edges, g.marks, g.selected, g.checks, g.probe, g.hint) { evidenceFor(g) }
     Board(
         BoardModel(
-            g.level.shape, g.edges, g.positions, state.picked, evidence, happy = solved, enabled = g.playing,
+            g.level.shape, g.edges, g.positions, if (g.play == Play.TRACE) g.marks.trail.lastOrNull() ?: 0 else state.picked, evidence, happy = solved, enabled = g.playing,
             look = state.progress.settings.look, style = state.progress.settings.board,
+            removed = g.marks.nodes.toSet(), cut = g.marks.edges.toSet(), sweep = g.play == Play.TRACE,
         ),
         onTap = vm::tapNode, onLink = vm::link, onMove = vm::moveNode, modifier = modifier,
     )
@@ -334,7 +355,7 @@ private fun MessageRow(state: UiState, g: GameState, onOffer: (Offer) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
         )
         if (g.playing) {
-            IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
+            if (g.play == Play.BUILD || g.play == Play.ATTACK) IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
             IconTile(AppIcons.Hint, stringResource(R.string.hint), { onOffer(Offer.HINT) })
         }
     }
@@ -348,7 +369,7 @@ private fun edgarMood(state: UiState, g: GameState): Mood = when {
         is Message.Wrong -> Mood.SAD
         is Message.Hinting, Message.Solution -> Mood.POINT
         Message.AllGood -> Mood.HAPPY
-        Message.OverBudget, Message.SameSide, Message.Probing -> Mood.THINK
+        Message.OverBudget, Message.SameSide, Message.Probing, is Message.Refused -> Mood.THINK
         null -> Mood.IDLE
     }
 }
@@ -360,6 +381,16 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
     val plain = when (val m = state.message) {
         Message.OverBudget -> stringResource(R.string.msg_over_budget, g.level.maxEdges)
         Message.SameSide -> stringResource(R.string.msg_same_side)
+        is Message.Refused -> stringResource(
+            when (m.why) {
+                Puzzle.Refusal.NO_EDGE -> R.string.no_edge
+                Puzzle.Refusal.EDGE_USED -> R.string.no_edge_used
+                Puzzle.Refusal.NODE_USED -> R.string.no_node_used
+                Puzzle.Refusal.NO_MOVES_LEFT -> R.string.no_moves_left
+                Puzzle.Refusal.PROTECTED -> R.string.no_protected
+                Puzzle.Refusal.ALREADY_LINKED -> R.string.no_already_linked
+            },
+        )
         Message.AllGood -> stringResource(R.string.hint_none)
         Message.Solution -> if (c == null) stringResource(R.string.solution_note) else null
         Message.Probing -> if (c == null) stringResource(if (g.timeLimit != null) R.string.msg_probe_time else R.string.msg_probe_stars) else null
@@ -372,9 +403,17 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                 val id = if (h.add) (if (d) R.string.hint_add_directed else R.string.hint_add) else (if (d) R.string.hint_remove_directed else R.string.hint_remove)
                 return fill(stringResource(id), h.edge.u, h.edge.v)
             }
+            is Hint.Next -> return fill(stringResource(if (h.node == null) R.string.hint_back else R.string.hint_next), h.node ?: g.marks.trail.last())
+            is Hint.Remove -> return fill(stringResource(if (h.node in g.marks.nodes) R.string.hint_restore_node else R.string.hint_remove_node), h.node)
+            is Hint.Cut -> return fill(stringResource(if (h.edge in g.marks.edges) R.string.hint_restore_edge else R.string.hint_cut), h.edge.u, h.edge.v)
+            is Hint.Guess -> return fill(stringResource(R.string.hint_guess), h.edge.u, h.edge.v)
         }
-        Message.Start -> if (c == null) stringResource(
+        Message.Start -> if (c == null || g.play != Play.BUILD) stringResource(
             when {
+                g.play == Play.TRACE -> R.string.msg_start_trace
+                g.play == Play.ATTACK -> if (g.level.cutsEdges) R.string.msg_start_cut else R.string.msg_start_attack
+                g.play == Play.PREDICT -> R.string.msg_start_predict
+                g.level.shape.typeB.isNotEmpty() -> R.string.msg_start_types
                 g.level.shape.directed -> R.string.msg_start_directed
                 g.level.shape.sideA.isNotEmpty() -> R.string.msg_start_bipartite
                 else -> R.string.msg_start
@@ -383,10 +422,20 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
         null -> null
     }
     if (plain != null) return AnnotatedString(plain)
-    if (state.picked != 0 && g.playing) return fill(stringResource(if (g.level.shape.directed) R.string.msg_picked_directed else R.string.msg_picked), state.picked)
-    if (c == null) return AnnotatedString("")
+    if (state.picked != 0 && g.playing) return fill(
+        stringResource(
+            when {
+                g.play == Play.PREDICT -> R.string.msg_picked_pair
+                g.play == Play.ATTACK -> R.string.msg_picked_cut
+                g.level.shape.directed -> R.string.msg_picked_directed
+                else -> R.string.msg_picked
+            },
+        ),
+        state.picked,
+    )
+    if (c == null) return AnnotatedString(if (g.play == Play.TRACE && g.playing && g.started) stringResource(R.string.msg_trace_back) else "")
     // Il vincolo scelto per esteso, con il valore attuale se è noto.
-    val live = check ?: if (g.probe) Checker.check(g.graph, c) else null
+    val live = check ?: if (g.probe) g.evaluate()[g.selected] else null
     val now = live?.let { stringResource(R.string.now, readingText(c, it.reading)) }
     val sentence = constraintText(c)
     return buildAnnotatedString {
@@ -403,11 +452,11 @@ private fun Actions(g: GameState, vm: AppViewModel) = Row(
         ActionButton(stringResource(R.string.go_on), { vm.showResult(true) }, Modifier.weight(1f), strong = true)
         return@Row
     }
-    IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::undo, enabled = g.undo.isNotEmpty())
-    IconTile(AppIcons.Redo, stringResource(R.string.redo), vm::redo, enabled = g.redo.isNotEmpty())
-    IconTile(AppIcons.Clear, stringResource(R.string.clear), vm::clear, enabled = g.edges.isNotEmpty())
+    IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::undo, enabled = g.canUndo)
+    IconTile(AppIcons.Redo, stringResource(R.string.redo), vm::redo, enabled = g.canRedo)
+    IconTile(AppIcons.Clear, stringResource(R.string.clear), vm::clear, enabled = g.started)
     IconTile(AppIcons.Arrange, stringResource(R.string.arrange), vm::arrange)
-    ActionButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.edges.isNotEmpty())
+    ActionButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.ready)
 }
 
 @Composable

@@ -6,7 +6,7 @@ package com.dontpanicapps.graphsudoku.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 1
+    const val VERSION = 2
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3
@@ -20,6 +20,13 @@ object Generator {
         ConstraintType.DEGREE_MIN, ConstraintType.CLOSENESS_MAX, ConstraintType.CLOSENESS_MIN, ConstraintType.CLOSENESS_ONE,
         ConstraintType.BETWEENNESS_MAX, ConstraintType.BETWEENNESS_ZERO, ConstraintType.EDGE_BETWEENNESS_MAX,
         ConstraintType.EDGE_BETWEENNESS_MIN,
+        ConstraintType.HAS_CYCLE, ConstraintType.LEAVES, ConstraintType.IS_TREE, ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE,
+        ConstraintType.HAMILTON_PATH, ConstraintType.HAMILTON_CYCLE, ConstraintType.SAME_TYPE, ConstraintType.HOMOPHILIC,
+        ConstraintType.HETEROPHILIC, ConstraintType.OVERLAP, ConstraintType.IS_LOCAL_BRIDGE, ConstraintType.LOCAL_BRIDGES,
+        ConstraintType.TRANSITIVITY, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE, ConstraintType.EDGE_CONNECTIVITY,
+        ConstraintType.NODE_CONNECTIVITY, ConstraintType.GIANT_WITHOUT, ConstraintType.ROBUST, ConstraintType.COMMON_NEIGHBOURS,
+        ConstraintType.COMMON_MAX, ConstraintType.JACCARD, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL,
+        ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX,
     )
     private val DIRECTED = listOf(
         ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.IN_DEGREE_MAX, ConstraintType.DENSITY,
@@ -41,8 +48,8 @@ object Generator {
 
     /** Il tipo di grafo adatto a ripassare una metrica. */
     fun kindFor(metric: Metric) = when (metric.world) {
-        5 -> GraphKind.DIRECTED
-        6 -> GraphKind.BIPARTITE
+        Metric.DIRECTED.world -> GraphKind.DIRECTED
+        Metric.BIPARTITE.world -> GraphKind.BIPARTITE
         else -> GraphKind.UNDIRECTED
     }
 
@@ -68,7 +75,7 @@ object Generator {
         var good = 0
         // Alcune metriche richiedono una struttura rara: con un focus si cerca più a lungo.
         for (attempt in 0 until if (focus == null) ATTEMPTS else 4 * ATTEMPTS) {
-            val hidden = hiddenGraph(nodesFor(tier), kind, rng)
+            val hidden = hiddenGraph(nodesFor(tier), kind, rng, typed = Metric.HOMOPHILY in metrics && (focus == Metric.HOMOPHILY || rng.chance(0.3)))
             val slack = rng.int(if (tier < 6) 3 else 2)
             val maxEdges = minOf(Metrics.possibleEdges(hidden), hidden.edgeCount + slack)
             val constraints = extract(hidden, types, families, wanted, focus, rng)
@@ -91,14 +98,14 @@ object Generator {
     }
 
     /** Alberi casuali in uno o due gruppi, più archi extra. Garantisce che una soluzione esista. */
-    private fun hiddenGraph(n: Int, kind: GraphKind, rng: Prng): Graph {
+    private fun hiddenGraph(n: Int, kind: GraphKind, rng: Prng, typed: Boolean): Graph {
         val order = (1..n).toMutableList()
         for (i in n - 1 downTo 1) {
             val j = rng.int(i + 1)
             val x = order[i]; order[i] = order[j]; order[j] = x
         }
         val shape = when (kind) {
-            GraphKind.UNDIRECTED -> Shape(n)
+            GraphKind.UNDIRECTED -> if (typed) Shape(n, typeB = (n / 2 + 1..n).toSet()) else Shape(n)
             GraphKind.DIRECTED -> Shape(n, directed = true)
             GraphKind.BIPARTITE -> Shape(n, sideA = (1..(n + rng.int(2)) / 2).toSet())
         }
@@ -131,6 +138,7 @@ object Generator {
             val options = types.filter { it.metric == metric }
             if (options.isEmpty()) continue
             val type = rng.pick(options)
+            if (metric == Metric.HOMOPHILY && g.shape.typeB.isEmpty()) continue
             val limit = if (type in REPEATABLE) 2 else 1
             if (out.count { it.type == type } >= limit || out.count { it.metric == metric } >= 2) continue
             if (type == ConstraintType.EDGES && (out.any { it.type == ConstraintType.DENSITY } || (focus != Metric.EDGES && rng.chance(0.6)))) continue
@@ -152,7 +160,7 @@ object Generator {
         var a = 1 + rng.int(n)
         var b = 1 + rng.int(n - 1)
         if (b >= a) b++
-        if (type.metric == Metric.EDGE_BETWEENNESS || type == ConstraintType.IS_BRIDGE) {
+        if (type.metric == Metric.EDGE_BETWEENNESS || type == ConstraintType.IS_BRIDGE || type == ConstraintType.OVERLAP || type == ConstraintType.IS_LOCAL_BRIDGE) {
             val e = rng.pick(g.edges().ifEmpty { return null })
             a = e.u; b = e.v
         }
@@ -188,12 +196,101 @@ object Generator {
             ConstraintType.ECCENTRICITY -> whole().takeIf { it in 2 until INFINITE }?.let { Constraint(type, a, v = it) }
             ConstraintType.DIAMETER -> whole().takeIf { it in 2 until INFINITE }?.let { Constraint(type, v = it) }
             ConstraintType.FOUR_CYCLES, ConstraintType.PROJECTED_EDGES -> whole().takeIf { it > 0 }?.let { Constraint(type, v = it) }
+            ConstraintType.HAS_CYCLE -> (3..n).filter { Metrics.cycleOf(g, it) != null }.let { if (it.isEmpty()) null else Constraint(type, v = rng.pick(it)) }
+            ConstraintType.IS_TREE, ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE, ConstraintType.HAMILTON_PATH, ConstraintType.HAMILTON_CYCLE,
+            ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE ->
+                Constraint(type).takeIf { Checker.isSatisfied(g, it) }
+            ConstraintType.SAME_TYPE -> Checker.ratio(Metrics.sameTypeEdges(g).size, g.edgeCount).let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.TRANSITIVITY -> Checker.ratio(3 * Metrics.triangles(g), Metrics.openAndClosedTriples(g)).takeIf { it.p > 0 && it.q <= 12 }?.let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.OVERLAP -> Metrics.overlap(g, a, b).let { (x, y) -> Checker.ratio(x, y) }.takeIf { it.p > 0 }?.let { Constraint(type, a, b, p = it.p, q = it.q) }
+            ConstraintType.IS_LOCAL_BRIDGE -> pair().takeIf { Checker.isSatisfied(g, it) && !Metrics.isBridge(g, Edge(it.a, it.b)) }
+            ConstraintType.EDGE_CONNECTIVITY, ConstraintType.NODE_CONNECTIVITY -> whole().takeIf { it > 1 }?.let { Constraint(type, v = it) }
+            ConstraintType.GIANT_WITHOUT -> whole().takeIf { it < n - 1 }?.let { Constraint(type, a, v = it) }
+            ConstraintType.ROBUST -> whole().takeIf { it > n / 2 }?.let { Constraint(type, v = it) }
+            ConstraintType.COMMON_NEIGHBOURS -> whole().takeIf { it > 0 }?.let { pair().copy(v = it) }
+            ConstraintType.PREFERENTIAL -> whole().takeIf { it > 1 }?.let { pair().copy(v = it) }
+            ConstraintType.JACCARD -> Checker.ratio(Metrics.common(g, a, b).countOneBits(), (g.adj[a] or g.adj[b]).countOneBits())
+                .takeIf { it.p > 0 && it.q > 1 }?.let { pair().copy(p = it.p, q = it.q) }
+            ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX -> {
+                val all = Metrics.scores(g, checkNotNull(type.score))
+                val best = all.values.maxOrNull() ?: return null
+                val top = all.filterValues { best - it < Checker.EPS }.keys.toList()
+                if (best <= 0 || top.size > 2) null else rng.pick(top).let { Constraint(type, it.u, it.v) }
+            }
             else -> if (type.isRanking) {
                 // Con troppi pari merito il vincolo sarebbe vero quasi gratis.
                 val c = if (type.metric == Metric.EDGE_BETWEENNESS) probe else Constraint(type, a)
                 c.takeIf { Checker.isSatisfied(g, it) && Checker.tiesAtBest(g, it) <= 2 }
             } else Constraint(type, v = whole())
         }
+    }
+
+    // --- Giochi con il grafo dato -----------------------------------------------------------
+
+    /** Giochi disponibili con le misure note. */
+    fun playsFor(metrics: Set<Metric>): List<Play> = buildList {
+        if (Metric.EULER in metrics || Metric.HAMILTON in metrics) add(Play.TRACE)
+        if (Metric.ATTACK in metrics) add(Play.ATTACK)
+        if (Metric.COMMON_NEIGHBOURS in metrics && Metric.JACCARD in metrics) add(Play.PREDICT)
+    }
+
+    /** Un livello di percorso, attacco o previsione. Il grafo è scelto perché la risposta non sia ovvia. */
+    fun special(play: Play, seed: Int, tier: Int, metrics: Set<Metric>): Level {
+        val rng = Prng(seed)
+        val n = minOf(10, 6 + tier / 2)
+        repeat(400) {
+            val g = hiddenGraph(n, GraphKind.UNDIRECTED, rng, typed = false)
+            if (Metrics.components(g).size > 1) return@repeat
+            repeat(rng.int(n / 2 + 1)) { val e = rng.pick(g.shape.allowedEdges); if (!g.has(e)) g.flip(e) }
+            val level = when (play) {
+                Play.TRACE -> trace(g, seed, rng, metrics)
+                Play.ATTACK -> attack(g, seed, rng, tier)
+                Play.PREDICT -> predict(g, seed, metrics)
+                Play.BUILD -> error("I livelli da costruire si generano con generate")
+            }
+            if (level != null) return level
+        }
+        error("Nessun livello di tipo $play per il seme $seed")
+    }
+
+    private fun trace(g: Graph, seed: Int, rng: Prng, metrics: Set<Metric>): Level? {
+        val euler = Metric.EULER in metrics && (Metric.HAMILTON !in metrics || rng.chance(0.5))
+        val cycle = rng.chance(0.4)
+        val answer: List<Int>
+        val constraints: List<Constraint>
+        if (euler) {
+            if (g.edgeCount < g.n || (if (cycle) !Metrics.hasEulerCycle(g) else Metrics.oddNodes(g).size != 2)) return null
+            answer = Metrics.eulerPath(g) ?: return null
+            constraints = listOfNotNull(Constraint(ConstraintType.TRACE_EVERY_EDGE), if (cycle) Constraint(ConstraintType.TRACE_CLOSED) else null)
+        } else {
+            // Troppi archi rendono facile trovare un percorso.
+            if (g.edgeCount > g.n + 4 || g.edgeCount <= g.n) return null
+            answer = (if (cycle) Metrics.hamiltonCycle(g) else Metrics.hamiltonPath(g)) ?: return null
+            constraints = listOfNotNull(
+                Constraint(ConstraintType.TRACE_EVERY_NODE), if (cycle) Constraint(ConstraintType.TRACE_CLOSED) else Constraint(ConstraintType.TRACE_FROM, answer.first()),
+            )
+        }
+        return Level("trace-$seed", g.shape, g.edgeCount, constraints, emptyList(), Play.TRACE, g.edges(), Marks(trail = answer))
+    }
+
+    private fun attack(g: Graph, seed: Int, rng: Prng, tier: Int): Level? {
+        val budget = if (tier < 3) 1 + rng.int(2) else 2 + rng.int(2)
+        val (best, nodes) = Puzzle.bestAttack(g.shape, g.edges(), budget)
+        val hubs = (1..g.n).sortedByDescending { Metrics.degree(g, it) }.take(budget)
+        val obvious = Metrics.giant(g, hubs.fold(0) { x, i -> x or (1 shl i) })
+        // Interessante se togliere i nodi con più archi non basta, o se il caso farebbe molto peggio.
+        if (best > (g.n - budget) / 2 + 1 || best < 1 || (obvious == best && !rng.chance(0.3))) return null
+        return Level(
+            "attack-$seed", g.shape, budget, listOf(Constraint(ConstraintType.ATTACK_GIANT, v = best)), emptyList(), Play.ATTACK, g.edges(), Marks(nodes = nodes),
+        )
+    }
+
+    private fun predict(g: Graph, seed: Int, metrics: Set<Metric>): Level? {
+        val asked = listOf(ConstraintType.PREDICT_COMMON, ConstraintType.PREDICT_JACCARD, ConstraintType.PREDICT_PREFERENTIAL, ConstraintType.PREDICT_ADAMIC).filter { it.metric in metrics }
+        val level = Level("predict-$seed", g.shape, asked.size, asked.map { Constraint(it) }, emptyList(), Play.PREDICT, g.edges())
+        val answers = Puzzle.predictions(level)
+        if (answers.values.any { it.isEmpty() || it.size > 2 } || answers.values.map { it.toSet() }.distinct().size < 2) return null
+        return level.copy(answer = Marks(pairs = answers.mapValues { it.value.first() }))
     }
 
     private fun dropRedundant(level: Level, rng: Prng, focus: Metric?): Level {

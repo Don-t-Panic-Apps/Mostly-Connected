@@ -1,0 +1,70 @@
+package com.dontpanicapps.graphsudoku.game
+
+import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.Constraint
+import com.dontpanicapps.graphsudoku.engine.ConstraintType
+import com.dontpanicapps.graphsudoku.engine.Graph
+import com.dontpanicapps.graphsudoku.engine.GraphKind
+import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Metrics
+import com.dontpanicapps.graphsudoku.engine.Reading
+
+/** Una riga del laboratorio: il vincolo dice cosa evidenziare, [reading] è nullo se non c'è nulla da mostrare. */
+data class LabItem(val constraint: Constraint, val reading: Reading?) {
+    val metric: Metric get() = constraint.metric
+}
+
+/** Le misure del laboratorio. Quelle non ancora incontrate vengono tolte da chi le mostra. */
+object Lab {
+    private val Global = mapOf(
+        GraphKind.UNDIRECTED to listOf(
+            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER,
+            ConstraintType.HAS_CYCLE, ConstraintType.IS_TREE, ConstraintType.EULER_PATH, ConstraintType.HAMILTON_PATH,
+            ConstraintType.TRIANGLES, ConstraintType.BRIDGES, ConstraintType.ARTICULATIONS,
+            ConstraintType.HOMOPHILIC, ConstraintType.LOCAL_BRIDGES, ConstraintType.TRANSITIVITY, ConstraintType.ASSORTATIVE,
+            ConstraintType.EDGE_CONNECTIVITY, ConstraintType.NODE_CONNECTIVITY, ConstraintType.ROBUST,
+            ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX,
+            ConstraintType.IS_BIPARTITE,
+        ),
+        GraphKind.DIRECTED to listOf(
+            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.STRONG_COMPONENTS, ConstraintType.WEAK_COMPONENTS,
+            ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC,
+        ),
+        GraphKind.BIPARTITE to listOf(
+            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER, ConstraintType.FOUR_CYCLES,
+            ConstraintType.PROJECTED_EDGES,
+        ),
+    )
+    private val Local = mapOf(
+        GraphKind.UNDIRECTED to listOf(
+            ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX,
+            ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.GIANT_WITHOUT,
+        ),
+        GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE),
+        GraphKind.BIPARTITE to listOf(
+            ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.DEGREE_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.PROJECTED_DEGREE,
+        ),
+    )
+
+    fun items(g: Graph, node: Int): List<LabItem> {
+        val kind = g.shape.kind
+        val local = if (node == 0) emptyList() else Local.getValue(kind).map { plain(g, Constraint(it, a = node)) }
+        // L'omofilia ha senso solo se i nodi sono di due tipi.
+        return local + Global.getValue(kind).filter { it != ConstraintType.HOMOPHILIC || g.shape.typeB.isNotEmpty() }.map { global(g, it) }
+    }
+
+    private fun plain(g: Graph, c: Constraint) = LabItem(c, Checker.reading(g, c))
+
+    private fun global(g: Graph, t: ConstraintType): LabItem = when {
+        // Il ciclo più corto.
+        t == ConstraintType.HAS_CYCLE -> (3..g.n).firstOrNull { Metrics.cycleOf(g, it) != null }
+            .let { LabItem(Constraint(t, v = it ?: 3), it?.let(Reading::Count)) }
+        // La coppia che ogni misura considera più probabile.
+        t.isPairMax -> {
+            val scores = Metrics.scores(g, checkNotNull(t.score))
+            val best = scores.maxByOrNull { it.value }?.takeIf { it.value > 0 }
+            LabItem(Constraint(t, a = best?.key?.u ?: 0, b = best?.key?.v ?: 0), best?.let { Reading.Pair(it.key, Reading.Ranked(it.value, it.value)) })
+        }
+        else -> plain(g, Constraint(t, v = 1))
+    }
+}

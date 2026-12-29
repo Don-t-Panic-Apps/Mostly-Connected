@@ -23,5 +23,20 @@
   {"metric":"dag","nodes":5,"directed":true,"edges":[[1,2],[2,3],[3,1],[3,4],[4,5]],"goal":{"t":"dag"}},
   {"metric":"bip","nodes":5,"edges":[[1,2],[2,3],[1,3],[3,4],[4,5]],"goal":{"t":"isbip"}},
   {"metric":"sq","nodes":6,"sideA":[1,2,3],"edges":[[1,4],[1,5],[2,4],[3,6]],"goal":{"t":"sq","v":1}},
-  {"metric":"proj","nodes":6,"sideA":[1,2,3,4],"edges":[[1,5],[2,5],[3,6]],"goal":{"t":"proj","v":4}}
+  {"metric":"proj","nodes":6,"sideA":[1,2,3,4],"edges":[[1,5],[2,5],[3,6]],"goal":{"t":"proj","v":4}},
+  {"metric":"cyc","nodes":5,"edges":[[1,2],[2,3],[3,4],[4,5]],"goal":{"t":"cyc","v":4}},
+  {"metric":"tree","nodes":6,"edges":[[1,2],[2,3],[1,3],[3,4],[4,5]],"goal":{"t":"tree"}},
+  {"metric":"euler","nodes":4,"edges":[[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]],"goal":{"t":"eupath"}},
+  {"metric":"ham","nodes":5,"edges":[[1,2],[1,3],[1,4],[1,5]],"goal":{"t":"hampath"}},
+  {"metric":"hom","nodes":6,"typeB":[4,5,6],"edges":[[1,4],[2,5],[1,2]],"goal":{"t":"homhi"}},
+  {"metric":"tie","nodes":5,"edges":[[1,2],[1,3],[2,4]],"goal":{"t":"ovl","a":1,"b":2,"p":1,"q":2}},
+  {"metric":"closure","nodes":5,"edges":[[1,2],[1,3],[2,3],[3,4],[3,5]],"goal":{"t":"trans","p":3,"q":5}},
+  {"metric":"assort","nodes":6,"edges":[[1,2],[1,3],[1,4],[5,6]],"goal":{"t":"asspos"}},
+  {"metric":"econn","nodes":5,"edges":[[1,2],[2,3],[3,4],[4,5]],"goal":{"t":"econn","v":2}},
+  {"metric":"nconn","nodes":5,"edges":[[1,2],[1,3],[2,3],[3,4],[3,5],[4,5]],"goal":{"t":"nconn","v":2}},
+  {"metric":"giant","nodes":6,"edges":[[1,2],[2,3],[1,4],[4,5],[1,6]],"goal":{"t":"giant","a":1,"v":5}},
+  {"metric":"cn","nodes":6,"edges":[[1,3],[2,3],[1,4],[2,5]],"goal":{"t":"cn","a":1,"b":2,"v":2}},
+  {"metric":"jac","nodes":6,"edges":[[1,3],[2,3],[1,4],[2,5]],"goal":{"t":"jac","a":1,"b":2,"p":2,"q":3}},
+  {"metric":"pa","nodes":7,"edges":[[1,3],[1,4],[2,5]],"goal":{"t":"pa","a":1,"b":2,"v":6}},
+  {"metric":"aa","nodes":7,"edges":[[1,3],[2,3],[3,4],[3,5],[4,6],[5,6]],"goal":{"t":"aamax","a":1,"b":2}}
 ]

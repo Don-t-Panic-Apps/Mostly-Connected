@@ -147,9 +147,9 @@ class AppTest {
 
     @Test
     fun `la partita riprende dopo la chiusura del processo`() {
-        val level = Content.level("3-4")!!
+        val level = Content.level("4-4")!!
         val saved = Game.tick(Game.toggle(Game.campaign(level), 1, 2).first, 42.0)
-        val vm = launch(MemoryStore(progressAt(23), saved))
+        val vm = launch(MemoryStore(progressAt(33), saved))
         assertEquals(Screen.Play, vm.state.value.screen)
         assertEquals(listOf(Edge(1, 2)), vm.state.value.game?.edges)
         assertTrue(vm.state.value.game!!.elapsed >= 42.0)
@@ -209,7 +209,7 @@ class AppTest {
 
     @Test
     fun `il ripasso parte per ogni metrica`() {
-        val vm = launch(MemoryStore(progressAt(60)))
+        val vm = launch(MemoryStore(progressAt(100)))
         for (m in Metric.entries) {
             vm.playReview(m)
             rule.waitForIdle()
@@ -265,7 +265,7 @@ class AppTest {
 
     @Test
     fun `gli archi iniziali di una scheda si tolgono e non si duplicano`() {
-        val vm = launch(MemoryStore(progressAt(60)))
+        val vm = launch(MemoryStore(progressAt(100)))
         for (t in Content.tutorials.values) for (e in t.edges) {
             vm.openCard(t.metric, CardOrigin.NOTEBOOK)
             if (t.shape.directed) vm.cardLink(e.u, e.v) else vm.cardLink(e.v, e.u)
@@ -287,5 +287,49 @@ class AppTest {
         assertTrue(vm.back())
         assertEquals(Tab.HOME, vm.state.value.tab)
         assertFalse(vm.back())
+    }
+
+    private fun centre(node: Int) = rule.onNodeWithTag("node-$node").fetchSemanticsNode().boundsInRoot.center
+
+    @Test
+    fun `traccia - un solo trascinamento percorre piu nodi`() {
+        val vm = launch(MemoryStore(progressAt(100)))
+        vm.play("3-8")
+        rule.waitForIdle()
+        rule.onNodeWithTag("node-3").performTouchInput {
+            val start = centre(3)
+            down(center)
+            for (n in listOf(2, 1, 4)) { val to = center + (centre(n) - start); moveTo(center + (centre(n) - start) * 0.9f + (to - center) * 0.1f) }
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(3, 2, 1, 4), vm.state.value.game?.marks?.trail)
+        listOf(7, 8, 9, 6, 5).forEach { tap(it) }
+        rule.onNodeWithTag("budget", useUnmergedTree = true).assertTextEquals("9/9")
+        rule.onNodeWithTag("verify").performClick()
+        assertEquals(Status.WON, vm.state.value.game?.status)
+    }
+
+    @Test
+    fun `attacco e previsioni si giocano toccando i nodi`() {
+        val vm = launch(MemoryStore(progressAt(100)))
+        vm.play("7-6")
+        rule.waitForIdle()
+        rule.onNodeWithTag("verify").assertIsNotEnabled()
+        tap(4)
+        rule.onNodeWithTag("verify").performClick()
+        assertEquals(Status.WON, vm.state.value.game?.status)
+        vm.play("7-8")
+        rule.waitForIdle()
+        link(Content.level("7-8")!!.answer.edges)
+        rule.onNodeWithTag("verify").performClick()
+        assertEquals(Status.WON, vm.state.value.game?.status)
+        vm.play("8-4")
+        rule.waitForIdle()
+        tap(3); tap(5)
+        rule.onNodeWithTag("verify").assertIsNotEnabled()
+        tap(2); tap(4)
+        rule.onNodeWithTag("verify").performClick()
+        assertEquals(Status.WON, vm.state.value.game?.status)
     }
 }

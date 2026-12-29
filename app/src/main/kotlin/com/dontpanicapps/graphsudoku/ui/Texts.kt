@@ -32,6 +32,7 @@ import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
+import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Reading
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import java.text.NumberFormat
@@ -102,6 +103,8 @@ fun constraintText(c: Constraint, short: Boolean = false): AnnotatedString {
     )
 }
 
+fun pairName(e: Edge) = "${e.u}–${e.v}"
+
 fun ratio(p: Int, q: Int) = if (q == 1 || p == 0) "$p" else "$p/$q"
 
 /** I decimali seguono la lingua dei testi, non quella del telefono. */
@@ -136,6 +139,11 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
     )
     Reading.ComponentTooSmall -> stringResource(R.string.r_too_small)
     Reading.MissingEdge -> stringResource(R.string.r_missing_edge)
+    is Reading.Versus -> stringResource(R.string.r_versus, ratio(r.actual.p, r.actual.q), ratio(r.expected.p, r.expected.q))
+    Reading.Undefined -> stringResource(R.string.r_undefined)
+    Reading.AlreadyLinked -> stringResource(R.string.r_already_linked)
+    is Reading.Pair -> pairName(r.edge) + ": " + readingText(c, r.score)
+    Reading.Missing -> stringResource(R.string.r_missing)
     Reading.TooFewNeighbours -> stringResource(R.string.r_few_neighbours)
 }
 

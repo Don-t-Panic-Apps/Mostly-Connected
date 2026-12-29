@@ -53,11 +53,11 @@ import com.dontpanicapps.graphsudoku.ui.theme.FaceInk
 import com.dontpanicapps.graphsudoku.ui.theme.capped
 
 @StringRes
-fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6)[world - 1]
+fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10)[world - 1]
 
 @StringRes
 fun worldAbout(world: Int) = listOf(
-    R.string.world_1_about, R.string.world_2_about, R.string.world_3_about, R.string.world_4_about, R.string.world_5_about, R.string.world_6_about,
+    R.string.world_1_about, R.string.world_2_about, R.string.world_3_about, R.string.world_4_about, R.string.world_5_about, R.string.world_6_about, R.string.world_7_about, R.string.world_8_about, R.string.world_9_about, R.string.world_10_about,
 )[world - 1]
 
 /** Pagina iniziale: una cosa principale da fare, poi gli altri modi di giocare, ognuno spiegato in una riga. */

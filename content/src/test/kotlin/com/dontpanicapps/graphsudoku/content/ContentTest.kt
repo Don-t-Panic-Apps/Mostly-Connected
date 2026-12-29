@@ -6,7 +6,9 @@ import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Prng
+import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.engine.Solver
 import org.junit.Assert.assertEquals
@@ -17,14 +19,14 @@ import org.junit.Test
 
 class ContentTest {
     @Test
-    fun `sei mondi da dieci livelli con identificativi ordinati`() {
-        assertEquals((1..6).toList(), Content.worlds.map { it.id })
+    fun `dieci mondi da dieci livelli con identificativi ordinati`() {
+        assertEquals((1..10).toList(), Content.worlds.map { it.id })
         for (w in Content.worlds) assertEquals((1..10).map { "${w.id}-$it" }, w.levels.map { it.id })
     }
 
     @Test
     fun `ogni livello ha una soluzione valida entro il budget`() {
-        for (l in Content.levels) assertTrue(l.id, Checker.isSolved(Graph(l.shape, l.solution), l))
+        for (l in Content.levels) assertTrue(l.id, if (l.play == Play.BUILD) Checker.isSolved(Graph(l.shape, l.solution), l) else Puzzle.isSolved(l, l.answer))
     }
 
     @Test
@@ -77,17 +79,28 @@ class ContentTest {
             check(t.metric.name, t.shape, t.edges, t.goal)
             for (e in t.edges) check(t.metric.name, t.shape, t.edges - e, t.goal)
         }
-        for (l in Content.levels) for (c in l.constraints) for (k in 0..l.solution.size) check(l.id, l.shape, l.solution.take(k), c)
+        for (l in Content.levels.filter { it.play == Play.BUILD }) for (c in l.constraints) for (k in 0..l.solution.size) check(l.id, l.shape, l.solution.take(k), c)
+    }
+
+    @Test
+    fun `i livelli con il grafo dato non sono gia risolti e hanno risposte ammesse`() {
+        val special = Content.levels.filter { it.play != Play.BUILD }
+        assertEquals(Play.entries.toSet() - Play.BUILD, special.map { it.play }.toSet())
+        for (l in special) {
+            assertFalse(l.id, Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
+            assertTrue(l.id, l.given.isNotEmpty() && l.solution.isEmpty())
+            for (i in l.answer.trail.indices) assertEquals(l.id, null, Puzzle.refuseStep(l, l.answer.trail.take(i), l.answer.trail[i]))
+        }
     }
 
     @Test
     fun `dal secondo mondo nessun livello e banale, tranne quelli di esordio`() {
-        val allowed = setOf("2-4") // l'anello è proprio la scoperta richiesta
-        for (l in Content.levels) if (Content.worldOf(l.id) > 1 && l.id !in allowed) assertFalse(l.id, Generator.isTrivial(l))
+        val allowed = setOf("2-4", "7-1") // l'anello è proprio la scoperta richiesta
+        for (l in Content.levels) if (l.play == Play.BUILD && Content.worldOf(l.id) > 1 && l.id !in allowed) assertFalse(l.id, Generator.isTrivial(l))
     }
 
     @Test
     fun `stima della difficolta della campagna`() {
-        for (w in Content.worlds) println("Mondo ${w.id}: " + w.levels.joinToString(" ") { "%.1f".format(Solver.difficulty(it)) })
+        for (w in Content.worlds) println("Mondo ${w.id}: " + w.levels.filter { it.play == Play.BUILD }.joinToString(" ") { "%.1f".format(Solver.difficulty(it)) })
     }
 }

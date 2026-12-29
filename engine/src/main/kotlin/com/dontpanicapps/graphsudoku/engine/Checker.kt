@@ -16,6 +16,15 @@ sealed interface Reading {
     data object ComponentTooSmall : Reading
     data object MissingEdge : Reading
     data object TooFewNeighbours : Reading
+    /** Quota di archi tra simili, con quella attesa se gli archi fossero a caso. */
+    data class Versus(val actual: Ratio, val expected: Ratio) : Reading
+    /** Assortatività con tutti i gradi uguali. */
+    data object Undefined : Reading
+    /** La coppia è già collegata, quindi non c'è nulla da prevedere. */
+    data object AlreadyLinked : Reading
+    /** Coppia indicata dal giocatore, con il suo punteggio e il migliore. */
+    data class Pair(val edge: Edge, val score: Ranked) : Reading
+    data object Missing : Reading
 }
 
 /** Cosa mostrare sulla tavola per spiegare il valore di un vincolo. */
@@ -28,6 +37,8 @@ data class Evidence(
     val projected: List<Edge> = emptyList(),
     /** Per i cammini: a quale passo si attraversa ogni arco, partendo da 1. */
     val steps: Map<Edge, Int> = emptyMap(),
+    /** Punteggi di coppie non collegate, per le previsioni. */
+    val pairValues: Map<Edge, Double> = emptyMap(),
 )
 
 data class Check(val constraint: Constraint, val ok: Boolean, val reading: Reading)
@@ -52,11 +63,18 @@ object Checker {
         return when (c.type) {
             ConstraintType.SEPARATED, ConstraintType.UNREACHABLE -> x
             ConstraintType.PATH, ConstraintType.IS_BRIDGE, ConstraintType.IS_ARTICULATION, ConstraintType.DIRECTED_PATH,
-            ConstraintType.SAME_STRONG, ConstraintType.ACYCLIC, ConstraintType.IS_BIPARTITE -> 1 - x
-            ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY -> abs(x - c.p.toDouble() / c.q)
+            ConstraintType.SAME_STRONG, ConstraintType.ACYCLIC, ConstraintType.IS_BIPARTITE, ConstraintType.HAS_CYCLE,
+            ConstraintType.IS_TREE, ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE, ConstraintType.HAMILTON_PATH,
+            ConstraintType.HAMILTON_CYCLE, ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC, ConstraintType.IS_LOCAL_BRIDGE -> 1 - x
+            // Oltre lo zero in una direzione o nell'altra; -9 indica che non è definita.
+            ConstraintType.ASSORTATIVE -> if (x > EPS) 0.0 else 0.5 - maxOf(x, -1.0) / 2
+            ConstraintType.DISASSORTATIVE -> if (x < -EPS && x > -2) 0.0 else 0.5 + maxOf(x, 0.0) / 2
+            ConstraintType.ROBUST -> maxOf(0.0, c.v - x)
+            ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY, ConstraintType.SAME_TYPE, ConstraintType.OVERLAP,
+            ConstraintType.TRANSITIVITY, ConstraintType.JACCARD -> abs(x - c.p.toDouble() / c.q)
             ConstraintType.CLOSENESS_ONE -> abs(x - 1)
             ConstraintType.BETWEENNESS_ZERO -> x
-            else -> if (c.type.isRanking) x else abs(x - c.v)
+            else -> if (c.type.isRanking || c.type.isPairMax) x else abs(x - c.v)
         }
     }
 
@@ -101,7 +119,37 @@ object Checker {
         ConstraintType.FOUR_CYCLES -> num(Metrics.fourCycles(g))
         ConstraintType.PROJECTED_EDGES -> num(Metrics.projectedEdges(g).size)
         ConstraintType.PROJECTED_DEGREE -> num(Metrics.projectedNeighbours(g, c.a).countOneBits())
+        ConstraintType.HAS_CYCLE -> num(Metrics.cycleOf(g, c.v) != null)
+        ConstraintType.IS_TREE -> num(Metrics.isTree(g))
+        ConstraintType.LEAVES -> num(Metrics.leaves(g).size)
+        ConstraintType.EULER_PATH -> num(Metrics.hasEulerPath(g))
+        ConstraintType.EULER_CYCLE -> num(Metrics.hasEulerCycle(g))
+        ConstraintType.HAMILTON_PATH -> num(Metrics.hasHamiltonPath(g))
+        ConstraintType.HAMILTON_CYCLE -> num(Metrics.hasHamiltonCycle(g))
+        ConstraintType.SAME_TYPE -> g.edgeCount.let { if (it == 0) 0.0 else Metrics.sameTypeEdges(g).size.toDouble() / it }
+        ConstraintType.HOMOPHILIC -> num(homophilyGap(g) > 0)
+        ConstraintType.HETEROPHILIC -> num(homophilyGap(g) < 0)
+        ConstraintType.OVERLAP -> if (!g.has(c.a, c.b)) -1.0 else Metrics.overlap(g, c.a, c.b).let { (p, q) -> if (q == 0) 0.0 else p.toDouble() / q }
+        ConstraintType.IS_LOCAL_BRIDGE -> num(Metrics.isLocalBridge(g, Edge(c.a, c.b)))
+        ConstraintType.LOCAL_BRIDGES -> num(Metrics.localBridges(g).size)
+        ConstraintType.TRANSITIVITY -> Metrics.openAndClosedTriples(g).let { if (it == 0) 0.0 else 3.0 * Metrics.triangles(g) / it }
+        ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE -> Metrics.assortativity(g) ?: -9.0
+        ConstraintType.EDGE_CONNECTIVITY -> num(Metrics.edgeConnectivity(g))
+        ConstraintType.NODE_CONNECTIVITY -> num(Metrics.nodeConnectivity(g))
+        ConstraintType.GIANT_WITHOUT -> num(Metrics.giantWithout(g, c.a))
+        ConstraintType.ROBUST -> num(Metrics.worstLoss(g))
+        ConstraintType.COMMON_NEIGHBOURS, ConstraintType.JACCARD, ConstraintType.PREFERENTIAL -> Metrics.score(g, c.type.score!!, c.a, c.b)
+        ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX -> {
+            // 2 se la coppia è già collegata, 1 in più se il suo punteggio è zero: sarebbe una previsione vuota.
+            val own = Metrics.score(g, c.type.score!!, c.a, c.b)
+            if (g.has(c.a, c.b)) 2.0 else Metrics.scores(g, c.type.score!!).values.max() - own + (if (own == 0.0) 1 else 0)
+        }
+        else -> error("${c.type} si valuta con Puzzle")
     }
+
+    /** Positivo se gli archi tra simili sono più di quelli attesi a caso. In interi: nessun errore di arrotondamento. */
+    private fun homophilyGap(g: Graph) =
+        Metrics.sameTypeEdges(g).size * (g.n * (g.n - 1) / 2) - Metrics.sameTypePairs(g.shape) * g.edgeCount
 
     private fun component(g: Graph, c: Constraint) =
         Metrics.reach(if (c.type == ConstraintType.IN_DEGREE_MAX) g.undirected() else g, c.a)
@@ -155,7 +203,19 @@ object Checker {
             ConstraintType.IS_BRIDGE -> if (!g.has(c.a, c.b)) Reading.MissingEdge else Reading.YesNo(value(g, c) == 1.0)
             ConstraintType.SEPARATED, ConstraintType.UNREACHABLE -> Reading.YesNo(value(g, c) == 0.0)
             ConstraintType.PATH, ConstraintType.IS_ARTICULATION, ConstraintType.DIRECTED_PATH, ConstraintType.SAME_STRONG,
-            ConstraintType.ACYCLIC, ConstraintType.IS_BIPARTITE -> Reading.YesNo(value(g, c) == 1.0)
+            ConstraintType.ACYCLIC, ConstraintType.IS_BIPARTITE, ConstraintType.HAS_CYCLE, ConstraintType.IS_TREE, ConstraintType.EULER_PATH,
+            ConstraintType.EULER_CYCLE, ConstraintType.HAMILTON_PATH, ConstraintType.HAMILTON_CYCLE -> Reading.YesNo(value(g, c) == 1.0)
+            ConstraintType.SAME_TYPE -> ratio(Metrics.sameTypeEdges(g).size, g.edgeCount)
+            ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC ->
+                Reading.Versus(ratio(Metrics.sameTypeEdges(g).size, g.edgeCount), ratio(Metrics.sameTypePairs(g.shape), g.n * (g.n - 1) / 2))
+            ConstraintType.OVERLAP -> if (!g.has(c.a, c.b)) Reading.MissingEdge else Metrics.overlap(g, c.a, c.b).let { ratio(it.first, it.second) }
+            ConstraintType.IS_LOCAL_BRIDGE -> if (!g.has(c.a, c.b)) Reading.MissingEdge else Reading.YesNo(value(g, c) == 1.0)
+            ConstraintType.TRANSITIVITY -> ratio(3 * Metrics.triangles(g), Metrics.openAndClosedTriples(g))
+            ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE -> Metrics.assortativity(g)?.let { Reading.Decimal(it) } ?: Reading.Undefined
+            ConstraintType.JACCARD -> ratio(Metrics.common(g, c.a, c.b).countOneBits(), (g.adj[c.a] or g.adj[c.b]).countOneBits())
+            ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX ->
+                if (g.has(c.a, c.b)) Reading.AlreadyLinked
+                else Reading.Ranked(Metrics.score(g, c.type.score!!, c.a, c.b), Metrics.scores(g, c.type.score!!).values.max())
             ConstraintType.CLOSENESS_ONE, ConstraintType.BETWEENNESS_ZERO ->
                 if (component(g, c).countOneBits() < MIN_COMPONENT) Reading.ComponentTooSmall else Reading.Decimal(value(g, c))
             else -> when {
@@ -229,11 +289,43 @@ object Checker {
             ConstraintType.FOUR_CYCLES -> Evidence(edges = g.edges().filter { Metrics.inFourCycle(g, it) })
             ConstraintType.PROJECTED_EDGES -> Evidence(projected = Metrics.projectedEdges(g))
             ConstraintType.PROJECTED_DEGREE -> Evidence(ab, projected = Metrics.projectedNeighbours(g, c.a).bits().map { Edge(c.a, it) })
+            ConstraintType.HAS_CYCLE -> walk(g.shape, emptyList(), Metrics.cycleOf(g, c.v))
+            ConstraintType.IS_TREE -> Metrics.anyCycle(g)?.let { walk(g.shape, emptyList(), it).copy(steps = emptyMap()) } ?: groups(Metrics.components(g))
+            ConstraintType.LEAVES -> Evidence(Metrics.leaves(g))
+            // Senza percorso si mostrano i nodi di grado dispari, che sono il motivo.
+            ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE ->
+                if (isSatisfied(g, c)) walk(g.shape, Metrics.oddNodes(g), Metrics.eulerPath(g)) else Evidence(Metrics.oddNodes(g))
+            ConstraintType.HAMILTON_PATH -> walk(g.shape, emptyList(), Metrics.hamiltonPath(g))
+            ConstraintType.HAMILTON_CYCLE -> walk(g.shape, emptyList(), Metrics.hamiltonCycle(g))
+            ConstraintType.SAME_TYPE, ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC -> Evidence(edges = Metrics.sameTypeEdges(g))
+            ConstraintType.OVERLAP, ConstraintType.COMMON_NEIGHBOURS, ConstraintType.JACCARD -> {
+                val shared = Metrics.common(g, c.a, c.b)
+                Evidence(ab, g.edges().filter { e -> (e.touches(c.a) || e.touches(c.b)) && ((shared hasBit e.u) || (shared hasBit e.v)) })
+            }
+            ConstraintType.PREFERENTIAL -> Evidence(ab, g.edges().filter { it.touches(c.a) || it.touches(c.b) })
+            ConstraintType.IS_LOCAL_BRIDGE -> Evidence(ab, g.edges().filter { it.u == c.a && it.v == c.b })
+            ConstraintType.LOCAL_BRIDGES -> Evidence(edges = Metrics.localBridges(g))
+            ConstraintType.TRANSITIVITY -> Evidence(edges = g.edges().filter { Metrics.common(g, it.u, it.v) != 0 })
+            ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE ->
+                Evidence(nodeValues = (1..g.n).filter { g.adj[it] != 0 }.associateWith { Metrics.degree(g, it).toDouble() })
+            ConstraintType.EDGE_CONNECTIVITY -> if (Metrics.components(g).size > 1) groups(Metrics.components(g)) else Evidence(edges = Metrics.edgeCut(g))
+            ConstraintType.NODE_CONNECTIVITY -> if (Metrics.components(g).size > 1) groups(Metrics.components(g)) else Evidence(Metrics.nodeCut(g).orEmpty())
+            ConstraintType.GIANT_WITHOUT -> Evidence(ab, groups = Metrics.components(g, c.a).map { it.bits() })
+            ConstraintType.ROBUST -> (1..g.n).minBy { Metrics.giantWithout(g, it) }.let { w -> Evidence(listOf(w), groups = Metrics.components(g, w).map { it.bits() }) }
+            ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX ->
+                Evidence(ab, pairValues = topPairs(g, c.type.score!!, Edge(minOf(c.a, c.b), maxOf(c.a, c.b))))
             else -> {
                 val x = nodeCentrality(g, c.type) ?: return Evidence(ab)
                 Evidence(ab, nodeValues = component(g, c).bits().associateWith { x[it] })
             }
         }
+    }
+
+    /** Le coppie con il punteggio migliore, più quella richiesta: poche, per non coprire la tavola. */
+    internal fun topPairs(g: Graph, s: Metrics.Score, asked: Edge?): Map<Edge, Double> {
+        val all = Metrics.scores(g, s)
+        val best = all.values.maxOrNull() ?: return emptyMap()
+        return all.filterValues { best - it < EPS && best > 0 }.entries.take(4).associate { it.toPair() } + all.filterKeys { it == asked }
     }
 
     private fun farthest(g: Graph, from: List<Int>): Evidence? {

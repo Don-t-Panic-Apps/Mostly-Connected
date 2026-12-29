@@ -1,8 +1,11 @@
 package com.dontpanicapps.graphsudoku.game
 
 import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.GraphKind
+import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Prng
 
 /** Quanto una metrica è consolidata: media mobile dei risultati, da 0 a 1. */
@@ -20,10 +23,16 @@ data class Mastery(val plays: Int = 0, val score: Double = 0.0) {
     enum class Stage { NEW, WEAK, GROWING, SOLID }
 }
 
-enum class Achievement { FIRST_WIN, TREE, UNDER_BUDGET, LAST_CHANCE, DAILY, SERIES_5, PERFECT_WORLD, EXAM, ALL_CARDS }
+enum class Achievement {
+    FIRST_WIN, UNDER_BUDGET, TREE, LAST_CHANCE,
+    ONE_STROKE, WEAK_SPOT, ORACLE,
+    BOSS, PERFECT_WORLD, HALFWAY, JOURNEY,
+    DAILY, DAILY_7, SERIES_5, SERIES_10,
+    SOLID_10, COMEBACK, ALL_CARDS,
+}
 
 /** Aspetto dei nodi: essenziale all'inizio, gli altri si sbloccano con i traguardi. */
-enum class NodeLook(val achievements: Int) { PLAIN(0), FACE(0), CAT(2), ROBOT(4), CROWN(7) }
+enum class NodeLook(val achievements: Int) { PLAIN(0), FACE(0), CAT(3), ROBOT(7), CROWN(12) }
 
 /** Sfondo della tavola, sbloccato dalle stelle. */
 enum class BoardStyle(val stars: Int) { PLAIN(0), DOTS(15), GRID(45), WAVES(90) }
@@ -59,7 +68,8 @@ data class Progress(
     fun worldStars(world: Int) = Content.worlds[world - 1].levels.sumOf { stars[it.id] ?: 0 }
     fun solved(id: String) = id in stars
 
-    fun isWorldOpen(world: Int) = unlockAll || world == 1 ||
+    /** Un mondo resta aperto anche se in seguito ne viene inserito uno prima. */
+    fun isWorldOpen(world: Int) = unlockAll || world == 1 || Content.worlds[world - 1].levels.any { solved(it.id) } ||
         Content.worlds[world - 2].levels.count { solved(it.id) } >= Content.TO_UNLOCK_NEXT
 
     fun isOpen(id: String): Boolean {
@@ -77,7 +87,7 @@ data class Progress(
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
-    val seriesOpen get() = pool.count { it.world < 5 } >= SERIES_METRICS
+    val seriesOpen get() = pool.count { Generator.kindFor(it) == GraphKind.UNDIRECTED } >= SERIES_METRICS
 
     fun has(look: NodeLook) = unlockAll || achievements.size >= look.achievements
     fun has(board: BoardStyle) = unlockAll || totalStars >= board.stars
@@ -118,7 +128,7 @@ object Scoring {
             val result = DailyResult(s.elapsed.toInt(), Game.ATTEMPTS - s.attemptsLeft + (if (won) 1 else 0), won)
             next = next.copy(daily = (next.daily + (s.tag to result)).entries.sortedByDescending { it.key }.take(60).associate { it.toPair() })
         }
-        val fresh = achieved(next, s, won) - p.achievements
+        val fresh = achieved(p, next, s, won) - p.achievements
         next = next.copy(achievements = next.achievements + fresh)
         return next to Outcome(
             stars = stars,
@@ -142,17 +152,29 @@ object Scoring {
         }
     }
 
-    private fun achieved(p: Progress, s: GameState, won: Boolean): Set<Achievement> = buildSet {
+    private fun achieved(before: Progress, p: Progress, s: GameState, won: Boolean): Set<Achievement> = buildSet {
         if (p.seen.size == Metric.entries.size) add(Achievement.ALL_CARDS)
         if (!won) return@buildSet
         add(Achievement.FIRST_WIN)
         val n = s.level.shape.n
-        if (s.level.shape.kind != GraphKind.DIRECTED && n >= 6 && Insight.Tree(n) == treeOf(s)) add(Achievement.TREE)
-        if (s.level.maxEdges - s.edges.size >= 2 && n >= 6) add(Achievement.UNDER_BUDGET)
+        if (s.play == Play.BUILD && s.level.shape.kind != GraphKind.DIRECTED && n >= 6 && Insight.Tree(n) == treeOf(s)) add(Achievement.TREE)
+        if (s.play == Play.BUILD && s.level.maxEdges - s.edges.size >= 2 && n >= 6) add(Achievement.UNDER_BUDGET)
         if (s.attemptsLeft == 1) add(Achievement.LAST_CHANCE)
         if (s.mode == Mode.DAILY) add(Achievement.DAILY)
         if (p.seriesBest >= 5) add(Achievement.SERIES_5)
-        if (s.level.id == "4-10") add(Achievement.EXAM)
+        if (p.seriesBest >= 10) add(Achievement.SERIES_10)
+        if (p.daily.values.count { it.won } >= 7) add(Achievement.DAILY_7)
+        if (s.firstTry) when (s.play) {
+            Play.TRACE -> add(Achievement.ONE_STROKE)
+            Play.ATTACK -> add(Achievement.WEAK_SPOT)
+            Play.PREDICT -> if (s.level.constraints.size >= 3) add(Achievement.ORACLE)
+            Play.BUILD -> Unit
+        }
+        if (Content.worlds.any { it.levels.last().id == s.level.id } && p.stars[s.level.id] == 3) add(Achievement.BOSS)
+        if (p.stars.size >= 50) add(Achievement.HALFWAY)
+        if (p.stars.size == Content.levels.size) add(Achievement.JOURNEY)
+        if (p.mastery.values.count { it.stage == Mastery.Stage.SOLID } >= 10) add(Achievement.SOLID_10)
+        if (s.level.metrics.any { before.mastery[it]?.stage == Mastery.Stage.WEAK && p.mastery[it]?.stage != Mastery.Stage.WEAK }) add(Achievement.COMEBACK)
         if (Content.worlds.any { p.worldStars(it.id) == 3 * it.levels.size }) add(Achievement.PERFECT_WORLD)
     }
 
@@ -171,7 +193,7 @@ object Challenges {
     const val SPECIAL_FROM = 4
 
     /** Stesso giorno e stesso mondo raggiunto: stesso livello per tutti. */
-    fun dailySeed(date: Int, world: Int) = date * 10 + world
+    fun dailySeed(date: Int, world: Int) = date * 20 + world
     fun dailyTier(world: Int) = minOf(6, 1 + world)
     fun dailyMetrics(world: Int): Set<Metric> = Metric.entries.filter { it.world <= world }.toSet()
 
@@ -179,6 +201,32 @@ object Challenges {
         3 -> if (world >= Metric.DIRECTED.world) GraphKind.DIRECTED else GraphKind.UNDIRECTED
         4 -> if (world >= Metric.BIPARTITE.world) GraphKind.BIPARTITE else GraphKind.UNDIRECTED
         else -> GraphKind.UNDIRECTED
+    }
+
+    /** Il livello del giorno: dal terzo mondo può essere anche un percorso, un attacco o una previsione. */
+    fun dailyLevel(date: Int, world: Int): Level {
+        val seed = dailySeed(date, world)
+        val metrics = dailyMetrics(world)
+        return pickPlay(Prng(date xor 0x2B7), metrics, chance = 0.35)?.let { Generator.special(it, seed, dailyTier(world), metrics) }
+            ?: Generator.generate(seed, dailyTier(world), metrics, dailyKind(date, world))
+    }
+
+    /** Il prossimo livello della serie. */
+    fun seriesLevel(run: Int, pool: Set<Metric>, seed: Int): Level {
+        val play = if (run < 2) null else pickPlay(Prng(seed xor 0x3C1), pool, chance = 0.3)
+        return play?.let { Generator.special(it, seed, run, pool) } ?: Generator.generate(seed, run, pool, seriesKind(run, pool, seed))
+    }
+
+    private fun pickPlay(rng: Prng, metrics: Set<Metric>, chance: Double): Play? =
+        Generator.playsFor(metrics).takeIf { it.isNotEmpty() && rng.chance(chance) }?.let { rng.pick(it) }
+
+    /** Un livello per ripassare una misura; se il generatore non ci riesce, uno del viaggio. */
+    fun reviewLevel(metric: Metric, pool: Set<Metric>, seed: Int): Level {
+        // "Il grafo è bipartito" non si genera: con gli insiemi già dati sarebbe sempre vero.
+        if (metric != Metric.BIPARTITE) for (k in 0 until 4)
+            runCatching { Generator.generate(seed + k, 2, pool, Generator.kindFor(metric), focus = metric) }.getOrNull()
+                ?.takeIf { metric in it.metrics }?.let { return it }
+        return Content.levels.filter { metric in it.metrics }.minBy { it.metrics.size }
     }
 
     fun seriesKind(run: Int, pool: Set<Metric>, seed: Int): GraphKind {
