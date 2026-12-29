@@ -43,7 +43,7 @@ import kotlin.math.sin
 enum class Mood { IDLE, HELLO, HAPPY, THINK, SAD, POINT }
 
 /**
- * Una posa di Edgar, in unità pari al raggio del corpo. Le mani sono nodi alla fine di braccia
+ * Una posa di Ed, in unità pari al raggio del corpo. Le mani sono nodi alla fine di braccia
  * elastiche; i piedi restano a terra.
  */
 private class Pose(
@@ -62,11 +62,11 @@ private val Poses = mapOf(
 
 @Composable
 private fun glide(target: Float, still: Boolean): State<Float> =
-    animateFloatAsState(target, if (still) tween(0) else spring(dampingRatio = 0.5f, stiffness = 260f), label = "edgar")
+    animateFloatAsState(target, if (still) tween(0) else spring(dampingRatio = 0.5f, stiffness = 260f), label = "ed")
 
 /** La mascotte: un nodo color albicocca con braccia elastiche. È decorativa, quindi muta per TalkBack. */
 @Composable
-fun Edgar(mood: Mood, size: Dp, modifier: Modifier = Modifier) {
+fun Ed(mood: Mood, size: Dp, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     val still = LocalReducedMotion.current
     val pose = Poses.getValue(mood)
@@ -80,7 +80,7 @@ fun Edgar(mood: Mood, size: Dp, modifier: Modifier = Modifier) {
     val smile by glide(pose.smile, still)
     val lid by glide(pose.lid, still)
     val clock: State<Float> = if (still) remember { mutableFloatStateOf(0.1f) }
-    else rememberInfiniteTransition(label = "edgar").animateFloat(0f, 12f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Restart), label = "clock")
+    else rememberInfiniteTransition(label = "ed").animateFloat(0f, 12f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Restart), label = "clock")
 
     Canvas(modifier.size(size).clearAndSetSemantics { }) {
         // Il tempo si legge solo nel disegno: niente ricomposizioni a ogni fotogramma.
@@ -91,14 +91,14 @@ fun Edgar(mood: Mood, size: Dp, modifier: Modifier = Modifier) {
         val waving = if (mood == Mood.HELLO && !still) wave(18) * 0.2f else 0f
         // Due battiti di ciglia ogni 12 secondi, in momenti non regolari.
         val blink = listOf(2.1f, 6.7f, 9.4f).any { t > it && t < it + 0.13f }
-        drawEdgar(
+        drawEd(
             p, Offset(lx, ly + breath), Offset(rx + waving, ry - breath), drop + breath, jump,
             Offset(gx, gy), smile, if (blink) 0.08f else lid,
         )
     }
 }
 
-private fun DrawScope.drawEdgar(p: Palette, left: Offset, right: Offset, drop: Float, jump: Float, gaze: Offset, smile: Float, lid: Float) {
+private fun DrawScope.drawEd(p: Palette, left: Offset, right: Offset, drop: Float, jump: Float, gaze: Offset, smile: Float, lid: Float) {
     val u = size.minDimension / 4.3f
     val origin = Offset(size.width / 2, size.height * 0.52f)
     fun at(x: Float, y: Float) = origin + Offset(x, y) * u
@@ -151,7 +151,7 @@ private fun DrawScope.drawEdgar(p: Palette, left: Offset, right: Offset, drop: F
     if (front) arm(Offset(0.97f, 0.2f), right + lift, 0.5f, 0.23f, bow = 0.75f)
 }
 
-/** Fumetto con la punta verso Edgar, che sta alla sua sinistra. */
+/** Fumetto con la punta verso Ed, che sta alla sua sinistra. */
 @Composable
 fun Bubble(text: String, modifier: Modifier = Modifier, color: Color = LocalPalette.current.ground) {
     val p = LocalPalette.current

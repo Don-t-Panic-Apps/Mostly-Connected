@@ -48,7 +48,7 @@ import com.dontpanicapps.graphsudoku.game.Status
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.ActionButton
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.StarIcon
@@ -66,8 +66,8 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
     val noTimer = state.progress.settings.noTimer
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.widthIn(max = 560.dp)) {
-            // Edgar si affaccia dal bordo del foglio.
-            if (state.progress.settings.mascot) Edgar(if (won) Mood.HAPPY else Mood.SAD, 120.dp, Modifier.align(Alignment.End).offset(x = (-14).dp, y = 14.dp))
+            // Ed si affaccia dal bordo del foglio.
+            if (state.progress.settings.mascot) Ed(if (won) Mood.HAPPY else Mood.SAD, 120.dp, Modifier.align(Alignment.End).offset(x = (-14).dp, y = 14.dp))
             Column(
                 Modifier
                     .fillMaxWidth()

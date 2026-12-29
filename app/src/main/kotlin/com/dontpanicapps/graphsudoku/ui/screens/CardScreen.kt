@@ -37,7 +37,7 @@ import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
 import com.dontpanicapps.graphsudoku.ui.ActionButton
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.MetricIcon
@@ -77,7 +77,7 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                             if (card.origin == CardOrigin.LEVEL_START) Text(stringResource(R.string.tut_new), color = p.primary, style = MaterialTheme.typography.labelMedium)
                             Text(stringResource(text.title), color = p.ink, style = MaterialTheme.typography.headlineMedium)
                         }
-                        if (state.progress.settings.mascot) Edgar(if (check.ok) Mood.HAPPY else Mood.POINT, 64.dp)
+                        if (state.progress.settings.mascot) Ed(if (check.ok) Mood.HAPPY else Mood.POINT, 64.dp)
                     }
                     GraphText(fill(stringResource(text.text)), style = MaterialTheme.typography.bodyLarge)
                 }

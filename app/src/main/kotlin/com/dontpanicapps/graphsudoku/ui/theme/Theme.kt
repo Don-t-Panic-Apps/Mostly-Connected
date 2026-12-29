@@ -39,7 +39,7 @@ data class Palette(
     val accent: Color,
     val ok: Color,
     val star: Color,
-    /** Il colore di Edgar, del nodo finale nel logo e delle novità. */
+    /** Il colore di Ed, del nodo finale nel logo e delle novità. */
     val sun: Color,
     /** Testo sopra [primary], [accent], [ok] e [ink]. */
     val onStrong: Color,
@@ -60,7 +60,7 @@ private val Dark = Palette(
     accent = Color(0xFFF29C7E), ok = Color(0xFF9CCB98), star = Color(0xFFE6B768), sun = Color(0xFFF0A35B), onStrong = Color(0xFF1A1614),
 )
 
-/** Inchiostro del viso di Edgar: resta scuro anche nel tema scuro. */
+/** Inchiostro del viso di Ed: resta scuro anche nel tema scuro. */
 val FaceInk = Color(0xFF2E2825)
 
 private val GroupHues = listOf(

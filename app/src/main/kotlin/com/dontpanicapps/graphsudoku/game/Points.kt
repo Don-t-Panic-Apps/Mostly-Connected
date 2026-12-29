@@ -1,6 +1,6 @@
 package com.dontpanicapps.graphsudoku.game
 
-/** Avatar del profilo: le espressioni di Edgar. */
+/** Avatar del profilo: le espressioni di Ed. */
 enum class Avatar { CALM, HELLO, HAPPY, CURIOUS, SHY, GUIDE }
 
 /** Il nome resta sul telefono: nelle classifiche compare quello di Play Giochi. */

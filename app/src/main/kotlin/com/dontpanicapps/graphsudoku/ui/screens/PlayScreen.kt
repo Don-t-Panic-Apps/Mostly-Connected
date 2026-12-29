@@ -74,7 +74,7 @@ import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
 import com.dontpanicapps.graphsudoku.ui.ActionButton
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.Message
@@ -348,7 +348,7 @@ private fun GameBoard(state: UiState, g: GameState, vm: AppViewModel, modifier: 
 private fun MessageRow(state: UiState, g: GameState, onOffer: (Offer) -> Unit) {
     val p = LocalPalette.current
     Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (state.progress.settings.mascot) Edgar(edgarMood(state, g), 54.dp)
+        if (state.progress.settings.mascot) Ed(edMood(state, g), 54.dp)
         GraphText(
             messageText(state, g),
             Modifier.weight(1f).testTag("message").semantics { liveRegion = LiveRegionMode.Polite },
@@ -361,7 +361,7 @@ private fun MessageRow(state: UiState, g: GameState, onOffer: (Offer) -> Unit) {
     }
 }
 
-private fun edgarMood(state: UiState, g: GameState): Mood = when {
+private fun edMood(state: UiState, g: GameState): Mood = when {
     g.status == Status.WON -> Mood.HAPPY
     !g.playing -> Mood.SAD
     else -> when (state.message) {

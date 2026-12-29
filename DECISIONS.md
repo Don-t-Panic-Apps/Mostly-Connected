@@ -45,10 +45,10 @@ Tre direzioni valutate a parole, senza bozzetti:
 2. **Mappa della metropolitana:** molto leggibile, ma suggerisce percorsi e orari, non reti qualsiasi.
 3. **Costellazioni:** suggestiva, ma scura per natura e con poco contrasto per i valori sulla tavola.
 
-- **Palette calda e sobria.** La prima versione aveva un colore acceso per mondo: il committente l'ha trovata infantile e faticosa. La seconda, grigia e blu, era un po' fredda. Ora il fondo è avorio, il colore principale verde petrolio, l'accento mattone segnala solo errori ed evidenze. L'albicocca è riservata a Edgar, al livello scelto e alle novità.
+- **Palette calda e sobria.** La prima versione aveva un colore acceso per mondo: il committente l'ha trovata infantile e faticosa. La seconda, grigia e blu, era un po' fredda. Ora il fondo è avorio, il colore principale verde petrolio, l'accento mattone segnala solo errori ed evidenze. L'albicocca è riservata a Ed, al livello scelto e alle novità.
 - **Contrasti dei colori di testo e controlli:** almeno 5:1 nel tema chiaro e 7:1 in quello scuro, oltre il 4,5:1 di WCAG AA.
-- **Logo:** una griglia 3×3 da sudoku in cui un cammino visita tutti i nodi una volta sola e disegna una G. Il nodo centrale è Edgar.
-- **Edgar** (da *edge*) reagisce a ciò che succede: saluta, indica, pensa, si dispiace, festeggia. È disegnato in codice, senza file esterni. È muto per TalkBack e si può nascondere.
+- **Logo:** una griglia 3×3 da sudoku in cui un cammino visita tutti i nodi una volta sola e disegna una G. Il nodo centrale è Ed.
+- **Ed** (da *edge*) reagisce a ciò che succede: saluta, indica, pensa, si dispiace, festeggia. È disegnato in codice, senza file esterni. È muto per TalkBack e si può nascondere.
 - **Apertura animata** di circa due secondi, solo all'avvio a freddo. Si salta con un tocco e non compare se c'è una partita da riprendere o se le animazioni di sistema sono disattivate.
 - **Pagina iniziale:** un'azione principale, il viaggio, poi le altre modalità spiegate in una riga ciascuna. Quelle bloccate dicono come si aprono.
 - **Viaggio, un mondo per pagina.** La mappa unica era confusa e non reggeva l'aggiunta di mondi. Toccare un livello mostra cosa aspettarsi prima di entrarci.

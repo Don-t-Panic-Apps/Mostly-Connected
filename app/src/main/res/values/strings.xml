@@ -23,7 +23,7 @@
     <string name="home_progress">%1$s: %2$d livelli su %3$d</string>
     <string name="home_modes">Altri modi di giocare</string>
     <string name="home_lab_about">Una tavola libera: costruisci e guarda le misure cambiare.</string>
-    <string name="say_first">Ciao, sono Edgar! Costruiamo reti insieme: ti do le regole una alla volta.</string>
+    <string name="say_first">Ciao, sono Ed! Costruiamo reti insieme: ti do le regole una alla volta.</string>
     <string name="say_daily">C’è una sfida nuova oggi. Cinque minuti, ci stai?</string>
     <string name="say_review">%1$s ti ha dato filo da torcere. Facciamo un ripasso?</string>
     <string name="say_boss">Il prossimo livello chiude il mondo: mette insieme tutto.</string>
@@ -46,7 +46,7 @@
     <string name="journey_play">Gioca</string>
     <string name="journey_locked">Risolvi prima il livello %1$d.</string>
     <string name="journey_more">Il viaggio continua</string>
-    <string name="journey_more_about">Edgar sta esplorando altri mondi. Arriveranno con i prossimi aggiornamenti.</string>
+    <string name="journey_more_about">Ed sta esplorando altri mondi. Arriveranno con i prossimi aggiornamenti.</string>
 
     <!-- Mondi -->
     <string name="world_1">Basi</string>
@@ -357,12 +357,12 @@
     <string name="profile_line">Livello %1$d, %2$s punti</string>
     <string name="profile_level">Livello %1$d</string>
     <string name="profile_next">Ancora %1$s punti per il livello %2$d</string>
-    <string name="avatar_calm">Edgar tranquillo</string>
-    <string name="avatar_hello">Edgar saluta</string>
-    <string name="avatar_happy">Edgar festeggia</string>
-    <string name="avatar_curious">Edgar pensa</string>
-    <string name="avatar_shy">Edgar è timido</string>
-    <string name="avatar_guide">Edgar indica</string>
+    <string name="avatar_calm">Ed tranquillo</string>
+    <string name="avatar_hello">Ed saluta</string>
+    <string name="avatar_happy">Ed festeggia</string>
+    <string name="avatar_curious">Ed pensa</string>
+    <string name="avatar_shy">Ed è timido</string>
+    <string name="avatar_guide">Ed indica</string>
     <string name="points_title">I tuoi punti</string>
     <string name="points_journey">%1$s × %2$d</string>
     <string name="points_series">Record %1$d × %2$d</string>
@@ -416,7 +416,7 @@
     <string name="set_haptics">Vibrazione</string>
     <string name="set_no_timer">Senza tempo</string>
     <string name="set_no_timer_d">Nella campagna la terza stella premia chi non usa aiuti.</string>
-    <string name="set_mascot">Mostra Edgar</string>
+    <string name="set_mascot">Mostra Ed</string>
     <string name="set_mascot_d">La mascotte che commenta le partite.</string>
     <string name="set_theme">Tema</string>
     <string name="theme_system">Sistema</string>

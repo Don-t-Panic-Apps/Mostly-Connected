@@ -1,5 +1,5 @@
-/* Edgar per il web: stesse pose e stessi movimenti dell'app (ui/Edgar.kt). Unità = raggio del corpo.
-   edgar(svg) -> {mood(nome), look(x, y)}; x e y in coordinate dello schermo. */
+/* Ed per il web: stesse pose e stessi movimenti dell'app (ui/Ed.kt). Unità = raggio del corpo.
+   mascotte(svg) -> {mood(nome), look(x, y)}; x e y in coordinate dello schermo. */
 (function(root){
 const P={idle:[-1.5,.35,1.5,.35,0,0,0,.5,1],hello:[-1.5,.4,1.45,-1.15,0,.3,0,.9,1],happy:[-1.35,-1.3,1.35,-1.3,-.15,0,0,1,.15],think:[-1.35,.75,.45,.68,0,.5,-.9,.05,1],sad:[-1.15,1,1.15,1,.22,0,.7,-.6,.6],point:[-1.4,.6,1.75,-.25,0,.9,-.1,.6,1]};
 const still=root.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,all=new Set();
@@ -16,7 +16,7 @@ function draw(e,t){
 let last=0,run=false;
 function tick(n){const dt=Math.min(.05,(n-last)/1000||.016);last=n;let live=false;for(const e of all)if(e.on){live=true;for(let i=0;i<9;i++){e.d[i]+=((P[e.m][i]-e.v[i])*260-e.d[i]*16)*dt;e.v[i]+=e.d[i]*dt}if(e.t)e.g=(e.g||[0,0]).map((x,i)=>x+(e.t[i]-x)*Math.min(1,dt*10));draw(e,n/1000)}run=live&&!document.hidden;if(run)requestAnimationFrame(tick)}
 const wake=()=>{if(!run&&!still){run=true;last=performance.now();requestAnimationFrame(tick)}};
-root.edgar=(s,m='idle')=>{s.setAttribute('viewBox','-2.15 -2.25 4.3 4.3');s.setAttribute('aria-hidden','true');const e={s,m,v:[...P[m]],d:Array(9).fill(0),on:true};all.add(e);draw(e,.1);
+root.mascotte=(s,m='idle')=>{s.setAttribute('viewBox','-2.15 -2.25 4.3 4.3');s.setAttribute('aria-hidden','true');const e={s,m,v:[...P[m]],d:Array(9).fill(0),on:true};all.add(e);draw(e,.1);
  if(root.IntersectionObserver)new IntersectionObserver(x=>{e.on=x.at(-1).isIntersecting;if(e.on)wake()}).observe(s);wake();
  return{mood(k){if(e.m===k)return;e.m=k;if(still){e.v=[...P[k]];draw(e,.1)}else wake()},look(x,y){if(x==null){e.t=e.g=null;return}const r=s.getBoundingClientRect(),a=x-r.left-r.width/2,b=y-r.top-r.height/2,l=Math.hypot(a,b)||1,k=Math.min(1,l/160);e.t=[a/l*k,b/l*k];wake()}}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});

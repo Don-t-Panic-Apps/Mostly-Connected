@@ -67,7 +67,7 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 <div class="acts"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="probe">Sonda</button><button class="go" id="verify">Verifica</button></div></section>
 <section id="tut" hidden><article><svg id="te" class="eg s" style="float:right;margin:-8px -8px 0 8px"></svg><h2 id="th"></h2><p id="tp"></p></article><div class="live" id="tl"><span></span><b></b></div><div class="board" id="b2"></div><div id="tg" style="text-align:center;font-weight:500"></div><div class="acts"><button class="go" id="tok"></button></div></section>
 <div id="dim" hidden><div role="dialog" aria-modal="true" aria-labelledby="dh"><div style="display:flex;align-items:center;gap:12px"><h2 id="dh" style="flex:1"></h2><svg id="de" class="eg s"></svg></div><p id="dp"></p><div class="stars" id="ds"></div><div class="r" id="dr"></div></div></div>
-<script src="engine.js"></script><script src="../edgar.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
+<script src="engine.js"></script><script src="../ed.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
 <script>{
 const $=i=>document.getElementById(i),fmt=s=>s.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>'),clk=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const KEY='graphsudoku1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
@@ -116,7 +116,7 @@ const nextLv=()=>{for(let w=0;w<WORLDS.length;w++)for(let j=0;j<10;j++)if(!done(
 const pool=()=>S.all?KINDS:KINDS.filter(k=>S.seen[k]);
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 
-const E1=edgar($('art'),'hello'),E2=edgar($('te'),'point'),E3=edgar($('de'),'happy');let cw=-1;
+const E1=mascotte($('art'),'hello'),E2=mascotte($('te'),'point'),E3=mascotte($('de'),'happy');let cw=-1;
 const go=w=>{cw=Math.max(0,Math.min(WORLDS.length-1,w));home()};$('wp').onclick=()=>go(cw-1);$('wn').onclick=()=>go(cw+1);$('wd').onclick=e=>{if(e.target.dataset.v)go(+e.target.dataset.v)};
 const home=()=>{if(cw<0)cw=(nextLv()||[0])[0];$('wp').disabled=!cw;$('wn').disabled=cw===WORLDS.length-1;$('wd').innerHTML=WORLDS.map((W,i)=>`<button data-v="${i}" aria-label="${W.name}" ${i===cw?'aria-current="true"':''} class="${W.l.every((_,j)=>done(i,j))?'d':''}"></button>`).join('');
  const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continua: ':'Inizia: ')+`livello ${nx[0]+1}-${nx[1]+1}`:'Rigioca dal primo livello';

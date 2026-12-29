@@ -68,7 +68,7 @@ import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.StarRow
@@ -200,7 +200,7 @@ private fun WorldGraph(world: Int, progress: Progress, current: Int, chosen: Int
     val levels = Content.worlds[world - 1].levels
     val shape = Shapes.getOrElse(world - 1) { Default }
     val node = 48.dp
-    // Edgar arriva saltando dal livello precedente; intanto l'arco appena conquistato si disegna.
+    // Ed arriva saltando dal livello precedente; intanto l'arco appena conquistato si disegna.
     val hop = remember(world, current) { Animatable(if (still || current < 1) 1f else 0f) }
     LaunchedEffect(visible, current) { if (visible && hop.value < 1f) hop.animateTo(1f, tween(900, 250, FastOutSlowInEasing)) }
 
@@ -237,7 +237,7 @@ private fun WorldGraph(world: Int, progress: Progress, current: Int, chosen: Int
         }
         if (progress.settings.mascot && current >= 0) {
             val size = 56.dp
-            Edgar(
+            Ed(
                 if (hop.value < 1f) Mood.HAPPY else Mood.IDLE, size,
                 Modifier.offset {
                     val t = hop.value
@@ -330,7 +330,7 @@ private fun MoreWorlds(mascot: Boolean) {
         Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        if (mascot) Edgar(Mood.THINK, 170.dp)
+        if (mascot) Ed(Mood.THINK, 170.dp)
         Text(stringResource(R.string.journey_more), color = p.ink, style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.journey_more_about), Modifier.widthIn(max = 340.dp), color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }

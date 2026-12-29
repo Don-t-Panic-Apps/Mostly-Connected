@@ -59,7 +59,7 @@ import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.BoardStatus
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.Ranking
 import com.dontpanicapps.graphsudoku.ui.Sheet
@@ -103,12 +103,12 @@ private val Avatar.label: Int
 @Composable
 private fun number(x: Number): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag(stringResource(R.string.locale))).format(x)
 
-/** Edgar in un cerchio, oppure l'iniziale del nome per chi ha nascosto la mascotte. */
+/** Ed in un cerchio, oppure l'iniziale del nome per chi ha nascosto la mascotte. */
 @Composable
 private fun AvatarBadge(profile: Profile, mascot: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     Box(modifier.size(size).clip(CircleShape).background(p.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-        if (mascot) Edgar(profile.avatar.mood, size * 0.9f)
+        if (mascot) Ed(profile.avatar.mood, size * 0.9f)
         else Text(profile.name.take(1).ifEmpty { "G" }.uppercase(), color = p.primary, style = MaterialTheme.typography.titleLarge)
     }
 }
@@ -152,7 +152,7 @@ fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                             .testTag("avatar-$a").selectable(a == profile.avatar, role = Role.RadioButton) { vm.avatar(a) }
                             .semantics { contentDescription = label },
                         contentAlignment = Alignment.Center,
-                    ) { Edgar(a.mood, 40.dp) }
+                    ) { Ed(a.mood, 40.dp) }
                 }
             }
             Text(stringResource(R.string.profile_level, level), Modifier.padding(top = 6.dp), color = p.ink, style = MaterialTheme.typography.headlineMedium)
@@ -286,7 +286,7 @@ fun BoardsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
 @Composable
 private fun Notice(state: UiState, mood: Mood, text: String) = Sheet {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (state.progress.settings.mascot) Edgar(mood, 72.dp)
+        if (state.progress.settings.mascot) Ed(mood, 72.dp)
         Text(text, Modifier.weight(1f).testTag("notice"), color = LocalPalette.current.ink, style = MaterialTheme.typography.bodyLarge)
     }
 }

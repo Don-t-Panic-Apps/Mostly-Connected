@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.R
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.LogoMark
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Apertura: il cammino percorre la griglia e disegna la G, poi l'ultimo nodo salta fuori ed è Edgar.
+ * Apertura: il cammino percorre la griglia e disegna la G, poi l'ultimo nodo salta fuori: è Ed.
  * Dura circa due secondi e si salta con un tocco.
  */
 @Composable
@@ -68,7 +68,7 @@ fun OpeningScreen(mascot: Boolean, onEnd: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
                 LogoMark(150.dp, progress = path.value, center = leap.value == 0f)
-                if (mascot && leap.value > 0f) Edgar(
+                if (mascot && leap.value > 0f) Ed(
                     mood, 130.dp,
                     Modifier.graphicsLayer {
                         // Dal centro del logo al bordo della parola, crescendo.

@@ -184,19 +184,19 @@ class ScreenshotTest {
         vm.openBoards(); shoot("classifiche-spente")
     }
 
-    /** Edgar in tutti gli umori. */
+    /** Ed in tutti gli umori. */
     @Test
-    fun edgar() {
+    fun ed() {
         rule.mainClock.autoAdvance = false
         val mood = mutableStateOf(Mood.IDLE)
         rule.setContent {
-            GraphTheme(ThemeMode.LIGHT) { Box(Modifier.background(LocalPalette.current.ground)) { Edgar(mood.value, 160.dp) } }
+            GraphTheme(ThemeMode.LIGHT) { Box(Modifier.background(LocalPalette.current.ground)) { Ed(mood.value, 160.dp) } }
         }
         for (m in Mood.entries) {
             mood.value = m
             rule.mainClock.advanceTimeBy(700)
             for (i in 0..11) {
-                rule.onRoot().captureRoboImage("build/schermate/animazioni/edgar-${m.name.lowercase()}-%02d.png".format(i))
+                rule.onRoot().captureRoboImage("build/schermate/animazioni/ed-${m.name.lowercase()}-%02d.png".format(i))
                 rule.mainClock.advanceTimeBy(80)
             }
         }

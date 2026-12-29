@@ -40,7 +40,7 @@ import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.Bubble
-import com.dontpanicapps.graphsudoku.ui.Edgar
+import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.Tab
@@ -113,7 +113,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     }
 }
 
-/** Cosa dice Edgar: sempre qualcosa che riguarda la prossima mossa del giocatore. */
+/** Cosa dice Ed: sempre qualcosa che riguarda la prossima mossa del giocatore. */
 @Composable
 private fun greeting(state: UiState): String {
     val p = state.progress
@@ -145,7 +145,7 @@ private fun JourneyCard(state: UiState, vm: AppViewModel) {
         val mood = if (progress.stars.isEmpty()) Mood.HELLO else if (current == null) Mood.HAPPY else Mood.POINT
         val big = LocalDensity.current.fontScale > 1.5f
         if (progress.settings.mascot) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (big) 0.dp else 6.dp)) {
-            Edgar(mood, if (big) 72.dp else 118.dp)
+            Ed(mood, if (big) 72.dp else 118.dp)
             Bubble(greeting(state), Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -11,13 +11,13 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 
 /**
  * Il logo: una griglia 3×3, come un riquadro di sudoku, in cui un cammino visita tutti i nodi una
- * volta sola e disegna una G. L'ultimo nodo, al centro, è Edgar.
+ * volta sola e disegna una G. L'ultimo nodo, al centro, è Ed.
  */
 val LogoPath = listOf(2 to 0, 1 to 0, 0 to 0, 0 to 1, 0 to 2, 1 to 2, 2 to 2, 2 to 1, 1 to 1)
 
 /**
  * @param progress da 0 (griglia vuota) a 1 (logo completo)
- * @param center falso quando il nodo centrale è diventato Edgar
+ * @param center falso quando il nodo centrale è diventato Ed
  */
 @Composable
 fun LogoMark(size: Dp, modifier: Modifier = Modifier, progress: Float = 1f, center: Boolean = true) {

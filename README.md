@@ -5,7 +5,7 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
 <p>
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Edgar">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Ed">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="200" alt="Un livello dopo la verifica">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="200" alt="Il mondo Centralità">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="200" alt="Traccia: un percorso che visita ogni nodo una volta sola">
@@ -13,7 +13,7 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 
 ## Cosa contiene
 
-- **Edgar:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
+- **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
 - **Viaggio:** 100 livelli in 10 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
 - **Quattro modi di risolvere:** costruire una rete; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura.
 - **40 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
