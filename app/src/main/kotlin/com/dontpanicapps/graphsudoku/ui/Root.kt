@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dontpanicapps.graphsudoku.R
+import com.dontpanicapps.graphsudoku.ui.screens.BoardsScreen
 import com.dontpanicapps.graphsudoku.ui.screens.CardScreen
 import com.dontpanicapps.graphsudoku.ui.screens.HomeScreen
 import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
@@ -45,6 +46,7 @@ import com.dontpanicapps.graphsudoku.ui.screens.MetricScreen
 import com.dontpanicapps.graphsudoku.ui.screens.NotebookScreen
 import com.dontpanicapps.graphsudoku.ui.screens.OpeningScreen
 import com.dontpanicapps.graphsudoku.ui.screens.PlayScreen
+import com.dontpanicapps.graphsudoku.ui.screens.ProfileScreen
 import com.dontpanicapps.graphsudoku.ui.screens.SettingsScreen
 import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -71,6 +73,8 @@ fun Root(vm: AppViewModel) {
         when (val screen = state.screen) {
             Screen.Play -> PlayScreen(state, vm)
             Screen.Card -> CardScreen(state, vm)
+            Screen.ProfilePage -> ProfileScreen(state, vm, safe)
+            is Screen.BoardsPage -> BoardsScreen(state, vm, safe)
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
             is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)

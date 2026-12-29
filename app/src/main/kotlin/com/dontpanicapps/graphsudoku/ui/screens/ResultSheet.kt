@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -90,6 +91,10 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                     val ok = c.count { it.ok }
                     Line(stringResource(if (2 * ok > c.size) R.string.lost_close else R.string.lost_count, ok, c.size))
                 }
+                if (outcome.points > 0) Text(
+                    pluralStringResource(R.plurals.points_gained, outcome.points, outcome.points) + outcome.levelUp?.let { " " + stringResource(R.string.level_up, it) }.orEmpty(),
+                    Modifier.testTag("points"), color = p.primary, style = MaterialTheme.typography.titleMedium,
+                )
                 outcome.insight?.let { InsightNote(it) }
                 for (a in outcome.unlocked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StarIcon(true, 24.dp)
@@ -173,7 +178,7 @@ private fun InsightNote(i: Insight) {
 private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
     val date = "%02d/%02d".format(g.tag % 100, g.tag / 100 % 100)
-    val share = stringResource(R.string.share_text, date, clock(g.elapsed), Game.ATTEMPTS - g.attemptsLeft + 1, stringResource(worldName(state.progress.knownWorlds.coerceAtLeast(1))))
+    val share = stringResource(R.string.share_text, date, clock(g.elapsed), Game.ATTEMPTS - g.attemptsLeft + 1, stringResource(state.progress.band(g.tag).title))
     val primary: Pair<String, () -> Unit> = when {
         !won -> stringResource(R.string.retry) to vm::retry
         g.mode == Mode.CAMPAIGN && Content.next(g.level.id)?.let { state.progress.isOpen(it.id) } == true -> stringResource(R.string.next_level) to vm::playNext

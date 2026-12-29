@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.core.ktx)
     implementation(libs.core.splashscreen)
+    implementation(libs.play.games)
 
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

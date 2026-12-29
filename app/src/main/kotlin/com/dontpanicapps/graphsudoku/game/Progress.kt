@@ -48,9 +48,16 @@ data class Settings(
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
     val mascot: Boolean = true,
+    /** Il giocatore ha scelto di partecipare alle classifiche. */
+    val online: Boolean = false,
 )
 
-data class DailyResult(val seconds: Int, val attempts: Int, val won: Boolean)
+data class DailyResult(
+    val seconds: Int, val attempts: Int, val won: Boolean,
+    val points: Int = Points.daily(seconds, attempts, won),
+    /** La fascia in cui è stata giocata: resta quella anche se poi il giocatore avanza. */
+    val band: DailyBand = DailyBand.BEGINNERS,
+)
 
 data class Progress(
     val stars: Map<String, Int> = emptyMap(),
@@ -59,7 +66,11 @@ data class Progress(
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,
     val daily: Map<Int, DailyResult> = emptyMap(),
+    /** Totali di sempre: [daily] conserva solo i giorni più recenti. */
+    val dailyPoints: Int = daily.values.sumOf { it.points },
+    val dailyWins: Int = daily.values.count { it.won },
     val achievements: Set<Achievement> = emptySet(),
+    val profile: Profile = Profile(),
     val settings: Settings = Settings(),
     /** Solo per le versioni di prova. */
     val unlockAll: Boolean = false,
@@ -85,6 +96,8 @@ data class Progress(
     val pool: Set<Metric> get() = if (unlockAll) Metric.entries.toSet() else seen
     /** Il mondo più avanzato di cui si conoscono tutte le misure, compresi i precedenti. Zero all'inizio. */
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
+    /** La fascia della sfida: quella già giocata in quel giorno, altrimenti quella raggiunta. */
+    fun band(day: Int) = daily[day]?.band ?: DailyBand.of(knownWorlds)
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
     val seriesOpen get() = pool.count { Generator.kindFor(it) == GraphKind.UNDIRECTED } >= SERIES_METRICS
@@ -108,6 +121,9 @@ data class Outcome(
     val seriesRun: Int = 0,
     val unlocked: List<Achievement> = emptyList(),
     val insight: Insight? = null,
+    val points: Int = 0,
+    /** Il nuovo livello del giocatore, se è salito. */
+    val levelUp: Int? = null,
 )
 
 object Scoring {
@@ -126,10 +142,15 @@ object Scoring {
         // Vale il primo risultato del giorno; una sconfitta può essere riscattata.
         if (s.mode == Mode.DAILY && p.daily[s.tag]?.won != true) {
             val result = DailyResult(s.elapsed.toInt(), Game.ATTEMPTS - s.attemptsLeft + (if (won) 1 else 0), won)
-            next = next.copy(daily = (next.daily + (s.tag to result)).entries.sortedByDescending { it.key }.take(60).associate { it.toPair() })
+                .let { it.copy(points = Points.daily(it.seconds, it.attempts, won, retried = s.tag in p.daily), band = DailyBand.of(p.knownWorlds)) }
+            next = next.copy(
+                daily = (next.daily + (s.tag to result)).entries.sortedByDescending { it.key }.take(60).associate { it.toPair() },
+                dailyPoints = p.dailyPoints + result.points, dailyWins = p.dailyWins + if (won) 1 else 0,
+            )
         }
         val fresh = achieved(p, next, s, won) - p.achievements
         next = next.copy(achievements = next.achievements + fresh)
+        val gained = Points.of(p).total to Points.of(next).total
         return next to Outcome(
             stars = stars,
             improved = stars > before,
@@ -137,6 +158,8 @@ object Scoring {
             seriesRun = if (won) next.seriesRun else p.seriesRun,
             unlocked = Achievement.entries.filter { it in fresh },
             insight = Coach.insight(s),
+            points = gained.second - gained.first,
+            levelUp = Points.level(gained.second).takeIf { it > Points.level(gained.first) },
         )
     }
 
@@ -163,7 +186,7 @@ object Scoring {
         if (s.mode == Mode.DAILY) add(Achievement.DAILY)
         if (p.seriesBest >= 5) add(Achievement.SERIES_5)
         if (p.seriesBest >= 10) add(Achievement.SERIES_10)
-        if (p.daily.values.count { it.won } >= 7) add(Achievement.DAILY_7)
+        if (p.dailyWins >= 7) add(Achievement.DAILY_7)
         if (s.firstTry) when (s.play) {
             Play.TRACE -> add(Achievement.ONE_STROKE)
             Play.ATTACK -> add(Achievement.WEAK_SPOT)
@@ -192,7 +215,7 @@ object Challenges {
     /** Vittorie dopo le quali entrano grafi diretti e bipartiti. */
     const val SPECIAL_FROM = 4
 
-    /** Stesso giorno e stesso mondo raggiunto: stesso livello per tutti. */
+    /** Stesso giorno e stessa fascia ([DailyBand]): stesso livello per tutti. */
     fun dailySeed(date: Int, world: Int) = date * 20 + world
     fun dailyTier(world: Int) = minOf(6, 1 + world)
     fun dailyMetrics(world: Int): Set<Metric> = Metric.entries.filter { it.world <= world }.toSet()

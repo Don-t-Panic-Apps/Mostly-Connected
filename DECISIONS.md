@@ -22,10 +22,20 @@
 - **Progressi conservati.** I mondi inseriti hanno cambiato numero a quelli successivi: il salvataggio converte le stelle, e un mondo già iniziato resta aperto. Una partita lasciata a metà prima dell'aggiornamento si ricomincia.
 - **Giochi nelle sfide.** Circa un terzo delle sfide del giorno e dei livelli della serie dal terzo in poi. Sonda assente in Traccia, dove non serve, e in Prossimo legame, dove darebbe la risposta.
 - **Mai nominare una misura non ancora introdotta.** Vale per schede, vincoli, commenti, laboratorio, quaderno e livelli generati.
-- **Sfida del giorno per mondo raggiunto.** Prima usava tutte le misure, anche sconosciute. Ora chi ha raggiunto lo stesso mondo riceve lo stesso livello.
+- **Sfida del giorno per fascia.** Prima usava tutte le misure, anche sconosciute. Ora usa solo quelle fino al mondo di partenza della fascia.
 - **Livelli 1-9 e 1-10 semplificati** rispetto al prototipo: erano i più duri per il risolutore pur essendo nel primo mondo.
 - **La difficoltà è stimata, non provata con persone.** Combina iterazioni del risolutore, nodi, metriche e margine di budget. Va ricalibrata con giocatori veri. L'app non registra ancora i dati necessari: tempi e tentativi per livello.
 - **Ripasso di "grafo bipartito":** usa i livelli del viaggio e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
+
+## Punti e classifiche
+
+- **I punti si ricavano dai progressi:** 10 per stella, 10 per livello del record della serie, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
+- **Sfida: 40 punti per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche.** Chi vince dopo una sconfitta conosce già il livello e ne prende 40.
+- **Cinque fasce per la sfida** (mondi 1, 2, 5, 8, 10). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.
+- **Il giorno cambia alle 0:00 UTC−7,** cioè alle 8 in Italia d'inverno e alle 9 d'estate: è l'ora in cui Play Giochi azzera le classifiche giornaliere.
+- **Partecipare è una scelta.** Senza consenso l'SDK di Play Giochi non viene avviato. Il nome del profilo non esce dal telefono.
+- **I punteggi si possono falsificare** modificando l'app: Play Giochi applica solo limiti e protezioni proprie. Un server che ricontrolla le soluzioni con `engine` è possibile, ma non c'è.
+- **Azzerare i progressi non abbassa la classifica:** Play Giochi conserva il risultato migliore.
 
 ## Interfaccia
 

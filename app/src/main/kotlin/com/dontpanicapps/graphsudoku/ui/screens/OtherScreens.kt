@@ -86,7 +86,7 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 
 /** Pagina che scorre, larga quanto basta per leggere bene anche su tablet. */
 @Composable
-private fun Page(padding: PaddingValues, title: String, about: String? = null, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(padding: PaddingValues, title: String, about: String? = null, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     Box(Modifier.fillMaxSize().background(p.ground).padding(padding), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -104,10 +104,10 @@ private fun Page(padding: PaddingValues, title: String, about: String? = null, o
 }
 
 @Composable
-private fun Body(text: String) = Text(text, color = LocalPalette.current.ink, style = MaterialTheme.typography.bodyLarge)
+internal fun Body(text: String) = Text(text, color = LocalPalette.current.ink, style = MaterialTheme.typography.bodyLarge)
 
 @Composable
-private fun Heading(text: String) = Text(text, color = LocalPalette.current.ink, style = MaterialTheme.typography.titleLarge)
+internal fun Heading(text: String) = Text(text, color = LocalPalette.current.ink, style = MaterialTheme.typography.titleLarge)
 
 // --- Laboratorio ----------------------------------------------------------------------------
 
@@ -201,7 +201,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
 }
 
 @Composable
-private fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(14.dp)
     Box(
@@ -348,7 +348,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             }
         }
         Sheet {
-            Body(stringResource(R.string.set_privacy))
+            Body(stringResource(if (state.ranked) R.string.set_privacy_ranked else R.string.set_privacy))
             Text(stringResource(R.string.set_version, BuildConfig.VERSION_NAME), color = p.ink, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.set_font_licence), color = p.ink, style = MaterialTheme.typography.bodyMedium)
             if (BuildConfig.DEBUG) Toggle(stringResource(R.string.set_unlock), null, state.progress.unlockAll, vm::unlockAll)

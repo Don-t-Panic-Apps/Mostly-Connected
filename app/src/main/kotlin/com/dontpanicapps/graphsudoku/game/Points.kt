@@ -1,0 +1,55 @@
+package com.dontpanicapps.graphsudoku.game
+
+/** Avatar del profilo: le espressioni di Edgar. */
+enum class Avatar { CALM, HELLO, HAPPY, CURIOUS, SHY, GUIDE }
+
+/** Il nome resta sul telefono: nelle classifiche compare quello di Play Giochi. */
+data class Profile(val name: String = "", val avatar: Avatar = Avatar.CALM) {
+    companion object {
+        const val MAX_NAME = 20
+        fun clean(name: String) = name.replace(Regex("\\s+"), " ").trimStart().take(MAX_NAME)
+    }
+}
+
+/**
+ * Fasce della sfida del giorno. Chi è nella stessa fascia riceve lo stesso livello, così i punteggi
+ * si possono confrontare. [world] è il mondo di partenza: la sfida usa solo le misure fino a lì.
+ */
+enum class DailyBand(val world: Int) {
+    BEGINNERS(1), EXPLORERS(2), NAVIGATORS(5), STRATEGISTS(8), MASTERS(10);
+
+    companion object {
+        fun of(knownWorlds: Int) = entries.last { it == BEGINNERS || it.world <= knownWorlds }
+    }
+}
+
+/** Da dove vengono i punti. Tutto si ricava dai progressi: rigiocare un livello facile non ne aggiunge. */
+data class Breakdown(
+    val stars: Int, val dailyWins: Int, val daily: Int, val seriesBest: Int, val awards: Int,
+) {
+    val journey get() = stars * Points.STAR
+    val series get() = seriesBest * Points.SERIES
+    val achievements get() = awards * Points.ACHIEVEMENT
+    val total get() = journey + daily + series + achievements
+}
+
+object Points {
+    const val STAR = 10
+    const val SERIES = 10
+    const val ACHIEVEMENT = 50
+    const val DAILY_MAX = 100
+    private const val DAILY_WIN = 40
+
+    fun of(p: Progress) = Breakdown(p.totalStars, p.dailyWins, p.dailyPoints, p.seriesBest, p.achievements.size)
+
+    /** 40 per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche. Chi si riscatta dopo una sconfitta ne prende 40. */
+    fun daily(seconds: Int, attempts: Int, won: Boolean, retried: Boolean = false): Int = when {
+        !won -> 0
+        retried -> DAILY_WIN
+        else -> DAILY_WIN + 40 * (Game.DAILY_LIMIT - seconds).coerceIn(0, Game.DAILY_LIMIT) / Game.DAILY_LIMIT + 10 * (Game.ATTEMPTS - attempts).coerceIn(0, 2)
+    }
+
+    /** Punti con cui inizia un livello del giocatore: 0, 100, 300, 600, 1000… */
+    fun start(level: Int) = 50 * level * (level - 1)
+    fun level(total: Int): Int = generateSequence(1) { it + 1 }.first { start(it + 1) > total }
+}

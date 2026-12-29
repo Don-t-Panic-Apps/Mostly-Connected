@@ -16,6 +16,7 @@ import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.engine.Shape
+import com.dontpanicapps.graphsudoku.game.Avatar
 import com.dontpanicapps.graphsudoku.game.Challenges
 import com.dontpanicapps.graphsudoku.game.Coach
 import com.dontpanicapps.graphsudoku.game.Game
@@ -26,10 +27,17 @@ import com.dontpanicapps.graphsudoku.game.Mode
 import com.dontpanicapps.graphsudoku.game.Move
 import com.dontpanicapps.graphsudoku.game.Outcome
 import com.dontpanicapps.graphsudoku.game.Point
+import com.dontpanicapps.graphsudoku.game.Profile
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.game.Scoring
 import com.dontpanicapps.graphsudoku.game.Settings
 import com.dontpanicapps.graphsudoku.game.Status
+import com.dontpanicapps.graphsudoku.online.Board
+import com.dontpanicapps.graphsudoku.online.Entry
+import com.dontpanicapps.graphsudoku.online.Leaderboards
+import com.dontpanicapps.graphsudoku.online.NoLeaderboards
+import com.dontpanicapps.graphsudoku.online.Span
+import com.dontpanicapps.graphsudoku.online.scores
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +49,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import kotlin.random.Random
+
+/** Il giorno della sfida cambia quando si azzerano le classifiche giornaliere di Play Giochi. */
+val DayZone: ZoneOffset = ZoneOffset.ofHours(-7)
+
+/** A che ora locale arriva la prossima sfida. */
+fun nextDailyTime(now: ZonedDateTime = ZonedDateTime.now(), zone: ZoneId = ZoneId.systemDefault()): String =
+    now.withZoneSameInstant(DayZone).toLocalDate().plusDays(1).atStartOfDay(DayZone).withZoneSameInstant(zone).let { "%d:%02d".format(it.hour, it.minute) }
 
 enum class Tab { HOME, JOURNEY, LAB, NOTEBOOK }
 
@@ -50,6 +68,8 @@ sealed interface Screen {
     data object Play : Screen
     data object Card : Screen
     data object SettingsPage : Screen
+    data object ProfilePage : Screen
+    data class BoardsPage(val fromProfile: Boolean) : Screen
     data class MetricPage(val metric: Metric) : Screen
 }
 
@@ -65,6 +85,20 @@ sealed interface Message {
     data object AllGood : Message
     data object Solution : Message
 }
+
+/** Le tre classifiche mostrate; quella della sfida dipende dalla fascia del giocatore. */
+enum class Ranking { POINTS, DAILY, SERIES }
+
+enum class BoardStatus { UNAVAILABLE, SIGNED_OUT, LOADING, READY, FAILED }
+
+data class BoardState(
+    val ranking: Ranking = Ranking.POINTS,
+    val span: Span = Span.WEEK,
+    val status: BoardStatus = BoardStatus.UNAVAILABLE,
+    val entries: List<Entry> = emptyList(),
+    /** L'accesso richiesto dal giocatore non è riuscito. */
+    val refused: Boolean = false,
+)
 
 enum class CardOrigin { LEVEL_START, LEVEL_HELP, NOTEBOOK }
 
@@ -100,6 +134,9 @@ data class UiState(
     val card: CardState? = null,
     val lab: LabState = LabState(Shape(6), listOf(Edge(1, 2), Edge(2, 3), Edge(1, 3), Edge(3, 4), Edge(4, 5))),
     val today: Int = 0,
+    val board: BoardState = BoardState(),
+    /** Le classifiche sono configurate in questa versione dell'app. */
+    val ranked: Boolean = false,
     /** Animazione di apertura: solo all'avvio, mai se c'è una partita da riprendere. */
     val opening: Boolean = false,
 )
@@ -108,11 +145,12 @@ class AppViewModel(
     private val store: Store,
     private val feedback: Feedback = SilentFeedback,
     private val ads: AdsGateway = NoAds,
+    private val leaderboards: Leaderboards = NoLeaderboards,
     private val background: CoroutineDispatcher = Dispatchers.Default,
-    private val date: () -> LocalDate = LocalDate::now,
+    private val date: () -> LocalDate = { LocalDate.now(DayZone) },
     opening: Boolean = false,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(UiState(today = today(), opening = opening))
+    private val _state = MutableStateFlow(UiState(today = today(), opening = opening, ranked = leaderboards.available))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private var nextSeries: Pair<Int, Deferred<Level>>? = null
@@ -124,6 +162,7 @@ class AppViewModel(
                 if (game != null && game.playing) it.copy(loaded = true, opening = false, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
                 else it.copy(loaded = true, progress = progress)
             }
+            if (progress.settings.online && leaderboards.available) leaderboards.start()
         }
     }
 
@@ -139,14 +178,81 @@ class AppViewModel(
     fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
     fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
 
+    fun openProfile() = _state.update { it.copy(screen = Screen.ProfilePage) }
+    fun rename(name: String) = updateProgress { it.copy(profile = it.profile.copy(name = Profile.clean(name))) }
+    fun avatar(a: Avatar) = updateProgress { it.copy(profile = it.profile.copy(avatar = a)) }
+
+    // --- Classifiche ------------------------------------------------------------------------
+
+    fun openBoards(fromProfile: Boolean = false) {
+        _state.update { it.copy(screen = Screen.BoardsPage(fromProfile), today = today()) }
+        loadBoard()
+    }
+
+    /** Ogni classifica ha solo i periodi che dicono qualcosa: oggi conta per la sfida, sempre per punti e serie. */
+    fun spans(r: Ranking) = if (r == Ranking.DAILY) listOf(Span.TODAY, Span.WEEK) else listOf(Span.WEEK, Span.ALL)
+
+    fun showBoard(ranking: Ranking, span: Span = spans(ranking).first()) {
+        _state.update { it.copy(board = it.board.copy(ranking = ranking, span = span)) }
+        loadBoard()
+    }
+
+    private fun boardOf(s: UiState) = when (s.board.ranking) {
+        Ranking.POINTS -> Board.POINTS
+        Ranking.SERIES -> Board.SERIES
+        Ranking.DAILY -> Board.of(s.progress.band(s.today))
+    }
+
+    private fun setBoard(change: (BoardState) -> BoardState) = _state.update { it.copy(board = change(it.board)) }
+
+    fun loadBoard() {
+        val s = _state.value
+        if (!leaderboards.available) return setBoard { it.copy(status = BoardStatus.UNAVAILABLE) }
+        if (!s.progress.settings.online) return setBoard { it.copy(status = BoardStatus.SIGNED_OUT) }
+        setBoard { it.copy(status = BoardStatus.LOADING, entries = emptyList()) }
+        viewModelScope.launch {
+            if (!leaderboards.connected()) return@launch setBoard { it.copy(status = BoardStatus.SIGNED_OUT) }
+            submitScores()
+            val rows = leaderboards.load(boardOf(s), s.board.span)
+            // Nel frattempo il giocatore può aver scelto un'altra classifica.
+            setBoard {
+                if (it.ranking != s.board.ranking || it.span != s.board.span) it
+                else it.copy(status = if (rows == null) BoardStatus.FAILED else BoardStatus.READY, entries = rows.orEmpty())
+            }
+        }
+    }
+
+    fun joinBoards() {
+        setBoard { it.copy(status = BoardStatus.LOADING, refused = false) }
+        viewModelScope.launch {
+            if (leaderboards.connect()) {
+                settings { it.copy(online = true) }
+                loadBoard()
+            } else setBoard { it.copy(status = BoardStatus.SIGNED_OUT, refused = true) }
+        }
+    }
+
+    fun leaveBoards() {
+        settings { it.copy(online = false) }
+        loadBoard()
+    }
+
+    fun openBoardOutside() = leaderboards.open(boardOf(_state.value))
+
+    private fun submitScores() {
+        val s = _state.value
+        if (s.progress.settings.online && leaderboards.available) leaderboards.submit(scores(s.progress, today()))
+    }
+
     /** Tasto indietro. Falso se deve occuparsene il sistema. */
     fun back(): Boolean {
         val s = _state.value
-        when (s.screen) {
+        when (val screen = s.screen) {
             Screen.Tabs -> if (s.tab == Tab.HOME) return false else openTab(Tab.HOME)
             Screen.Card -> closeCard()
             Screen.Play -> leaveGame()
-            Screen.SettingsPage, is Screen.MetricPage -> _state.update { it.copy(screen = Screen.Tabs) }
+            is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
+            Screen.SettingsPage, Screen.ProfilePage, is Screen.MetricPage -> _state.update { it.copy(screen = Screen.Tabs) }
         }
         return true
     }
@@ -208,7 +314,7 @@ class AppViewModel(
         val p = _state.value.progress
         if (!p.dailyOpen) return
         val day = today()
-        val world = p.knownWorlds
+        val world = p.band(day).world
         generate {
             Game.daily(withContext(background) { Challenges.dailyLevel(day, world) }, day)
         }
@@ -339,6 +445,7 @@ class AppViewModel(
         updateProgress { progress }
         _state.update { it.copy(outcome = outcome, resultVisible = true, message = null, picked = 0) }
         saveGame(null)
+        submitScores()
         if (g.mode == Mode.SERIES && g.status == Status.WON)
             nextSeries = progress.seriesRun to seriesLevel(progress.seriesRun, progress.pool)
     }
@@ -449,7 +556,7 @@ class AppViewModel(
 
     fun settings(change: (Settings) -> Settings) = updateProgress { it.copy(settings = change(it.settings)) }
     fun unlockAll(on: Boolean) = updateProgress { it.copy(unlockAll = on) }
-    fun reset() = updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board)) }
+    fun reset() = updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board), profile = it.profile) }
 
     private fun updateProgress(change: (Progress) -> Progress) {
         _state.update { it.copy(progress = change(it.progress)) }

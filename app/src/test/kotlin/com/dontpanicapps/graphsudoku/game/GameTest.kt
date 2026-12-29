@@ -312,4 +312,67 @@ class GameTest {
         val out = Scoring.record(Progress(daily = week), Game.verify(Game.daily(level("1-1"), 20270120).solve())).second
         assertTrue(Achievement.DAILY_7 in out.unlocked)
     }
+
+    @Test
+    fun `i punti della sfida premiano tempo e precisione`() {
+        assertEquals(100, Points.daily(0, 1, true))
+        assertEquals(40 + 20 + 20, Points.daily(150, 1, true))
+        assertEquals(40, Points.daily(300, 3, true))
+        assertEquals("Chi si riscatta conosce già il livello", 40, Points.daily(5, 1, true, retried = true))
+        assertEquals(0, Points.daily(5, 3, false))
+    }
+
+    @Test
+    fun `i livelli del giocatore crescono e coprono ogni punteggio`() {
+        assertEquals(listOf(1, 1, 2, 2, 3, 4), listOf(0, 99, 100, 299, 300, 600).map(Points::level))
+        for (t in 0..9000 step 7) Points.level(t).let { assertTrue(t >= Points.start(it) && t < Points.start(it + 1)) }
+    }
+
+    @Test
+    fun `rigiocare non aggiunge punti e il dettaglio somma al totale`() {
+        val win = Game.verify(Game.campaign(level("1-1")).solve())
+        val (one, first) = Scoring.record(Progress(), win)
+        assertEquals("Tre stelle e il primo traguardo", 30 + 50, first.points)
+        assertEquals(first.points, Points.of(one).total)
+        assertEquals(null, first.levelUp)
+        assertEquals(0, Scoring.record(one, win).second.points)
+        val rich = Progress(stars = mapOf("1-1" to 3, "1-2" to 2), seriesBest = 6, daily = mapOf(20270101 to DailyResult(150, 1, true)), achievements = setOf(Achievement.DAILY))
+        assertEquals(Breakdown(5, 1, 80, 6, 1), Points.of(rich))
+        assertEquals(50 + 80 + 60 + 50, Points.of(rich).total)
+    }
+
+    @Test
+    fun `i punti delle sfide non si perdono con il passare dei giorni`() {
+        var p = Progress()
+        val win = Game.verify(Game.daily(level("1-1"), 0).solve())
+        for (d in 1..90) p = Scoring.record(p, win.copy(tag = 20270000 + d)).first
+        assertEquals(60, p.daily.size)
+        assertEquals(90, p.dailyWins)
+        assertEquals(9000, p.dailyPoints)
+        assertEquals("Un giorno conta una volta sola", p.dailyPoints, Scoring.record(p, win.copy(tag = 20270090)).first.dailyPoints)
+        assertEquals(p, Codec.progress(Codec.encode(p)))
+    }
+
+    @Test
+    fun `una sconfitta riscattata vale meno`() {
+        val lost = (1..3).fold(Game.daily(level("1-1"), 20270101)) { s, _ -> Game.verify(s) }
+        val (p, _) = Scoring.record(Progress(), lost)
+        assertEquals(0, p.dailyPoints)
+        assertEquals(40, Scoring.record(p, Game.verify(Game.daily(level("1-1"), 20270101).solve())).first.dailyPoints)
+    }
+
+    @Test
+    fun `chi aggiorna l'app riceve i punti delle sfide passate`() {
+        val p = Codec.progress("""{"version":2,"daily":{"20261228":{"seconds":150,"attempts":1,"won":true},"20261229":{"seconds":90,"attempts":3,"won":false}}}""")
+        assertEquals(80, p.dailyPoints)
+        assertEquals(1, p.dailyWins)
+        assertEquals(Profile(), p.profile)
+    }
+
+    @Test
+    fun `fasce della sfida e nome del profilo`() {
+        assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 8, 8, 10), (0..10).map { DailyBand.of(it).world })
+        assertEquals("Ada Lovelace", Profile.clean("  Ada \n Lovelace"))
+        assertEquals(20, Profile.clean("x".repeat(50)).length)
+    }
 }

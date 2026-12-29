@@ -257,7 +257,7 @@
     <string name="series_locked">Si apre quando avrai incontrato %1$d misure nel viaggio.</string>
     <string name="review_none">Quando una misura ti mette in difficoltà, qui trovi un livello su misura.</string>
     <string name="review_about">%1$s ti ha dato filo da torcere. Riprovala con calma, senza tempo.</string>
-    <string name="daily_won">Risolta oggi in %1$s</string>
+    <string name="daily_won">Risolta oggi in %1$s. La prossima alle %2$s</string>
     <string name="daily_lost">Oggi non è andata: puoi riprovare quando vuoi.</string>
     <string name="review_title">Ripasso mirato</string>
     <string name="series_level">Serie, livello %1$d</string>
@@ -349,6 +349,67 @@
     <string name="ach_comeback_d">Recupera una misura che era da ripassare</string>
     <string name="ach_all_cards">Enciclopedia</string>
     <string name="ach_all_cards_d">Scopri tutte le 40 misure</string>
+
+    <!-- Profilo e classifiche -->
+    <string name="profile_title">Profilo</string>
+    <string name="profile_open">Apri il profilo</string>
+    <string name="profile_name">Il tuo nome</string>
+    <string name="profile_line">Livello %1$d, %2$s punti</string>
+    <string name="profile_level">Livello %1$d</string>
+    <string name="profile_next">Ancora %1$s punti per il livello %2$d</string>
+    <string name="avatar_calm">Edgar tranquillo</string>
+    <string name="avatar_hello">Edgar saluta</string>
+    <string name="avatar_happy">Edgar festeggia</string>
+    <string name="avatar_curious">Edgar pensa</string>
+    <string name="avatar_shy">Edgar è timido</string>
+    <string name="avatar_guide">Edgar indica</string>
+    <string name="points_title">I tuoi punti</string>
+    <string name="points_journey">%1$s × %2$d</string>
+    <string name="points_series">Record %1$d × %2$d</string>
+    <string name="points_awards">%1$d su %2$d × %3$d</string>
+    <string name="points_note">Conta il risultato migliore: rigiocare un livello dà punti solo se guadagni nuove stelle.</string>
+    <string name="level_up">Ora sei al livello %1$d!</string>
+    <string name="stat_levels">Livelli risolti</string>
+    <string name="stat_perfect">Livelli con 3 stelle</string>
+    <string name="stat_solid">Misure solide</string>
+    <string name="boards_title">Classifiche</string>
+    <string name="board_points">Punti</string>
+    <string name="board_daily">Sfida</string>
+    <string name="board_series">Serie</string>
+    <string name="mine_points">I tuoi punti: %1$s</string>
+    <string name="mine_series">Il tuo record: %1$d</string>
+    <string name="mine_daily">Oggi hai fatto %1$d punti su 100</string>
+    <string name="mine_daily_none">Oggi non hai ancora risolto la sfida</string>
+    <string name="about_points">Somma di viaggio, sfide, serie e traguardi.</string>
+    <string name="about_series">Livelli vinti di fila nella serie infinita.</string>
+    <string name="about_daily">Fascia %1$s: tutti ricevono lo stesso livello. La prossima sfida arriva alle %2$s.</string>
+    <string name="boards_soon">Le classifiche apriranno con la pubblicazione sul Play Store. Intanto i punti si accumulano e li ritroverai tutti.</string>
+    <string name="boards_join_about">Vuoi confrontarti con gli altri? Entri con Play Giochi, e gli altri vedranno il nome che usi lì e i tuoi punteggi. Il nome scelto nel profilo resta su questo telefono.</string>
+    <string name="boards_refused">L’accesso a Play Giochi non è riuscito. Puoi continuare a giocare e riprovare quando vuoi.</string>
+    <string name="boards_join">Partecipa con Play Giochi</string>
+    <string name="boards_loading">Carico la classifica…</string>
+    <string name="boards_failed">Non riesco a leggere la classifica. Controlla la connessione.</string>
+    <string name="boards_empty">Ancora nessun punteggio in questo periodo. Il primo posto è libero!</string>
+    <string name="boards_outside">Apri in Play Giochi e vedi gli amici</string>
+    <string name="boards_leave">Smetti di inviare i punteggi</string>
+    <string name="boards_me">%1$s (tu)</string>
+    <string name="span_today">Oggi</string>
+    <string name="span_week">Settimana</string>
+    <string name="span_all">Sempre</string>
+    <string name="band_beginners">Esordienti</string>
+    <string name="band_explorers">Esploratori</string>
+    <string name="band_navigators">Navigatori</string>
+    <string name="band_strategists">Strateghi</string>
+    <string name="band_masters">Maestri</string>
+    <string name="set_privacy_ranked">Si gioca anche senza rete. L’app invia solo i tuoi punteggi a Google Play Giochi, e solo se scegli di partecipare alle classifiche. I progressi restano su questo dispositivo e nel backup di Android, se attivo.</string>
+    <plurals name="points_gained">
+        <item quantity="one">+%d punto.</item>
+        <item quantity="other">+%d punti.</item>
+    </plurals>
+    <plurals name="points_daily">
+        <item quantity="one">%1$d sfida risolta, fino a %2$d punti ciascuna</item>
+        <item quantity="other">%1$d sfide risolte, fino a %2$d punti ciascuna</item>
+    </plurals>
 
     <!-- Impostazioni -->
     <string name="set_sound">Suoni</string>

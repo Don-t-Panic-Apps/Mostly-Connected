@@ -10,9 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
 import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
@@ -21,11 +23,15 @@ import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.GraphKind
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.game.Achievement
+import com.dontpanicapps.graphsudoku.game.Avatar
 import com.dontpanicapps.graphsudoku.game.BoardStyle
+import com.dontpanicapps.graphsudoku.game.DailyResult
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.NodeLook
+import com.dontpanicapps.graphsudoku.game.Profile
 import com.dontpanicapps.graphsudoku.game.Settings
 import com.dontpanicapps.graphsudoku.game.ThemeMode
+import com.dontpanicapps.graphsudoku.online.Entry
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
@@ -153,6 +159,29 @@ class ScreenshotTest {
     fun schedeNuove() {
         val vm = launch()
         for (m in Metric.entries.filter { it.world in listOf(3, 6, 7, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
+    }
+
+    @Test
+    fun profilo() {
+        val boards = FakeLeaderboards(rows = listOf(
+            Entry("1", "Ada", 4120, false), Entry("2", "Noether", 3890, false), Entry("3", "Emmy K.", 2310, false), Entry("4", "Giulio", 1760, true),
+            Entry("5", "Un nome di gioco davvero molto lungo", 1540, false), Entry("6", "Paul", 990, false),
+        ))
+        val p = rich.copy(profile = Profile("Giulio", Avatar.HAPPY), daily = mapOf(20270101 to DailyResult(96, 1, true)), dailyWins = 5, dailyPoints = 390)
+        val vm = AppViewModel(MemoryStore(p), background = Dispatchers.Unconfined, leaderboards = boards, date = { LocalDate.of(2027, 1, 1) })
+        rule.setContent { Root(vm) }
+        shoot("profilo-home")
+        vm.openProfile(); rule.mainClock.advanceTimeBy(1500); shoot("profilo-pagina")
+        rule.onNodeWithTag("boards").performScrollTo(); shoot("profilo-pagina-2")
+        vm.openBoards(true); shoot("classifiche-invito")
+        vm.joinBoards(); shoot("classifiche-punti")
+        vm.showBoard(Ranking.DAILY); shoot("classifiche-sfida")
+    }
+
+    @Test
+    fun classificheSpente() {
+        val vm = launch(Settings(theme = ThemeMode.DARK))
+        vm.openBoards(); shoot("classifiche-spente")
     }
 
     /** Edgar in tutti gli umori. */

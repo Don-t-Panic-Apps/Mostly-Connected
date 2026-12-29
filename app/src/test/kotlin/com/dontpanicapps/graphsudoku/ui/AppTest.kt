@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Edge
@@ -16,6 +17,12 @@ import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.game.Game
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.game.Status
+import com.dontpanicapps.graphsudoku.online.Board
+import com.dontpanicapps.graphsudoku.online.Entry
+import com.dontpanicapps.graphsudoku.online.Leaderboards
+import com.dontpanicapps.graphsudoku.online.NoLeaderboards
+import com.dontpanicapps.graphsudoku.online.Span
+import com.dontpanicapps.graphsudoku.online.scores
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,8 +44,8 @@ class AppTest {
 
     private val ads = CountingAds()
 
-    private fun launch(store: MemoryStore = MemoryStore(), day: LocalDate = LocalDate.of(2027, 1, 1)): AppViewModel {
-        val vm = AppViewModel(store, ads = ads, background = Dispatchers.Unconfined, date = { day })
+    private fun launch(store: MemoryStore = MemoryStore(), day: LocalDate = LocalDate.of(2027, 1, 1), boards: Leaderboards = NoLeaderboards): AppViewModel {
+        val vm = AppViewModel(store, ads = ads, leaderboards = boards, background = Dispatchers.Unconfined, date = { day })
         rule.setContent { Root(vm) }
         rule.waitForIdle()
         return vm
@@ -331,5 +338,91 @@ class AppTest {
         tap(2); tap(4)
         rule.onNodeWithTag("verify").performClick()
         assertEquals(Status.WON, vm.state.value.game?.status)
+    }
+
+    private fun AppViewModel.win(id: String) {
+        play(id)
+        while (state.value.screen == Screen.Card) closeCard()
+        for (e in Content.level(id)!!.solution) link(e.u, e.v)
+        verify()
+        assertEquals(Status.WON, state.value.game?.status)
+    }
+
+    @Test
+    fun `profilo - nome, avatar e dettaglio dei punti`() {
+        val store = MemoryStore()
+        val vm = launch(store)
+        vm.win("1-1"); vm.leaveGame()
+        rule.waitForIdle()
+        rule.onNodeWithTag("profile").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("total").assertTextEquals("80")
+        rule.onNodeWithTag("name").performTextInput("Ada")
+        rule.onNodeWithTag("avatar-HAPPY").performClick()
+        rule.waitForIdle()
+        val saved = com.dontpanicapps.graphsudoku.data.Codec.progress(store.progressJson)
+        assertEquals("Ada", saved.profile.name)
+        assertEquals(com.dontpanicapps.graphsudoku.game.Avatar.HAPPY, saved.profile.avatar)
+        rule.onNodeWithTag("boards").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals("Senza identificativi le classifiche sono spente", BoardStatus.UNAVAILABLE, vm.state.value.board.status)
+        vm.back()
+        assertEquals("Si torna al profilo", Screen.ProfilePage, vm.state.value.screen)
+        vm.reset()
+        assertEquals("Azzerare i progressi non cancella il nome", "Ada", vm.state.value.progress.profile.name)
+    }
+
+    @Test
+    fun `nessun invio senza consenso, poi punti e serie`() {
+        val boards = FakeLeaderboards()
+        val vm = launch(boards = boards)
+        vm.win("1-1")
+        assertEquals(0, boards.starts)
+        assertTrue(boards.sent.isEmpty())
+        vm.leaveGame(); vm.openBoards()
+        assertEquals(BoardStatus.SIGNED_OUT, vm.state.value.board.status)
+        assertTrue(boards.asked.isEmpty())
+        rule.waitForIdle()
+        rule.onNodeWithTag("join").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(vm.state.value.progress.settings.online)
+        assertEquals(mapOf(Board.POINTS to 80L), boards.sent.last())
+        assertEquals(Board.POINTS to Span.WEEK, boards.asked.last())
+        vm.showBoard(Ranking.DAILY)
+        assertEquals("Fascia di chi non ha finito il primo mondo", Board.DAILY_BEGINNERS to Span.TODAY, boards.asked.last())
+        vm.leaveBoards()
+        val before = boards.sent.size
+        vm.win("1-2")
+        assertEquals("Dopo l'uscita non si invia più nulla", before, boards.sent.size)
+    }
+
+    @Test
+    fun `accesso rifiutato e lettura fallita non bloccano`() {
+        val boards = FakeLeaderboards(signedIn = false, rows = null)
+        val vm = launch(boards = boards)
+        vm.openBoards(); vm.joinBoards()
+        assertTrue(vm.state.value.board.refused)
+        assertFalse(vm.state.value.progress.settings.online)
+        boards.signedIn = true
+        vm.joinBoards()
+        assertEquals(BoardStatus.FAILED, vm.state.value.board.status)
+        boards.rows = listOf(Entry("1", "Ada", 900, false))
+        vm.loadBoard()
+        assertEquals(BoardStatus.READY, vm.state.value.board.status)
+    }
+
+    @Test
+    fun `i livelli sbloccati per prova non entrano in classifica`() {
+        assertTrue(scores(Progress(stars = mapOf("1-1" to 3), unlockAll = true), 20270101).isEmpty())
+        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.graphsudoku.game.DailyResult(0, 1, true, band = com.dontpanicapps.graphsudoku.game.DailyBand.EXPLORERS)), seriesBest = 4)
+        assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 4L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
+        assertEquals("Il risultato di ieri non vale oggi", setOf(Board.POINTS, Board.SERIES), scores(p, 20270102).keys)
+    }
+
+    @Test
+    fun `la sfida cambia insieme alle classifiche`() {
+        val rome = java.time.ZoneId.of("Europe/Rome")
+        assertEquals("8:00", nextDailyTime(java.time.ZonedDateTime.of(2026, 12, 29, 22, 0, 0, 0, rome), rome))
+        assertEquals("9:00", nextDailyTime(java.time.ZonedDateTime.of(2027, 7, 1, 22, 0, 0, 0, rome), rome))
     }
 }

@@ -30,6 +30,7 @@ object AppIcons {
     val Share = line("M12 15V3M7 8L12 3L17 8M5 13V20H19V13")
     val Check = line("M5 12.500L10 17.500L19 7", 3f)
     val Cross = line("M6 6L18 18M18 6L6 18", 3f)
+    val Trophy = line("M8 4H16V10A4 4 0 0 1 8 10ZM8 6H4.500C4.500 9 6 10.500 8 10.500M16 6H19.500C19.500 9 18 10.500 16 10.500M12 14V18M8 20H16")
     val Lock = line("M6 11H18V20H6ZM8.500 11V8A3.500 3.500 0 0 1 15.500 8V11")
     val Clock = line("M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M12 8V12L15 14")
     val Plus = line("M12 5V19M5 12H19", 2.8f)

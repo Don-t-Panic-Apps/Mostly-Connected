@@ -42,15 +42,14 @@ import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.Bubble
 import com.dontpanicapps.graphsudoku.ui.Edgar
 import com.dontpanicapps.graphsudoku.ui.IconTile
-import com.dontpanicapps.graphsudoku.ui.LogoMark
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.Tab
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.clock
+import com.dontpanicapps.graphsudoku.ui.nextDailyTime
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.FaceInk
-import com.dontpanicapps.graphsudoku.ui.theme.capped
 
 @StringRes
 fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10)[world - 1]
@@ -71,8 +70,8 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LogoMark(36.dp)
-                Text(stringResource(R.string.app_name), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium, fontSize = capped(25), maxLines = 1)
+                ProfileChip(progress, Modifier.weight(1f), vm::openProfile)
+                IconTile(AppIcons.Trophy, stringResource(R.string.boards_title), { vm.openBoards() })
                 IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
             }
             JourneyCard(state, vm)
@@ -84,7 +83,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 if (progress.dailyOpen) stringResource(R.string.daily_about) else stringResource(R.string.daily_locked, stringResource(worldName(1))),
                 status = when {
                     state.busy -> stringResource(R.string.preparing)
-                    today?.won == true -> stringResource(R.string.daily_won, clock(today.seconds.toDouble()))
+                    today?.won == true -> stringResource(R.string.daily_won, clock(today.seconds.toDouble()), nextDailyTime())
                     today != null -> stringResource(R.string.daily_lost)
                     else -> null
                 },

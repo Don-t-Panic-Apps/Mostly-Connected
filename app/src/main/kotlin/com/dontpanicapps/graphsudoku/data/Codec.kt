@@ -9,13 +9,17 @@ import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.game.Achievement
+import com.dontpanicapps.graphsudoku.game.Avatar
 import com.dontpanicapps.graphsudoku.game.BoardStyle
+import com.dontpanicapps.graphsudoku.game.DailyBand
 import com.dontpanicapps.graphsudoku.game.DailyResult
 import com.dontpanicapps.graphsudoku.game.GameState
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.Mode
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.Point
+import com.dontpanicapps.graphsudoku.game.Points
+import com.dontpanicapps.graphsudoku.game.Profile
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.game.Settings
 import com.dontpanicapps.graphsudoku.game.Status
@@ -48,14 +52,17 @@ object Codec {
         "seriesRun" to num(p.seriesRun),
         "seriesBest" to num(p.seriesBest),
         "daily" to JsonObject(p.daily.entries.associate { (d, r) ->
-            "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won))
+            "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won), "points" to num(r.points), "band" to text(r.band.name))
         }),
+        "dailyPoints" to num(p.dailyPoints),
+        "dailyWins" to num(p.dailyWins),
+        "profile" to obj("name" to text(p.profile.name), "avatar" to text(p.profile.avatar.name)),
         "achievements" to JsonArray(p.achievements.map { text(it.name) }),
         "settings" to p.settings.let {
             obj(
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
                 "theme" to text(it.theme.name), "look" to text(it.look.name), "board" to text(it.board.name),
-                "mascot" to JsonPrimitive(it.mascot),
+                "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online),
             )
         },
         "unlockAll" to JsonPrimitive(p.unlockAll),
@@ -65,6 +72,14 @@ object Codec {
         val o = parse(json)?.let(::migrate) ?: return Progress()
         val s = o.child("settings")
         val d = Settings()
+        val daily = o.child("daily").mapNotNull { (k, v) ->
+            val r = v.obj()
+            val seconds = r.int("seconds") ?: 0
+            val attempts = r.int("attempts") ?: 0
+            val won = r.bool("won") ?: false
+            // I risultati salvati prima dei punti li ricevono adesso.
+            k.toIntOrNull()?.let { it to DailyResult(seconds, attempts, won, r.int("points") ?: Points.daily(seconds, attempts, won), enum<DailyBand>(r["band"].string()) ?: DailyBand.BEGINNERS) }
+        }.toMap()
         return Progress(
             stars = o.child("stars").mapNotNull { (k, v) -> v.int()?.let { k to it.coerceIn(1, 3) } }.toMap(),
             seen = o.list("seen").mapNotNull { e -> metric(e.string()) }.toSet(),
@@ -74,10 +89,10 @@ object Codec {
             }.toMap(),
             seriesRun = o.int("seriesRun") ?: 0,
             seriesBest = o.int("seriesBest") ?: 0,
-            daily = o.child("daily").mapNotNull { (k, v) ->
-                val r = v.obj()
-                k.toIntOrNull()?.let { it to DailyResult(r.int("seconds") ?: 0, r.int("attempts") ?: 0, r.bool("won") ?: false) }
-            }.toMap(),
+            daily = daily,
+            dailyPoints = o.int("dailyPoints") ?: daily.values.sumOf { it.points },
+            dailyWins = o.int("dailyWins") ?: daily.values.count { it.won },
+            profile = o.child("profile").let { Profile(Profile.clean(it["name"].string().orEmpty()), enum<Avatar>(it["avatar"].string()) ?: Avatar.CALM) },
             achievements = o.list("achievements").mapNotNull { enum<Achievement>(it.string()) }.toSet(),
             settings = Settings(
                 sound = s.bool("sound") ?: d.sound,
@@ -87,6 +102,7 @@ object Codec {
                 look = enum<NodeLook>(s["look"].string()) ?: d.look,
                 board = enum<BoardStyle>(s["board"].string()) ?: d.board,
                 mascot = s.bool("mascot") ?: d.mascot,
+                online = s.bool("online") ?: d.online,
             ),
             unlockAll = o.bool("unlockAll") ?: false,
         )

@@ -12,6 +12,9 @@
         android:label="@string/app_name"
         android:supportsRtl="false"
         android:theme="@style/Theme.GraphSudoku.Splash">
+        <!-- Letto da Play Giochi solo se le classifiche sono configurate: vedi docs/CLASSIFICHE.md -->
+        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/play_games_app_id" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

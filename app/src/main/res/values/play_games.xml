@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Identificativi di Google Play Giochi, dalla Play Console. Finché sono vuoti le classifiche restano spente.
+     Procedura: docs/CLASSIFICHE.md -->
+<resources>
+    <string name="play_games_app_id" translatable="false"></string>
+    <string name="board_id_points" translatable="false"></string>
+    <string name="board_id_series" translatable="false"></string>
+    <string name="board_id_daily_beginners" translatable="false"></string>
+    <string name="board_id_daily_explorers" translatable="false"></string>
+    <string name="board_id_daily_navigators" translatable="false"></string>
+    <string name="board_id_daily_strategists" translatable="false"></string>
+    <string name="board_id_daily_masters" translatable="false"></string>
+</resources>
