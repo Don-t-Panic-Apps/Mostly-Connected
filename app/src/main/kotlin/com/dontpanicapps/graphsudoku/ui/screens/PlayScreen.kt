@@ -117,14 +117,14 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
             if (wide) Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.width(360.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TopBar(g, vm)
+                    TopBar(g, state.progress.settings.noTimer, vm)
                     Constraints(g, vm, columns = 1, Modifier.weight(1f, fill = false))
                     MessageRow(state, g) { offer = it }
                     Actions(g, vm)
                 }
             }
             else if (roomy) Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TopBar(g, vm)
+                TopBar(g, state.progress.settings.noTimer, vm)
                 Constraints(g, vm, columns = 2, Modifier.heightIn(max = listHeight))
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxWidth())
                 MessageRow(state, g) { offer = it }
@@ -135,7 +135,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TopBar(g, vm)
+                TopBar(g, state.progress.settings.noTimer, vm)
                 Constraints(g, vm, columns = 1, scrolls = false)
                 GameBoard(state, g, vm, Modifier.height(boardHeight).fillMaxWidth())
                 MessageRow(state, g) { offer = it }
@@ -161,7 +161,7 @@ fun gameTitle(g: GameState): String = when (g.mode) {
 }
 
 @Composable
-private fun TopBar(g: GameState, vm: AppViewModel) {
+private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         IconTile(AppIcons.Back, stringResource(R.string.back), { vm.back() })
@@ -173,7 +173,7 @@ private fun TopBar(g: GameState, vm: AppViewModel) {
             val left = g.timeLeft
             val shown = clock(left?.let { kotlin.math.ceil(it) } ?: g.elapsed)
             val label = stringResource(R.string.cd_time, shown)
-            if (g.mode != Mode.REVIEW && !(g.mode == Mode.CAMPAIGN && vm.state.value.progress.settings.noTimer)) Text(
+            if (g.mode != Mode.REVIEW && !(g.mode == Mode.CAMPAIGN && noTimer)) Text(
                 shown,
                 Modifier.semantics { contentDescription = label },
                 color = if ((left != null && left < 30) || (left == null && g.elapsed > g.timeGoal)) p.accent else p.ink,
