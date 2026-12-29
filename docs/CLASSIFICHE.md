@@ -30,6 +30,7 @@ Le versioni di oggi, della settimana e di sempre le crea Google.
 
 1. Copia in `play_games.xml` l'identificativo del progetto (`play_games_app_id`, solo cifre) e i sette delle classifiche. Non sono segreti.
 2. Prova accesso, invio e lettura su un telefono vero, da test interno. Questa parte non è mai stata provata con i server di Google: i test automatici usano un servizio finto.
+3. L'avvio automatico dell'SDK (`PlayGamesInitProvider`) è tolto dal manifesto, così nulla parte prima del consenso. Verifica in particolare che l'accesso funzioni con il solo avvio esplicito, e anche riaprendo l'app.
 
 ## 4. Privacy, prima di pubblicare
 

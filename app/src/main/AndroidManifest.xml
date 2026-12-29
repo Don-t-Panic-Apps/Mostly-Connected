@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -14,6 +15,11 @@
         android:theme="@style/Theme.GraphSudoku.Splash">
         <!-- Letto da Play Giochi solo se le classifiche sono configurate: vedi docs/CLASSIFICHE.md -->
         <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/play_games_app_id" />
+        <!-- L'SDK si avvierebbe da solo all'apertura dell'app. Qui parte solo dopo il consenso, in PlayLeaderboards.start(). -->
+        <provider
+            android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+            android:authorities="${applicationId}.playgamesinitprovider"
+            tools:node="remove" />
 
         <activity
             android:name=".MainActivity"
