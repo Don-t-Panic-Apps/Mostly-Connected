@@ -1,0 +1,444 @@
+package com.dontpanicapps.graphsudoku.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.dontpanicapps.graphsudoku.ads.AdsGateway
+import com.dontpanicapps.graphsudoku.ads.NoAds
+import com.dontpanicapps.graphsudoku.audio.Cue
+import com.dontpanicapps.graphsudoku.audio.Feedback
+import com.dontpanicapps.graphsudoku.audio.SilentFeedback
+import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.data.Store
+import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Generator
+import com.dontpanicapps.graphsudoku.engine.GraphKind
+import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Shape
+import com.dontpanicapps.graphsudoku.game.Challenges
+import com.dontpanicapps.graphsudoku.game.Coach
+import com.dontpanicapps.graphsudoku.game.Game
+import com.dontpanicapps.graphsudoku.game.GameState
+import com.dontpanicapps.graphsudoku.game.Hint
+import com.dontpanicapps.graphsudoku.game.Layout
+import com.dontpanicapps.graphsudoku.game.Mode
+import com.dontpanicapps.graphsudoku.game.Move
+import com.dontpanicapps.graphsudoku.game.Outcome
+import com.dontpanicapps.graphsudoku.game.Point
+import com.dontpanicapps.graphsudoku.game.Progress
+import com.dontpanicapps.graphsudoku.game.Scoring
+import com.dontpanicapps.graphsudoku.game.Settings
+import com.dontpanicapps.graphsudoku.game.Status
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import kotlin.random.Random
+
+enum class Tab { MAP, CHALLENGES, LAB, NOTEBOOK }
+
+sealed interface Screen {
+    data object Tabs : Screen
+    data object Play : Screen
+    data object Card : Screen
+    data object SettingsPage : Screen
+    data class MetricPage(val metric: Metric) : Screen
+}
+
+/** Frasi brevi sotto la tavola. */
+sealed interface Message {
+    data object Start : Message
+    data object OverBudget : Message
+    data object SameSide : Message
+    data class Wrong(val count: Int, val left: Int) : Message
+    data object Probing : Message
+    data class Hinting(val hint: Hint) : Message
+    data object AllGood : Message
+    data object Solution : Message
+}
+
+enum class CardOrigin { LEVEL_START, LEVEL_HELP, NOTEBOOK }
+
+data class CardState(
+    val metric: Metric,
+    val edges: List<Edge>,
+    val positions: List<Point>,
+    val origin: CardOrigin,
+    val queue: List<Metric> = emptyList(),
+    val picked: Int = 0,
+)
+
+data class LabState(
+    val shape: Shape,
+    val edges: List<Edge> = emptyList(),
+    val positions: List<Point> = Layout.initial(shape),
+    val picked: Int = 0,
+    val undo: List<List<Edge>> = emptyList(),
+)
+
+data class UiState(
+    val loaded: Boolean = false,
+    val progress: Progress = Progress(),
+    val tab: Tab = Tab.MAP,
+    val screen: Screen = Screen.Tabs,
+    val game: GameState? = null,
+    /** Nodo già toccato, in attesa del secondo. */
+    val picked: Int = 0,
+    val message: Message? = null,
+    val outcome: Outcome? = null,
+    val resultVisible: Boolean = false,
+    val busy: Boolean = false,
+    val card: CardState? = null,
+    val lab: LabState = LabState(Shape(6), listOf(Edge(1, 2), Edge(2, 3), Edge(1, 3), Edge(3, 4), Edge(4, 5))),
+    val today: Int = 0,
+)
+
+class AppViewModel(
+    private val store: Store,
+    private val feedback: Feedback = SilentFeedback,
+    private val ads: AdsGateway = NoAds,
+    private val background: CoroutineDispatcher = Dispatchers.Default,
+    private val date: () -> LocalDate = LocalDate::now,
+) : ViewModel() {
+    private val _state = MutableStateFlow(UiState(today = today()))
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    private var nextSeries: Pair<Int, Deferred<Level>>? = null
+
+    init {
+        viewModelScope.launch {
+            val (progress, game) = store.load()
+            _state.update {
+                if (game != null && game.playing) it.copy(loaded = true, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
+                else it.copy(loaded = true, progress = progress)
+            }
+        }
+    }
+
+    private fun today() = date().let { it.year * 10000 + it.monthValue * 100 + it.dayOfMonth }
+    private fun tabOf(mode: Mode) = if (mode == Mode.CAMPAIGN) Tab.MAP else Tab.CHALLENGES
+
+    private fun cue(c: Cue) = _state.value.progress.settings.let { feedback.play(c, it.sound, it.haptics) }
+
+    // --- Navigazione ------------------------------------------------------------------------
+
+    fun openTab(tab: Tab) = _state.update { it.copy(tab = tab, today = today()) }
+    fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
+    fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
+
+    /** Tasto indietro. Falso se deve occuparsene il sistema. */
+    fun back(): Boolean {
+        val s = _state.value
+        when (s.screen) {
+            Screen.Tabs -> if (s.tab == Tab.MAP) return false else openTab(Tab.MAP)
+            Screen.Card -> closeCard()
+            Screen.Play -> leaveGame()
+            Screen.SettingsPage, is Screen.MetricPage -> _state.update { it.copy(screen = Screen.Tabs) }
+        }
+        return true
+    }
+
+    fun leaveGame() {
+        val g = _state.value.game
+        // Uscire da una serie a metà livello la conclude, altrimenti si potrebbe scegliere il livello.
+        if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.copy(seriesRun = 0) }
+        _state.update { it.copy(screen = Screen.Tabs, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
+        saveGame(null)
+    }
+
+    // --- Avvio delle partite ----------------------------------------------------------------
+
+    fun play(levelId: String) {
+        val level = Content.level(levelId) ?: return
+        if (!_state.value.progress.isOpen(levelId)) return
+        start(Game.campaign(level))
+        val fresh = level.metrics.filter { it !in _state.value.progress.seen }.sortedBy { it.ordinal }
+        if (fresh.isNotEmpty()) openCard(fresh.first(), CardOrigin.LEVEL_START, fresh.drop(1))
+    }
+
+    fun playCurrent() = play(_state.value.progress.current ?: Content.levels.first().id)
+
+    /** Dopo una vittoria in campagna: è l'unico punto in cui può comparire la pubblicità. */
+    fun playNext() {
+        val id = _state.value.game?.level?.id ?: return
+        val next = Content.next(id)?.takeIf { _state.value.progress.isOpen(it.id) } ?: return leaveGame()
+        if (!ads.removed && _state.value.progress.stars.size >= AdsGateway.FIRST_LEVEL) ads.betweenLevels()
+        play(next.id)
+    }
+
+    fun retry() {
+        val g = _state.value.game ?: return
+        when (g.mode) {
+            Mode.CAMPAIGN -> start(Game.campaign(g.level))
+            Mode.SERIES -> playSeries()
+            Mode.DAILY -> start(Game.daily(g.level, g.tag))
+            Mode.REVIEW -> start(Game.review(g.level))
+        }
+    }
+
+    fun playSeries() {
+        val p = _state.value.progress
+        if (!p.seriesOpen) return
+        generate {
+            val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(p.seriesRun, p.pool)
+            nextSeries = null
+            Game.series(ready.await(), p.seriesRun)
+        }
+    }
+
+    private fun seriesLevel(run: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
+        val seed = Random.nextInt()
+        Generator.generate(seed, run, pool, Challenges.seriesKind(run, pool, seed))
+    }
+
+    fun playDaily() {
+        val day = today()
+        generate {
+            Game.daily(withContext(background) {
+                Generator.generate(day, Challenges.DAILY_TIER, Metric.entries.toSet(), Challenges.dailyKind(day))
+            }, day)
+        }
+    }
+
+    fun playReview(metric: Metric) {
+        val pool = _state.value.progress.pool + metric
+        generate {
+            // "Il grafo è bipartito" non si genera: con gli insiemi già dati sarebbe sempre vero.
+            if (metric == Metric.BIPARTITE) Game.review(checkNotNull(Content.level("6-2")))
+            else Game.review(withContext(background) {
+                Generator.generate(Random.nextInt(), 2, pool, Generator.kindFor(metric), focus = metric)
+            })
+        }
+    }
+
+    private fun generate(block: suspend () -> GameState) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            val game = block()
+            if (_state.value.busy) start(game)
+        }
+    }
+
+    private fun start(game: GameState) {
+        _state.update {
+            it.copy(screen = Screen.Play, game = game, picked = 0, message = Message.Start, outcome = null, resultVisible = false, busy = false)
+        }
+        saveGame(game)
+    }
+
+    // --- Partita ----------------------------------------------------------------------------
+
+    private fun game(change: (GameState) -> GameState) {
+        val before = _state.value.game ?: return
+        val after = change(before)
+        if (after == before) return
+        _state.update { it.copy(game = after) }
+        if (before.playing && !after.playing) finish(after)
+        else if (after.edges != before.edges || after.attemptsLeft != before.attemptsLeft || after.probe != before.probe) saveGame(after)
+    }
+
+    fun tapNode(node: Int) {
+        val s = _state.value
+        val g = s.game?.takeIf { it.playing } ?: return
+        when (s.picked) {
+            0 -> { cue(Cue.TAP); _state.update { it.copy(picked = node) } }
+            node -> _state.update { it.copy(picked = 0) }
+            else -> link(s.picked, node)
+        }
+    }
+
+    fun link(a: Int, b: Int) {
+        val g = _state.value.game ?: return
+        val (next, move) = Game.toggle(g, a, b)
+        _state.update {
+            it.copy(
+                picked = 0,
+                message = when (move) {
+                    Move.OVER_BUDGET -> Message.OverBudget
+                    Move.SAME_SIDE -> Message.SameSide
+                    Move.NONE -> it.message
+                    else -> null
+                },
+            )
+        }
+        when (move) {
+            Move.LINKED -> cue(Cue.LINK)
+            Move.UNLINKED -> cue(Cue.UNLINK)
+            Move.OVER_BUDGET, Move.SAME_SIDE -> cue(Cue.BLOCKED)
+            Move.NONE -> Unit
+        }
+        game { next }
+    }
+
+    fun moveNode(node: Int, to: Point) = game { Game.move(it, node, to) }
+    fun arrange() = game { Game.arrange(it) }
+    fun undo() { dismiss(); game { Game.undo(it) } }
+    fun redo() { dismiss(); game { Game.redo(it) } }
+    fun clear() { dismiss(); game { Game.clear(it) } }
+    fun select(index: Int) = game { Game.select(it, index) }
+    fun tick(seconds: Double) = game { Game.tick(it, seconds) }
+
+    private fun dismiss() = _state.update { it.copy(message = null, picked = 0) }
+
+    fun probe() {
+        _state.update { it.copy(message = Message.Probing) }
+        game { Game.probe(it) }
+    }
+
+    fun hint() {
+        val g = _state.value.game?.takeIf { it.playing } ?: return
+        viewModelScope.launch {
+            val h = withContext(background) { Coach.nextHint(g) }
+            // Il grafo può essere cambiato mentre il risolutore lavorava.
+            if (_state.value.game?.edges != g.edges) return@launch
+            _state.update { it.copy(message = h?.let(Message::Hinting) ?: Message.AllGood) }
+            if (h != null) game { Game.hint(it, h) }
+        }
+    }
+
+    fun verify() {
+        _state.update { it.copy(picked = 0) }
+        game { Game.verify(it) }
+        val g = _state.value.game ?: return
+        if (g.playing) {
+            cue(Cue.FAIL)
+            _state.update { it.copy(message = Message.Wrong(g.checks.orEmpty().count { c -> !c.ok }, g.attemptsLeft)) }
+        }
+    }
+
+    private fun finish(g: GameState) {
+        val (progress, outcome) = Scoring.record(_state.value.progress, g)
+        cue(if (g.status == Status.WON) Cue.WIN else Cue.FAIL)
+        updateProgress { progress }
+        _state.update { it.copy(outcome = outcome, resultVisible = true, message = null, picked = 0) }
+        saveGame(null)
+        if (g.mode == Mode.SERIES && g.status == Status.WON)
+            nextSeries = progress.seriesRun to seriesLevel(progress.seriesRun, progress.pool)
+    }
+
+    fun showResult(visible: Boolean) = _state.update { it.copy(resultVisible = visible) }
+
+    fun reveal() {
+        game { Game.reveal(it) }
+        _state.update { it.copy(resultVisible = false, message = Message.Solution) }
+    }
+
+    // --- Schede -----------------------------------------------------------------------------
+
+    fun openCard(metric: Metric, origin: CardOrigin, queue: List<Metric> = emptyList()) {
+        val t = Content.tutorials.getValue(metric)
+        _state.update {
+            it.copy(screen = Screen.Card, card = CardState(metric, t.edges, Layout.initial(t.shape), origin, queue))
+        }
+    }
+
+    fun cardTap(node: Int) {
+        val c = _state.value.card ?: return
+        when (c.picked) {
+            0 -> _state.update { it.copy(card = c.copy(picked = node)) }
+            node -> _state.update { it.copy(card = c.copy(picked = 0)) }
+            else -> cardLink(c.picked, node)
+        }
+    }
+
+    fun cardLink(a: Int, b: Int) {
+        val c = _state.value.card ?: return
+        val shape = Content.tutorials.getValue(c.metric).shape
+        if (!shape.allows(a, b)) {
+            cue(Cue.BLOCKED)
+            _state.update { it.copy(card = c.copy(picked = 0)) }
+            return
+        }
+        val e = shape.edge(a, b)
+        val adding = e !in c.edges
+        cue(if (adding) Cue.LINK else Cue.UNLINK)
+        _state.update { it.copy(card = c.copy(edges = if (adding) c.edges + e else c.edges - e, picked = 0)) }
+    }
+
+    fun cardMove(node: Int, to: Point) = _state.update { s ->
+        val c = s.card ?: return@update s
+        s.copy(card = c.copy(positions = c.positions.moved(node, to)))
+    }
+
+    /** Chiude la scheda: passa alla successiva, al livello o al quaderno. */
+    fun closeCard() {
+        val c = _state.value.card ?: return
+        updateProgress { it.copy(seen = it.seen + c.metric) }
+        if (c.queue.isNotEmpty()) return openCard(c.queue.first(), c.origin, c.queue.drop(1))
+        _state.update {
+            it.copy(card = null, screen = if (c.origin == CardOrigin.NOTEBOOK) Screen.MetricPage(c.metric) else Screen.Play)
+        }
+    }
+
+    // --- Laboratorio ------------------------------------------------------------------------
+
+    private fun lab(change: (LabState) -> LabState) = _state.update { it.copy(lab = change(it.lab)) }
+
+    fun labShape(kind: GraphKind, n: Int) = lab {
+        val size = n.coerceIn(3, 10)
+        val shape = when (kind) {
+            GraphKind.UNDIRECTED -> Shape(size)
+            GraphKind.DIRECTED -> Shape(size, directed = true)
+            GraphKind.BIPARTITE -> Shape(size, sideA = (1..(size + 1) / 2).toSet())
+        }
+        val kept = it.edges.filter { e -> shape.allows(e.u, e.v) }.map { e -> shape.edge(e.u, e.v) }.distinct()
+        LabState(shape, kept)
+    }
+
+    fun labTap(node: Int) {
+        val l = _state.value.lab
+        when (l.picked) {
+            0 -> { cue(Cue.TAP); lab { it.copy(picked = node) } }
+            node -> lab { it.copy(picked = 0) }
+            else -> labLink(l.picked, node)
+        }
+    }
+
+    fun labLink(a: Int, b: Int) {
+        val l = _state.value.lab
+        if (!l.shape.allows(a, b)) return cue(Cue.BLOCKED).also { lab { it.copy(picked = b) } }
+        val e = l.shape.edge(a, b)
+        val adding = e !in l.edges
+        cue(if (adding) Cue.LINK else Cue.UNLINK)
+        lab { it.copy(edges = if (adding) it.edges + e else it.edges - e, picked = 0, undo = it.undo + listOf(it.edges)) }
+    }
+
+    fun labMove(node: Int, to: Point) = lab { it.copy(positions = it.positions.moved(node, to)) }
+    fun labArrange() = lab { it.copy(positions = Layout.arrange(it.shape, it.edges)) }
+    fun labClear() = lab { it.copy(edges = emptyList(), undo = it.undo + listOf(it.edges)) }
+    fun labUndo() = lab { l -> l.undo.lastOrNull()?.let { l.copy(edges = it, undo = l.undo.dropLast(1)) } ?: l }
+    fun labRandom() = lab {
+        val all = it.shape.allowedEdges.shuffled()
+        val edges = all.take((it.shape.n * 1.3).toInt().coerceAtMost(all.size))
+        it.copy(edges = edges, positions = Layout.arrange(it.shape, edges), undo = it.undo + listOf(it.edges))
+    }
+
+    // --- Impostazioni e salvataggio ---------------------------------------------------------
+
+    fun settings(change: (Settings) -> Settings) = updateProgress { it.copy(settings = change(it.settings)) }
+    fun unlockAll(on: Boolean) = updateProgress { it.copy(unlockAll = on) }
+    fun reset() = updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board)) }
+
+    private fun updateProgress(change: (Progress) -> Progress) {
+        _state.update { it.copy(progress = change(it.progress)) }
+        val p = _state.value.progress
+        viewModelScope.launch { store.save(p) }
+    }
+
+    fun persistGame() = saveGame(_state.value.game?.takeIf { it.playing })
+
+    private fun saveGame(g: GameState?) {
+        viewModelScope.launch { store.save(g) }
+    }
+}
+
+private fun List<Point>.moved(node: Int, to: Point) =
+    mapIndexed { i, p -> if (i == node - 1) Point(to.x.coerceIn(0f, 1f), to.y.coerceIn(0f, 1f)) else p }

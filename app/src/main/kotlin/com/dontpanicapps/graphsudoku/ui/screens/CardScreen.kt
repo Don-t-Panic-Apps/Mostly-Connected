@@ -1,0 +1,112 @@
+package com.dontpanicapps.graphsudoku.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.dontpanicapps.graphsudoku.R
+import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.Graph
+import com.dontpanicapps.graphsudoku.ui.AppViewModel
+import com.dontpanicapps.graphsudoku.ui.CardOrigin
+import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.GraphText
+import com.dontpanicapps.graphsudoku.ui.MetricIcon
+import com.dontpanicapps.graphsudoku.ui.Sheet
+import com.dontpanicapps.graphsudoku.ui.UiState
+import com.dontpanicapps.graphsudoku.ui.board.Board
+import com.dontpanicapps.graphsudoku.ui.board.BoardModel
+import com.dontpanicapps.graphsudoku.ui.fill
+import com.dontpanicapps.graphsudoku.ui.readingText
+import com.dontpanicapps.graphsudoku.ui.texts
+import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
+import com.dontpanicapps.graphsudoku.ui.theme.World
+
+/** Scheda interattiva di una metrica: poche frasi, un grafo da toccare, il valore che cambia. */
+@Composable
+fun CardScreen(state: UiState, vm: AppViewModel) {
+    val card = state.card ?: return
+    val t = Content.tutorials.getValue(card.metric)
+    val text = card.metric.texts
+    World(card.metric.world) {
+        val p = LocalPalette.current
+        val (check, evidence) = remember(card.metric, card.edges) {
+            val g = Graph(t.shape, card.edges)
+            Checker.check(g, t.goal) to Checker.evidence(g, t.goal)
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().background(p.ground).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            val big = LocalDensity.current.fontScale > 1.3f || maxHeight < 560.dp
+            val boardHeight = maxHeight * 0.5f
+            Column(
+                Modifier.widthIn(max = 640.dp).fillMaxSize().then(if (big) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Sheet {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MetricIcon(card.metric, 44.dp)
+                        Column {
+                            if (card.origin == CardOrigin.LEVEL_START) Text(stringResource(R.string.tut_new), color = p.accent, style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(text.title), color = p.ink, style = MaterialTheme.typography.headlineMedium)
+                        }
+                    }
+                    GraphText(fill(stringResource(text.text)), style = MaterialTheme.typography.bodyLarge)
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GraphText(fill(stringResource(text.live)), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        readingText(t.goal, check.reading),
+                        Modifier.testTag("live").semantics { liveRegion = LiveRegionMode.Polite },
+                        color = if (check.ok) p.ok.takeIf { p.dark } ?: p.ink else p.ink,
+                        style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.End,
+                    )
+                }
+                Board(
+                    BoardModel(
+                        t.shape, card.edges, card.positions, card.picked, evidence, happy = check.ok,
+                        look = state.progress.settings.look, style = state.progress.settings.board,
+                    ),
+                    onTap = vm::cardTap, onLink = vm::cardLink, onMove = vm::cardMove,
+                    modifier = (if (big) Modifier.height(boardHeight) else Modifier.weight(1f)).fillMaxWidth(),
+                )
+                if (check.ok) Text(stringResource(R.string.tut_done), Modifier.fillMaxWidth(), color = p.ink, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                else GraphText(fill(stringResource(R.string.tut_try, stringResource(text.goal))), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, align = TextAlign.Center)
+                ChunkyButton(
+                    stringResource(
+                        when {
+                            card.origin == CardOrigin.LEVEL_HELP -> R.string.tut_back
+                            card.origin == CardOrigin.NOTEBOOK -> R.string.tut_close
+                            !check.ok -> R.string.tut_skip
+                            card.queue.isNotEmpty() -> R.string.tut_next
+                            else -> R.string.tut_play
+                        },
+                    ),
+                    vm::closeCard, Modifier.fillMaxWidth().testTag("card-close"), strong = check.ok || card.origin != CardOrigin.LEVEL_START,
+                )
+            }
+        }
+    }
+}

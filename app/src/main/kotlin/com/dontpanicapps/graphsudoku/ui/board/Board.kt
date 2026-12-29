@@ -1,0 +1,483 @@
+package com.dontpanicapps.graphsudoku.ui.board
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.dontpanicapps.graphsudoku.R
+import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Evidence
+import com.dontpanicapps.graphsudoku.engine.Shape
+import com.dontpanicapps.graphsudoku.game.BoardStyle
+import com.dontpanicapps.graphsudoku.game.NodeLook
+import com.dontpanicapps.graphsudoku.game.Point
+import com.dontpanicapps.graphsudoku.ui.decimal
+import com.dontpanicapps.graphsudoku.ui.theme.Fredoka
+import com.dontpanicapps.graphsudoku.ui.theme.GroupColors
+import com.dontpanicapps.graphsudoku.ui.theme.Honey
+import com.dontpanicapps.graphsudoku.ui.theme.Ink
+import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
+import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
+import com.dontpanicapps.graphsudoku.ui.theme.Palette
+import com.dontpanicapps.graphsudoku.ui.theme.Rose
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private enum class Drag { NONE, BAND, MOVE, IGNORE }
+
+/** Tutto ciò che serve a disegnare la tavola, comune a partita, schede e laboratorio. */
+data class BoardModel(
+    val shape: Shape,
+    val edges: List<Edge>,
+    val positions: List<Point>,
+    val picked: Int = 0,
+    val evidence: Evidence = Evidence(),
+    val happy: Boolean = false,
+    val enabled: Boolean = true,
+    val look: NodeLook = NodeLook.PEG,
+    val style: BoardStyle = BoardStyle.PLAIN,
+)
+
+/**
+ * La tavola: pioli con la faccia ed elastici tesi tra loro.
+ *
+ * Gesti: tocco su due nodi oppure trascinamento da uno all'altro per collegare; tocco su un elastico
+ * per toglierlo; pressione lunga e trascinamento per spostare un nodo.
+ */
+@Composable
+fun Board(
+    model: BoardModel,
+    onTap: (Int) -> Unit,
+    onLink: (Int, Int) -> Unit,
+    onMove: (Int, Point) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalPalette.current
+    val still = LocalReducedMotion.current
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 64)
+    val current by rememberUpdatedState(model)
+    val tap by rememberUpdatedState(onTap)
+    val link by rememberUpdatedState(onLink)
+    val move by rememberUpdatedState(onMove)
+
+    BoxWithConstraints(modifier) {
+        val width = with(density) { maxWidth.toPx() }
+        val height = with(density) { maxHeight.toPx() }
+        val radiusDp: Dp = if (min(maxWidth.value, maxHeight.value) < 260f || model.shape.n > 9) 18.dp else 21.dp
+        val radius = with(density) { radiusDp.toPx() }
+        val margin = radius * 1.35f
+        val geometry = Geometry(width, height, margin, radius)
+        val geo by rememberUpdatedState(geometry)
+
+        var drag by remember { mutableStateOf(Drag.NONE) }
+        var from by remember { mutableIntStateOf(0) }
+        var finger by remember { mutableStateOf(Offset.Zero) }
+
+        // Gli elastici nuovi vibrano quando si agganciano.
+        val twang = remember { mutableStateMapOf<Edge, Animatable<Float, *>>() }
+        var known by remember { mutableStateOf(model.edges.toSet()) }
+        LaunchedEffect(model.edges) {
+            val fresh = model.edges.toSet() - known
+            known = model.edges.toSet()
+            twang.keys.retainAll(known)
+            if (!still) for (e in fresh) launch {
+                val a = Animatable(1f)
+                twang[e] = a
+                a.animateTo(0f, tween(520, easing = LinearEasing))
+                twang.remove(e)
+            }
+        }
+
+        val jump = remember { Animatable(0f) }
+        LaunchedEffect(model.happy) {
+            jump.snapTo(0f)
+            if (model.happy && !still) jump.animateTo(1f, tween(1300, easing = LinearEasing))
+        }
+
+        var blinking by remember { mutableIntStateOf(0) }
+        if (!still) LaunchedEffect(model.shape.n) {
+            var k = 3
+            while (true) {
+                delay(1700)
+                k = k * 7 % 97
+                blinking = 1 + k % model.shape.n
+                delay(130)
+                blinking = 0
+            }
+        }
+
+        val pointer = Modifier.pointerInput(Unit) {
+            val hit = 27.dp.toPx()
+            val edgeHit = 16.dp.toPx()
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                if (!current.enabled) return@awaitEachGesture
+                val node = geo.nodeAt(current.positions, down.position, hit)
+                from = node
+                finger = down.position
+                drag = Drag.NONE
+                var last = down.uptimeMillis
+                while (true) {
+                    val wait = viewConfiguration.longPressTimeoutMillis - (last - down.uptimeMillis)
+                    val event = if (drag == Drag.NONE && node != 0) withTimeoutOrNull(max(1L, wait)) { awaitPointerEvent() } else awaitPointerEvent()
+                    if (event == null) {
+                        drag = Drag.MOVE
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        continue
+                    }
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    last = change.uptimeMillis
+                    if (change.changedToUp()) {
+                        change.consume()
+                        when (drag) {
+                            Drag.NONE -> if (node != 0) tap(node) else geo.edgeAt(current, change.position, edgeHit)?.let { link(it.u, it.v) }
+                            Drag.BAND -> geo.nodeAt(current.positions, change.position, hit * 1.2f).let { if (it != 0 && it != node) link(node, it) }
+                            Drag.MOVE, Drag.IGNORE -> Unit
+                        }
+                        break
+                    }
+                    if (!change.pressed) break
+                    if (drag == Drag.NONE && (change.position - down.position).getDistance() > viewConfiguration.touchSlop)
+                        drag = if (node != 0) Drag.BAND else Drag.IGNORE
+                    finger = change.position
+                    if (drag == Drag.MOVE) move(node, geo.toPoint(change.position))
+                    if (drag != Drag.IGNORE) change.consume()
+                }
+                drag = Drag.NONE
+                from = 0
+            }
+        }
+
+        Box(Modifier.fillMaxSize().then(pointer)) {
+            Canvas(Modifier.fillMaxSize()) {
+                val painter = BoardPainter(this, model, geometry, palette, measurer)
+                painter.background()
+                painter.projection()
+                for (e in model.edges) {
+                    val a = twang[e]?.value ?: 0f
+                    painter.edge(e, if (a > 0f) a * sin(a * 26f) * radius * 0.55f else 0f)
+                }
+                if (drag == Drag.BAND && from != 0) {
+                    val target = geometry.nodeAt(model.positions, finger, radius * 1.7f)
+                    painter.band(from, if (target != 0 && target != from) geometry.at(model.positions, target) else finger, target != 0 && target != from)
+                }
+                for (i in 1..model.shape.n) {
+                    val phase = (jump.value * 1.6f - i * 0.05f).coerceIn(0f, 1f)
+                    val lift = if (model.happy) -sin(phase * 2 * PI.toFloat()).coerceAtLeast(0f) * radius * 0.7f else 0f
+                    val gaze = when {
+                        drag == Drag.BAND -> finger
+                        model.picked != 0 && model.picked != i -> geometry.at(model.positions, model.picked)
+                        else -> model.edges.lastOrNull { it.touches(i) }?.let { geometry.at(model.positions, if (it.u == i) it.v else it.u) }
+                    }
+                    painter.node(i, lift, gaze, blink = blinking == i, lifted = drag == Drag.MOVE && from == i)
+                }
+                painter.values()
+            }
+            // Un elemento per nodo, invisibile, per TalkBack e per i test: i gesti restano alla tavola.
+            for (i in 1..model.shape.n) NodeSemantics(model, i, geometry, density.density, onTap, onLink)
+        }
+    }
+}
+
+@Composable
+private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Float, onTap: (Int) -> Unit, onLink: (Int, Int) -> Unit) {
+    val near = model.edges.filter { it.touches(i) }
+    val base = if (model.shape.directed) stringResource(R.string.cd_node_directed, i, near.count { it.v == i }, near.count { it.u == i })
+    else stringResource(R.string.cd_node, i, near.size)
+    val side = when {
+        model.shape.sideA.isEmpty() -> null
+        i in model.shape.sideA -> stringResource(R.string.cd_node_side_a)
+        else -> stringResource(R.string.cd_node_side_b)
+    }
+    val linked = near.map { if (it.u == i) it.v else it.u }.distinct().sorted()
+    val to = if (linked.isEmpty()) null else stringResource(R.string.cd_node_neighbours, linked.joinToString(", "))
+    val action = if (model.picked == 0 || model.picked == i) stringResource(R.string.cd_node_select) else stringResource(R.string.cd_node_link, model.picked)
+    val c = geo.at(model.positions, i)
+    val half = 24 * density
+    Box(
+        Modifier
+            .offset { IntOffset((c.x - half).roundToInt(), (c.y - half).roundToInt()) }
+            .size(48.dp)
+            .testTag("node-$i")
+            .semantics {
+                contentDescription = listOfNotNull(base, side, to).joinToString(", ")
+                role = Role.Button
+                selected = model.picked == i
+                if (model.enabled) onClick(action) {
+                    if (model.picked != 0 && model.picked != i) onLink(model.picked, i) else onTap(i)
+                    true
+                }
+            },
+    )
+}
+
+/** Conversioni tra posizioni 0..1 e pixel, e ricerca di nodi e archi sotto il dito. */
+internal class Geometry(val width: Float, val height: Float, val margin: Float, val radius: Float) {
+    fun at(p: List<Point>, i: Int) = p[i - 1].let { Offset(margin + it.x * (width - 2 * margin), margin + it.y * (height - 2 * margin)) }
+    fun toPoint(o: Offset) = Point(((o.x - margin) / (width - 2 * margin)).coerceIn(0f, 1f), ((o.y - margin) / (height - 2 * margin)).coerceIn(0f, 1f))
+
+    fun nodeAt(p: List<Point>, o: Offset, hit: Float): Int =
+        (1..p.size).minByOrNull { (at(p, it) - o).getDistance() }?.takeIf { (at(p, it) - o).getDistance() <= hit } ?: 0
+
+    fun edgeAt(m: BoardModel, o: Offset, hit: Float): Edge? = m.edges
+        .map { e -> e to (2..18).minOf { t -> (curve(m, e, 0f).point(t / 20f) - o).getDistance() } }
+        .filter { it.second <= hit }.minByOrNull { it.second }?.first
+
+    /** Arco come curva: dritto, oppure piegato se esiste anche il verso opposto. */
+    fun curve(m: BoardModel, e: Edge, bend: Float): Curve {
+        val a = at(m.positions, e.u)
+        val b = at(m.positions, e.v)
+        val d = b - a
+        val l = max(1f, d.getDistance())
+        val twin = m.shape.directed && Edge(e.v, e.u) in m.edges
+        val k = (if (twin) min(radius * 1.6f, l * 0.22f) else 0f) + bend
+        return Curve(a, Offset((a.x + b.x) / 2 - d.y / l * k, (a.y + b.y) / 2 + d.x / l * k), b)
+    }
+}
+
+internal class Curve(val a: Offset, val c: Offset, val b: Offset) {
+    fun point(t: Float) = a * ((1 - t) * (1 - t)) + c * (2 * t * (1 - t)) + b * (t * t)
+}
+
+private class BoardPainter(
+    private val scope: DrawScope,
+    private val m: BoardModel,
+    private val geo: Geometry,
+    private val p: Palette,
+    private val measurer: TextMeasurer,
+) {
+    private val r = geo.radius
+    private val lit = m.evidence.edges.toSet()
+    private val litNodes = m.evidence.nodes.toSet()
+
+    fun background() = with(scope) {
+        val c = p.faded(0.12f)
+        val step = 26.dp.toPx()
+        when (m.style) {
+            BoardStyle.PLAIN -> Unit
+            BoardStyle.DOTS -> {
+                var y = step / 2
+                while (y < size.height) {
+                    var x = step / 2
+                    while (x < size.width) { drawCircle(c, 2.dp.toPx(), Offset(x, y)); x += step }
+                    y += step
+                }
+            }
+            BoardStyle.GRID -> {
+                var x = step / 2
+                while (x < size.width) { drawLine(c, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx()); x += step }
+                var y = step / 2
+                while (y < size.height) { drawLine(c, Offset(0f, y), Offset(size.width, y), 1.dp.toPx()); y += step }
+            }
+            BoardStyle.WAVES -> {
+                var y = step
+                while (y < size.height) {
+                    val path = Path().apply {
+                        moveTo(0f, y)
+                        var x = 0f
+                        while (x < size.width) { relativeQuadraticTo(step / 2, -step / 2, step, 0f); relativeQuadraticTo(step / 2, step / 2, step, 0f); x += 2 * step }
+                    }
+                    drawPath(path, c, style = Stroke(2.dp.toPx()))
+                    y += step
+                }
+            }
+        }
+    }
+
+    fun projection() = with(scope) {
+        for (e in m.evidence.projected) {
+            val a = geo.at(m.positions, e.u)
+            val b = geo.at(m.positions, e.v)
+            val bow = min(size.width * 0.28f, kotlin.math.abs(b.y - a.y) * 0.4f + r)
+            val path = Path().apply { moveTo(a.x, a.y); quadraticTo((a.x + b.x) / 2 + bow, (a.y + b.y) / 2, b.x, b.y) }
+            drawPath(path, p.accent, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(1f, 9.dp.toPx()))))
+        }
+    }
+
+    fun edge(e: Edge, bend: Float) = with(scope) {
+        val on = e in lit
+        val color = if (on) p.accent else p.ink
+        val w = (if (on) 8.dp else 5.dp).toPx()
+        val c = geo.curve(m, e, bend)
+        if (!m.shape.directed) {
+            drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, c.b.x, c.b.y) }, color, style = Stroke(w, cap = StrokeCap.Round))
+            return@with
+        }
+        val dir = (c.b - c.c).let { it / max(1f, it.getDistance()) }
+        val tip = c.b - dir * (r + 3.dp.toPx())
+        val head = 13.dp.toPx()
+        val base = tip - dir * head
+        val normal = Offset(-dir.y, dir.x) * (if (on) 9.dp else 7.5.dp).toPx()
+        drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, base.x, base.y) }, color, style = Stroke(w * 0.8f))
+        drawPath(
+            Path().apply {
+                moveTo(tip.x, tip.y)
+                lineTo(base.x + normal.x, base.y + normal.y)
+                lineTo(base.x - normal.x, base.y - normal.y)
+                close()
+            },
+            color, style = Fill,
+        )
+    }
+
+    /** L'elastico teso dal nodo al dito: più è lungo, più si assottiglia. */
+    fun band(from: Int, to: Offset, snapped: Boolean) = with(scope) {
+        val a = geo.at(m.positions, from)
+        val stretch = ((to - a).getDistance() / size.minDimension).coerceIn(0f, 1f)
+        drawLine(p.accent, a, to, (7f - 3.5f * stretch).dp.toPx(), StrokeCap.Round)
+        if (snapped) drawCircle(p.accent, r * 1.4f, to, style = Stroke(3.dp.toPx()))
+        else drawCircle(p.accent, 6.dp.toPx(), to)
+    }
+
+    fun node(i: Int, lift: Float, gaze: Offset?, blink: Boolean, lifted: Boolean) = with(scope) {
+        val home = geo.at(m.positions, i)
+        val c = home + Offset(0f, lift - if (lifted) r * 0.25f else 0f)
+        val square = m.shape.sideA.isNotEmpty() && i !in m.shape.sideA
+        val group = m.evidence.groups.indexOfFirst { i in it }
+        val fill = if (group >= 0) GroupColors[group % GroupColors.size] else Color.White
+        val hot = i in litNodes
+        fun body(at: Offset, color: Color, grow: Float = 0f, stroke: Stroke? = null) {
+            val q = r * 0.92f + grow
+            if (square) drawRoundRect(color, at - Offset(q, q), Size(2 * q, 2 * q), CornerRadius(r * 0.35f + grow), style = stroke ?: Fill)
+            else drawCircle(color, r + grow, at, style = stroke ?: Fill)
+        }
+        body(home + Offset(0f, r * (if (lifted) 0.35f else 0.18f)), Ink.copy(alpha = 0.32f))
+        if (m.picked == i) body(c, p.accent, r * 0.35f, Stroke(4.dp.toPx()))
+        ears(c)
+        body(c, fill)
+        body(c, if (hot) p.accent else Ink, stroke = Stroke((if (hot) 4.5.dp else 2.5.dp).toPx()))
+        face(i, c, gaze, blink)
+    }
+
+    private fun ears(c: Offset) = with(scope) {
+        when (m.look) {
+            NodeLook.CAT -> for (s in listOf(-1f, 1f)) {
+                val ear = Path().apply {
+                    moveTo(c.x + s * r * 0.95f, c.y - r * 0.35f)
+                    lineTo(c.x + s * r * 0.82f, c.y - r * 1.38f)
+                    lineTo(c.x + s * r * 0.2f, c.y - r * 0.9f)
+                    close()
+                }
+                drawPath(ear, Rose)
+                drawPath(ear, Ink, style = Stroke(2.5.dp.toPx()))
+            }
+            NodeLook.ROBOT -> {
+                drawLine(Ink, c - Offset(0f, r), c - Offset(0f, r * 1.35f), 2.5.dp.toPx())
+                drawCircle(Rose, r * 0.17f, c - Offset(0f, r * 1.42f))
+                drawCircle(Ink, r * 0.17f, c - Offset(0f, r * 1.42f), style = Stroke(2.dp.toPx()))
+                for (s in listOf(-1f, 1f)) drawLine(Ink, c + Offset(s * r * 1.12f, -r * 0.2f), c + Offset(s * r * 1.12f, r * 0.2f), 4.dp.toPx(), StrokeCap.Round)
+            }
+            NodeLook.CROWN -> {
+                val k = Path().apply {
+                    moveTo(c.x - r * 0.6f, c.y - r * 0.75f)
+                    lineTo(c.x - r * 0.7f, c.y - r * 1.4f)
+                    lineTo(c.x - r * 0.3f, c.y - r * 1.1f)
+                    lineTo(c.x, c.y - r * 1.5f)
+                    lineTo(c.x + r * 0.3f, c.y - r * 1.1f)
+                    lineTo(c.x + r * 0.7f, c.y - r * 1.4f)
+                    lineTo(c.x + r * 0.6f, c.y - r * 0.75f)
+                    close()
+                }
+                drawPath(k, Honey)
+                drawPath(k, Ink, style = Stroke(2.dp.toPx()))
+            }
+            NodeLook.PEG -> Unit
+        }
+    }
+
+    private fun face(i: Int, c: Offset, gaze: Offset?, blink: Boolean) = with(scope) {
+        val look = gaze?.let { g ->
+            val a = atan2(g.y - c.y, g.x - c.x)
+            Offset(cos(a), sin(a) * 0.7f) * (r * 0.09f)
+        } ?: Offset.Zero
+        val eye = Offset(r * 0.32f, -r * 0.42f)
+        for (s in listOf(-1f, 1f)) {
+            val at = Offset(c.x + s * eye.x, c.y + eye.y) + look
+            when {
+                m.happy -> drawArc(Ink, 180f, 180f, false, at - Offset(r * 0.14f, r * 0.08f), Size(r * 0.28f, r * 0.26f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                blink -> drawLine(Ink, at - Offset(r * 0.12f, 0f), at + Offset(r * 0.12f, 0f), 2.dp.toPx(), StrokeCap.Round)
+                else -> drawCircle(Ink, r * 0.115f, at)
+            }
+        }
+        val label = measurer.measure("$i", TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = (r * 0.92f).toSp(), color = Ink))
+        drawText(label, topLeft = Offset(c.x - label.size.width / 2f, c.y + r * 0.28f - label.size.height / 2f))
+    }
+
+    /** Valori delle centralità accanto a nodi e archi. */
+    fun values() = with(scope) {
+        for ((i, x) in m.evidence.nodeValues) {
+            val c = geo.at(m.positions, i)
+            val below = c.y + r * 2.4f < size.height
+            tag(decimal(x), Offset(c.x, if (below) c.y + r * 1.75f else c.y - r * 1.75f))
+        }
+        for ((e, x) in m.evidence.edgeValues) tag(decimal(x), geo.curve(m, e, 0f).point(0.5f))
+    }
+
+    private fun tag(text: String, at: Offset) = with(scope) {
+        val t = measurer.measure(text, TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = p.onStrong, shadow = Shadow.None))
+        val pad = Offset(5.dp.toPx(), 1.dp.toPx())
+        val s = Size(t.size.width + 2 * pad.x, t.size.height + 2 * pad.y)
+        val o = Offset((at.x - s.width / 2).coerceIn(0f, max(0f, size.width - s.width)), (at.y - s.height / 2).coerceIn(0f, max(0f, size.height - s.height)))
+        drawRoundRect(p.ink, o, s, CornerRadius(s.height / 2))
+        drawText(t, topLeft = o + pad)
+    }
+}

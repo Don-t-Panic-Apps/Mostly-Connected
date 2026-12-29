@@ -1,0 +1,235 @@
+package com.dontpanicapps.graphsudoku.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.game.Game
+import com.dontpanicapps.graphsudoku.game.Progress
+import com.dontpanicapps.graphsudoku.game.Status
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
+class AppTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val ads = CountingAds()
+
+    private fun launch(store: MemoryStore = MemoryStore(), day: LocalDate = LocalDate.of(2027, 1, 1)): AppViewModel {
+        val vm = AppViewModel(store, ads = ads, background = Dispatchers.Unconfined, date = { day })
+        rule.setContent { Root(vm) }
+        rule.waitForIdle()
+        return vm
+    }
+
+    private fun tap(node: Int) {
+        rule.onNodeWithTag("node-$node").performTouchInput { click() }
+        rule.waitForIdle()
+    }
+
+    private fun link(edges: List<Edge>) = edges.forEach { tap(it.u); tap(it.v) }
+
+    @Test
+    fun `primo avvio - scheda, livello, vittoria e livello successivo`() {
+        val store = MemoryStore()
+        val vm = launch(store)
+        rule.onNodeWithTag("continue").performClick()
+        rule.waitForIdle()
+        assertEquals(Metric.EDGES, vm.state.value.card?.metric)
+
+        link(listOf(Edge(2, 3), Edge(3, 4)))
+        rule.onNodeWithTag("live").assertTextEquals("3")
+        rule.onNodeWithText("Esatto!").assertIsDisplayed()
+        rule.onNodeWithTag("card-close").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("verify").assertIsNotEnabled()
+        link(Content.level("1-1")!!.solution)
+        rule.onNodeWithTag("budget").assertTextEquals("4/5")
+        rule.onNodeWithTag("verify").performClick()
+        rule.waitForIdle()
+        assertEquals(Status.WON, vm.state.value.game?.status)
+        assertEquals(3, vm.state.value.progress.stars["1-1"])
+        assertNull("La partita finita non va ripresa", store.gameJson)
+
+        rule.onNodeWithTag("primary").performClick()
+        rule.waitForIdle()
+        assertEquals("1-2", vm.state.value.game?.level?.id)
+        assertEquals("Il grado va spiegato prima", Metric.DEGREE, vm.state.value.card?.metric)
+        assertEquals(0, ads.shown)
+    }
+
+    @Test
+    fun `trascinare da un nodo all'altro li collega`() {
+        val vm = launch(MemoryStore(progressAt(1)))
+        vm.play("1-2")
+        rule.waitForIdle()
+        rule.onNodeWithTag("node-1").performTouchInput {
+            down(center)
+            moveBy(androidx.compose.ui.geometry.Offset(30f, 30f))
+        }
+        // Rilascia sopra il nodo 3, calcolando la posizione dai due elementi.
+        val a = rule.onNodeWithTag("node-1").fetchSemanticsNode().boundsInRoot.center
+        val b = rule.onNodeWithTag("node-3").fetchSemanticsNode().boundsInRoot.center
+        rule.onNodeWithTag("node-1").performTouchInput {
+            moveTo(center + (b - a))
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(Edge(1, 3)), vm.state.value.game?.edges)
+    }
+
+    @Test
+    fun `toccare un elastico lo toglie`() {
+        val vm = launch(MemoryStore(progressAt(1)))
+        vm.play("1-2")
+        rule.waitForIdle()
+        link(listOf(Edge(1, 3)))
+        val a = rule.onNodeWithTag("node-1").fetchSemanticsNode().boundsInRoot.center
+        val b = rule.onNodeWithTag("node-3").fetchSemanticsNode().boundsInRoot.center
+        rule.onNodeWithTag("node-1").performTouchInput { click(center + (b - a) / 2f) }
+        rule.waitForIdle()
+        assertEquals(emptyList<Edge>(), vm.state.value.game?.edges)
+        vm.undo()
+        assertEquals(listOf(Edge(1, 3)), vm.state.value.game?.edges)
+    }
+
+    @Test
+    fun `tre errori fanno perdere e la soluzione si puo vedere`() {
+        val vm = launch(MemoryStore(progressAt(11)))
+        vm.play("2-2")
+        rule.waitForIdle()
+        link(listOf(Edge(1, 2)))
+        repeat(3) { rule.onNodeWithTag("verify").performClick(); rule.waitForIdle() }
+        assertEquals(Status.OUT_OF_ATTEMPTS, vm.state.value.game?.status)
+        rule.onNodeWithTag("result").assertIsDisplayed()
+        vm.reveal()
+        rule.waitForIdle()
+        assertTrue(vm.state.value.game!!.checks!!.all { it.ok })
+        assertNull("Vedere la soluzione non vale come vittoria", vm.state.value.progress.stars["2-2"])
+    }
+
+    @Test
+    fun `la sfida del giorno scade e si ferma durante le schede`() {
+        val vm = launch(MemoryStore(progressAt(20)))
+        vm.playDaily()
+        rule.waitForIdle()
+        val game = assertNotNull(vm.state.value.game).let { vm.state.value.game!! }
+        assertEquals(20270101, game.tag)
+        vm.tick(299.0)
+        assertTrue(vm.state.value.game!!.playing)
+        vm.tick(2.0)
+        assertEquals(Status.OUT_OF_TIME, vm.state.value.game?.status)
+        assertFalse(vm.state.value.progress.daily.getValue(20270101).won)
+    }
+
+    @Test
+    fun `la partita riprende dopo la chiusura del processo`() {
+        val level = Content.level("3-4")!!
+        val saved = Game.tick(Game.toggle(Game.campaign(level), 1, 2).first, 42.0)
+        val vm = launch(MemoryStore(progressAt(23), saved))
+        assertEquals(Screen.Play, vm.state.value.screen)
+        assertEquals(listOf(Edge(1, 2)), vm.state.value.game?.edges)
+        assertTrue(vm.state.value.game!!.elapsed >= 42.0)
+        rule.onNodeWithTag("budget").assertTextEquals("1/${level.maxEdges}")
+    }
+
+    @Test
+    fun `ogni modifica salva la partita`() {
+        val store = MemoryStore(progressAt(1))
+        val vm = launch(store)
+        vm.play("1-2")
+        vm.link(1, 2)
+        rule.waitForIdle()
+        assertTrue(store.gameJson!!.contains("\"edges\":[[1,2]]"))
+        vm.leaveGame()
+        rule.waitForIdle()
+        assertNull(store.gameJson)
+    }
+
+    @Test
+    fun `la pubblicita viene chiamata solo tra due livelli e mai prima del sesto`() {
+        val vm = launch(MemoryStore(progressAt(4)))
+        fun win(id: String) {
+            vm.play(id)
+            for (e in Content.level(id)!!.solution) vm.link(e.u, e.v)
+            vm.verify()
+            assertEquals(Status.WON, vm.state.value.game?.status)
+        }
+        win("1-5"); vm.playNext(); assertEquals(0, ads.shown)
+        win("1-6"); assertEquals(0, ads.shown); vm.playNext(); assertEquals(1, ads.shown)
+        vm.link(1, 2); repeat(3) { vm.verify() }
+        vm.retry(); vm.leaveGame(); vm.openCard(Metric.DEGREE, CardOrigin.NOTEBOOK); vm.closeCard()
+        vm.playDaily(); vm.leaveGame()
+        assertEquals(1, ads.shown)
+    }
+
+    @Test
+    fun `la serie si apre con quattro metriche e finisce uscendo`() {
+        val vm = launch(MemoryStore(Progress(seen = setOf(Metric.EDGES, Metric.DEGREE, Metric.DENSITY))))
+        vm.playSeries()
+        assertNull(vm.state.value.game)
+        vm.openCard(Metric.COMPONENTS, CardOrigin.NOTEBOOK); vm.closeCard()
+        vm.playSeries()
+        rule.waitForIdle()
+        val g = vm.state.value.game!!
+        assertTrue(vm.state.value.progress.seen.containsAll(g.level.metrics))
+        for (e in g.level.solution) vm.link(e.u, e.v)
+        vm.verify()
+        assertEquals(1, vm.state.value.progress.seriesRun)
+        vm.playSeries()
+        rule.waitForIdle()
+        assertEquals(1, vm.state.value.game?.tag)
+        vm.leaveGame()
+        assertEquals(0, vm.state.value.progress.seriesRun)
+        assertEquals(1, vm.state.value.progress.seriesBest)
+    }
+
+    @Test
+    fun `il ripasso parte per ogni metrica`() {
+        val vm = launch(MemoryStore(progressAt(60)))
+        for (m in Metric.entries) {
+            vm.playReview(m)
+            rule.waitForIdle()
+            assertTrue("$m", vm.state.value.game!!.level.metrics.contains(m))
+            vm.leaveGame()
+        }
+    }
+
+    @Test
+    fun `navigazione tra le sezioni`() {
+        val vm = launch(MemoryStore(progressAt(12)))
+        for (t in listOf(Tab.CHALLENGES, Tab.LAB, Tab.NOTEBOOK)) {
+            rule.onNodeWithTag("tab-$t").performClick()
+            rule.waitForIdle()
+            assertEquals(t, vm.state.value.tab)
+        }
+        vm.openMetric(Metric.CLOSENESS)
+        rule.waitForIdle()
+        assertTrue(vm.back())
+        assertTrue(vm.back())
+        assertEquals(Tab.MAP, vm.state.value.tab)
+        assertFalse(vm.back())
+    }
+}

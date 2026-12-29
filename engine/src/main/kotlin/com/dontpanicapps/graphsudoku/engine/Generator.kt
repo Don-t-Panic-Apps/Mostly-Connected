@@ -1,0 +1,225 @@
+package com.dontpanicapps.graphsudoku.engine
+
+/**
+ * Livelli generati: grafo nascosto, proprietà, vincoli non ridondanti. A parità di seme, [VERSION],
+ * difficoltà e metriche il risultato è identico su ogni dispositivo.
+ */
+object Generator {
+    /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
+    const val VERSION = 1
+
+    private const val ATTEMPTS = 14
+    private const val CANDIDATES = 3
+    private const val REDUNDANCY_ITERATIONS = 350
+
+    private val UNDIRECTED = listOf(
+        ConstraintType.EDGES, ConstraintType.DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SEPARATED,
+        ConstraintType.SHORTEST_PATH, ConstraintType.PATH, ConstraintType.SHORTEST_COUNT, ConstraintType.ECCENTRICITY,
+        ConstraintType.DIAMETER, ConstraintType.TRIANGLES, ConstraintType.CLUSTERING, ConstraintType.IS_BRIDGE,
+        ConstraintType.BRIDGES, ConstraintType.IS_ARTICULATION, ConstraintType.ARTICULATIONS, ConstraintType.DEGREE_MAX,
+        ConstraintType.DEGREE_MIN, ConstraintType.CLOSENESS_MAX, ConstraintType.CLOSENESS_MIN, ConstraintType.CLOSENESS_ONE,
+        ConstraintType.BETWEENNESS_MAX, ConstraintType.BETWEENNESS_ZERO, ConstraintType.EDGE_BETWEENNESS_MAX,
+        ConstraintType.EDGE_BETWEENNESS_MIN,
+    )
+    private val DIRECTED = listOf(
+        ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.IN_DEGREE_MAX, ConstraintType.DENSITY,
+        ConstraintType.DIRECTED_SHORTEST_PATH, ConstraintType.DIRECTED_PATH, ConstraintType.UNREACHABLE,
+        ConstraintType.WEAK_COMPONENTS, ConstraintType.STRONG_COMPONENTS, ConstraintType.SAME_STRONG,
+        ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC,
+    )
+    private val BIPARTITE = listOf(
+        ConstraintType.DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SHORTEST_PATH,
+        ConstraintType.PATH, ConstraintType.SHORTEST_COUNT, ConstraintType.DIAMETER, ConstraintType.FOUR_CYCLES,
+        ConstraintType.PROJECTED_EDGES, ConstraintType.PROJECTED_DEGREE, ConstraintType.DEGREE_MAX, ConstraintType.BETWEENNESS_MAX,
+    )
+
+    fun typesFor(kind: GraphKind) = when (kind) {
+        GraphKind.UNDIRECTED -> UNDIRECTED
+        GraphKind.DIRECTED -> DIRECTED
+        GraphKind.BIPARTITE -> BIPARTITE
+    }
+
+    /** Il tipo di grafo adatto a ripassare una metrica. */
+    fun kindFor(metric: Metric) = when (metric.world) {
+        5 -> GraphKind.DIRECTED
+        6 -> GraphKind.BIPARTITE
+        else -> GraphKind.UNDIRECTED
+    }
+
+    fun nodesFor(tier: Int) = minOf(9, 5 + (tier + 1) / 2)
+    fun constraintsFor(tier: Int) = minOf(6, 3 + tier / 2)
+    fun targetDifficulty(tier: Int) = minOf(9.5, 5.0 + 0.5 * tier)
+
+    /**
+     * @param tier difficoltà da 0 in su
+     * @param metrics metriche che il giocatore ha già incontrato
+     * @param focus se indicata, almeno un vincolo riguarda questa metrica
+     */
+    fun generate(seed: Int, tier: Int, metrics: Set<Metric>, kind: GraphKind = GraphKind.UNDIRECTED, focus: Metric? = null): Level {
+        val rng = Prng(seed)
+        val types = typesFor(kind).filter { it.metric in metrics }
+        val families = types.map { it.metric }.distinct()
+        require(families.isNotEmpty()) { "Nessuna metrica disponibile per $kind" }
+        val wanted = constraintsFor(tier)
+        val target = targetDifficulty(tier)
+
+        var best: Level? = null
+        var bestScore = Double.MAX_VALUE
+        var good = 0
+        // Alcune metriche richiedono una struttura rara: con un focus si cerca più a lungo.
+        for (attempt in 0 until if (focus == null) ATTEMPTS else 4 * ATTEMPTS) {
+            val hidden = hiddenGraph(nodesFor(tier), kind, rng)
+            val slack = rng.int(if (tier < 6) 3 else 2)
+            val maxEdges = minOf(Metrics.possibleEdges(hidden), hidden.edgeCount + slack)
+            val constraints = extract(hidden, types, families, wanted, focus, rng)
+            if (focus != null && constraints.none { it.metric == focus }) continue
+            var level = Level("gen-$seed", hidden.shape, maxEdges, constraints, hidden.edges())
+            level = dropRedundant(level, rng, focus)
+            val valid = !isTrivial(level) && level.constraints.size >= minOf(2, wanted) &&
+                (focus == null || level.constraints.any { it.metric == focus })
+            val missing = wanted - level.constraints.size
+            val score = (if (valid) 0.0 else 1000.0) + 2.0 * missing +
+                (if (valid) StrictMath.abs(Solver.difficulty(level, 3) - target) else 0.0)
+            if (score < bestScore) {
+                best = level
+                bestScore = score
+            }
+            if (valid && missing <= 1 && ++good >= CANDIDATES) break
+        }
+        val level = checkNotNull(best) { "Nessun livello per $focus con questa difficoltà" }
+        return level.copy(constraints = level.constraints.sortedBy { it.type.ordinal })
+    }
+
+    /** Alberi casuali in uno o due gruppi, più archi extra. Garantisce che una soluzione esista. */
+    private fun hiddenGraph(n: Int, kind: GraphKind, rng: Prng): Graph {
+        val order = (1..n).toMutableList()
+        for (i in n - 1 downTo 1) {
+            val j = rng.int(i + 1)
+            val x = order[i]; order[i] = order[j]; order[j] = x
+        }
+        val shape = when (kind) {
+            GraphKind.UNDIRECTED -> Shape(n)
+            GraphKind.DIRECTED -> Shape(n, directed = true)
+            GraphKind.BIPARTITE -> Shape(n, sideA = (1..(n + rng.int(2)) / 2).toSet())
+        }
+        val split = if (kind != GraphKind.DIRECTED && rng.chance(0.3)) 2 + rng.int(n - 3) else 0
+        val group = IntArray(n + 1)
+        val rank = IntArray(n + 1)
+        order.forEachIndexed { i, v -> group[v] = if (i < split) 1 else 0; rank[v] = i }
+        val g = Graph(shape)
+        val allowed = shape.allowedEdges
+        for (i in 1 until n) {
+            val v = order[i]
+            val options = allowed.filter { e ->
+                e.touches(v) && group[e.u] == group[e.v] && rank[if (e.u == v) e.v else e.u] < i
+            }
+            if (options.isNotEmpty()) g.flip(rng.pick(options))
+        }
+        repeat(1 + (rng.next() * n * (if (kind == GraphKind.DIRECTED) 1.0 else 0.7)).toInt()) {
+            val e = rng.pick(allowed)
+            if (!g.has(e) && group[e.u] == group[e.v]) g.flip(e)
+        }
+        return g
+    }
+
+    private fun extract(g: Graph, types: List<ConstraintType>, families: List<Metric>, wanted: Int, focus: Metric?, rng: Prng): List<Constraint> {
+        val out = ArrayList<Constraint>()
+        var tries = 0
+        while (tries++ < 150 && out.size < wanted) {
+            // Prima la metrica, poi il tipo: le metriche con molte varianti non devono dominare.
+            val metric = if (focus != null && out.none { it.metric == focus } && tries < 60) focus else rng.pick(families)
+            val options = types.filter { it.metric == metric }
+            if (options.isEmpty()) continue
+            val type = rng.pick(options)
+            val limit = if (type in REPEATABLE) 2 else 1
+            if (out.count { it.type == type } >= limit || out.count { it.metric == metric } >= 2) continue
+            if (type == ConstraintType.EDGES && (out.any { it.type == ConstraintType.DENSITY } || (focus != Metric.EDGES && rng.chance(0.6)))) continue
+            if (type == ConstraintType.DENSITY && (out.any { it.type == ConstraintType.EDGES } || (focus != Metric.DENSITY && rng.chance(0.6)))) continue
+            val c = candidate(type, g, rng) ?: continue
+            if (out.any { it.type == c.type && it.a == c.a && it.b == c.b }) continue
+            out.add(c)
+        }
+        return out
+    }
+
+    private val REPEATABLE = setOf(
+        ConstraintType.DEGREE, ConstraintType.SHORTEST_PATH, ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE,
+    )
+
+    /** Un vincolo vero per [g] del tipo richiesto, oppure null se con questi nodi sarebbe falso o poco interessante. */
+    private fun candidate(type: ConstraintType, g: Graph, rng: Prng): Constraint? {
+        val n = g.n
+        var a = 1 + rng.int(n)
+        var b = 1 + rng.int(n - 1)
+        if (b >= a) b++
+        if (type.metric == Metric.EDGE_BETWEENNESS || type == ConstraintType.IS_BRIDGE) {
+            val e = rng.pick(g.edges().ifEmpty { return null })
+            a = e.u; b = e.v
+        }
+        if (type == ConstraintType.PROJECTED_DEGREE) a = rng.pick(g.shape.sideA.sorted())
+        val probe = Constraint(type, a, b)
+        fun whole() = Checker.value(g, probe).let { if (it.isInfinite()) INFINITE else it.toInt() }
+        fun pair() = if (g.directed) Constraint(type, a, b) else Constraint(type, minOf(a, b), maxOf(a, b))
+        return when (type) {
+            ConstraintType.DENSITY -> Checker.ratio(g.edgeCount, Metrics.possibleEdges(g)).let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.CLUSTERING -> {
+                val d = Metrics.degree(g, a)
+                if (d < 3) null
+                else Checker.ratio(Metrics.neighbourLinks(g, a), d * (d - 1) / 2).let { Constraint(type, a, p = it.p, q = it.q) }
+            }
+            ConstraintType.RECIPROCITY -> Checker.ratio(Metrics.reciprocated(g).size, g.edgeCount)
+                .takeIf { it.p > 0 }?.let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.SEPARATED, ConstraintType.UNREACHABLE, ConstraintType.IS_BRIDGE, ConstraintType.SAME_STRONG ->
+                (if (type == ConstraintType.UNREACHABLE) probe else pair()).takeIf { Checker.isSatisfied(g, it) }
+            ConstraintType.SHORTEST_PATH, ConstraintType.DIRECTED_SHORTEST_PATH ->
+                whole().takeIf { it in 2 until INFINITE }?.let { pair().copy(v = it) }
+            ConstraintType.PATH, ConstraintType.DIRECTED_PATH -> {
+                val lengths = (3..5).filter { it < n && Metrics.simplePath(g, a, b, it) != null }
+                if (lengths.isEmpty()) null else pair().copy(v = rng.pick(lengths))
+            }
+            ConstraintType.SHORTEST_COUNT -> whole().takeIf { it >= 2 }?.let { pair().copy(v = it) }
+            ConstraintType.IS_ARTICULATION, ConstraintType.CLOSENESS_ONE ->
+                Constraint(type, a).takeIf { Checker.isSatisfied(g, it) }
+            ConstraintType.BETWEENNESS_ZERO ->
+                Constraint(type, a).takeIf { Metrics.degree(g, a) > 1 && Checker.isSatisfied(g, it) }
+            ConstraintType.ACYCLIC, ConstraintType.IS_BIPARTITE -> Constraint(type).takeIf { Checker.isSatisfied(g, it) }
+            ConstraintType.DEGREE, ConstraintType.PROJECTED_DEGREE -> whole().takeIf { it > 0 }?.let { Constraint(type, a, v = it) }
+            ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE -> Constraint(type, a, v = whole())
+            ConstraintType.ECCENTRICITY -> whole().takeIf { it in 2 until INFINITE }?.let { Constraint(type, a, v = it) }
+            ConstraintType.DIAMETER -> whole().takeIf { it in 2 until INFINITE }?.let { Constraint(type, v = it) }
+            ConstraintType.FOUR_CYCLES, ConstraintType.PROJECTED_EDGES -> whole().takeIf { it > 0 }?.let { Constraint(type, v = it) }
+            else -> if (type.isRanking) {
+                // Con troppi pari merito il vincolo sarebbe vero quasi gratis.
+                val c = if (type.metric == Metric.EDGE_BETWEENNESS) probe else Constraint(type, a)
+                c.takeIf { Checker.isSatisfied(g, it) && Checker.tiesAtBest(g, it) <= 2 }
+            } else Constraint(type, v = whole())
+        }
+    }
+
+    private fun dropRedundant(level: Level, rng: Prng, focus: Metric?): Level {
+        val kept = level.constraints.toMutableList()
+        for (i in kept.indices.reversed()) {
+            if (focus != null && kept[i].metric == focus && kept.count { it.metric == focus } == 1) continue
+            if (Solver.solve(level.copy(constraints = kept), rng, REDUNDANCY_ITERATIONS, violate = i) == null) kept.removeAt(i)
+        }
+        return level.copy(constraints = kept)
+    }
+
+    /** Vero se il livello si risolve con uno schema banale: vuoto, completo, catena, anello o stella. */
+    fun isTrivial(level: Level): Boolean {
+        val s = level.shape
+        fun graph(pairs: List<Pair<Int, Int>>) = Graph(s, pairs.mapNotNull { (a, b) ->
+            when {
+                s.allows(a, b) -> s.edge(a, b)
+                else -> null
+            }
+        })
+        val chain = (1 until s.n).map { it to it + 1 }
+        val stars = (1..s.n).flatMap { h ->
+            val leaves = (1..s.n).filter { it != h }
+            listOfNotNull(leaves.map { h to it }, if (s.directed) leaves.map { it to h } else null)
+        }
+        return (listOf(emptyList(), chain, chain + (s.n to 1)) + stars).any { Checker.isSolved(graph(it), level) } ||
+            Checker.isSolved(Graph(s, s.allowedEdges), level)
+    }
+}

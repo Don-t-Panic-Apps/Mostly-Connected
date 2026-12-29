@@ -1,0 +1,73 @@
+package com.dontpanicapps.graphsudoku.content
+
+import com.dontpanicapps.graphsudoku.engine.Constraint
+import com.dontpanicapps.graphsudoku.engine.ConstraintType
+import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Shape
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+data class World(val id: Int, val levels: List<Level>)
+
+/** Scheda interattiva: grafo di partenza e obiettivo. I testi stanno nelle risorse dell'app. */
+data class Tutorial(val metric: Metric, val shape: Shape, val edges: List<Edge>, val goal: Constraint)
+
+/** Contenuti della campagna, letti dai file JSON nelle risorse del modulo. */
+object Content {
+    /** Livelli da risolvere in un mondo per aprire il successivo. */
+    const val TO_UNLOCK_NEXT = 7
+
+    val worlds: List<World> by lazy { parseWorlds(resource("/campaign.json")) }
+    val tutorials: Map<Metric, Tutorial> by lazy { parseTutorials(resource("/tutorials.json")).associateBy { it.metric } }
+    val levels: List<Level> by lazy { worlds.flatMap { it.levels } }
+    private val byId by lazy { levels.associateBy { it.id } }
+
+    fun level(id: String): Level? = byId[id]
+    fun next(id: String): Level? = levels.getOrNull(levels.indexOfFirst { it.id == id } + 1)
+    fun worldOf(id: String): Int = id.substringBefore('-').toInt()
+
+    private fun resource(path: String) =
+        checkNotNull(Content::class.java.getResourceAsStream(path)) { "Risorsa mancante: $path" }.bufferedReader().use { it.readText() }
+
+    fun parseWorlds(text: String): List<World> = Json.parseToJsonElement(text).jsonArray.map { w ->
+        World(w.int("id"), w.jsonObject.getValue("levels").jsonArray.map(::parseLevel))
+    }
+
+    fun parseTutorials(text: String): List<Tutorial> = Json.parseToJsonElement(text).jsonArray.map { t ->
+        Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges"), parseConstraint(t.jsonObject.getValue("goal")))
+    }
+
+    fun parseLevel(l: JsonElement) = Level(
+        id = l.text("id"),
+        shape = l.shape(),
+        maxEdges = l.int("maxEdges"),
+        constraints = l.jsonObject.getValue("constraints").jsonArray.map(::parseConstraint),
+        solution = l.edges("solution"),
+    )
+
+    private fun parseConstraint(c: JsonElement) = Constraint(
+        ConstraintType.of(c.text("t")), c.int("a", 0), c.int("b", 0), c.int("v", 0), c.int("p", 0), c.int("q", 1),
+    )
+
+    private fun JsonElement.text(key: String) = jsonObject.getValue(key).jsonPrimitive.content
+    private fun JsonElement.int(key: String, default: Int? = null) =
+        jsonObject[key]?.jsonPrimitive?.int ?: requireNotNull(default) { "Manca $key" }
+
+    private fun JsonElement.shape() = Shape(
+        n = int("nodes"),
+        directed = (this as JsonObject)["directed"]?.jsonPrimitive?.boolean ?: false,
+        sideA = this["sideA"]?.jsonArray?.map { it.jsonPrimitive.int }?.toSet().orEmpty(),
+    )
+
+    private fun JsonElement.edges(key: String) = jsonObject.getValue(key).jsonArray.map { e ->
+        Edge(e.jsonArray[0].jsonPrimitive.int, e.jsonArray[1].jsonPrimitive.int)
+    }
+}
