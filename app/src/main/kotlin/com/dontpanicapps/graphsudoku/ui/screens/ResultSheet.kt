@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -46,7 +47,9 @@ import com.dontpanicapps.graphsudoku.game.Status
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.ActionButton
+import com.dontpanicapps.graphsudoku.ui.Edgar
 import com.dontpanicapps.graphsudoku.ui.GraphText
+import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.StarIcon
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.clock
@@ -60,36 +63,39 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
     val won = g.status == Status.WON
     val noTimer = state.progress.settings.noTimer
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Column(
-            Modifier
-                .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .background(p.paper, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
-                .testTag("result"),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                title(g, outcome), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = p.ink, style = MaterialTheme.typography.headlineMedium,
-            )
-            when {
-                g.mode == Mode.CAMPAIGN && won -> Stars(g, outcome, noTimer)
-                g.mode == Mode.SERIES && won -> Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
-                g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesRun, state.progress.seriesBest))
-                won -> Line(stringResource(R.string.time_taken, clock(g.elapsed)))
+        Column(Modifier.widthIn(max = 560.dp)) {
+            // Edgar si affaccia dal bordo del foglio.
+            if (state.progress.settings.mascot) Edgar(if (won) Mood.HAPPY else Mood.SAD, 120.dp, Modifier.align(Alignment.End).offset(x = (-14).dp, y = 14.dp))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(p.paper, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
+                    .testTag("result"),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    title(g, outcome), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = p.ink, style = MaterialTheme.typography.headlineMedium,
+                )
+                when {
+                    g.mode == Mode.CAMPAIGN && won -> Stars(g, outcome, noTimer)
+                    g.mode == Mode.SERIES && won -> Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
+                    g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesRun, state.progress.seriesBest))
+                    won -> Line(stringResource(R.string.time_taken, clock(g.elapsed)))
+                }
+                if (!won) g.checks?.let { c ->
+                    val ok = c.count { it.ok }
+                    Line(stringResource(if (2 * ok > c.size) R.string.lost_close else R.string.lost_count, ok, c.size))
+                }
+                outcome.insight?.let { InsightNote(it) }
+                for (a in outcome.unlocked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StarIcon(true, 24.dp)
+                    Text(stringResource(R.string.unlocked, stringResource(a.title)), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                }
+                Buttons(g, outcome, won, state, vm)
             }
-            if (!won) g.checks?.let { c ->
-                val ok = c.count { it.ok }
-                Line(stringResource(if (2 * ok > c.size) R.string.lost_close else R.string.lost_count, ok, c.size))
-            }
-            outcome.insight?.let { InsightNote(it) }
-            for (a in outcome.unlocked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StarIcon(true, 24.dp)
-                Text(stringResource(R.string.unlocked, stringResource(a.title)), color = p.ink, style = MaterialTheme.typography.titleMedium)
-            }
-            Buttons(g, outcome, won, state, vm)
         }
     }
 }
@@ -161,7 +167,7 @@ private fun InsightNote(i: Insight) {
 private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
     val date = "%02d/%02d".format(g.tag % 100, g.tag / 100 % 100)
-    val share = stringResource(R.string.share_text, date, clock(g.elapsed), Game.ATTEMPTS - g.attemptsLeft + 1)
+    val share = stringResource(R.string.share_text, date, clock(g.elapsed), Game.ATTEMPTS - g.attemptsLeft + 1, stringResource(worldName(state.progress.knownWorlds.coerceAtLeast(1))))
     val primary: Pair<String, () -> Unit> = when {
         !won -> stringResource(R.string.retry) to vm::retry
         g.mode == Mode.CAMPAIGN && Content.next(g.level.id)?.let { state.progress.isOpen(it.id) } == true -> stringResource(R.string.next_level) to vm::playNext
@@ -177,7 +183,7 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
         if (won) ActionButton(stringResource(R.string.look_graph), { vm.showResult(false) }, Modifier.weight(1f))
         else ActionButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
         if (won && g.mode == Mode.CAMPAIGN && o.stars < 3) ActionButton(stringResource(R.string.replay), vm::retry, Modifier.weight(1f))
-        else ActionButton(stringResource(R.string.to_map), vm::leaveGame, Modifier.weight(1f))
+        else ActionButton(stringResource(if (g.mode == Mode.CAMPAIGN) R.string.to_map else R.string.to_home), vm::leaveGame, Modifier.weight(1f))
     }
 }
 

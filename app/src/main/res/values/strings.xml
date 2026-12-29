@@ -5,12 +5,45 @@
     <string name="locale">it</string>
 
     <!-- Navigazione -->
-    <string name="nav_map">Mappa</string>
-    <string name="nav_challenges">Sfide</string>
     <string name="nav_lab">Laboratorio</string>
     <string name="nav_notebook">Quaderno</string>
     <string name="settings">Impostazioni</string>
     <string name="back">Indietro</string>
+
+    <string name="nav_home">Gioca</string>
+    <string name="nav_journey">Viaggio</string>
+    <string name="to_map">Al viaggio</string>
+    <string name="to_home">Torna all’inizio</string>
+
+    <!-- Apertura e pagina iniziale -->
+    <string name="opening_skip">Salta l’animazione</string>
+    <string name="home_start">Inizia il viaggio</string>
+    <string name="home_continue">Continua: %1$s %2$d</string>
+    <string name="home_done">Rivedi il viaggio</string>
+    <string name="home_progress">%1$s: %2$d livelli su %3$d</string>
+    <string name="home_modes">Altri modi di giocare</string>
+    <string name="home_lab_about">Una tavola libera: costruisci e guarda le misure cambiare.</string>
+    <string name="say_first">Ciao, sono Edgar! Costruiamo reti insieme: ti do le regole una alla volta.</string>
+    <string name="say_daily">C’è una sfida nuova oggi. Cinque minuti, ci stai?</string>
+    <string name="say_review">%1$s ti ha dato filo da torcere. Facciamo un ripasso?</string>
+    <string name="say_boss">Il prossimo livello chiude il mondo: mette insieme tutto.</string>
+    <string name="say_new">Nel prossimo livello ti presento: %1$s.</string>
+    <string name="say_go">Il viaggio continua. Riprendiamo da qui?</string>
+    <string name="say_done">Hai finito il viaggio! Ora mettiti alla prova con le sfide.</string>
+
+    <!-- Viaggio -->
+    <string name="journey_world">Mondo %1$d</string>
+    <string name="journey_progress">%1$d stelle su %2$d</string>
+    <string name="journey_previous">Mondo precedente</string>
+    <string name="journey_next">Mondo successivo</string>
+    <string name="journey_level">Livello %1$d</string>
+    <string name="journey_boss">Prova finale</string>
+    <string name="journey_size">%1$d nodi, massimo %2$d archi</string>
+    <string name="journey_new">Novità: %1$s</string>
+    <string name="journey_play">Gioca</string>
+    <string name="journey_locked">Risolvi prima il livello %1$d.</string>
+    <string name="journey_more">Il viaggio continua</string>
+    <string name="journey_more_about">Edgar sta esplorando altri mondi. Arriveranno con i prossimi aggiornamenti.</string>
 
     <!-- Mondi -->
     <string name="world_1">Basi</string>
@@ -25,12 +58,7 @@
     <string name="world_4_about">Chi conta di più, e perché</string>
     <string name="world_5_about">Frecce, ritorni e sensi unici</string>
     <string name="world_6_about">Due insiemi, quadrati, proiezioni</string>
-    <string name="world_stars">%1$d stelle su 30</string>
     <string name="world_locked">Si apre con %1$d livelli risolti in %2$s</string>
-    <string name="map_start">Inizia</string>
-    <string name="map_continue">Continua: %1$s %2$d</string>
-    <string name="map_done">Campagna completata</string>
-    <string name="map_tagline">Tendi gli elastici finché il grafo rispetta tutti i vincoli.</string>
     <string name="level_name">%1$s %2$d</string>
     <string name="cd_level">Livello %1$s %2$d, %3$s</string>
     <string name="cd_level_locked">bloccato</string>
@@ -62,6 +90,8 @@
     <string name="msg_start">Trascina da un nodo all’altro, oppure toccali.</string>
     <string name="msg_start_directed">Parti dall’origine e arriva alla destinazione.</string>
     <string name="msg_start_bipartite">Collega solo tondi con quadrati.</string>
+    <string name="msg_picked">Ora tocca il nodo da collegare a {a}.</string>
+    <string name="msg_picked_directed">Ora tocca il nodo a cui arriva la freccia da {a}.</string>
     <string name="msg_over_budget">Budget esaurito: massimo %1$d archi. Togline uno.</string>
     <string name="msg_same_side">Qui un arco unisce sempre un tondo e un quadrato.</string>
     <plurals name="msg_wrong">
@@ -131,7 +161,6 @@
     <string name="replay">Rigioca</string>
     <string name="look_graph">Guarda il grafo</string>
     <string name="show_solution">Mostra una soluzione</string>
-    <string name="to_map">Mappa</string>
     <string name="done">Fine</string>
     <string name="go_on">Continua</string>
     <string name="solution_note">Una delle soluzioni possibili. Tocca un vincolo per vedere perché torna.</string>
@@ -140,7 +169,7 @@
     <string name="series_over">La serie si ferma a %1$d. Record: %2$d.</string>
     <string name="time_taken">Tempo: %1$s</string>
     <string name="share">Condividi</string>
-    <string name="share_text">GraphSudoku, sfida del %1$s: risolta in %2$s, verifiche usate %3$d.</string>
+    <string name="share_text">GraphSudoku, sfida del %1$s (%4$s): risolta in %2$s, verifiche usate %3$d.</string>
     <string name="unlocked">Traguardo: %1$s</string>
 
     <!-- Osservazioni -->
@@ -150,7 +179,7 @@
     <string name="insight_cut">{a} tiene insieme il grafo anche senza ponti: un nodo può essere critico quando nessun arco lo è.</string>
     <string name="insight_one_way">Da {a} si arriva a {b}, ma non si torna: nei grafi diretti la distanza non è simmetrica.</string>
     <string name="insight_square">Il quadrato {a} da solo crea {v} archi nella proiezione: proiettare gonfia i gruppi numerosi.</string>
-    <string name="insight_tree">Hai usato il minimo di archi per tenere uniti {v} nodi: questo è un albero, e ogni suo arco è un ponte.</string>
+    <string name="insight_tree">Hai usato il minimo di archi per tenere uniti {v} nodi: se ne togli uno qualsiasi, il gruppo si spezza.</string>
     <string name="insight_spare">Ti sono avanzati {v} archi: hai trovato una soluzione più economica del budget.</string>
     <string name="insight_handshake">Hai usato {v} archi, quindi la somma dei gradi è {r}: è sempre il doppio.</string>
 
@@ -162,25 +191,22 @@
     <string name="tut_back">Torna al livello</string>
     <string name="tut_close">Ho capito</string>
     <string name="tut_skip">Salta</string>
-    <string name="tut_new">Nuova metrica</string>
+    <string name="tut_new">Nuova misura</string>
 
     <!-- Sfide -->
     <string name="series_title">Serie infinita</string>
-    <string name="series_about">Un livello dopo l’altro, sempre più difficili. Un tempo per ciascuno, tre verifiche: alla prima sconfitta la serie finisce.</string>
-    <string name="series_locked">Si apre quando avrai incontrato %1$d metriche nella campagna.</string>
-    <string name="series_play">Gioca la serie</string>
+    <string name="series_about">Livelli sempre più difficili, a tempo. Alla prima sconfitta la serie finisce.</string>
     <string name="series_continue">Continua dalla %1$d</string>
     <string name="series_best">Record: %1$d</string>
     <string name="daily_title">Sfida del giorno</string>
-    <string name="daily_about">Lo stesso livello per tutti, tutte le metriche, 5 minuti.</string>
-    <string name="daily_play">Gioca la sfida</string>
-    <string name="daily_retry">Rigioca</string>
+    <string name="daily_about">Un livello nuovo ogni giorno, in 5 minuti. Usa solo misure che conosci già.</string>
+    <string name="daily_locked">Si apre quando avrai incontrato tutte le misure di %1$s.</string>
+    <string name="series_locked">Si apre quando avrai incontrato %1$d misure nel viaggio.</string>
+    <string name="review_none">Quando una misura ti mette in difficoltà, qui trovi un livello su misura.</string>
+    <string name="review_about">%1$s ti ha dato filo da torcere. Riprovala con calma, senza tempo.</string>
     <string name="daily_won">Risolta oggi in %1$s</string>
     <string name="daily_lost">Oggi non è andata: puoi riprovare quando vuoi.</string>
     <string name="review_title">Ripasso mirato</string>
-    <string name="review_about">%1$s ti ha dato filo da torcere. Un livello su misura, senza tempo.</string>
-    <string name="review_none">Nessuna metrica da ripassare: quando una ti mette in difficoltà la trovi qui.</string>
-    <string name="review_play">Ripassa</string>
     <string name="series_level">Serie, livello %1$d</string>
     <string name="preparing">Preparo il livello…</string>
 
@@ -200,11 +226,15 @@
     <string name="lab_bridges">Ponti</string>
     <string name="lab_cuts">Punti di articolazione</string>
     <string name="lab_projected_degree">Grado nella proiezione</string>
+    <plurals name="lab_hidden">
+        <item quantity="one">Un’altra misura comparirà qui quando la incontrerai nel viaggio.</item>
+        <item quantity="other">Altre %d misure compariranno qui quando le incontrerai nel viaggio.</item>
+    </plurals>
     <string name="lab_pick_node">Tocca un nodo per vedere i suoi valori.</string>
 
     <!-- Quaderno -->
-    <string name="notebook_about">Tutte le metriche, quanto le padroneggi e i traguardi.</string>
-    <string name="notebook_metrics">Metriche</string>
+    <string name="notebook_about">Tutte le misure, quanto le padroneggi e i traguardi.</string>
+    <string name="notebook_metrics">Misure</string>
     <string name="notebook_awards">Traguardi</string>
     <string name="mastery_new">Da scoprire</string>
     <string name="mastery_weak">Da ripassare</string>
@@ -218,8 +248,8 @@
 
     <string name="ach_first_win">Primo elastico</string>
     <string name="ach_first_win_d">Risolvi un livello</string>
-    <string name="ach_tree">Giardiniere</string>
-    <string name="ach_tree_d">Risolvi un livello da almeno 6 nodi con un albero</string>
+    <string name="ach_tree">Lo stretto necessario</string>
+    <string name="ach_tree_d">In un livello da almeno 6 nodi, tieni uniti tutti i nodi con il minimo di archi</string>
     <string name="ach_under_budget">Risparmio energetico</string>
     <string name="ach_under_budget_d">Risolvi un livello con almeno 2 archi di avanzo</string>
     <string name="ach_last_chance">All’ultimo respiro</string>
@@ -233,13 +263,15 @@
     <string name="ach_exam">Più bravo dell’esame</string>
     <string name="ach_exam_d">Risolvi Centralità 10: la soluzione stampata nell’esercizio originale era sbagliata</string>
     <string name="ach_all_cards">Enciclopedia</string>
-    <string name="ach_all_cards_d">Scopri tutte le 25 metriche</string>
+    <string name="ach_all_cards_d">Scopri tutte le 25 misure</string>
 
     <!-- Impostazioni -->
     <string name="set_sound">Suoni</string>
     <string name="set_haptics">Vibrazione</string>
     <string name="set_no_timer">Senza tempo</string>
     <string name="set_no_timer_d">Nella campagna la terza stella premia chi non usa aiuti.</string>
+    <string name="set_mascot">Mostra Edgar</string>
+    <string name="set_mascot_d">La mascotte che commenta le partite.</string>
     <string name="set_theme">Tema</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Chiaro</string>

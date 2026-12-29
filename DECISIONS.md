@@ -12,6 +12,8 @@
 
 ## Livelli
 
+- **Mai nominare una misura non ancora introdotta.** Vale per schede, vincoli, commenti, laboratorio, quaderno e livelli generati.
+- **Sfida del giorno per mondo raggiunto.** Prima usava tutte le misure, anche sconosciute. Ora chi ha raggiunto lo stesso mondo riceve lo stesso livello.
 - **Livelli 1-9 e 1-10 semplificati** rispetto al prototipo: erano i più duri per il risolutore pur essendo nel primo mondo.
 - **La difficoltà è stimata, non provata con persone.** Combina iterazioni del risolutore, nodi, metriche e margine di budget. Va ricalibrata con giocatori veri. L'app non registra ancora i dati necessari: tempi e tentativi per livello.
 - **Ripasso di "grafo bipartito":** usa il livello 6-2 e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
@@ -24,8 +26,13 @@ Tre direzioni valutate a parole, senza bozzetti:
 2. **Mappa della metropolitana:** molto leggibile, ma suggerisce percorsi e orari, non reti qualsiasi.
 3. **Costellazioni:** suggestiva, ma scura per natura e con poco contrasto per i valori sulla tavola.
 
-- **Palette sobria.** La prima versione aveva un colore acceso per mondo e nodi con la faccia. Il committente l'ha trovata troppo infantile e faticosa. Ora c'è un fondo neutro, un colore principale e un accento riservato a errori ed evidenze. I mondi si distinguono per nome e metriche. Le facce sono un aspetto facoltativo.
-- **Contrasti misurati sui colori della palette:** testo e controlli stanno almeno a 5,2:1 nel tema chiaro e a 6,9:1 in quello scuro, oltre il 4,5:1 richiesto da WCAG AA.
+- **Palette calda e sobria.** La prima versione aveva un colore acceso per mondo: il committente l'ha trovata infantile e faticosa. La seconda, grigia e blu, era un po' fredda. Ora il fondo è avorio, il colore principale verde petrolio, l'accento mattone segnala solo errori ed evidenze. L'albicocca è riservata a Edgar, al livello scelto e alle novità.
+- **Contrasti dei colori di testo e controlli:** almeno 5:1 nel tema chiaro e 7:1 in quello scuro, oltre il 4,5:1 di WCAG AA.
+- **Logo:** una griglia 3×3 da sudoku in cui un cammino visita tutti i nodi una volta sola e disegna una G. Il nodo centrale è Edgar.
+- **Edgar** (da *edge*) reagisce a ciò che succede: saluta, indica, pensa, si dispiace, festeggia. È disegnato in codice, senza file esterni. È muto per TalkBack e si può nascondere.
+- **Apertura animata** di circa due secondi, solo all'avvio a freddo. Si salta con un tocco e non compare se c'è una partita da riprendere o se le animazioni di sistema sono disattivate.
+- **Pagina iniziale:** un'azione principale, il viaggio, poi le altre modalità spiegate in una riga ciascuna. Quelle bloccate dicono come si aprono.
+- **Viaggio, un mondo per pagina.** La mappa unica era confusa e non reggeva l'aggiunta di mondi. Toccare un livello mostra cosa aspettarsi prima di entrarci.
 - **Trascinare collega, tenere premuto sposta.** Nel prototipo il trascinamento spostava i nodi. Collegare è il gesto più frequente e merita quello più diretto.
 - **Schede dei vincoli compatte:** con 7 vincoli e 10 nodi tutto sta in 360×640 dp. La frase completa compare sotto la tavola quando tocchi il vincolo.
 - **I vincoli non diventano verdi in tempo reale.** Serve una verifica, oppure la Sonda, che ha un costo.

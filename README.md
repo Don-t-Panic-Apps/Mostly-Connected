@@ -5,17 +5,18 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
 <p>
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/inizio-mappa.png" width="200" alt="Mappa della campagna">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Edgar">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="200" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-scheda.png" width="200" alt="Scheda interattiva della betweenness">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-4.png" width="200" alt="Il mondo Centralità">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/tipi-bipartito.png" width="200" alt="Un livello con un grafo bipartito">
 </p>
 
 ## Cosa contiene
 
-- **Campagna:** 60 livelli in 6 mondi, dai gradi alle centralità, ai grafi diretti e bipartiti.
-- **25 schede interattive:** nessuna metrica compare in un livello prima di essere spiegata.
-- **Sfide:** sfida del giorno uguale per tutti, serie infinita, ripasso delle metriche deboli.
+- **Edgar:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
+- **Viaggio:** 60 livelli in 6 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
+- **25 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **Sfide:** sfida del giorno, uguale per chi ha raggiunto lo stesso mondo, serie infinita, ripasso delle metriche deboli.
 - **Laboratorio:** tavola libera con le metriche dal vivo.
 - **Quaderno:** glossario, padronanza per metrica e traguardi.
 
@@ -47,7 +48,7 @@ I tre flussi di GitHub Actions sono indipendenti:
 | Flusso | Si avvia quando cambiano |
 |---|---|
 | `android.yml` | `app/`, `engine/`, `content/`, configurazione Gradle |
-| `schermate.yml` | `app/src/`: ridisegna le schermate nel ramo `schermate` |
+| `schermate.yml` | `app/src/`: ridisegna le schermate nel ramo `schermate` (`schermate-anteprima` per le pull request) |
 | `site.yml` | `site/` |
 
 Modificare questo README non avvia nulla.
@@ -57,6 +58,16 @@ Modificare questo README non avvia nulla.
 1. Aggiungi una voce in `content/src/main/resources/campaign.json`. I nomi dei vincoli (`t`) sono in `ConstraintType`.
 2. Indica in `solution` una soluzione qualsiasi: serve a dimostrare che il livello è risolvibile, mai a giudicare il giocatore.
 3. Esegui `./gradlew :content:test`: controlla soluzione, budget, ordine delle metriche e livelli banali.
+
+## Aggiungere un mondo
+
+1. Aggiungi il mondo e i suoi livelli in `campaign.json`, e le nuove misure come descritto sotto.
+2. Aggiungi nome e descrizione in `strings.xml` e nelle liste `worldName` e `worldAbout`.
+3. Facoltativo: disegna la sua forma in `Shapes`, in `JourneyScreen.kt`. Senza, usa quella predefinita.
+
+## Aggiornare il sito
+
+Testi e livelli della versione web vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
 
 ## Aggiungere una metrica
 

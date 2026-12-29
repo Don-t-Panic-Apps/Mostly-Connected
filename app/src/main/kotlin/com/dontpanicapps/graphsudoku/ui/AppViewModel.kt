@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import kotlin.random.Random
 
-enum class Tab { MAP, CHALLENGES, LAB, NOTEBOOK }
+enum class Tab { HOME, JOURNEY, LAB, NOTEBOOK }
 
 sealed interface Screen {
     data object Tabs : Screen
@@ -86,7 +86,7 @@ data class LabState(
 data class UiState(
     val loaded: Boolean = false,
     val progress: Progress = Progress(),
-    val tab: Tab = Tab.MAP,
+    val tab: Tab = Tab.HOME,
     val screen: Screen = Screen.Tabs,
     val game: GameState? = null,
     /** Nodo già toccato, in attesa del secondo. */
@@ -98,6 +98,8 @@ data class UiState(
     val card: CardState? = null,
     val lab: LabState = LabState(Shape(6), listOf(Edge(1, 2), Edge(2, 3), Edge(1, 3), Edge(3, 4), Edge(4, 5))),
     val today: Int = 0,
+    /** Animazione di apertura: solo all'avvio, mai se c'è una partita da riprendere. */
+    val opening: Boolean = false,
 )
 
 class AppViewModel(
@@ -106,8 +108,9 @@ class AppViewModel(
     private val ads: AdsGateway = NoAds,
     private val background: CoroutineDispatcher = Dispatchers.Default,
     private val date: () -> LocalDate = LocalDate::now,
+    opening: Boolean = false,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(UiState(today = today()))
+    private val _state = MutableStateFlow(UiState(today = today(), opening = opening))
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private var nextSeries: Pair<Int, Deferred<Level>>? = null
@@ -116,19 +119,20 @@ class AppViewModel(
         viewModelScope.launch {
             val (progress, game) = store.load()
             _state.update {
-                if (game != null && game.playing) it.copy(loaded = true, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
+                if (game != null && game.playing) it.copy(loaded = true, opening = false, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
                 else it.copy(loaded = true, progress = progress)
             }
         }
     }
 
     private fun today() = date().let { it.year * 10000 + it.monthValue * 100 + it.dayOfMonth }
-    private fun tabOf(mode: Mode) = if (mode == Mode.CAMPAIGN) Tab.MAP else Tab.CHALLENGES
+    private fun tabOf(mode: Mode) = if (mode == Mode.CAMPAIGN) Tab.JOURNEY else Tab.HOME
 
     private fun cue(c: Cue) = _state.value.progress.settings.let { feedback.play(c, it.sound, it.haptics) }
 
     // --- Navigazione ------------------------------------------------------------------------
 
+    fun endOpening() = _state.update { it.copy(opening = false) }
     fun openTab(tab: Tab) = _state.update { it.copy(tab = tab, today = today()) }
     fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
     fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
@@ -137,7 +141,7 @@ class AppViewModel(
     fun back(): Boolean {
         val s = _state.value
         when (s.screen) {
-            Screen.Tabs -> if (s.tab == Tab.MAP) return false else openTab(Tab.MAP)
+            Screen.Tabs -> if (s.tab == Tab.HOME) return false else openTab(Tab.HOME)
             Screen.Card -> closeCard()
             Screen.Play -> leaveGame()
             Screen.SettingsPage, is Screen.MetricPage -> _state.update { it.copy(screen = Screen.Tabs) }
@@ -149,7 +153,7 @@ class AppViewModel(
         val g = _state.value.game
         // Uscire da una serie a metà livello la conclude, altrimenti si potrebbe scegliere il livello.
         if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.copy(seriesRun = 0) }
-        _state.update { it.copy(screen = Screen.Tabs, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
+        _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
         saveGame(null)
     }
 
@@ -199,10 +203,13 @@ class AppViewModel(
     }
 
     fun playDaily() {
+        val p = _state.value.progress
+        if (!p.dailyOpen) return
         val day = today()
+        val world = p.knownWorlds
         generate {
             Game.daily(withContext(background) {
-                Generator.generate(day, Challenges.DAILY_TIER, Metric.entries.toSet(), Challenges.dailyKind(day))
+                Generator.generate(Challenges.dailySeed(day, world), Challenges.dailyTier(world), Challenges.dailyMetrics(world), Challenges.dailyKind(day, world))
             }, day)
         }
     }

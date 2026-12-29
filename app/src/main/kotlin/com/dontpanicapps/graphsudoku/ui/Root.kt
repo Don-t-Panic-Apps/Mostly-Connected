@@ -38,11 +38,12 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.ui.screens.CardScreen
-import com.dontpanicapps.graphsudoku.ui.screens.ChallengesScreen
+import com.dontpanicapps.graphsudoku.ui.screens.HomeScreen
+import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
 import com.dontpanicapps.graphsudoku.ui.screens.LabScreen
-import com.dontpanicapps.graphsudoku.ui.screens.MapScreen
 import com.dontpanicapps.graphsudoku.ui.screens.MetricScreen
 import com.dontpanicapps.graphsudoku.ui.screens.NotebookScreen
+import com.dontpanicapps.graphsudoku.ui.screens.OpeningScreen
 import com.dontpanicapps.graphsudoku.ui.screens.PlayScreen
 import com.dontpanicapps.graphsudoku.ui.screens.SettingsScreen
 import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
@@ -64,13 +65,14 @@ fun Root(vm: AppViewModel) {
             }
         }
         if (!state.loaded) return@GraphTheme Box(Modifier.fillMaxSize().background(LocalPalette.current.ground))
-        BackHandler(enabled = state.screen != Screen.Tabs || state.tab != Tab.MAP) { vm.back() }
+        if (state.opening) return@GraphTheme OpeningScreen(state.progress.settings.mascot, vm::endOpening)
+        BackHandler(enabled = state.screen != Screen.Tabs || state.tab != Tab.HOME) { vm.back() }
         val safe = WindowInsets.safeDrawing.asPaddingValues()
         when (val screen = state.screen) {
             Screen.Play -> PlayScreen(state, vm)
             Screen.Card -> CardScreen(state, vm)
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
-            is Screen.MetricPage -> MetricScreen(screen.metric, vm, safe)
+            is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }
     }
@@ -84,8 +86,8 @@ private fun Tabs(state: UiState, vm: AppViewModel) {
         containerColor = LocalPalette.current.ground,
     ) { padding ->
         when (state.tab) {
-            Tab.MAP -> MapScreen(state, vm, padding)
-            Tab.CHALLENGES -> ChallengesScreen(state, vm, padding)
+            Tab.HOME -> HomeScreen(state, vm, padding)
+            Tab.JOURNEY -> JourneyScreen(state, vm, padding)
             Tab.LAB -> LabScreen(state, vm, padding)
             Tab.NOTEBOOK -> NotebookScreen(state, vm, padding)
         }
@@ -96,8 +98,8 @@ private fun Tabs(state: UiState, vm: AppViewModel) {
 private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
     val p = LocalPalette.current
     val items = listOf(
-        Triple(Tab.MAP, AppIcons.Map, R.string.nav_map),
-        Triple(Tab.CHALLENGES, AppIcons.Bolt, R.string.nav_challenges),
+        Triple(Tab.HOME, AppIcons.Home, R.string.nav_home),
+        Triple(Tab.JOURNEY, AppIcons.Map, R.string.nav_journey),
         Triple(Tab.LAB, AppIcons.Flask, R.string.nav_lab),
         Triple(Tab.NOTEBOOK, AppIcons.Book, R.string.nav_notebook),
     )

@@ -11,6 +11,11 @@ import androidx.compose.ui.unit.dp
 /** Icone a tratto arrotondato, disegnate per l'app. */
 object AppIcons {
     val Back = line("M14 5L7 12L14 19")
+    val Forward = line("M10 5L17 12L10 19")
+    val Sun = line("M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.500 6.500M17.500 17.500L19 19M19 5L17.500 6.500M6.500 17.500L5 19")
+    val Target = line("M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8M12 11.900V12.100")
+    val Flag = line("M6 21V4M6 4H18L15 8.500L18 13H6", 2.6f)
+    val Home = line("M4 11L12 4L20 11M6 9.500V20H18V9.500M10 20V14H14V20")
     val Undo = line("M8 5L4 9L8 13M4 9H14A5 5 0 0 1 14 19H9")
     val Redo = line("M16 5L20 9L16 13M20 9H10A5 5 0 0 0 10 19H15")
     val Clear = line("M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16")

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Edge
@@ -218,9 +219,54 @@ class AppTest {
     }
 
     @Test
+    fun `la sfida del giorno usa solo misure gia incontrate`() {
+        val vm = launch()
+        vm.playDaily()
+        assertNull("Chi inizia non la trova aperta", vm.state.value.game)
+        for (m in Metric.entries.filter { it.world == 1 }) { vm.openCard(m, CardOrigin.NOTEBOOK); vm.closeCard() }
+        assertEquals(1, vm.state.value.progress.knownWorlds)
+        vm.playDaily()
+        rule.waitForIdle()
+        assertTrue(vm.state.value.game!!.level.metrics.all { it.world == 1 })
+    }
+
+    @Test
+    fun `dal viaggio si sceglie un livello e si gioca`() {
+        val vm = launch(MemoryStore(progressAt(3)))
+        rule.onNodeWithTag("tab-JOURNEY").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("level-1-2").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("play-level").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals("1-2", vm.state.value.game?.level?.id)
+        vm.leaveGame()
+        rule.waitForIdle()
+        assertEquals("Si torna al viaggio", Tab.JOURNEY, vm.state.value.tab)
+        rule.onNodeWithTag("level-1-9").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("play-level").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `l'apertura si puo saltare e non copre una partita da riprendere`() {
+        val saved = Game.campaign(Content.level("1-1")!!)
+        val resumed = AppViewModel(MemoryStore(game = saved), background = Dispatchers.Unconfined, opening = true)
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(MemoryStore(), background = Dispatchers.Unconfined, opening = true)
+        rule.setContent { Root(vm) }
+        rule.mainClock.advanceTimeBy(200)
+        rule.onNodeWithTag("opening").performClick()
+        rule.mainClock.advanceTimeBy(200)
+        assertFalse(vm.state.value.opening)
+        assertFalse(resumed.state.value.opening)
+        assertEquals(Screen.Play, resumed.state.value.screen)
+    }
+
+    @Test
     fun `navigazione tra le sezioni`() {
         val vm = launch(MemoryStore(progressAt(12)))
-        for (t in listOf(Tab.CHALLENGES, Tab.LAB, Tab.NOTEBOOK)) {
+        for (t in listOf(Tab.JOURNEY, Tab.LAB, Tab.NOTEBOOK)) {
             rule.onNodeWithTag("tab-$t").performClick()
             rule.waitForIdle()
             assertEquals(t, vm.state.value.tab)
@@ -229,7 +275,7 @@ class AppTest {
         rule.waitForIdle()
         assertTrue(vm.back())
         assertTrue(vm.back())
-        assertEquals(Tab.MAP, vm.state.value.tab)
+        assertEquals(Tab.HOME, vm.state.value.tab)
         assertFalse(vm.back())
     }
 }

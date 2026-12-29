@@ -1,7 +1,20 @@
 package com.dontpanicapps.graphsudoku.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
+import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
+import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.GraphKind
 import com.dontpanicapps.graphsudoku.engine.Metric
@@ -55,7 +68,10 @@ class ScreenshotTest {
 
     private fun tour(prefix: String, settings: Settings = Settings()) {
         val vm = launch(settings)
-        shoot("$prefix-mappa")
+        shoot("$prefix-home")
+        vm.openTab(Tab.JOURNEY)
+        rule.mainClock.advanceTimeBy(1500)
+        shoot("$prefix-viaggio")
         vm.build("4-10", 7); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5)
         shoot("$prefix-verifica")
         vm.build("4-8"); vm.arrange(); vm.verify()
@@ -67,11 +83,62 @@ class ScreenshotTest {
         shoot("$prefix-scheda")
     }
 
+    /** Fotogrammi dell'apertura: servono anche per l'anteprima animata. */
+    @Test
+    fun apertura() {
+        val vm = AppViewModel(MemoryStore(), background = Dispatchers.Unconfined, opening = true)
+        rule.mainClock.autoAdvance = false
+        rule.setContent { Root(vm) }
+        for (i in 0..31) {
+            rule.onRoot().captureRoboImage("build/schermate/animazioni/apertura-%02d.png".format(i))
+            rule.mainClock.advanceTimeBy(80)
+        }
+    }
+
+    /** Ogni mondo ha la sua forma. */
+    @Test
+    fun mondi() {
+        val done = mutableStateOf(0)
+        rule.setContent {
+            GraphTheme(ThemeMode.LIGHT) {
+                key(done.value) {
+                    val vm = remember { AppViewModel(MemoryStore(progressAt(done.value)), background = Dispatchers.Unconfined) }
+                    val state by vm.state.collectAsState()
+                    if (state.loaded) JourneyScreen(state, vm, PaddingValues())
+                }
+            }
+        }
+        for (w in 0..5) {
+            done.value = w * 10 + 6
+            rule.mainClock.advanceTimeBy(1500)
+            shoot("mondo-${w + 1}")
+        }
+    }
+
+    /** Edgar in tutti gli umori. */
+    @Test
+    fun edgar() {
+        rule.mainClock.autoAdvance = false
+        val mood = mutableStateOf(Mood.IDLE)
+        rule.setContent {
+            GraphTheme(ThemeMode.LIGHT) { Box(Modifier.background(LocalPalette.current.ground)) { Edgar(mood.value, 160.dp) } }
+        }
+        for (m in Mood.entries) {
+            mood.value = m
+            rule.mainClock.advanceTimeBy(700)
+            for (i in 0..11) {
+                rule.onRoot().captureRoboImage("build/schermate/animazioni/edgar-${m.name.lowercase()}-%02d.png".format(i))
+                rule.mainClock.advanceTimeBy(80)
+            }
+        }
+    }
+
     @Test
     fun inizio() {
         val vm = AppViewModel(MemoryStore(), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
-        shoot("inizio-mappa")
+        shoot("inizio-home")
+        vm.openTab(Tab.JOURNEY); shoot("inizio-viaggio")
         vm.playCurrent(); shoot("inizio-scheda")
         vm.closeCard(); vm.link(1, 2); vm.tapNode(3); shoot("inizio-livello")
     }
@@ -82,7 +149,6 @@ class ScreenshotTest {
     @Test
     fun sezioni() {
         val vm = launch()
-        vm.openTab(Tab.CHALLENGES); shoot("sezioni-sfide")
         vm.openTab(Tab.LAB); vm.labTap(3); shoot("sezioni-laboratorio")
         vm.openTab(Tab.NOTEBOOK); shoot("sezioni-quaderno")
         vm.openMetric(Metric.CLOSENESS); shoot("sezioni-metrica")
@@ -104,7 +170,7 @@ class ScreenshotTest {
     @Config(qualifiers = "w411dp-h891dp-xhdpi")
     fun grande() {
         val vm = launch()
-        shoot("grande-mappa")
+        shoot("grande-home")
         vm.build("4-10"); vm.arrange(); shoot("grande-partita")
         vm.openCard(Metric.STRONG_COMPONENTS, CardOrigin.LEVEL_START); shoot("grande-scheda")
     }
@@ -113,7 +179,8 @@ class ScreenshotTest {
     @Config(qualifiers = "w1024dp-h768dp-land-mdpi")
     fun tablet() {
         val vm = launch()
-        shoot("tablet-mappa")
+        shoot("tablet-home")
+        vm.openTab(Tab.JOURNEY); shoot("tablet-viaggio")
         vm.build("4-10"); vm.arrange(); shoot("tablet-partita")
     }
 
@@ -123,6 +190,7 @@ class ScreenshotTest {
         val vm = launch()
         vm.build("4-10", 5); vm.verify(); shoot("testo200-partita")
         vm.openCard(Metric.CLOSENESS, CardOrigin.NOTEBOOK); shoot("testo200-scheda")
-        vm.closeCard(); vm.back(); vm.openTab(Tab.CHALLENGES); shoot("testo200-sfide")
+        vm.closeCard(); vm.back(); vm.openTab(Tab.HOME); shoot("testo200-home")
+        vm.openTab(Tab.JOURNEY); shoot("testo200-viaggio")
     }
 }
