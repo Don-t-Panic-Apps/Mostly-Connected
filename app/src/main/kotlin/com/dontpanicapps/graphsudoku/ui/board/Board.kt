@@ -481,7 +481,7 @@ private class BoardPainter(
             body(c, p.ground)
             body(c, p.faded(0.35f), stroke = Stroke(1.8.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))))
             number(i, c, r * 0.95f)
-            return@with cross(c, r * 0.72f)
+            return@with cross(c + Offset(r * 0.8f, -r * 0.8f), r * 0.3f)
         }
         body(home + Offset(0f, r * (if (lifted) 0.35f else 0.18f)), Color.Black.copy(alpha = if (p.dark) 0.4f else 0.12f))
         if (m.picked == i) body(c, p.primary, r * 0.35f, Stroke(4.dp.toPx()))

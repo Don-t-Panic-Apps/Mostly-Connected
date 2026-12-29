@@ -10,13 +10,22 @@
 - **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
 - **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
 
+- **Omofilia confrontata con il caso.** Conta la quota di archi tra simili rispetto alla quota di coppie simili, non la quota da sola.
+- **Assortatività: solo il segno.** Il valore esatto è difficile da costruire a mano. Con gradi tutti uguali non è definita.
+- **Forza di un legame:** vicini comuni divisi per tutti i vicini, esclusi i due estremi. Senza vicini comuni l'arco è un ponte locale.
+- **Previsioni: si chiede cosa dice ogni misura,** non quale legame nascerà davvero. A parità di punteggio vale una qualsiasi delle coppie migliori.
+- **Attacchi:** contano solo i nodi rimasti. Il commento finale confronta il risultato con la media di tutte le rimozioni casuali dello stesso numero di nodi.
+
 ## Livelli
 
+- **Cicli e percorsi subito dopo Cammini,** le altre novità dopo Centralità: Resilienza e Previsioni usano ponti, gradi e triangoli.
+- **Progressi conservati.** I mondi inseriti hanno cambiato numero a quelli successivi: il salvataggio converte le stelle, e un mondo già iniziato resta aperto. Una partita lasciata a metà prima dell'aggiornamento si ricomincia.
+- **Giochi nelle sfide.** Circa un terzo delle sfide del giorno e dei livelli della serie dal terzo in poi. Sonda assente in Traccia, dove non serve, e in Prossimo legame, dove darebbe la risposta.
 - **Mai nominare una misura non ancora introdotta.** Vale per schede, vincoli, commenti, laboratorio, quaderno e livelli generati.
 - **Sfida del giorno per mondo raggiunto.** Prima usava tutte le misure, anche sconosciute. Ora chi ha raggiunto lo stesso mondo riceve lo stesso livello.
 - **Livelli 1-9 e 1-10 semplificati** rispetto al prototipo: erano i più duri per il risolutore pur essendo nel primo mondo.
 - **La difficoltà è stimata, non provata con persone.** Combina iterazioni del risolutore, nodi, metriche e margine di budget. Va ricalibrata con giocatori veri. L'app non registra ancora i dati necessari: tempi e tentativi per livello.
-- **Ripasso di "grafo bipartito":** usa il livello 6-2 e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
+- **Ripasso di "grafo bipartito":** usa i livelli del viaggio e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
 
 ## Interfaccia
 

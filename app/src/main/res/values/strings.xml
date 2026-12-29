@@ -61,7 +61,7 @@
     <string name="world_10">Bipartiti</string>
     <string name="world_1_about">Archi, grado, densità, componenti</string>
     <string name="world_2_about">Strade corte, strade lunghe, distanze</string>
-    <string name="world_3_about">Giri chiusi, alberi, disegni senza staccare la penna</string>
+    <string name="world_3_about">Giri chiusi, alberi, disegni a penna continua</string>
     <string name="world_4_about">Triangoli, clustering, ponti, nodi critici</string>
     <string name="world_5_about">Chi conta di più, e perché</string>
     <string name="world_6_about">Chi si somiglia si piglia. O no?</string>
@@ -85,7 +85,7 @@
     <string name="budget_used">%1$d/%2$d</string>
     <string name="budget_trace_edges">Archi percorsi</string>
     <string name="budget_trace_nodes">Nodi visitati</string>
-    <string name="budget_predict">Previsioni</string>
+    <string name="budget_predict">Risposte date</string>
     <plurals name="budget_attack_nodes">
         <item quantity="one">Togli al massimo %d nodo</item>
         <item quantity="other">Togli al massimo %d nodi</item>

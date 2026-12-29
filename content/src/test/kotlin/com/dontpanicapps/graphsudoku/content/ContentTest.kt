@@ -103,4 +103,20 @@ class ContentTest {
     fun `stima della difficolta della campagna`() {
         for (w in Content.worlds) println("Mondo ${w.id}: " + w.levels.filter { it.play == Play.BUILD }.joinToString(" ") { "%.1f".format(Solver.difficulty(it)) })
     }
+
+    /** Le mosse suggerite nel testo delle schede nuove portano davvero all'obiettivo. */
+    @Test
+    fun `i suggerimenti delle schede raggiungono l'obiettivo`() {
+        val moves = mapOf(
+            Metric.CYCLE to listOf(1 to 4), Metric.TREE to listOf(1 to 2, 1 to 6), Metric.EULER to listOf(1 to 2), Metric.ASSORTATIVITY to listOf(2 to 3, 2 to 4, 3 to 4),
+            Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5),
+        )
+        for ((m, pairs) in moves) {
+            val t = Content.tutorials.getValue(m)
+            val g = Graph(t.shape, t.edges)
+            assertFalse("$m", Checker.isSatisfied(g, t.goal))
+            for ((a, b) in pairs) g.flip(t.shape.edge(a, b))
+            assertTrue("$m", Checker.isSatisfied(g, t.goal))
+        }
+    }
 }

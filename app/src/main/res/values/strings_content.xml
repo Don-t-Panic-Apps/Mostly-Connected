@@ -360,7 +360,7 @@
     <string name="tut_aa_title">Indice di Adamic-Adar</string>
     <string name="tut_aa_text">Un amico in comune che conosce tutti dice poco; uno con pochi contatti dice molto. Questo indice somma i vicini in comune dando più peso a quelli con pochi archi.</string>
     <string name="tut_aa_live">{1}–{2} è la coppia prevista?</string>
-    <string name="tut_aa_goal">Rendila la coppia migliore: usa {7}</string>
+    <string name="tut_aa_goal">Rendila la migliore: togli un arco a {3}</string>
     <string name="tut_aa_formula">somma di 1 / log(grado) sui vicini in comune</string>
     <string name="tut_aa_mistake">Contare solo quanti sono i vicini in comune: qui conta anche chi sono.</string>
     <string name="tut_aa_tip">Un vicino in comune con grado 2 vale il doppio di uno con grado 4.</string>

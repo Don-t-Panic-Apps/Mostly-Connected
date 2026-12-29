@@ -7,18 +7,19 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 <p>
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Edgar">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="200" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-4.png" width="200" alt="Il mondo Centralità">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/tipi-bipartito.png" width="200" alt="Un livello con un grafo bipartito">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="200" alt="Il mondo Centralità">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="200" alt="Traccia: un percorso che visita ogni nodo una volta sola">
 </p>
 
 ## Cosa contiene
 
 - **Edgar:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
-- **Viaggio:** 60 livelli in 6 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
-- **25 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
-- **Sfide:** sfida del giorno, uguale per chi ha raggiunto lo stesso mondo, serie infinita, ripasso delle metriche deboli.
+- **Viaggio:** 100 livelli in 10 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
+- **Quattro modi di risolvere:** costruire una rete; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura.
+- **40 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **Sfide:** sfida del giorno, uguale per chi ha raggiunto lo stesso mondo, serie infinita, ripasso delle metriche deboli. Usano anche i tre giochi, solo con misure già incontrate.
 - **Laboratorio:** tavola libera con le metriche dal vivo.
-- **Quaderno:** glossario, padronanza per metrica e traguardi.
+- **Quaderno:** glossario, padronanza per metrica e 18 traguardi.
 
 Funziona senza rete, senza account e senza raccogliere dati.
 
@@ -59,22 +60,25 @@ Modificare questo README non avvia nulla.
 2. Indica in `solution` una soluzione qualsiasi: serve a dimostrare che il livello è risolvibile, mai a giudicare il giocatore.
 3. Esegui `./gradlew :content:test`: controlla soluzione, budget, ordine delle metriche e livelli banali.
 
+Per un livello con il grafo dato aggiungi `play` (`trace`, `attack`, `predict`), `given` e `answer` al posto di `solution`.
+
 ## Aggiungere un mondo
 
 1. Aggiungi il mondo e i suoi livelli in `campaign.json`, e le nuove misure come descritto sotto.
 2. Aggiungi nome e descrizione in `strings.xml` e nelle liste `worldName` e `worldAbout`.
-3. Facoltativo: disegna la sua forma in `Shapes`, in `JourneyScreen.kt`. Senza, usa quella predefinita.
+3. Se il mondo non è l'ultimo, i successivi cambiano numero: aumenta `Codec.VERSION` e converti i progressi in `migrate`.
+4. Facoltativo: disegna la sua forma in `Shapes`, in `JourneyScreen.kt`. Senza, usa quella predefinita.
 
 ## Aggiornare il sito
 
-Testi e livelli della versione web vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
+La versione web contiene i sei mondi in cui si costruisce soltanto (`WEB` in `genera-contenuti.mjs`). Testi e livelli vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
 
 ## Aggiungere una metrica
 
 1. Calcolala in `Metrics` e aggiungi `Metric` e `ConstraintType`.
 2. Gestiscila in `Checker` (valore, lettura, evidenza) e in `Generator.candidate`.
 3. Aggiungi la scheda in `tutorials.json`, i testi in `strings_content.xml` e `ContentTexts.kt`, l'icona in `Components.kt`.
-4. Aggiungi i valori di riferimento a `golden_metrics.json`, calcolati con networkx.
+4. Aggiungi i valori di riferimento a `golden_metrics.json` o `golden_new_metrics.json`, calcolati con networkx.
 5. Se cambiano i livelli generati, aumenta `Generator.VERSION` e aggiorna l'impronta nel test.
 
 Le scelte di progetto e le convenzioni sulle metriche sono in [DECISIONS.md](DECISIONS.md).

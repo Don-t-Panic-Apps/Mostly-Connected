@@ -440,7 +440,7 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
     val sentence = constraintText(c)
     return buildAnnotatedString {
         append(sentence)
-        if (now != null) append(". $now")
+        if (now != null) append(if (sentence.endsWith("?")) " $now" else ". $now")
     }
 }
 

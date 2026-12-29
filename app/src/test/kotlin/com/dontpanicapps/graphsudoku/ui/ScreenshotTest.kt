@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
 import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
@@ -190,6 +192,7 @@ class ScreenshotTest {
         vm.openTab(Tab.LAB); vm.labTap(3); shoot("sezioni-laboratorio")
         vm.unlockAll(true); vm.labTap(3); vm.labTypes(true); shoot("sezioni-laboratorio-tipi")
         vm.openTab(Tab.NOTEBOOK); shoot("sezioni-quaderno")
+        rule.onNodeWithText("Traguardi").performClick(); shoot("sezioni-traguardi")
         vm.openMetric(Metric.CLOSENESS); shoot("sezioni-metrica")
         vm.back(); vm.openSettings(); shoot("sezioni-impostazioni")
     }

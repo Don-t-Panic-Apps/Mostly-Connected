@@ -57,7 +57,7 @@ class GeneratorTest {
                 if (play == Play.ATTACK) assertTrue(Puzzle.randomFailure(l.shape, l.given, l.maxEdges) > l.constraints[0].v)
                 if (play == Play.TRACE) assertTrue(Puzzle.finishTrail(l, emptyList()) != null)
             }
-            println("$play: ${(System.nanoTime() - t) / 800_000_000.0 * 1000} ms a livello")
+            println("$play: ${(System.nanoTime() - t) / 800_000_000.0} ms a livello")
         }
     }
 

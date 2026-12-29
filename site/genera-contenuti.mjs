@@ -6,16 +6,20 @@ const strings = Object.fromEntries(['strings', 'strings_content'].flatMap(f => [
 const head = '/* Generato da genera-contenuti.mjs: non modificare a mano. */\n';
 const shape = o => ({ n: o.nodes, ...(o.directed && { dir: true }), ...(o.sideA && { side: o.sideA }) });
 
-const worlds = json('../content/src/main/resources/campaign.json').map(w => ({
+// Nel browser ci sono i sei mondi in cui si costruisce soltanto.
+const WEB = [1, 2, 4, 5, 9, 10];
+const worlds = json('../content/src/main/resources/campaign.json').filter(w => WEB.includes(w.id)).map(w => ({
   name: strings[`world_${w.id}`], about: strings[`world_${w.id}_about`],
   l: w.levels.map(l => ({ ...shape(l), max: l.maxEdges, c: l.constraints, sol: l.solution })),
 }));
 writeFileSync(file('gioca/levels.js'), head + 'globalThis.WORLDS=' + JSON.stringify(worlds).replaceAll('{"n":', '\n{"n":') + ';\n');
 
-const world = Object.fromEntries([...text('../engine/src/main/kotlin/com/dontpanicapps/graphsudoku/engine/Constraint.kt').matchAll(/[A-Z_]+\("(\w+)", (\d)\)/g)].map(m => [m[1], m[2] - 1]));
+const world = Object.fromEntries([...text('../engine/src/main/kotlin/com/dontpanicapps/graphsudoku/engine/Constraint.kt').matchAll(/[A-Z_]+\("(\w+)", (\d+)\)/g)].map(m => [m[1], WEB.indexOf(+m[2])]));
 // Nel browser i nodi si collegano toccandoli e si spostano trascinandoli.
-const web = { edges: strings.tut_edges_text.replace(/Trascina da un nodo.*?Tieni premuto un nodo per spostarlo/, 'Tocca due nodi per tendere un elastico tra loro. Ritoccali, o tocca l’elastico, per toglierlo. Trascina un nodo per spostarlo') };
-const cards = Object.fromEntries(json('../content/src/main/resources/tutorials.json').map(t => [t.metric, {
+const web = { edges: strings.tut_edges_text.replace(/Trascina da un nodo.*?Tieni premuto un nodo per spostarlo/, 'Tocca due nodi per tendere un elastico tra loro. Ritoccali, o tocca l’elastico, per toglierlo. Trascina un nodo per spostarlo'),
+  // Qui il mondo dei cicli non c'è, quindi la parola va spiegata.
+  bridge: strings.tut_bridge_text.replace('Gli archi di un ciclo', 'Gli archi di un ciclo, cioè di un giro chiuso,') };
+const cards = Object.fromEntries(json('../content/src/main/resources/tutorials.json').filter(t => world[t.metric] >= 0).map(t => [t.metric, {
   h: strings[`tut_${t.metric}_title`], p: web[t.metric] ?? strings[`tut_${t.metric}_text`], ...shape(t), E: t.edges, c: t.goal,
   live: strings[`tut_${t.metric}_live`], goal: strings[`tut_${t.metric}_goal`], w: world[t.metric],
 }]));
