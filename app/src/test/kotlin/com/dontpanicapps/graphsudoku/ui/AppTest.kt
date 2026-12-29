@@ -66,7 +66,7 @@ class AppTest {
 
         rule.onNodeWithTag("verify").assertIsNotEnabled()
         link(Content.level("1-1")!!.solution)
-        rule.onNodeWithTag("budget").assertTextEquals("4/5")
+        rule.onNodeWithTag("budget", useUnmergedTree = true).assertTextEquals("4/5")
         rule.onNodeWithTag("verify").performClick()
         rule.waitForIdle()
         assertEquals(Status.WON, vm.state.value.game?.status)
@@ -152,7 +152,7 @@ class AppTest {
         assertEquals(Screen.Play, vm.state.value.screen)
         assertEquals(listOf(Edge(1, 2)), vm.state.value.game?.edges)
         assertTrue(vm.state.value.game!!.elapsed >= 42.0)
-        rule.onNodeWithTag("budget").assertTextEquals("1/${level.maxEdges}")
+        rule.onNodeWithTag("budget", useUnmergedTree = true).assertTextEquals("1/${level.maxEdges}")
     }
 
     @Test

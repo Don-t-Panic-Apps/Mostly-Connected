@@ -48,6 +48,7 @@ class ScreenshotTest {
     }
 
     private fun AppViewModel.build(id: String, count: Int = Int.MAX_VALUE) {
+        unlockAll(true)
         play(id)
         for (e in Content.level(id)!!.solution.take(count)) link(e.u, e.v)
     }
