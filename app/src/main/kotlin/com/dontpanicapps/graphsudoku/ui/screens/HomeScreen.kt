@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,6 +49,8 @@ import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.clock
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
+import com.dontpanicapps.graphsudoku.ui.theme.FaceInk
+import com.dontpanicapps.graphsudoku.ui.theme.capped
 
 @StringRes
 fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6)[world - 1]
@@ -69,7 +72,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LogoMark(36.dp)
-                Text(stringResource(R.string.app_name), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.app_name), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium, fontSize = capped(25), maxLines = 1)
                 IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
             }
             JourneyCard(state, vm)
@@ -140,8 +143,10 @@ private fun JourneyCard(state: UiState, vm: AppViewModel) {
         Modifier.fillMaxWidth().background(p.paper, RoundedCornerShape(24.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (progress.settings.mascot) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Edgar(if (progress.stars.isEmpty()) Mood.HELLO else if (current == null) Mood.HAPPY else Mood.POINT, 118.dp)
+        val mood = if (progress.stars.isEmpty()) Mood.HELLO else if (current == null) Mood.HAPPY else Mood.POINT
+        val big = LocalDensity.current.fontScale > 1.5f
+        if (progress.settings.mascot) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (big) 0.dp else 6.dp)) {
+            Edgar(mood, if (big) 72.dp else 118.dp)
             Bubble(greeting(state), Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -187,7 +192,7 @@ private fun ModeCard(
         Box(
             Modifier.size(50.dp).background(if (fresh) p.sun else p.primary.copy(alpha = if (open) 0.14f else 0.07f), RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center,
-        ) { Icon(if (open) icon else AppIcons.Lock, null, Modifier.size(25.dp), tint = if (fresh) com.dontpanicapps.graphsudoku.ui.theme.FaceInk else if (open) p.primary else p.faded(0.6f)) }
+        ) { Icon(if (open) icon else AppIcons.Lock, null, Modifier.size(25.dp), tint = if (fresh) FaceInk else if (open) p.primary else p.faded(0.6f)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = p.ink, style = MaterialTheme.typography.titleMedium)
             Text(about, color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)

@@ -383,6 +383,7 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
         null -> null
     }
     if (plain != null) return AnnotatedString(plain)
+    if (state.picked != 0 && g.playing) return fill(stringResource(if (g.level.shape.directed) R.string.msg_picked_directed else R.string.msg_picked), state.picked)
     if (c == null) return AnnotatedString("")
     // Il vincolo scelto per esteso, con il valore attuale se è noto.
     val live = check ?: if (g.probe) Checker.check(g.graph, c) else null

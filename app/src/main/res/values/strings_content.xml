@@ -36,7 +36,7 @@
     <string name="tut_dist_formula">d(u,v) = archi del cammino più corto</string>
     <string name="tut_dist_mistake">Creare un cammino della lunghezza giusta e lasciare aperta una scorciatoia.</string>
     <string name="tut_dist_tip">Costruisci il cammino richiesto, poi controlla che nessun arco crei una scorciatoia.</string>
-    <string name="tut_path_title">Cammino (non minimo)</string>
+    <string name="tut_path_title">Cammino qualsiasi</string>
     <string name="tut_path_text">Un cammino va da un nodo all’altro senza ripassare dallo stesso nodo. Qui basta che ne esista uno della lunghezza richiesta: possono esserci anche strade più corte. Sotto, {1} e {2} sono vicini, eppure puoi creare anche un cammino di 4 archi.</string>
     <string name="tut_path_live">Cammino di 4 archi tra {1} e {2}</string>
     <string name="tut_path_goal">Fallo esistere</string>

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -67,7 +67,7 @@ fun OpeningScreen(mascot: Boolean, onEnd: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Box(Modifier.size(210.dp), contentAlignment = Alignment.Center) {
-                LogoMark(150.dp, progress = path.value)
+                LogoMark(150.dp, progress = path.value, center = leap.value == 0f)
                 if (mascot && leap.value > 0f) Edgar(
                     mood, 130.dp,
                     Modifier.graphicsLayer {
@@ -82,7 +82,7 @@ fun OpeningScreen(mascot: Boolean, onEnd: () -> Unit) {
             }
             Text(
                 stringResource(R.string.app_name),
-                Modifier.alpha(name.value).graphicsLayer { translationY = (1 - name.value) * 14.dp.toPx() },
+                Modifier.graphicsLayer { alpha = name.value; translationY = (1 - name.value) * 14.dp.toPx(); clip = false }.padding(vertical = 4.dp),
                 color = p.ink, style = MaterialTheme.typography.displaySmall,
             )
         }

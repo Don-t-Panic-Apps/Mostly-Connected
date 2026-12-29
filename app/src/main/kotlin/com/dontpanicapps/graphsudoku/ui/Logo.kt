@@ -15,9 +15,12 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
  */
 val LogoPath = listOf(2 to 0, 1 to 0, 0 to 0, 0 to 1, 0 to 2, 1 to 2, 2 to 2, 2 to 1, 1 to 1)
 
-/** @param progress da 0 (griglia vuota) a 1 (logo completo) */
+/**
+ * @param progress da 0 (griglia vuota) a 1 (logo completo)
+ * @param center falso quando il nodo centrale è diventato Edgar
+ */
 @Composable
-fun LogoMark(size: Dp, modifier: Modifier = Modifier, progress: Float = 1f) {
+fun LogoMark(size: Dp, modifier: Modifier = Modifier, progress: Float = 1f, center: Boolean = true) {
     val p = LocalPalette.current
     Canvas(modifier.size(size)) {
         val r = this.size.minDimension * 0.1f
@@ -33,6 +36,10 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier, progress: Float = 1f) {
             // Il nodo raggiunto si gonfia un attimo, poi si assesta.
             val pop = 1f + 0.5f * t * (1f - t) * 2f
             val last = i == LogoPath.lastIndex
+            if (last && !center) {
+                drawCircle(p.faded(0.22f), r * 0.5f, at(i))
+                continue
+            }
             if (t < 1f) drawCircle(p.faded(0.22f), r * 0.5f, at(i))
             if (t > 0f) drawCircle(if (last) p.sun else p.primary, r * (if (last) 1.45f else 1f) * pop * t, at(i))
         }

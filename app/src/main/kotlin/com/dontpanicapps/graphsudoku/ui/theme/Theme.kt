@@ -14,10 +14,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.game.ThemeMode
@@ -89,6 +91,10 @@ private val Type = Typography(
     labelLarge = style(16, 20, FontWeight.Medium),
     labelMedium = style(14, 17, FontWeight.Medium),
 )
+
+/** Dimensione per i testi che devono stare su una riga: segue le preferenze, ma non oltre [limit]. */
+@Composable
+fun capped(size: Int, limit: Float = 1.25f) = LocalDensity.current.let { with(it) { (size.dp * it.fontScale.coerceAtMost(limit)).toSp() } }
 
 @Composable
 fun GraphTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {

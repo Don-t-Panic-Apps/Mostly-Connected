@@ -1,53 +1,130 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>GraphSudoku</title>
-<meta name="description" content="Il gioco per Android in cui costruisci grafi che rispettano vincoli, e intanto impari la network science.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="GraphSudoku"><meta property="og:description" content="Costruisci il grafo che rispetta tutti i vincoli.">
-<link rel="icon" href="assets/icona.svg"><link rel="stylesheet" href="stile.css">
+<meta name="description" content="Il gioco in cui costruisci reti che rispettano le regole, e intanto impari a leggerle.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="GraphSudoku"><meta property="og:description" content="Costruisci reti. Scopri come funzionano.">
+<link rel="icon" href="assets/icona.svg"><link rel="stylesheet" href="stile.css"></head><body>
 <style>
-.hero>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero p{margin:18px 0 26px;font-size:20px}.row{display:flex;flex-wrap:wrap;gap:12px}
-.mini{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px}.mini ul{list-style:none;padding:0;display:grid;gap:6px}
-.mini li{display:flex;gap:10px;align-items:center;font-weight:500}.mini li i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:600 13px/1 Figtree,sans-serif}
-.mini li.ok i{background:var(--ok);border-color:var(--ok);color:var(--on)}
-.mini svg{width:100%;aspect-ratio:10/8;touch-action:manipulation;user-select:none;-webkit-user-select:none}.mini g{cursor:pointer}.mini text{font:600 19px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
-.mini small{display:block;font-size:16px;font-weight:500;text-align:center;min-height:26px}.nd{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--main);color:var(--on);font-weight:600;font-size:.86em;line-height:1}
-.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:32px}.shots figure{margin:0}.shots img{border-radius:26px;border:1px solid var(--line);width:100%}.shots figcaption{margin-top:14px}.shots h3{margin-bottom:4px}
-.worlds{max-width:1240px;margin:auto;padding:24px max(5vw,18px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.worlds div{border-top:1px solid var(--line);padding:24px 24px 30px 0}.worlds h2{font-size:26px}.worlds p{margin-top:8px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,5vw,64px);margin-top:28px}.two p{margin-top:6px}
-footer p{margin-bottom:8px}
-@media(max-width:760px){.hero>div,.two{grid-template-columns:minmax(0,1fr)}.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding-inline:18px}.shots figure{flex:0 0 72%;scroll-snap-align:center}}
-@media(max-width:430px){.worlds{grid-template-columns:minmax(0,1fr)}}
-</style></head><body>
-<header class="band hero"><div>
-<div><h1>GraphSudoku</h1><p>Costruisci il grafo che rispetta tutti i vincoli. Un livello dopo l’altro impari a leggere le reti: gradi, cammini, ponti, centralità.</p><div class="row"><a class="cta" href="gioca/">Gioca nel browser</a><a class="cta alt" href="#come">Come funziona</a></div></div>
-<div class="mini"><ul id="cons" aria-live="polite"></ul><svg id="b" viewBox="0 0 400 320" role="group" aria-label="Livello di prova con 6 nodi"></svg><small id="msg">Tocca due nodi per tendere un elastico.</small></div>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(10px);padding:10px max(5vw,18px)}nav>div{max-width:1120px;margin:auto;display:flex;align-items:center;gap:26px}
+nav a{text-decoration:none;font-weight:500}nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-right:auto}nav svg{width:38px;height:38px}nav .cta{min-height:46px;padding:8px 20px;font-size:16px}nav .l:hover{color:var(--main);text-decoration:underline;text-underline-offset:5px}
+@media(max-width:820px){nav .l{display:none}}
+</style>
+<nav aria-label="Principale"><div><a class="brand" href="#"><svg id="lg"></svg>GraphSudoku</a><a class="l" href="#modi">Modi di giocare</a><a class="l" href="#viaggio">Il viaggio</a><a class="l" href="#prova">Prova una misura</a><a class="l" href="#studio">Per chi insegna</a><a class="cta" href="gioca/">Gioca</a></div></nav>
+<style>
+.hero{position:relative;padding-top:clamp(28px,4vw,60px)}.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hero>div{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.mini{position:relative;background:var(--paper);border-radius:28px;padding:20px;margin-top:118px;box-shadow:0 18px 50px -24px rgb(60 30 0/.35)}#ed{position:absolute;width:158px;height:158px;right:26px;top:-137px}
+.say{position:absolute;right:186px;top:-84px;background:var(--main);color:var(--on);border-radius:16px;padding:10px 14px;font-weight:500;font-size:16px;line-height:1.3;max-width:250px}.say::after{content:"";position:absolute;right:-9px;top:calc(50% - 8px);border:8px solid transparent;border-left-color:var(--main);border-right:0;border-left-width:10px}
+.mini ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.mini li{display:flex;gap:8px;align-items:center;font-weight:500;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:6px 11px;transition:background .25s}.mini li i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 12px/1 Figtree,sans-serif}
+.mini li.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.mini li.ok i{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.net{width:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}.net g{cursor:pointer}.net g:focus{outline:none}.net g:focus-visible circle{stroke:var(--sun)}.net text{font:600 18px Figtree,sans-serif;text-anchor:middle;pointer-events:none}.net circle{transition:r .35s cubic-bezier(.3,1.6,.6,1),fill .25s}
+@keyframes tw{0%{stroke-width:9}100%{stroke-width:4}}.net .new{animation:tw .4s ease-out}
+.nd{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--ink);color:var(--ground);font-weight:600;font-size:.84em;line-height:1}
+@media(max-width:820px){.hero>div{grid-template-columns:minmax(0,1fr)}#ed{width:132px;height:132px;top:-114px;right:12px}.mini{margin-top:104px}.say{right:142px;top:-76px;max-width:calc(100% - 150px);font-size:15px}}
+</style>
+<header class="band hero"><canvas id="bg"></canvas><div>
+<div><h1>Costruisci reti. Scopri come funzionano.</h1><p class="lead">Hai pochi archi e qualche regola da rispettare. Livello dopo livello impari a riconoscere ponti, scorciatoie e nodi che contano.</p><div class="row"><a class="cta" href="gioca/">Gioca nel browser</a><a class="cta alt" href="#modi">Guarda come si gioca</a></div></div>
+<div class="mini"><div class="say" id="say" role="status">Tocca due nodi per collegarli!</div><svg id="ed"></svg><ul id="cons"></ul><svg id="b" class="net" viewBox="0 0 400 300" role="group" aria-label="Rompicapo di prova con 6 nodi"></svg></div>
 </div></header>
-<section class="band" id="come" style="--c:var(--paper)"><div><h2>Pochi archi, molte idee</h2>
-<div class="shots">
-<figure><img src="schermate/tipi-diretto.png" width="720" height="1280" loading="lazy" alt="Un livello con un grafo diretto e sei vincoli"><figcaption><h3>Tendi gli elastici</h3>Ogni livello ti dà un budget di archi e una lista di vincoli.</figcaption></figure>
-<figure><img src="schermate/chiaro-verifica.png" width="720" height="1280" loading="lazy" alt="Esito di una verifica con i valori di closeness sulla tavola"><figcaption><h3>Verifica</h3>Tre tentativi. A ogni errore vedi sul grafo che cosa non torna.</figcaption></figure>
-<figure><img src="schermate/chiaro-scheda.png" width="720" height="1280" loading="lazy" alt="Scheda interattiva sulla betweenness"><figcaption><h3>Impara toccando</h3>Prima di ogni metrica nuova, una scheda con un grafo da modificare.</figcaption></figure>
+<style>
+.modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:36px}.modes article{grid-column:span 2;background:var(--ground);border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:8px;transition:transform .25s cubic-bezier(.3,1.5,.6,1)}.modes article:hover{transform:translateY(-5px)}.modes article svg{width:100%;height:120px;margin-bottom:10px}
+.modes .big{grid-column:span 4;background:var(--main);color:var(--on);--ink:var(--on)}.modes .big svg{height:150px}.modes .sun{background:var(--sun);color:#2e2825}
+@keyframes hop{0%,8%{offset-distance:0%}25%,33%{offset-distance:33.300%}50%,58%{offset-distance:66.600%}75%,100%{offset-distance:100%}}@keyframes grow{0%,10%{stroke-dashoffset:1}75%,100%{stroke-dashoffset:0}}@keyframes tick{to{transform:rotate(360deg)}}@keyframes rise{0%,15%{transform:scaleY(.2)}60%,100%{transform:none}}@keyframes pulse{50%{transform:scale(1.25)}}
+.dot{offset-path:path("M40 96L140 40L250 92L360 34");animation:hop 6s cubic-bezier(.5,0,.3,1) infinite}.go{stroke-dasharray:1;animation:grow 6s ease-in-out infinite}.hand{transform-origin:60px 60px;animation:tick 8s linear infinite}.bar{transform-origin:0 110px;animation:rise 4s ease-out infinite alternate}.pl{transform-origin:60px 60px;animation:pulse 2.4s ease-in-out infinite}
+@media(max-width:820px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes .big{grid-column:span 2}.modes article{grid-column:span 1;padding:18px}}@media(max-width:480px){.modes article{grid-column:span 2}}
+</style>
+<section class="band paper" id="modi"><div><h2>Scegli come giocare</h2><p class="lead">Si comincia dal viaggio. Le altre modalità si aprono strada facendo e usano solo ciò che hai già imparato.</p>
+<div class="modes">
+<article class="big"><svg viewBox="0 0 400 130" aria-hidden="true"><path d="M40 96L140 40L250 92L360 34" fill="none" stroke="var(--on)" stroke-opacity=".35" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><path class="go" pathLength="1" d="M40 96L140 40L250 92L360 34" fill="none" stroke="var(--on)" stroke-width="5" stroke-linecap="round"/><g fill="var(--on)"><circle cx="40" cy="96" r="13"/><circle cx="140" cy="40" r="13"/><circle cx="250" cy="92" r="13"/><circle cx="360" cy="34" r="13"/></g><circle class="dot" r="18" fill="var(--sun)"/></svg><h3>Il viaggio</h3><p>60 livelli in 6 mondi, dal primo arco alle reti dirette e bipartite. Edgar ti presenta ogni misura prima di usarla.</p></article>
+<article class="sun"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="#2e2825" stroke-width="5"/><path class="hand" d="M60 60V28" stroke="#2e2825" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="7" fill="#2e2825"/></svg><h3>Sfida del giorno</h3><p>Un livello nuovo ogni giorno, in cinque minuti.</p></article>
+<article><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="var(--main)"><rect class="bar" x="8" y="82" width="20" height="28" rx="6"/><rect class="bar" style="animation-delay:.2s" x="36" y="60" width="20" height="50" rx="6"/><rect class="bar" style="animation-delay:.4s" x="64" y="38" width="20" height="72" rx="6"/></g><rect class="bar" style="animation-delay:.6s" x="92" y="12" width="20" height="98" rx="6" fill="var(--sun)"/></svg><h3>Serie infinita</h3><p>Livelli sempre più difficili, a tempo, finché non sbagli.</p></article>
+<article><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--main)" stroke-width="5"/><circle cx="60" cy="60" r="27" fill="none" stroke="var(--main)" stroke-width="5"/><circle class="pl" cx="60" cy="60" r="10" fill="var(--sun)"/></svg><h3>Ripasso mirato</h3><p>Una misura ti mette in difficoltà? Qui la ritrovi con calma.</p></article>
+<article><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M20 95L60 25L100 95Z" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><g fill="var(--main)"><circle cx="20" cy="95" r="12"/><circle cx="100" cy="95" r="12"/></g><circle cx="60" cy="25" r="12" fill="var(--sun)"/></svg><h3>Laboratorio</h3><p>Una tavola libera, senza obiettivi: costruisci e guarda.</p></article>
 </div></div></section>
-<section class="worlds" aria-label="I sei mondi">
-<div><h2>Basi</h2><p>Archi, grado, densità, componenti.</p></div><div><h2>Cammini</h2><p>Cammino minimo e cammino qualsiasi, eccentricità, diametro.</p></div><div><h2>Struttura</h2><p>Triangoli, clustering, ponti, punti di articolazione.</p></div>
-<div><h2>Centralità</h2><p>Grado, closeness, betweenness di nodi e archi.</p></div><div><h2>Diretti</h2><p>Frecce, componenti forti, reciprocità, grafi aciclici.</p></div><div><h2>Bipartiti</h2><p>Due insiemi, cicli di quattro archi, proiezioni.</p></div>
-</section>
-<section class="band"><div><h2>Per chi studia e per chi insegna</h2><div class="two">
-<div><h3>Le definizioni sono esplicite</h3><p>Le centralità si calcolano per componente, i pari merito valgono, un grafo non connesso ha diametro infinito. Niente convenzioni nascoste.</p></div>
-<div><h3>Non c’è una sola risposta</h3><p>Il gioco controlla i vincoli, non la somiglianza con una soluzione. Ogni grafo che li rispetta è giusto.</p></div>
-<div><h3>Un laboratorio sempre aperto</h3><p>Una tavola libera con le metriche dal vivo, per provare un’idea o mostrarla in aula.</p></div>
-<div><h3>Funziona senza rete</h3><p>L’app non chiede account, non usa internet e non raccoglie dati.</p></div>
+<style>
+.trip>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,72px);align-items:center}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}.tabs button{min-height:46px;padding:8px 17px;border-radius:14px;border:1px solid var(--line);background:none;color:inherit;font:600 16px Figtree,sans-serif;cursor:pointer;transition:background .2s}.tabs [aria-selected=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+#wt h3{font-size:27px;font-weight:800}#wt p{margin-top:8px}#wt ul{padding:0;list-style:none;display:grid;gap:8px;margin-top:18px}#wt li{background:var(--paper);border-radius:13px;padding:9px 14px;font-weight:500}
+#wm{width:100%;max-height:480px;overflow:visible}#wm .n,#wm .m{transition:transform .7s cubic-bezier(.4,1.3,.5,1)}#wm text{font:600 15px Figtree,sans-serif;text-anchor:middle}
+@media(max-width:820px){.trip>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band trip" id="viaggio"><div><div><h2>Un mondo alla volta</h2><div class="tabs" role="tablist" id="tabs"></div><div id="wt" role="tabpanel"></div></div><svg id="wm" viewBox="-30 -40 460 470" aria-hidden="true"></svg></div></section>
+<style>
+.lab>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,5vw,64px);align-items:center}#what{min-height:78px;margin-bottom:18px}.lab .board{background:var(--ground);border-radius:28px;padding:12px}.val{font-weight:600}
+@media(max-width:820px){.lab>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper lab" id="prova"><div><div><h2>Chi conta di più in questa rete?</h2><p class="lead">Dipende da cosa misuri. Scegli una misura e cambia i collegamenti: più il valore è alto, più il nodo cresce.</p><div class="tabs" role="tablist" id="ms"></div><p id="what" role="status"></p><button class="cta alt" id="rs">Ricomincia</button></div><div class="board"><svg id="lb" class="net" viewBox="0 0 400 330" role="group" aria-label="Rete di prova con 7 nodi"></svg></div></div></section>
+<style>
+.shots{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 4px 18px}.shots figure{margin:0;flex:0 0 236px;scroll-snap-align:center}.shots img{border-radius:26px;border:1px solid var(--line);box-shadow:0 18px 40px -26px rgb(60 30 0/.5)}.shots figcaption{margin-top:12px;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(24px,5vw,72px);margin-top:36px}.two p{margin-top:6px}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-child{border-bottom:1px solid var(--line)}summary{font-weight:600;font-size:19px;cursor:pointer;min-height:30px}details p{margin-top:10px}
+footer{background:var(--sun);color:#2e2825;text-align:center;--ink:#2e2825;--main:#23605f;--on:#fffdf9;--line:#2e282555}footer>div>svg{width:180px;height:180px;--sun:#fffdf9}footer p{margin:14px auto 0}footer .row{justify-content:center}footer small{display:block;margin-top:44px;font-size:15px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" aria-label="Schermate dell'app"><div><h2>Dentro l’app</h2><div class="shots" tabindex="0" id="shots">
+<figure><img src="schermate/chiaro-home.png" width="720" height="1280" loading="lazy" alt="Pagina iniziale con Edgar e le modalità di gioco"><figcaption>Edgar ti dice da dove ripartire</figcaption></figure>
+<figure><img src="schermate/mondo-4.png" width="720" height="1280" loading="lazy" alt="Il mondo Centralità, disposto a spirale"><figcaption>Ogni mondo ha la sua forma</figcaption></figure>
+<figure><img src="schermate/chiaro-scheda.png" width="720" height="1280" loading="lazy" alt="Scheda interattiva sulla betweenness"><figcaption>Le misure si imparano toccandole</figcaption></figure>
+<figure><img src="schermate/chiaro-verifica.png" width="720" height="1280" loading="lazy" alt="Un livello dopo la verifica"><figcaption>Gli errori si vedono sulla rete</figcaption></figure>
+<figure><img src="schermate/chiaro-vittoria.png" width="720" height="1280" loading="lazy" alt="Schermata di vittoria con tre stelle"><figcaption>Tre stelle e un’idea da portare via</figcaption></figure>
 </div></div></section>
-<footer class="band"><div><h2 style="margin-bottom:12px">L’app Android è in sviluppo</h2><p>Intanto puoi giocare tutti i 60 livelli nel browser.</p><div class="row" style="margin:20px 0 34px"><a class="cta" href="gioca/">Gioca nel browser</a></div><p><a href="privacy.html">Privacy</a></p></div></footer>
-<script src="gioca/engine.js"></script>
+<section class="band paper" id="studio"><div><h2>Per chi studia e per chi insegna</h2><div class="two">
+<div><h3>Niente parole a sorpresa</h3><p>Nessun livello e nessuna scheda nominano una misura prima di averla presentata.</p></div>
+<div><h3>Più di una risposta giusta</h3><p>Il gioco controlla le regole, non la somiglianza con una soluzione. Ogni rete che le rispetta vale.</p></div>
+<div><h3>Convenzioni dichiarate</h3><p>Le centralità si calcolano per componente, i pari merito valgono, una rete non connessa ha diametro infinito.</p></div>
+<div><h3>Calcoli controllati</h3><p>Le misure coincidono con quelle di networkx su 1200 reti di prova.</p></div>
+</div></div></section>
+<section class="band"><div><h2 style="margin-bottom:28px">Domande</h2>
+<details><summary>Devo conoscere la teoria delle reti?</summary><p>No. Si parte da cosa sono un nodo e un arco, e ogni misura ha una scheda da provare prima dei livelli.</p></details>
+<details><summary>L’app si può già scaricare?</summary><p>Non ancora: l’app Android è in sviluppo. Nel frattempo tutti i 60 livelli si giocano nel browser.</p></details>
+<details><summary>Raccoglie dati?</summary><p>No. L’app funziona senza rete e senza account. Il sito non usa cookie né statistiche. I dettagli sono nella pagina <a href="privacy.html">Privacy</a>.</p></details>
+</div></section>
+<footer class="band"><div><svg id="ef"></svg><h2>Edgar ti aspetta</h2><p>Il primo livello dura meno di un minuto.</p><div class="row"><a class="cta" href="gioca/">Gioca nel browser</a></div><small><a href="privacy.html">Privacy</a></small></div></footer>
+<script src="gioca/engine.js"></script><script src="edgar.js"></script>
 <script>{
-const $=i=>document.getElementById(i),N=[[200,40],[340,110],[320,250],[200,285],[80,250],[60,110]],V=[['Al massimo 6 archi',g=>GS.m(g)<=6&&GS.m(g)>0],['Il grafo è connesso',{t:'comps',v:1}],['Grado di {1} = 3',{t:'deg',a:1,v:3}],['Un solo triangolo',{t:'tri',v:1}],['{4} è un punto di articolazione',{t:'cut',a:4}]];
-const E=[[1,2],[1,6]],g=GS.mk(6,E);let s=0;
-const fmt=t=>t.replace(/\{(\d)\}/g,'<span class="nd">$1</span>');
-const draw=()=>{const r=V.map(([,c])=>typeof c==='function'?c(g):GS.check(g,c).ok),win=r.every(Boolean),f=document.activeElement?.dataset?.n;
-$('cons').innerHTML=V.map(([t],i)=>`<li class="${r[i]?'ok':''}"><i>${r[i]?'✓':''}</i><span>${fmt(t)}</span></li>`).join('');
-$('b').innerHTML=GS.edges(g).map(([u,v])=>`<path d="M${N[u-1]}L${N[v-1]}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`).join('')+N.map(([x,y],i)=>`<g data-n="${i+1}" tabindex="0" role="button" aria-label="Nodo ${i+1}"><circle cx="${x}" cy="${y}" r="34" fill="transparent"/>${s===i+1?`<circle cx="${x}" cy="${y}" r="33" fill="none" stroke="var(--main)" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="24" fill="${win?'var(--main)':'var(--paper)'}" stroke="${win?'var(--main)':'var(--ink)'}" stroke-width="2.5"/><text x="${x}" y="${y+7}" style="fill:${win?'var(--on)':'var(--ink)'}">${i+1}</text></g>`).join('');
-if(f)$('b').querySelector(`[data-n="${f}"]`)?.focus();$('msg').textContent=win?'Risolto! Nel gioco i vincoli si scoprono solo con la verifica.':s?`Ora tocca un altro nodo per collegarlo a ${s}.`:'Tocca due nodi per tendere o togliere un elastico.'};
-const tap=e=>{const n=+e.target.closest('[data-n]')?.dataset.n;if(!n)return;if(!s)s=n;else{if(s!==n)GS.flip(g,s,n);s=0}draw()};
-$('b').onclick=tap;$('b').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};draw();
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,fmt=t=>t.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>');
+logo($('lg'),true);const ed=edgar($('ed'),'hello');edgar($('ef'),'hello');
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')ed.look(e.clientX,e.clientY)},{passive:true});
+
+/* rete toccabile, usata due volte: rompicapo e misure */
+const net=(svg,pos,E,paint)=>{const n=pos.length,g=GS.mk(n,E);let s=0,fresh='';
+ const draw=()=>{const f=document.activeElement?.closest?.('#'+svg.id)&&document.activeElement.dataset.n,v=paint(g,s);
+  svg.innerHTML=GS.edges(g).map(([a,b])=>`<path class="${fresh===a+'-'+b?'new':''}" d="M${pos[a-1]}L${pos[b-1]}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`).join('')+pos.map(([x,y],i)=>{const o=v(i+1);return`<g data-n="${i+1}" tabindex="0" role="button" aria-label="Nodo ${i+1}${o.say?', '+o.say:''}"><circle cx="${x}" cy="${y}" r="34" fill="transparent"/>${s===i+1?`<circle cx="${x}" cy="${y}" r="${o.r+8}" fill="none" stroke="var(--sun)" stroke-width="5"/>`:''}<circle cx="${x}" cy="${y}" r="${o.r}" fill="${o.fill}" stroke="var(--main)" stroke-width="2.500"/><text x="${x}" y="${y+6}" fill="${o.ink}">${o.t??i+1}</text></g>`}).join('');
+  if(f)svg.querySelector(`[data-n="${f}"]`)?.focus()};
+ const tap=e=>{const k=+e.target.closest('[data-n]')?.dataset.n;if(!k)return;fresh='';if(!s)s=k;else{if(s!==k){GS.flip(g,s,k);fresh=Math.min(s,k)+'-'+Math.max(s,k)}s=0}draw()};
+ svg.onclick=tap;svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(e)}};draw();return{draw,set(x){GS.edges(g).forEach(e=>GS.flip(g,...e));x.forEach(e=>GS.flip(g,...e));s=0;fresh='';draw()}}};
+
+const V=[['Massimo 6 archi',g=>GS.m(g)<=6],['Tutti collegati',{t:'comps',v:1}],['{1} ha 3 vicini',{t:'deg',a:1,v:3}],['Un solo triangolo',{t:'tri',v:1}]];let best=0;
+net($('b'),[[200,34],[345,96],[312,232],[200,268],[88,232],[55,96]],[[1,2],[1,6]],(g,s)=>{const r=V.map(([,c])=>typeof c==='function'?c(g):GS.check(g,c).ok),n=r.filter(Boolean).length,win=n===V.length;
+ $('cons').innerHTML=V.map(([t],i)=>`<li class="${r[i]?'ok':''}"><i>${r[i]?'✓':''}</i><span>${fmt(t)}</span></li>`).join('');
+ ed.mood(win?'happy':!r[0]?'sad':s?'point':n>best?'hello':'idle');$('say').textContent=win?'Risolto! Nel gioco le regole si controllano solo con Verifica.':!r[0]?'Troppi archi: togline uno.':s?`Ora tocca un nodo da collegare a ${s}.`:n===3?'Ne manca una sola!':'Tocca due nodi per collegarli!';best=n;
+ return()=>({r:23,fill:win?'var(--main)':'var(--paper)',ink:win?'var(--on)':'var(--ink)'})});
+
+/* misure dal vivo */
+const M=[['Grado','cdegmax','Conta i vicini. Vince chi ha più contatti diretti.'],['Closeness','clomax','Misura quanto un nodo è vicino a tutti gli altri. Conta stare nel mezzo.'],['Betweenness','betmax','Misura quante strade più corte passano da un nodo. Vince chi fa da ponte.'],['Clustering','cc','Dice quanto i vicini di un nodo si conoscono tra loro.']];let mi=2;
+const LE=[[1,2],[1,3],[2,3],[3,4],[4,5],[5,6],[5,7],[6,7]],nf=x=>x.toLocaleString('it',{maximumFractionDigits:2});
+const val=(g,k,i)=>{if(k==='cc')return GS.T.cc.val(g,{a:i});const l=GS.T[k].ev(g,{a:i}).l||{};return parseFloat((l[i]||'0').replace(',','.'))};
+const lab=net($('lb'),[[62,60],[62,250],[150,155],[215,75],[285,175],[350,75],[350,275]],LE,g=>{const x=[1,2,3,4,5,6,7].map(i=>val(g,M[mi][1],i)),mx=Math.max(...x),w=x.flatMap((v,i)=>mx>0&&v>mx-1e-3?[i+1]:[]);
+ $('what').innerHTML=M[mi][2]+' <span class="val">'+(w.length?(w.length>1?'In testa: ':'In testa c’è il nodo ')+w.join(', ')+', con '+nf(mx)+'.':'Qui vale 0 per tutti.')+'</span>';
+ return i=>{const v=x[i-1],top=w.includes(i);return{r:19+(mx?v/mx:0)*15,fill:top?'var(--sun)':'var(--paper)',ink:top?'#2e2825':'var(--ink)',say:nf(v)}}});
+$('ms').innerHTML=M.map(([n],i)=>`<button role="tab" data-i="${i}" aria-selected="${i===mi}">${n}</button>`).join('');
+$('ms').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;mi=+i;[...$('ms').children].forEach((b,k)=>b.setAttribute('aria-selected',k===mi));lab.draw()};$('rs').onclick=()=>lab.set(LE);
+
+/* mondi: stesse forme dell'app (JourneyScreen.kt) */
+const W=[['Basi','I primi mattoni: archi, grado, densità, componenti.',['{1} ha grado 4','Densità = 2/5','Componenti: 2'],'12,6 50,2 88,10 78,30 42,28 12,42 32,60 70,56 90,76 52,94',''],
+['Cammini','Strade corte, strade lunghe e quanto è larga una rete.',['Cammino minimo tra {1} e {2}: 3 archi','Esiste un cammino tra {1} e {2} di 4 archi','Diametro = 2'],'8,4 38,8 68,2 94,16 74,34 40,32 8,44 24,68 60,62 88,90','1-6 3-5 5-9 7-8'],
+['Struttura','Gruppi affiatati e punti deboli: triangoli, clustering, ponti.',['Triangoli: 2','Clustering di {1} = 1/3','L’arco {1}–{2} è un ponte'],'50,2 14,16 86,16 50,36 14,56 50,64 86,52 86,80 14,86 50,98','1-3 2-4 5-7 4-6 8-10 7-9'],
+['Centralità','Chi conta di più? Dipende da come lo misuri.',['{1} ha la closeness massima','{2} ha la centralità di grado massima','L’arco {1}–{2} ha la betweenness massima'],'50,2 82,12 97,38 90,68 66,92 34,92 10,68 3,38 18,12 50,50','1-10 2-10 3-10 4-10 5-10 6-10 7-10 8-10'],
+['Diretti','Arrivano le frecce: andare non vuol dire poter tornare.',['Grado entrante di {1} = 2','Da {2} non si raggiunge {1}','Nessun ciclo diretto'],'28,4 62,2 90,18 94,46 82,74 54,92 22,86 5,60 12,30 48,46',''],
+['Bipartiti','Due insiemi che si parlano solo tra loro.',['Cicli di 4 archi: 1','Grado di {1} nella proiezione = 3'],'16,4 84,4 16,27 84,27 16,50 84,50 16,73 84,73 16,96 84,96','1-4 3-6 5-8 7-10 2-5 4-7']];
+const pts=i=>W[i][3].split(' ').map(p=>p.split(',').map(x=>x*4)),N=[...Array(10).keys()];let wi=0,cur=pts(0),raf=0;
+$('wm').innerHTML='<g id="we"></g>'+N.map(k=>`<g class="n"><rect x="-22" y="-22" width="44" height="44" rx="22" fill="var(--main)"/><text y="6" fill="var(--on)">${k+1}</text></g>`).join('')+'<svg id="we2" class="m" width="92" height="92"></svg>';const walker=edgar($('we2'),'idle'),nodes=[...$('wm').querySelectorAll('.n')];
+const lines=()=>{const L=(a,b,c,w,o)=>`<path d="M${cur[a]}L${cur[b]}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;$('we').innerHTML=W[wi][4].split(' ').filter(Boolean).map(e=>{const[a,b]=e.split('-');return L(a-1,b-1,'var(--ink)',2,.16)}).join('')+N.slice(1).map(k=>L(k-1,k,'var(--main)',5,1)).join('')+(wi===4?N.slice(1).map(k=>{const[a,b]=[cur[k-1],cur[k]],t=Math.atan2(b[1]-a[1],b[0]-a[0])*57.296;return`<path d="M-7-8L9 0L-7 8z" fill="var(--main)" transform="translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${t})"/>`}).join(''):'');nodes.forEach((g,k)=>g.setAttribute('transform',`translate(${cur[k]})`))};
+const world=i=>{wi=i;const from=cur,to=pts(i),t0=performance.now();cancelAnimationFrame(raf);[...$('tabs').children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));$('wt').innerHTML=`<h3>${W[i][0]}</h3><p>${W[i][1]}</p><ul>${W[i][2].map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`;nodes.forEach((g,k)=>g.firstChild.setAttribute('rx',i===5&&k%2?11:22));walker.mood('happy');
+ const step=n=>{const x=still?1:Math.min(1,Math.max(0,(n-t0)/750)),q=1-(1-x)**3;cur=to.map((p,k)=>[0,1].map(c=>+(from[k][c]+(p[c]-from[k][c])*q).toFixed(1)));lines();$('we2').setAttribute('x',cur[0][0]-46);$('we2').setAttribute('y',cur[0][1]-101);if(x<1)raf=requestAnimationFrame(step);else setTimeout(()=>walker.mood('hello'),500)};step(still?t0+1e4:t0)};
+$('tabs').innerHTML=W.map(([n],i)=>`<button role="tab" data-i="${i}">${n}</button>`).join('');$('tabs').onclick=e=>{if(e.target.dataset.i)world(+e.target.dataset.i)};
+for(const id of['tabs','ms'])$(id).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const b=[...$(id).children],k=(b.indexOf(document.activeElement)+d+b.length)%b.length;b[k].focus();b[k].click()};world(0);
+
+/* sfondo: una rete che si forma e si scioglie piano */
+const c=$('bg'),x=c.getContext('2d');let D=[],w=0,h=0,on=true;const size=()=>{const r=devicePixelRatio||1;w=c.clientWidth;h=c.clientHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);D=[...Array(Math.min(34,w/32|0))].map(()=>({x:Math.random()*w,y:Math.random()*h,a:(Math.random()-.5)*.28,b:(Math.random()-.5)*.28}));frame()};
+function frame(){const k=getComputedStyle(c).color;x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle=k;for(const p of D){p.x=(p.x+p.a+w)%w;p.y=(p.y+p.b+h)%h;x.globalAlpha=.2;x.beginPath();x.arc(p.x,p.y,3.5,0,7);x.fill();for(const q of D){const d=Math.hypot(p.x-q.x,p.y-q.y);if(q!==p&&d<130){x.globalAlpha=.09*(1-d/130);x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}}}
+const loop=()=>{if(on&&!document.hidden)frame();if(!still)requestAnimationFrame(loop)};const ro=new ResizeObserver(size);ro.observe(c);const io=new IntersectionObserver(e=>on=e.at(-1).isIntersecting);io.observe(c);if(!still)requestAnimationFrame(loop);
 }</script></body></html>

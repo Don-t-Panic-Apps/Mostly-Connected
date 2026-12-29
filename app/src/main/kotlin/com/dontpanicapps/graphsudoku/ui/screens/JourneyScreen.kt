@@ -73,6 +73,7 @@ import com.dontpanicapps.graphsudoku.ui.StarRow
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
+import com.dontpanicapps.graphsudoku.ui.theme.capped
 import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -173,7 +174,7 @@ private fun WorldPage(world: Int, state: UiState, vm: AppViewModel, visible: Boo
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.journey_world, world), color = p.primary, style = MaterialTheme.typography.labelMedium)
-                    Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.displaySmall)
+                    Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(30), maxLines = 1)
                 }
                 Text(stringResource(R.string.journey_progress, progress.worldStars(world), 3 * levels.size), color = p.ink, style = MaterialTheme.typography.labelMedium)
             }
@@ -227,7 +228,7 @@ private fun WorldGraph(world: Int, progress: Progress, current: Int, chosen: Int
             ) { onChoose(i) }
         }
         if (progress.settings.mascot && current >= 0) {
-            val size = 66.dp
+            val size = 56.dp
             Edgar(
                 if (hop.value < 1f) Mood.HAPPY else Mood.IDLE, size,
                 Modifier.offset {
@@ -270,7 +271,7 @@ private fun LevelNode(
     ) {
         val color = if (stars > 0) p.onStrong else if (open) p.primary else p.faded(0.65f)
         if (boss) Icon(AppIcons.Flag, null, Modifier.size(18.dp), tint = color)
-        else Text("$number", Modifier.clearAndSetSemantics { }, color = color, style = MaterialTheme.typography.titleMedium)
+        else Text("$number", Modifier.clearAndSetSemantics { }, color = color, style = MaterialTheme.typography.titleMedium, fontSize = capped(16), lineHeight = capped(19))
         if (stars > 0) StarRow(stars, 8.dp, tint = p.onStrong)
     }
 }

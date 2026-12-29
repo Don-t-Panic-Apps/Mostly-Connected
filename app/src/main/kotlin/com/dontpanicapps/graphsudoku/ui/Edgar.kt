@@ -55,7 +55,7 @@ private val Poses = mapOf(
     Mood.IDLE to Pose(-1.5f, 0.35f, 1.5f, 0.35f),
     Mood.HELLO to Pose(-1.5f, 0.4f, 1.45f, -1.15f, smile = 0.9f, gazeX = 0.3f),
     Mood.HAPPY to Pose(-1.35f, -1.3f, 1.35f, -1.3f, drop = -0.15f, smile = 1f, lid = 0.15f),
-    Mood.THINK to Pose(-1.35f, 0.75f, 0.75f, 0.72f, gazeX = 0.5f, gazeY = -0.9f, smile = 0.05f),
+    Mood.THINK to Pose(-1.35f, 0.75f, 0.45f, 0.68f, gazeX = 0.5f, gazeY = -0.9f, smile = 0.05f),
     Mood.SAD to Pose(-1.15f, 1.0f, 1.15f, 1.0f, drop = 0.22f, gazeY = 0.7f, smile = -0.6f, lid = 0.6f),
     Mood.POINT to Pose(-1.4f, 0.6f, 1.75f, -0.25f, gazeX = 0.9f, gazeY = -0.1f, smile = 0.6f),
 )
@@ -106,9 +106,9 @@ private fun DrawScope.drawEdgar(p: Palette, left: Offset, right: Offset, drop: F
     val ground = 1.62f
     drawOval(Color.Black.copy(alpha = if (p.dark) 0.35f else 0.1f), at(-0.95f + jump * 0.4f, ground), Size((1.9f - jump * 0.8f) * u, 0.24f * u))
 
-    fun arm(from: Offset, to: Offset, sag: Float, hand: Float) {
+    fun arm(from: Offset, to: Offset, sag: Float, hand: Float, bow: Float = 0f) {
         val a = body + from
-        val mid = (a + to) / 2f + Offset(0f, sag)
+        val mid = (a + to) / 2f + Offset(bow, sag)
         val path = Path().apply {
             moveTo(at(a.x, a.y).x, at(a.x, a.y).y)
             quadraticTo(at(mid.x, mid.y).x, at(mid.x, mid.y).y, at(to.x, to.y).x, at(to.x, to.y).y)
@@ -147,7 +147,8 @@ private fun DrawScope.drawEdgar(p: Palette, left: Offset, right: Offset, drop: F
         quadraticTo(m.x, m.y + smile * 0.3f * u, m.x + 0.2f * u, m.y - smile * 0.05f * u)
     }
     drawPath(mouth, FaceInk, style = Stroke(0.085f * u, cap = StrokeCap.Round))
-    if (front) arm(Offset(0.85f, 0.25f), right + lift, 0.45f, 0.25f)
+    // Il braccio piegato passa davanti al corpo, con la mano sul mento.
+    if (front) arm(Offset(0.97f, 0.2f), right + lift, 0.5f, 0.23f, bow = 0.75f)
 }
 
 /** Fumetto con la punta verso Edgar, che sta alla sua sinistra. */

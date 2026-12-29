@@ -25,7 +25,7 @@
     <string name="home_lab_about">Una tavola libera: costruisci e guarda le misure cambiare.</string>
     <string name="say_first">Ciao, sono Edgar! Costruiamo reti insieme: ti do le regole una alla volta.</string>
     <string name="say_daily">C’è una sfida nuova oggi. Cinque minuti, ci stai?</string>
-    <string name="say_review">Vedo che %1$s ti fa penare. Un ripasso?</string>
+    <string name="say_review">%1$s ti ha dato filo da torcere. Facciamo un ripasso?</string>
     <string name="say_boss">Il prossimo livello chiude il mondo: mette insieme tutto.</string>
     <string name="say_new">Nel prossimo livello ti presento: %1$s.</string>
     <string name="say_go">Il viaggio continua. Riprendiamo da qui?</string>
@@ -90,6 +90,8 @@
     <string name="msg_start">Trascina da un nodo all’altro, oppure toccali.</string>
     <string name="msg_start_directed">Parti dall’origine e arriva alla destinazione.</string>
     <string name="msg_start_bipartite">Collega solo tondi con quadrati.</string>
+    <string name="msg_picked">Ora tocca il nodo da collegare a {a}.</string>
+    <string name="msg_picked_directed">Ora tocca il nodo a cui arriva la freccia da {a}.</string>
     <string name="msg_over_budget">Budget esaurito: massimo %1$d archi. Togline uno.</string>
     <string name="msg_same_side">Qui un arco unisce sempre un tondo e un quadrato.</string>
     <plurals name="msg_wrong">
@@ -189,7 +191,7 @@
     <string name="tut_back">Torna al livello</string>
     <string name="tut_close">Ho capito</string>
     <string name="tut_skip">Salta</string>
-    <string name="tut_new">Nuova metrica</string>
+    <string name="tut_new">Nuova misura</string>
 
     <!-- Sfide -->
     <string name="series_title">Serie infinita</string>
@@ -231,8 +233,8 @@
     <string name="lab_pick_node">Tocca un nodo per vedere i suoi valori.</string>
 
     <!-- Quaderno -->
-    <string name="notebook_about">Tutte le metriche, quanto le padroneggi e i traguardi.</string>
-    <string name="notebook_metrics">Metriche</string>
+    <string name="notebook_about">Tutte le misure, quanto le padroneggi e i traguardi.</string>
+    <string name="notebook_metrics">Misure</string>
     <string name="notebook_awards">Traguardi</string>
     <string name="mastery_new">Da scoprire</string>
     <string name="mastery_weak">Da ripassare</string>
@@ -261,7 +263,7 @@
     <string name="ach_exam">Più bravo dell’esame</string>
     <string name="ach_exam_d">Risolvi Centralità 10: la soluzione stampata nell’esercizio originale era sbagliata</string>
     <string name="ach_all_cards">Enciclopedia</string>
-    <string name="ach_all_cards_d">Scopri tutte le 25 metriche</string>
+    <string name="ach_all_cards_d">Scopri tutte le 25 misure</string>
 
     <!-- Impostazioni -->
     <string name="set_sound">Suoni</string>

@@ -31,11 +31,11 @@ jobs:
         with:
           ref: schermate
           path: site/schermate
-      - name: Controlla che i livelli del sito siano quelli dell'app
+      - name: Controlla che livelli e schede del sito siano quelli dell'app
         run: |
-          node site/genera-livelli.mjs
-          git diff --exit-code site/gioca/levels.js
-          rm -rf site/schermate/.git site/genera-livelli.mjs
+          node site/genera-contenuti.mjs
+          git diff --exit-code site/gioca
+          rm -rf site/schermate/.git site/genera-contenuti.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
