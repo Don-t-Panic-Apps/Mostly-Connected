@@ -245,7 +245,8 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="set_look">Aspetto dei nodi</string>
-    <string name="look_peg">Piolo</string>
+    <string name="look_plain">Essenziale</string>
+    <string name="look_face">Con faccia</string>
     <string name="look_cat">Gatto</string>
     <string name="look_robot">Robot</string>
     <string name="look_crown">Corona</string>
@@ -261,7 +262,7 @@
     <string name="set_reset_confirm">Tocca ancora per cancellare stelle e traguardi</string>
     <string name="set_privacy">L’app funziona senza rete e non raccoglie dati. I progressi restano su questo dispositivo e nel backup di Android, se attivo.</string>
     <string name="set_version">Versione %1$s</string>
-    <string name="set_font_licence">Carattere Fredoka, licenza SIL Open Font 1.1</string>
+    <string name="set_font_licence">Carattere Figtree, licenza SIL Open Font 1.1</string>
 
     <!-- Accessibilità della tavola -->
     <string name="cd_node">Nodo %1$d, grado %2$d</string>

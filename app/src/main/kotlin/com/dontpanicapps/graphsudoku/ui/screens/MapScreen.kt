@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
@@ -49,16 +50,13 @@ import com.dontpanicapps.graphsudoku.game.Point
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
-import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.StarRow
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.board.Board
 import com.dontpanicapps.graphsudoku.ui.board.BoardModel
-import com.dontpanicapps.graphsudoku.ui.theme.Ink
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
-import com.dontpanicapps.graphsudoku.ui.theme.Rose
-import com.dontpanicapps.graphsudoku.ui.theme.World
 
 @StringRes
 fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6)[world - 1]
@@ -79,10 +77,10 @@ fun MapScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val current = p.current
     // Si apre sul mondo in corso.
     val list = rememberLazyListState(initialFirstVisibleItemIndex = current?.let { Content.worldOf(it) }?.takeIf { it > 1 } ?: 0)
-    LazyColumn(Modifier.testTag("map"), state = list) {
-        item { World(1) { Hero(state, vm, padding.calculateTopPadding()) } }
+    LazyColumn(Modifier.fillMaxSize().background(LocalPalette.current.ground).testTag("map"), state = list) {
+        item { Hero(state, vm, padding.calculateTopPadding()) }
         items(Content.worlds, key = { it.id }) { w ->
-            World(w.id) { WorldBand(w.id, p, current, vm, if (w.id == 6) padding.calculateBottomPadding() else 0.dp) }
+            WorldPanel(w.id, p, current, vm, if (w.id == 6) padding.calculateBottomPadding() else 0.dp)
         }
     }
 }
@@ -107,16 +105,17 @@ private fun Hero(state: UiState, vm: AppViewModel, top: Dp) {
                 state.progress.stars.isEmpty() -> stringResource(R.string.map_start)
                 else -> stringResource(R.string.map_continue, stringResource(worldName(Content.worldOf(current))), current.substringAfter('-').toInt())
             }
-            ChunkyButton(label, vm::playCurrent, Modifier.fillMaxWidth().testTag("continue"), strong = true)
+            ActionButton(label, vm::playCurrent, Modifier.fillMaxWidth().testTag("continue"), strong = true)
         }
     }
 }
 
 @Composable
-private fun WorldBand(world: Int, progress: Progress, current: String?, vm: AppViewModel, bottom: Dp) {
+private fun WorldPanel(world: Int, progress: Progress, current: String?, vm: AppViewModel, bottom: Dp) {
     val p = LocalPalette.current
-    Box(Modifier.fillMaxWidth().background(p.ground).padding(bottom = bottom), contentAlignment = Alignment.Center) {
-        Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 18.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Box(Modifier.fillMaxWidth().padding(bottom = bottom), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.widthIn(max = 640.dp).padding(horizontal = 12.dp, vertical = 6.dp).background(p.paper, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(worldAbout(world)), color = p.ink, style = MaterialTheme.typography.bodyLarge)
             if (progress.isWorldOpen(world)) Text(stringResource(R.string.world_stars, progress.worldStars(world)), color = p.ink, style = MaterialTheme.typography.labelLarge)
@@ -136,7 +135,7 @@ private fun WorldBand(world: Int, progress: Progress, current: String?, vm: AppV
                     for (i in 0 until 9) {
                         val solved = progress.solved(levels[i].id)
                         drawLine(
-                            if (solved) p.ink else p.faded(0.45f), at(i), at(i + 1), (if (solved) 7.dp else 3.dp).toPx(), StrokeCap.Round,
+                            if (solved) p.primary else p.faded(0.35f), at(i), at(i + 1), (if (solved) 4.dp else 2.5.dp).toPx(), StrokeCap.Round,
                             pathEffect = if (solved) null else PathEffect.dashPathEffect(floatArrayOf(2f, 10.dp.toPx())),
                         )
                     }
@@ -161,14 +160,14 @@ private fun LevelNode(id: String, number: Int, progress: Progress, current: Bool
     Column(
         modifier
             .clip(CircleShape)
-            .background(if (!open) p.ground else if (current) Rose else Color.White)
-            .border(3.dp, if (open) Ink else p.faded(0.55f), CircleShape)
+            .background(if (stars > 0) p.primary else p.paper)
+            .border(if (current) 4.dp else 1.5.dp, if (open) p.primary else p.faded(0.4f), CircleShape)
             .testTag("level-$id")
             .clickable(enabled = open, role = Role.Button) { vm.play(id) }
             .semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Text("$number", Modifier.clearAndSetSemantics { }, color = if (open) Ink else p.faded(0.75f), style = MaterialTheme.typography.titleLarge)
-        if (stars > 0) StarRow(stars, 11.dp, ink = Ink)
+        Text("$number", Modifier.clearAndSetSemantics { }, color = if (stars > 0) p.onStrong else if (open) p.primary else p.faded(0.7f), style = MaterialTheme.typography.titleLarge)
+        if (stars > 0) StarRow(stars, 10.dp, tint = p.onStrong)
     }
 }

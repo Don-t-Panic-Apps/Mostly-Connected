@@ -2,11 +2,8 @@ package com.dontpanicapps.graphsudoku.ui.screens
 
 import android.content.Intent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,8 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -50,18 +45,14 @@ import com.dontpanicapps.graphsudoku.game.Outcome
 import com.dontpanicapps.graphsudoku.game.Status
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
-import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.StarIcon
 import com.dontpanicapps.graphsudoku.ui.UiState
 import com.dontpanicapps.graphsudoku.ui.clock
 import com.dontpanicapps.graphsudoku.ui.fill
-import com.dontpanicapps.graphsudoku.ui.theme.GroupColors
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 @Composable
 fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel) {
@@ -69,7 +60,6 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
     val won = g.status == Status.WON
     val noTimer = state.progress.settings.noTimer
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        if (won && !LocalReducedMotion.current) Confetti()
         Column(
             Modifier
                 .widthIn(max = 560.dp)
@@ -182,30 +172,12 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
         }
         else -> stringResource(R.string.done) to vm::leaveGame
     }
-    ChunkyButton(primary.first, primary.second, Modifier.fillMaxWidth().testTag("primary"), strong = true, enabled = !state.busy)
+    ActionButton(primary.first, primary.second, Modifier.fillMaxWidth().testTag("primary"), strong = true, enabled = !state.busy)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (won) ChunkyButton(stringResource(R.string.look_graph), { vm.showResult(false) }, Modifier.weight(1f))
-        else ChunkyButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
-        if (won && g.mode == Mode.CAMPAIGN && o.stars < 3) ChunkyButton(stringResource(R.string.replay), vm::retry, Modifier.weight(1f))
-        else ChunkyButton(stringResource(R.string.to_map), vm::leaveGame, Modifier.weight(1f))
-    }
-}
-
-/** Una manciata di pioli colorati che schizza dal centro e ricade. */
-@Composable
-private fun Confetti() {
-    val t = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { t.animateTo(1f, tween(1600, easing = LinearEasing)) }
-    if (t.value >= 1f) return
-    Canvas(Modifier.fillMaxSize()) {
-        for (i in 0 until 36) {
-            val a = -PI / 2 + (i * 0.61803 % 1.0 - 0.5) * 2.4
-            val v = size.height * (0.75f + 0.45f * ((i * 37 % 17) / 17f))
-            val x = size.width / 2 + (cos(a) * v * t.value).toFloat()
-            val y = size.height * 0.45f + (sin(a) * v * t.value).toFloat() + size.height * 1.3f * t.value * t.value
-            val color: Color = GroupColors[1 + i % (GroupColors.size - 1)]
-            drawCircle(color.copy(alpha = 1f - t.value * 0.6f), (4 + i % 4).dp.toPx(), Offset(x, y))
-        }
+        if (won) ActionButton(stringResource(R.string.look_graph), { vm.showResult(false) }, Modifier.weight(1f))
+        else ActionButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
+        if (won && g.mode == Mode.CAMPAIGN && o.stars < 3) ActionButton(stringResource(R.string.replay), vm::retry, Modifier.weight(1f))
+        else ActionButton(stringResource(R.string.to_map), vm::leaveGame, Modifier.weight(1f))
     }
 }
 

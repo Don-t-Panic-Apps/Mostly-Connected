@@ -47,7 +47,6 @@ import com.dontpanicapps.graphsudoku.ui.screens.PlayScreen
 import com.dontpanicapps.graphsudoku.ui.screens.SettingsScreen
 import com.dontpanicapps.graphsudoku.ui.theme.GraphTheme
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
-import com.dontpanicapps.graphsudoku.ui.theme.World
 
 @Composable
 fun Root(vm: AppViewModel) {
@@ -71,7 +70,7 @@ fun Root(vm: AppViewModel) {
             Screen.Play -> PlayScreen(state, vm)
             Screen.Card -> CardScreen(state, vm)
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
-            is Screen.MetricPage -> World(screen.metric.world) { MetricScreen(screen.metric, vm, safe) }
+            is Screen.MetricPage -> MetricScreen(screen.metric, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }
     }
@@ -105,10 +104,10 @@ private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
     Row(Modifier.fillMaxWidth().background(p.paper).navigationBarsPadding().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for ((tab, icon, name) in items) {
             val on = tab == current
-            val ink = if (on) p.onStrong else p.ink
+            val ink = if (on) p.primary else p.faded(0.75f)
             Column(
                 Modifier
-                    .weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(if (on) p.ink else p.paper)
+                    .weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(if (on) p.primary.copy(alpha = 0.14f) else p.paper)
                     .testTag("tab-$tab")
                     .selectable(on, role = Role.Tab) { onOpen(tab) }
                     .padding(vertical = 5.dp, horizontal = 2.dp),

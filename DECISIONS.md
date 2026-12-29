@@ -20,10 +20,11 @@
 
 Tre direzioni valutate a parole, senza bozzetti:
 
-1. **Pioli ed elastici:** nodi con la faccia, colori piatti, uno per mondo. **Scelta.** Rende fisico il gesto principale, tendere un arco, e dà carattere senza rubare spazio al grafo. È anche la direzione del prototipo web già provato.
+1. **Nodi ed elastici:** **scelta.** Rende fisico il gesto principale, tendere un arco, senza rubare spazio al grafo. È anche la direzione del prototipo web già provato.
 2. **Mappa della metropolitana:** molto leggibile, ma suggerisce percorsi e orari, non reti qualsiasi.
 3. **Costellazioni:** suggestiva, ma scura per natura e con poco contrasto per i valori sulla tavola.
 
+- **Palette sobria.** La prima versione aveva un colore acceso per mondo e nodi con la faccia. Il committente l'ha trovata troppo infantile e faticosa. Ora c'è un fondo neutro, un colore principale e un accento riservato a errori ed evidenze. I mondi si distinguono per nome e metriche. Le facce sono un aspetto facoltativo.
 - **Trascinare collega, tenere premuto sposta.** Nel prototipo il trascinamento spostava i nodi. Collegare è il gesto più frequente e merita quello più diretto.
 - **Schede dei vincoli compatte:** con 7 vincoli e 10 nodi tutto sta in 360×640 dp. La frase completa compare sotto la tavola quando tocchi il vincolo.
 - **I vincoli non diventano verdi in tempo reale.** Serve una verifica, oppure la Sonda, che ha un costo.

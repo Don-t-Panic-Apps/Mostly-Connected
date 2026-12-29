@@ -3,17 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../assets/icona.svg">
 <style>
-@font-face{font-family:Fredoka;font-weight:400;src:url(../assets/fredoka-latin-400-normal.woff2)}@font-face{font-family:Fredoka;font-weight:500;src:url(../assets/fredoka-latin-500-normal.woff2)}@font-face{font-family:Fredoka;font-weight:600;src:url(../assets/fredoka-latin-600-normal.woff2)}
-:root{color-scheme:light dark;--ink:light-dark(#2a1f45,#fff3dc);--peg:light-dark(#fff,#fff3dc);--sheet:light-dark(#fff,#33264f);--ev:light-dark(#d1004f,#ff6f9f);--ok:light-dark(#0b7a55,#5fe0b0);--c:light-dark(#ffc83d,#4a3608)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.w0{--c:light-dark(#ffc83d,#4a3608)}.w1{--c:light-dark(#ff9468,#5a2612)}.w2{--c:light-dark(#4fcdb4,#0e463c)}.w3{--c:light-dark(#ff9ec0,#5c1f3b)}.w4{--c:light-dark(#7cc4ff,#143c5e)}.w5{--c:light-dark(#cbe066,#3c4710)}.w6{--c:light-dark(#b9a4ff,#2a1f45)}
+@font-face{font-family:Figtree;font-weight:400;src:url(../assets/figtree-latin-400-normal.woff2)}@font-face{font-family:Figtree;font-weight:500;src:url(../assets/figtree-latin-500-normal.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(../assets/figtree-latin-600-normal.woff2)}
+:root{color-scheme:light dark;--ink:light-dark(#1d2b32,#dfe6e6);--peg:light-dark(#fff,#1c262b);--sheet:light-dark(#fff,#1c262b);--main:light-dark(#24566a,#93c3d1);--on:light-dark(#fff,#11181c);--ev:light-dark(#ad4326,#eb9a7d);--ok:light-dark(#2c6e52,#86c7a6);--line:light-dark(#1d2b3233,#dfe6e647);--c:light-dark(#f1f3f2,#11181c)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--c);color:var(--ink);font:400 16px/1.45 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--c);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:600;line-height:1.05}[hidden]{display:none!important}
-button{font:500 16px/1.1 Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
-button.go{background:#2a1f45;color:#fff;border-color:light-dark(#2a1f45,#fff3dc)}button:disabled{opacity:.4;cursor:default}
+button{font:500 16px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--main);color:var(--on);border-color:var(--main)}button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--ev);outline-offset:2px}
-.nd{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;padding:0 .3em;border-radius:1em;background:var(--ink);color:light-dark(#fff,#2a1f45);font-weight:600;font-size:.88em;line-height:1;vertical-align:baseline}
+.nd{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;padding:0 .3em;border-radius:1em;background:var(--main);color:var(--on);font-weight:600;font-size:.88em;line-height:1;vertical-align:baseline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -22,7 +20,7 @@ button.go{background:#2a1f45;color:#fff;border-color:light-dark(#2a1f45,#fff3dc)
 .hero h1{font-size:clamp(34px,9vw,52px)}.hero p{margin:10px 0 16px}.hero svg{width:100%;overflow:visible}
 @media(max-width:520px){.hero>div{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:210px;order:-1}}
 .map{width:100%;display:block;margin-top:6px;overflow:visible}.map g{cursor:pointer}.map g[aria-disabled=true]{cursor:default}.map g[aria-disabled=true] text{fill:var(--ink);opacity:.6}
-.map text{font:600 15px Fredoka,sans-serif;text-anchor:middle;fill:#2a1f45}
+.map text{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.head h2{font-size:28px}.head b{font-weight:600;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:16px}.two h3{font-size:21px;margin-bottom:6px}.two button{margin-top:12px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}
@@ -48,16 +46,16 @@ button.go{background:#2a1f45;color:#fff;border-color:light-dark(#2a1f45,#fff3dc)
 #cons button{border:0;background:none;border-radius:0;min-height:44px;text-align:start;line-height:1.3}
 #cons .t{flex:1;padding:5px 4px 5px 12px;display:flex;gap:9px;align-items:center}#cons .q{padding:0;width:44px;text-align:center;opacity:.75}
 #cons .m{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600;line-height:1}
-#cons .ok .m{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#2a1f45)}#cons .no .m{background:var(--ev);border-color:var(--ev);color:light-dark(#fff,#2a1f45)}
+#cons .ok .m{background:var(--ok);border-color:var(--ok);color:var(--on)}#cons .no .m{background:var(--ev);border-color:var(--ev);color:var(--on)}
 #cons small{display:block;font-size:14px;font-weight:500}#cons .no small{color:var(--ev)}#cons .ok small{color:var(--ok)}#cons .sel{background:color-mix(in srgb,var(--c) 40%,transparent)}
 .board{flex:1;min-height:200px;position:relative}.board svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 .board text.v{font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--c);stroke-width:5px;stroke-linejoin:round}
-.board text{font:600 18px Fredoka,sans-serif;text-anchor:middle;fill:#2a1f45;pointer-events:none}
+.board text{font:600 18px Figtree,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
 .acts{display:flex;gap:8px}.acts button{flex:1;padding:8px 6px}.acts .go{flex:1.5}
 #msg{text-align:center;min-height:23px;font-weight:500}
 #tut article{background:var(--sheet);border-radius:16px;padding:16px}#tut h2{font-size:27px;margin-bottom:8px}
 .live{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:500}.live b{font-size:22px;text-align:end;font-weight:600}.live.hit b{color:var(--ok)}
-#dim{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;background:#2a1f4566}
+#dim{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;background:#0008}
 #dim>div{background:var(--sheet);width:min(100%,520px);padding:22px 20px 24px;border-radius:24px 24px 0 0;display:grid;gap:12px}#dim h2{font-size:29px}
 #dim .r{display:flex;gap:10px;flex-wrap:wrap}#dim .r button{flex:1 1 130px}.stars{display:grid;gap:7px}.stars div{display:flex;gap:10px;align-items:center}.stars svg{width:28px;flex:none}
 </style>
@@ -95,14 +93,14 @@ class Board{
  up(e){const d=this.dr;if(!d||d.id!==e.pointerId)return;this.dr=null;if(d.mv||e.type==='pointercancel')return;if(d.n)return this.tap(d.n);const k=this.edge(d.x,d.y);if(k&&!this.s){this.toggle(...k)}this.s=null;this.draw()}
  tap(n){if(this.lock)return;if(!this.s)this.s=n;else{if(this.s!==n)this.toggle(this.s,n);this.s=null}this.draw()}
  toggle(u,v){if(this.sq.size&&this.sq.has(u)===this.sq.has(v)){this.no?.();return}const add=!GS.has(this.g,u,v);if(this.can&&!this.can(add))return;GS.flip(this.g,u,v);this.on?.([u,v])}
- draw(){if(!this.g||!this.el.clientWidth)return;const f=document.activeElement?.dataset?.n,K=([u,v])=>this.g.dir?u+'-'+v:Math.min(u,v)+'-'+Math.max(u,v),lb=this.hi.l||{},le=this.hi.le||{},he=new Set((this.hi.e||[]).map(K)),hn=new Set(this.hi.n||[]),gr=this.hi.g,col=['#fff','#ff9ec0','#9fd8ff','#c9f28b','#ffd98a','#d9c2ff','#ffb48f','#a8f0e0','#e6e6e6','#f7a8a8'];
+ draw(){if(!this.g||!this.el.clientWidth)return;const f=document.activeElement?.dataset?.n,K=([u,v])=>this.g.dir?u+'-'+v:Math.min(u,v)+'-'+Math.max(u,v),lb=this.hi.l||{},le=this.hi.le||{},he=new Set((this.hi.e||[]).map(K)),hn=new Set(this.hi.n||[]),gr=this.hi.g,col=['var(--peg)',...['#5b93a6','#c98b5e','#7fa06a','#9581ae','#bfa24c','#5fa594','#b87586','#7c8a91','#8c8fc4'].map(h=>`color-mix(in srgb,${h} 42%,var(--peg))`)];
   let o='',ot='';for(const[u,v]of this.hi.p||[]){const[a,b]=this.xy(u),[c,d]=this.xy(v),k=Math.min(90,Math.abs(d-b)*.4+20);o+=`<path d="M${a} ${b}Q${(a+c)/2+k} ${(b+d)/2} ${c} ${d}" fill="none" stroke="var(--ev)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`}
   for(const e of GS.edges(this.g)){const h=he.has(K(e)),col2=h?'var(--ev)':'var(--ink)',w=h?9:5,[a,b]=this.xy(e[0]),[c,d]=this.xy(e[1]),[mx,my,qx,qy]=this.pt(...e,.5);
    if(!this.g.dir)o+=`<path d="M${a} ${b}L${c} ${d}" stroke="${col2}" stroke-width="${w}" stroke-linecap="round"/>`;
    else{const l=Math.hypot(c-qx,d-qy)||1,ux=(c-qx)/l,uy=(d-qy)/l,tx=c-ux*25,ty=d-uy*25,bx=tx-ux*15,by=ty-uy*15,z=h?11:9;o+=`<path d="M${a} ${b}Q${qx} ${qy} ${bx} ${by}" fill="none" stroke="${col2}" stroke-width="${h?7:4}"/><path d="M${tx} ${ty}L${bx-uy*z} ${by+ux*z}L${bx+uy*z} ${by-ux*z}z" fill="${col2}"/>`}
    if(le[K(e)])ot+=`<text class="v" x="${mx}" y="${my+5}">${le[K(e)]}</text>`}
   for(let i=1;i<=this.g.n;i++){const[x,y]=this.xy(i),s=this.s===i,Q=this.sq.has(i),sh=(yy,at)=>Q?`<rect x="${x-20}" y="${yy-20}" width="40" height="40" rx="8" ${at}/>`:`<circle cx="${x}" cy="${yy}" r="22" ${at}/>`,q=gr?col[gr.findIndex(c=>c.includes(i))%10]:'var(--peg)';
-   o+=`<g data-n="${i}" tabindex="0" role="button" aria-label="Nodo ${i}, grado ${GS.edges(this.g).filter(e=>e.includes(i)).length}" style="cursor:pointer">${sh(y+4,'fill="#2a1f45" opacity=".35"')}${s?`<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="var(--ev)" stroke-width="4"/>`:''}${sh(y,`fill="${q}" stroke="${hn.has(i)?'var(--ev)':'#2a1f45'}" stroke-width="${hn.has(i)?5:3}"`)}`+(this.happy?`<text x="${x}" y="${y+16}" style="font-size:12px">${i}</text><circle cx="${x-7}" cy="${y-6}" r="2.6" fill="#2a1f45"/><circle cx="${x+7}" cy="${y-6}" r="2.6" fill="#2a1f45"/><path d="M${x-6} ${y}q6 6 12 0" fill="none" stroke="#2a1f45" stroke-width="2.4" stroke-linecap="round"/>`:`<text x="${x}" y="${y+6.5}">${i}</text>`)+'</g>';if(lb[i])ot+=`<text class="v" x="${x}" y="${y+(y>this.el.clientHeight-45?-29:39)}">${lb[i]}</text>`}o+=ot;
+   o+=`<g data-n="${i}" tabindex="0" role="button" aria-label="Nodo ${i}, grado ${GS.edges(this.g).filter(e=>e.includes(i)).length}" style="cursor:pointer">${sh(y+2,'fill="#000" opacity=".12"')}${s?`<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="var(--main)" stroke-width="3"/>`:''}${sh(y,`fill="${q}" stroke="${hn.has(i)?'var(--ev)':'var(--ink)'}" stroke-width="${hn.has(i)?4:2}"`)}`+(false?`<text x="${x}" y="${y+16}" style="font-size:12px">${i}</text><circle cx="${x-7}" cy="${y-6}" r="2.6" fill="#2a1f45"/><circle cx="${x+7}" cy="${y-6}" r="2.6" fill="#2a1f45"/><path d="M${x-6} ${y}q6 6 12 0" fill="none" stroke="#2a1f45" stroke-width="2.4" stroke-linecap="round"/>`:`<text x="${x}" y="${y+6.5}">${i}</text>`)+'</g>';if(lb[i])ot+=`<text class="v" x="${x}" y="${y+(y>this.el.clientHeight-45?-29:39)}">${lb[i]}</text>`}o+=ot;
   this.svg.innerHTML=o;if(f&&this.svg.contains(document.activeElement)===false&&document.activeElement===document.body)this.svg.querySelector(`[data-n="${f}"]`)?.focus()}
 }
 
@@ -116,11 +114,11 @@ const pool=()=>S.all?KINDS:KINDS.filter(k=>S.seen[k]);
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 
 const art=()=>{const N=[[60,60],[150,28],[245,70],[215,170],[110,180],[30,150]],E=[[0,1],[1,2],[2,3],[3,4],[4,0],[1,4],[4,5]];
- $('art').innerHTML=E.map(([a,b])=>`<path d="M${N[a]}L${N[b]}" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>`).join('')+N.map(([x,y],i)=>{const c=['#fff','#ff5c8f','#fff','#4fcdb4','#fff','#b9a4ff'][i],r=i===4?36:27;return`<circle cx="${x}" cy="${y+7}" r="${r}" fill="#2a1f45" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#2a1f45" stroke-width="4"/><path d="M${x-r*.6} ${y-r*.45}q${r*.25} ${-r*.3} ${r*.6} ${-r*.3}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="${x-r*.3}" cy="${y-2}" r="3.6" fill="#2a1f45"/><circle cx="${x+r*.3}" cy="${y-2}" r="3.6" fill="#2a1f45"/><path d="M${x-r*.28} ${y+r*.25}q${r*.28} ${r*.32} ${r*.56} 0" fill="none" stroke="#2a1f45" stroke-width="3.5" stroke-linecap="round"/>`}).join('')};
+ $('art').innerHTML=E.map(([a,b])=>`<path d="M${N[a]}L${N[b]}" stroke="var(--ink)" stroke-width="4"/>`).join('')+N.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===4?26:18}" fill="${i===4?'var(--main)':'var(--peg)'}" stroke="${i===4?'var(--main)':'var(--ink)'}" stroke-width="3"/>`).join('')};
 const home=()=>{
  const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continua: ':'Inizia: ')+`livello ${nx[0]+1}-${nx[1]+1}`:'Rigioca dal primo livello';
  $('worlds').innerHTML=WORLDS.map((W,w)=>{const pt=W.l.map((_,j)=>{const r=j<5?0:1,c=r?9-j:j;return[32+c*69,38+r*78+(c%2?16:0)]});
-  return`<section class="band w${w}"><div><div class="head"><h2>${W.name}</h2><b>${wStars(w)} stelle su 30</b></div><p>${W.about}</p>${w&&!open_(w,0)?`<p>Si apre con 7 livelli risolti in ${WORLDS[w-1].name}.</p>`:''}<svg class="map" viewBox="0 0 340 170"><path d="M${pt.join('L')}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>${pt.map(([x,y],j)=>{const st=S.stars[w+'-'+j]||0,o=open_(w,j),cur=nx&&nx[0]===w&&nx[1]===j;return`<g data-w="${w}" data-j="${j}" role="button" tabindex="${o?0:-1}" aria-disabled="${!o}" aria-label="Livello ${w+1}-${j+1}, ${o?st+' stelle':'bloccato'}"><circle cx="${x}" cy="${y+3}" r="21" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="21" fill="${!o?'var(--c)':cur?'#ff5c8f':'#fff'}" stroke="${o?'#2a1f45':'var(--ink)'}" stroke-width="3"/><text x="${x}" y="${y+(st?2:5)}">${j+1}</text>${st?[0,1,2].map(k=>`<path transform="translate(${x-15+k*10.5} ${y+5}) scale(.4)" d="${STAR}" fill="${k<st?'#2a1f45':'none'}" stroke="#2a1f45" stroke-width="2"/>`).join(''):''}</g>`}).join('')}</svg></div></section>`}).join('');
+  return`<section class="band w${w}"><div><div class="head"><h2>${W.name}</h2><b>${wStars(w)} stelle su 30</b></div><p>${W.about}</p>${w&&!open_(w,0)?`<p>Si apre con 7 livelli risolti in ${WORLDS[w-1].name}.</p>`:''}<svg class="map" viewBox="0 0 340 170"><path d="M${pt.join('L')}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>${pt.map(([x,y],j)=>{const st=S.stars[w+'-'+j]||0,o=open_(w,j),cur=nx&&nx[0]===w&&nx[1]===j;return`<g data-w="${w}" data-j="${j}" role="button" tabindex="${o?0:-1}" aria-disabled="${!o}" aria-label="Livello ${w+1}-${j+1}, ${o?st+' stelle':'bloccato'}"><circle cx="${x}" cy="${y+3}" r="21" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="21" fill="${st?'var(--main)':'var(--c)'}" stroke="${o?'var(--main)':'var(--line)'}" stroke-width="${cur?4:2}"/><text x="${x}" y="${y+(st?2:5)}" style="fill:${st?'var(--on)':'var(--ink)'}">${j+1}</text>${st?[0,1,2].map(k=>`<path transform="translate(${x-15+k*10.5} ${y+5}) scale(.4)" d="${STAR}" fill="${k<st?'var(--on)':'none'}" stroke="var(--on)" stroke-width="2"/>`).join(''):''}</g>`}).join('')}</svg></div></section>`}).join('');
  const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Si apre quando avrai incontrato 4 metriche nella campagna.':`Un errore di troppo o il tempo scaduto chiudono la serie. Ogni due vittorie i livelli si complicano; dalla quinta arrivano anche diretti e bipartiti, se li hai già incontrati. Serie attuale ${S.run}, record ${S.best}.`;
  const d=S.day[today()];$('dayp').textContent=d?(d>0?`Risolta oggi in ${clk(d)}.`:'Non risolta oggi. Puoi riprovarla per allenarti.'):'Lo stesso livello per tutti, tutte le metriche, 5 minuti.';
  $('unlock').textContent=S.all?'Torna alla progressione normale':'Sblocca tutto per provare';
@@ -169,7 +167,7 @@ $('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;save()}P=
 $('verify').onclick=()=>{P.res=P.L.c.map(c=>GS.check(B.g,c));const bad=P.res.filter(r=>!r.ok).length;B.s=null;
  if(!bad)return win();P.tries--;P.sel=P.res.findIndex(r=>!r.ok);
  if(!P.tries)return lose('Tentativi finiti');$('msg').textContent=`${bad===1?'Un vincolo non torna':bad+' vincoli non tornano'}. ${P.tries===1?'Ultimo tentativo':'Restano 2 tentativi'}.`;paint()};
-const dialog=(h,p,stars,btns)=>{$('dh').textContent=h;$('dp').textContent=p;$('ds').innerHTML=stars.map(([on,t])=>`<div><svg viewBox="0 0 24 24"><path d="${STAR}" fill="${on?'#ffc83d':'none'}" stroke="var(--ink)" stroke-width="1.6"/></svg>${t}</div>`).join('');$('dr').innerHTML='';
+const dialog=(h,p,stars,btns)=>{$('dh').textContent=h;$('dp').textContent=p;$('ds').innerHTML=stars.map(([on,t])=>`<div><svg viewBox="0 0 24 24"><path d="${STAR}" fill="${on?'#c2922e':'none'}" stroke="var(--ink)" stroke-width="1.6"/></svg>${t}</div>`).join('');$('dr').innerHTML='';
  btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.className='go';b.onclick=f;$('dr').append(b)});$('dim').hidden=false;$('dr').firstChild.focus({preventScroll:true})};
 const over=()=>{P.over=true;B.lock=true;P.sel=-1};
 const toHome=['Livelli',()=>{P=null;show('home')}],look=['Guarda il grafo',()=>{$('dim').hidden=true;$('msg').innerHTML='';const b=document.createElement('button');b.textContent='Continua';b.onclick=()=>$('dim').hidden=false;$('msg').append(b)}];

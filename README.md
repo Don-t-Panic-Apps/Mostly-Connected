@@ -70,4 +70,4 @@ Le scelte di progetto e le convenzioni sulle metriche sono in [DECISIONS.md](DEC
 
 ## Licenze
 
-Il carattere [Fredoka](third_party/FREDOKA_OFL.txt) è distribuito con licenza SIL Open Font 1.1. Per il codice non è stata ancora scelta una licenza.
+Il carattere [Figtree](third_party/FIGTREE_OFL.txt) è distribuito con licenza SIL Open Font 1.1. Per il codice non è stata ancora scelta una licenza.

@@ -66,7 +66,7 @@ import com.dontpanicapps.graphsudoku.game.ThemeMode
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
-import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.MetricIcon
@@ -120,7 +120,7 @@ fun ChallengesScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 if (today.won) stringResource(R.string.daily_won, clock(today.seconds.toDouble())) else stringResource(R.string.daily_lost),
                 color = LocalPalette.current.ink, style = MaterialTheme.typography.titleMedium,
             )
-            ChunkyButton(
+            ActionButton(
                 stringResource(if (state.busy) R.string.preparing else if (today == null) R.string.daily_play else R.string.daily_retry),
                 vm::playDaily, Modifier.fillMaxWidth().testTag("daily"), strong = today == null, enabled = !state.busy,
             )
@@ -130,7 +130,7 @@ fun ChallengesScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Body(stringResource(R.string.series_about))
             if (p.seriesBest > 0) Text(stringResource(R.string.series_best, p.seriesBest), color = LocalPalette.current.ink, style = MaterialTheme.typography.titleMedium)
             if (!p.seriesOpen) Body(stringResource(R.string.series_locked, Progress.SERIES_METRICS))
-            ChunkyButton(
+            ActionButton(
                 when {
                     state.busy -> stringResource(R.string.preparing)
                     p.seriesRun > 0 -> stringResource(R.string.series_continue, p.seriesRun + 1)
@@ -148,7 +148,7 @@ fun ChallengesScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                     MetricIcon(m, 40.dp)
                     Body(stringResource(R.string.review_about, stringResource(m.texts.title)))
                 }
-                ChunkyButton(stringResource(R.string.review_play), { vm.playReview(m) }, Modifier.fillMaxWidth(), enabled = !state.busy)
+                ActionButton(stringResource(R.string.review_play), { vm.playReview(m) }, Modifier.fillMaxWidth(), enabled = !state.busy)
             }
         }
     }
@@ -255,7 +255,7 @@ private fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, ena
     Box(
         modifier
             .heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.55f).clip(shape)
-            .background(if (on) p.ink else p.paper).border(2.dp, p.ink, shape)
+            .background(if (on) p.primary else p.paper).border(1.dp, if (on) p.primary else p.line, shape)
             .selectable(on, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -314,7 +314,7 @@ private fun MasteryBar(m: Mastery) {
         Mastery.Stage.SOLID -> 3
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (i in 1..3) Box(Modifier.weight(1f).height(8.dp).background(if (i <= steps) p.ink else p.faded(0.16f), CircleShape))
+        for (i in 1..3) Box(Modifier.weight(1f).height(6.dp).background(if (i <= steps) p.primary else p.faded(0.12f), CircleShape))
         Text(
             stringResource(listOf(R.string.mastery_new, R.string.mastery_weak, R.string.mastery_growing, R.string.mastery_solid)[steps]),
             Modifier.padding(start = 6.dp).widthIn(min = 104.dp), color = p.ink, style = MaterialTheme.typography.labelMedium,
@@ -337,7 +337,7 @@ fun MetricScreen(metric: Metric, vm: AppViewModel, padding: PaddingValues) {
                 color = p.ink, style = MaterialTheme.typography.titleMedium,
             )
         }
-        ChunkyButton(stringResource(R.string.metric_try), { vm.openCard(metric, CardOrigin.NOTEBOOK) }, Modifier.fillMaxWidth(), strong = true)
+        ActionButton(stringResource(R.string.metric_try), { vm.openCard(metric, CardOrigin.NOTEBOOK) }, Modifier.fillMaxWidth(), strong = true)
         Sheet {
             Heading(stringResource(R.string.metric_mistake))
             Body(stringResource(t.mistake))
@@ -346,7 +346,7 @@ fun MetricScreen(metric: Metric, vm: AppViewModel, padding: PaddingValues) {
         }
         Heading(stringResource(R.string.metric_related))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (m in t.related) ChunkyButton(stringResource(m.texts.title), { vm.openMetric(m) })
+            for (m in t.related) ActionButton(stringResource(m.texts.title), { vm.openMetric(m) })
         }
     }
 }
@@ -372,7 +372,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             }
             Heading(stringResource(R.string.set_look))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((look, name) in listOf(NodeLook.PEG to R.string.look_peg, NodeLook.CAT to R.string.look_cat, NodeLook.ROBOT to R.string.look_robot, NodeLook.CROWN to R.string.look_crown)) {
+                for ((look, name) in listOf(NodeLook.PLAIN to R.string.look_plain, NodeLook.FACE to R.string.look_face, NodeLook.CAT to R.string.look_cat, NodeLook.ROBOT to R.string.look_robot, NodeLook.CROWN to R.string.look_crown)) {
                     val open = state.progress.has(look)
                     val label = stringResource(name) + if (open) "" else ": " + stringResource(R.string.look_locked, look.achievements)
                     Choice(label, s.look == look, enabled = open) { vm.settings { it.copy(look = look) } }
@@ -400,7 +400,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 armed = false
             }
         }
-        ChunkyButton(
+        ActionButton(
             stringResource(if (armed) R.string.set_reset_confirm else R.string.set_reset),
             { if (armed) { vm.reset(); armed = false } else armed = true }, Modifier.fillMaxWidth(),
         )
@@ -421,7 +421,7 @@ private fun Toggle(title: String, about: String?, on: Boolean, onChange: (Boolea
         Switch(
             on, null, Modifier.clearAndSetSemantics { },
             colors = SwitchDefaults.colors(
-                checkedThumbColor = p.onStrong, checkedTrackColor = p.ink, uncheckedThumbColor = p.ink, uncheckedTrackColor = p.paper, uncheckedBorderColor = p.ink,
+                checkedThumbColor = p.onStrong, checkedTrackColor = p.primary, uncheckedThumbColor = p.ink, uncheckedTrackColor = p.paper, uncheckedBorderColor = p.ink,
             ),
         )
     }

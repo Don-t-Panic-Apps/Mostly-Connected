@@ -22,8 +22,8 @@ data class Mastery(val plays: Int = 0, val score: Double = 0.0) {
 
 enum class Achievement { FIRST_WIN, TREE, UNDER_BUDGET, LAST_CHANCE, DAILY, SERIES_5, PERFECT_WORLD, EXAM, ALL_CARDS }
 
-/** Aspetto dei nodi, sbloccato dai traguardi. */
-enum class NodeLook(val achievements: Int) { PEG(0), CAT(2), ROBOT(4), CROWN(7) }
+/** Aspetto dei nodi: essenziale all'inizio, gli altri si sbloccano con i traguardi. */
+enum class NodeLook(val achievements: Int) { PLAIN(0), FACE(0), CAT(2), ROBOT(4), CROWN(7) }
 
 /** Sfondo della tavola, sbloccato dalle stelle. */
 enum class BoardStyle(val stars: Int) { PLAIN(0), DOTS(15), GRID(45), WAVES(90) }
@@ -36,7 +36,7 @@ data class Settings(
     /** Senza tempo: la terza stella premia chi non usa aiuti. */
     val noTimer: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    val look: NodeLook = NodeLook.PEG,
+    val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
 )
 

@@ -70,7 +70,7 @@ import com.dontpanicapps.graphsudoku.game.Mode
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
-import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.Message
@@ -84,7 +84,6 @@ import com.dontpanicapps.graphsudoku.ui.fill
 import com.dontpanicapps.graphsudoku.ui.readingText
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
-import com.dontpanicapps.graphsudoku.ui.theme.World
 import kotlinx.coroutines.delay
 
 private enum class Offer { HINT, PROBE }
@@ -107,7 +106,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
     }
     var offer by rememberSaveable { mutableStateOf<Offer?>(null) }
 
-    World(if (g.mode == Mode.CAMPAIGN) Content.worldOf(g.level.id) else 0) {
+    Box(Modifier.fillMaxSize()) {
         val p = LocalPalette.current
         BoxWithConstraints(Modifier.fillMaxSize().background(p.ground).safeDrawingPadding()) {
             val wide = maxWidth > 700.dp && maxWidth > maxHeight
@@ -182,7 +181,7 @@ private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel) {
             val attempts = stringResource(R.string.cd_attempts, g.attemptsLeft)
             Row(Modifier.clearAndSetSemantics { contentDescription = attempts }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (i in 1..Game.ATTEMPTS) Box(
-                    Modifier.size(12.dp).then(if (i <= g.attemptsLeft) Modifier.background(p.ink, CircleShape) else Modifier).border(2.dp, p.ink, CircleShape),
+                    Modifier.size(12.dp).then(if (i <= g.attemptsLeft) Modifier.background(p.primary, CircleShape) else Modifier).border(1.5.dp, p.primary, CircleShape),
                 )
             }
         }
@@ -196,7 +195,7 @@ private fun Budget(g: GameState) {
     val max = g.level.maxEdges
     val full = used >= max
     val fraction by animateFloatAsState(used / max.toFloat(), label = "budget")
-    val color by animateColorAsState(if (full) p.accent else p.ink, label = "budgetColor")
+    val color by animateColorAsState(if (full) p.accent else p.primary, label = "budgetColor")
     val label = stringResource(R.string.cd_budget_used, used, max)
     Column(Modifier.semantics(mergeDescendants = true) { stateDescription = label }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row {
@@ -206,7 +205,7 @@ private fun Budget(g: GameState) {
             )
             Text(stringResource(R.string.budget_used, used, max), Modifier.testTag("budget"), color = color, style = MaterialTheme.typography.labelMedium)
         }
-        Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(p.faded(0.2f))) {
+        Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(p.faded(0.12f))) {
             Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(color, CircleShape))
         }
     }
@@ -247,7 +246,7 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
             .heightIn(min = 44.dp)
             .clip(shape)
             .background(p.paper)
-            .border(if (on) 3.dp else 1.5.dp, if (on) p.accent else p.faded(0.35f), shape),
+            .border(if (on) 2.dp else 1.dp, if (on) p.primary else p.line, shape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -259,7 +258,7 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
             contentAlignment = Alignment.Center,
         ) {
             MetricIcon(c.metric, 26.dp)
-            Box(Modifier.align(Alignment.BottomEnd).padding(1.dp).size(14.dp).background(p.ink, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.BottomEnd).padding(1.dp).size(14.dp).background(p.primary, CircleShape), contentAlignment = Alignment.Center) {
                 // Dimensione legata al cerchio, non al testo del telefono.
                 val mark = with(LocalDensity.current) { 10.dp.toSp() }
                 Text("?", color = p.onStrong, fontSize = mark, lineHeight = mark, style = MaterialTheme.typography.labelMedium)
@@ -383,14 +382,14 @@ private fun Actions(g: GameState, vm: AppViewModel) = Row(
     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
     if (!g.playing) {
-        ChunkyButton(stringResource(R.string.go_on), { vm.showResult(true) }, Modifier.weight(1f), strong = true)
+        ActionButton(stringResource(R.string.go_on), { vm.showResult(true) }, Modifier.weight(1f), strong = true)
         return@Row
     }
     IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::undo, enabled = g.undo.isNotEmpty())
     IconTile(AppIcons.Redo, stringResource(R.string.redo), vm::redo, enabled = g.redo.isNotEmpty())
     IconTile(AppIcons.Clear, stringResource(R.string.clear), vm::clear, enabled = g.edges.isNotEmpty())
     IconTile(AppIcons.Arrange, stringResource(R.string.arrange), vm::arrange)
-    ChunkyButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.edges.isNotEmpty())
+    ActionButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.edges.isNotEmpty())
 }
 
 @Composable

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_yellow">#FFC83D</color>
-    <color name="brand_ink">#2A1F45</color>
-    <color name="splash">@color/brand_yellow</color>
+    <color name="brand">#24566A</color>
+    <color name="splash">#F1F3F2</color>
 
     <style name="Theme.GraphSudoku" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
     </style>
 
-    <style name="Theme.GraphSudoku.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.GraphSudoku.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/splash</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/brand</item>
         <item name="postSplashScreenTheme">@style/Theme.GraphSudoku</item>
     </style>
 </resources>

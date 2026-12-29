@@ -2,6 +2,7 @@ package com.dontpanicapps.graphsudoku.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -35,7 +36,7 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
-import com.dontpanicapps.graphsudoku.ui.ChunkyButton
+import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.MetricIcon
 import com.dontpanicapps.graphsudoku.ui.Sheet
@@ -46,7 +47,6 @@ import com.dontpanicapps.graphsudoku.ui.fill
 import com.dontpanicapps.graphsudoku.ui.readingText
 import com.dontpanicapps.graphsudoku.ui.texts
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
-import com.dontpanicapps.graphsudoku.ui.theme.World
 
 /** Scheda interattiva di una metrica: poche frasi, un grafo da toccare, il valore che cambia. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -55,7 +55,7 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
     val card = state.card ?: return
     val t = Content.tutorials.getValue(card.metric)
     val text = card.metric.texts
-    World(card.metric.world) {
+    Box(Modifier.fillMaxSize()) {
         val p = LocalPalette.current
         val (check, evidence) = remember(card.metric, card.edges) {
             val g = Graph(t.shape, card.edges)
@@ -72,7 +72,7 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         MetricIcon(card.metric, 44.dp)
                         Column {
-                            if (card.origin == CardOrigin.LEVEL_START) Text(stringResource(R.string.tut_new), color = p.accent, style = MaterialTheme.typography.labelMedium)
+                            if (card.origin == CardOrigin.LEVEL_START) Text(stringResource(R.string.tut_new), color = p.primary, style = MaterialTheme.typography.labelMedium)
                             Text(stringResource(text.title), color = p.ink, style = MaterialTheme.typography.headlineMedium)
                         }
                     }
@@ -83,7 +83,7 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     Text(
                         readingText(t.goal, check.reading),
                         Modifier.testTag("live").semantics { liveRegion = LiveRegionMode.Polite },
-                        color = if (check.ok) p.ok.takeIf { p.dark } ?: p.ink else p.ink,
+                        color = if (check.ok) p.ok else p.ink,
                         style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.End,
                     )
                 }
@@ -95,9 +95,9 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     onTap = vm::cardTap, onLink = vm::cardLink, onMove = vm::cardMove,
                     modifier = (if (big) Modifier.height(boardHeight) else Modifier.weight(1f)).fillMaxWidth(),
                 )
-                if (check.ok) Text(stringResource(R.string.tut_done), Modifier.fillMaxWidth(), color = p.ink, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                if (check.ok) Text(stringResource(R.string.tut_done), Modifier.fillMaxWidth(), color = p.ok, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 else GraphText(fill(stringResource(R.string.tut_try, stringResource(text.goal))), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, align = TextAlign.Center)
-                ChunkyButton(
+                ActionButton(
                     stringResource(
                         when {
                             card.origin == CardOrigin.LEVEL_HELP -> R.string.tut_back

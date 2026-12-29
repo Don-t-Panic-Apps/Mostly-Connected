@@ -77,7 +77,7 @@ class ScreenshotTest {
     }
 
     @Test fun chiaro() = tour("chiaro")
-    @Test fun scuro() = tour("scuro", Settings(theme = ThemeMode.DARK, look = NodeLook.CAT, board = BoardStyle.DOTS))
+    @Test fun scuro() = tour("scuro", Settings(theme = ThemeMode.DARK))
 
     @Test
     fun sezioni() {
@@ -91,11 +91,11 @@ class ScreenshotTest {
 
     @Test
     fun tipi() {
-        val vm = launch(Settings(look = NodeLook.ROBOT))
+        val vm = launch()
         vm.unlockAll(true)
         vm.build("5-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
         vm.build("6-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
-        vm.settings { it.copy(look = NodeLook.CROWN, board = BoardStyle.WAVES) }
+        vm.settings { it.copy(look = NodeLook.FACE, board = BoardStyle.DOTS) }
         vm.build("2-5", 2); vm.link(1, 2); repeat(3) { vm.verify() }; shoot("tipi-sconfitta")
         vm.labShape(GraphKind.DIRECTED, 6); vm.leaveGame(); vm.openTab(Tab.LAB); shoot("tipi-laboratorio-diretto")
     }

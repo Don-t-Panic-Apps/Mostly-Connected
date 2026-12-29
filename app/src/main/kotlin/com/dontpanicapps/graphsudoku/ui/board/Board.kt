@@ -62,14 +62,10 @@ import com.dontpanicapps.graphsudoku.game.BoardStyle
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.Point
 import com.dontpanicapps.graphsudoku.ui.decimal
-import com.dontpanicapps.graphsudoku.ui.theme.Fredoka
-import com.dontpanicapps.graphsudoku.ui.theme.GroupColors
-import com.dontpanicapps.graphsudoku.ui.theme.Honey
-import com.dontpanicapps.graphsudoku.ui.theme.Ink
+import com.dontpanicapps.graphsudoku.ui.theme.AppFont
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.LocalReducedMotion
 import com.dontpanicapps.graphsudoku.ui.theme.Palette
-import com.dontpanicapps.graphsudoku.ui.theme.Rose
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -92,12 +88,12 @@ data class BoardModel(
     val evidence: Evidence = Evidence(),
     val happy: Boolean = false,
     val enabled: Boolean = true,
-    val look: NodeLook = NodeLook.PEG,
+    val look: NodeLook = NodeLook.PLAIN,
     val style: BoardStyle = BoardStyle.PLAIN,
 )
 
 /**
- * La tavola: pioli con la faccia ed elastici tesi tra loro.
+ * La tavola: nodi ed elastici tesi tra loro. Con gli aspetti sbloccabili i nodi hanno una faccia.
  *
  * Gesti: tocco su due nodi oppure trascinamento da uno all'altro per collegare; tocco su un elastico
  * per toglierlo; pressione lunga e trascinamento per spostare un nodo.
@@ -156,7 +152,7 @@ fun Board(
         }
 
         var blinking by remember { mutableIntStateOf(0) }
-        if (!still) LaunchedEffect(model.shape.n) {
+        if (!still && model.look != NodeLook.PLAIN) LaunchedEffect(model.shape.n) {
             var k = 3
             while (true) {
                 delay(1700)
@@ -216,7 +212,7 @@ fun Board(
                 painter.projection()
                 for (e in model.edges) {
                     val a = twang[e]?.value ?: 0f
-                    painter.edge(e, if (a > 0f) a * sin(a * 26f) * radius * 0.55f else 0f)
+                    painter.edge(e, if (a > 0f) a * sin(a * 26f) * radius * 0.35f else 0f)
                 }
                 if (drag == Drag.BAND && from != 0) {
                     val target = geometry.nodeAt(model.positions, finger, radius * 1.7f)
@@ -224,7 +220,7 @@ fun Board(
                 }
                 for (i in 1..model.shape.n) {
                     val phase = (jump.value * 1.6f - i * 0.05f).coerceIn(0f, 1f)
-                    val lift = if (model.happy) -sin(phase * 2 * PI.toFloat()).coerceAtLeast(0f) * radius * 0.7f else 0f
+                    val lift = if (model.happy) -sin(phase * 2 * PI.toFloat()).coerceAtLeast(0f) * radius * 0.4f else 0f
                     val gaze = when {
                         drag == Drag.BAND -> finger
                         model.picked != 0 && model.picked != i -> geometry.at(model.positions, model.picked)
@@ -313,7 +309,7 @@ private class BoardPainter(
     private val litNodes = m.evidence.nodes.toSet()
 
     fun background() = with(scope) {
-        val c = p.faded(0.12f)
+        val c = p.faded(0.07f)
         val step = 26.dp.toPx()
         when (m.style) {
             BoardStyle.PLAIN -> Unit
@@ -358,8 +354,8 @@ private class BoardPainter(
 
     fun edge(e: Edge, bend: Float) = with(scope) {
         val on = e in lit
-        val color = if (on) p.accent else p.ink
-        val w = (if (on) 8.dp else 5.dp).toPx()
+        val color = if (on) p.accent else p.faded(0.8f)
+        val w = (if (on) 5.5.dp else 3.dp).toPx()
         val c = geo.curve(m, e, bend)
         if (!m.shape.directed) {
             drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, c.b.x, c.b.y) }, color, style = Stroke(w, cap = StrokeCap.Round))
@@ -367,10 +363,10 @@ private class BoardPainter(
         }
         val dir = (c.b - c.c).let { it / max(1f, it.getDistance()) }
         val tip = c.b - dir * (r + 3.dp.toPx())
-        val head = 13.dp.toPx()
+        val head = 11.dp.toPx()
         val base = tip - dir * head
-        val normal = Offset(-dir.y, dir.x) * (if (on) 9.dp else 7.5.dp).toPx()
-        drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, base.x, base.y) }, color, style = Stroke(w * 0.8f))
+        val normal = Offset(-dir.y, dir.x) * (if (on) 7.dp else 5.5.dp).toPx()
+        drawPath(Path().apply { moveTo(c.a.x, c.a.y); quadraticTo(c.c.x, c.c.y, base.x, base.y) }, color, style = Stroke(w * 0.9f))
         drawPath(
             Path().apply {
                 moveTo(tip.x, tip.y)
@@ -386,9 +382,9 @@ private class BoardPainter(
     fun band(from: Int, to: Offset, snapped: Boolean) = with(scope) {
         val a = geo.at(m.positions, from)
         val stretch = ((to - a).getDistance() / size.minDimension).coerceIn(0f, 1f)
-        drawLine(p.accent, a, to, (7f - 3.5f * stretch).dp.toPx(), StrokeCap.Round)
-        if (snapped) drawCircle(p.accent, r * 1.4f, to, style = Stroke(3.dp.toPx()))
-        else drawCircle(p.accent, 6.dp.toPx(), to)
+        drawLine(p.primary, a, to, (5f - 2.5f * stretch).dp.toPx(), StrokeCap.Round)
+        if (snapped) drawCircle(p.primary, r * 1.4f, to, style = Stroke(3.dp.toPx()))
+        else drawCircle(p.primary, 5.dp.toPx(), to)
     }
 
     fun node(i: Int, lift: Float, gaze: Offset?, blink: Boolean, lifted: Boolean) = with(scope) {
@@ -396,18 +392,18 @@ private class BoardPainter(
         val c = home + Offset(0f, lift - if (lifted) r * 0.25f else 0f)
         val square = m.shape.sideA.isNotEmpty() && i !in m.shape.sideA
         val group = m.evidence.groups.indexOfFirst { i in it }
-        val fill = if (group >= 0) GroupColors[group % GroupColors.size] else Color.White
+        val fill = if (group >= 0) p.group(group) else p.paper
         val hot = i in litNodes
         fun body(at: Offset, color: Color, grow: Float = 0f, stroke: Stroke? = null) {
             val q = r * 0.92f + grow
             if (square) drawRoundRect(color, at - Offset(q, q), Size(2 * q, 2 * q), CornerRadius(r * 0.35f + grow), style = stroke ?: Fill)
             else drawCircle(color, r + grow, at, style = stroke ?: Fill)
         }
-        body(home + Offset(0f, r * (if (lifted) 0.35f else 0.18f)), Ink.copy(alpha = 0.32f))
-        if (m.picked == i) body(c, p.accent, r * 0.35f, Stroke(4.dp.toPx()))
+        body(home + Offset(0f, r * (if (lifted) 0.35f else 0.18f)), Color.Black.copy(alpha = if (p.dark) 0.4f else 0.12f))
+        if (m.picked == i) body(c, p.primary, r * 0.35f, Stroke(4.dp.toPx()))
         ears(c)
         body(c, fill)
-        body(c, if (hot) p.accent else Ink, stroke = Stroke((if (hot) 4.5.dp else 2.5.dp).toPx()))
+        body(c, if (hot) p.accent else p.ink, stroke = Stroke((if (hot) 3.5.dp else 1.8.dp).toPx()))
         face(i, c, gaze, blink)
     }
 
@@ -420,14 +416,14 @@ private class BoardPainter(
                     lineTo(c.x + s * r * 0.2f, c.y - r * 0.9f)
                     close()
                 }
-                drawPath(ear, Rose)
-                drawPath(ear, Ink, style = Stroke(2.5.dp.toPx()))
+                drawPath(ear, p.group(2))
+                drawPath(ear, p.ink, style = Stroke(2.5.dp.toPx()))
             }
             NodeLook.ROBOT -> {
-                drawLine(Ink, c - Offset(0f, r), c - Offset(0f, r * 1.35f), 2.5.dp.toPx())
-                drawCircle(Rose, r * 0.17f, c - Offset(0f, r * 1.42f))
-                drawCircle(Ink, r * 0.17f, c - Offset(0f, r * 1.42f), style = Stroke(2.dp.toPx()))
-                for (s in listOf(-1f, 1f)) drawLine(Ink, c + Offset(s * r * 1.12f, -r * 0.2f), c + Offset(s * r * 1.12f, r * 0.2f), 4.dp.toPx(), StrokeCap.Round)
+                drawLine(p.ink, c - Offset(0f, r), c - Offset(0f, r * 1.35f), 2.5.dp.toPx())
+                drawCircle(p.group(2), r * 0.17f, c - Offset(0f, r * 1.42f))
+                drawCircle(p.ink, r * 0.17f, c - Offset(0f, r * 1.42f), style = Stroke(2.dp.toPx()))
+                for (s in listOf(-1f, 1f)) drawLine(p.ink, c + Offset(s * r * 1.12f, -r * 0.2f), c + Offset(s * r * 1.12f, r * 0.2f), 4.dp.toPx(), StrokeCap.Round)
             }
             NodeLook.CROWN -> {
                 val k = Path().apply {
@@ -440,14 +436,20 @@ private class BoardPainter(
                     lineTo(c.x + r * 0.6f, c.y - r * 0.75f)
                     close()
                 }
-                drawPath(k, Honey)
-                drawPath(k, Ink, style = Stroke(2.dp.toPx()))
+                drawPath(k, p.star)
+                drawPath(k, p.ink, style = Stroke(2.dp.toPx()))
             }
-            NodeLook.PEG -> Unit
+            NodeLook.PLAIN, NodeLook.FACE -> Unit
         }
     }
 
+    private fun number(i: Int, at: Offset, size: Float) = with(scope) {
+        val label = measurer.measure("$i", TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = size.toSp(), color = p.ink))
+        drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f))
+    }
+
     private fun face(i: Int, c: Offset, gaze: Offset?, blink: Boolean) = with(scope) {
+        if (m.look == NodeLook.PLAIN) return@with number(i, c, r * 0.95f)
         val look = gaze?.let { g ->
             val a = atan2(g.y - c.y, g.x - c.x)
             Offset(cos(a), sin(a) * 0.7f) * (r * 0.09f)
@@ -456,13 +458,12 @@ private class BoardPainter(
         for (s in listOf(-1f, 1f)) {
             val at = Offset(c.x + s * eye.x, c.y + eye.y) + look
             when {
-                m.happy -> drawArc(Ink, 180f, 180f, false, at - Offset(r * 0.14f, r * 0.08f), Size(r * 0.28f, r * 0.26f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-                blink -> drawLine(Ink, at - Offset(r * 0.12f, 0f), at + Offset(r * 0.12f, 0f), 2.dp.toPx(), StrokeCap.Round)
-                else -> drawCircle(Ink, r * 0.115f, at)
+                m.happy -> drawArc(p.ink, 180f, 180f, false, at - Offset(r * 0.14f, r * 0.08f), Size(r * 0.28f, r * 0.26f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                blink -> drawLine(p.ink, at - Offset(r * 0.12f, 0f), at + Offset(r * 0.12f, 0f), 2.dp.toPx(), StrokeCap.Round)
+                else -> drawCircle(p.ink, r * 0.115f, at)
             }
         }
-        val label = measurer.measure("$i", TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = (r * 0.92f).toSp(), color = Ink))
-        drawText(label, topLeft = Offset(c.x - label.size.width / 2f, c.y + r * 0.28f - label.size.height / 2f))
+        number(i, c + Offset(0f, r * 0.28f), r * 0.85f)
     }
 
     /** Valori delle centralità accanto a nodi e archi. */
@@ -476,7 +477,7 @@ private class BoardPainter(
     }
 
     private fun tag(text: String, at: Offset) = with(scope) {
-        val t = measurer.measure(text, TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = p.onStrong, shadow = Shadow.None))
+        val t = measurer.measure(text, TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = p.onStrong, shadow = Shadow.None))
         val pad = Offset(5.dp.toPx(), 1.dp.toPx())
         val s = Size(t.size.width + 2 * pad.x, t.size.height + 2 * pad.y)
         val o = Offset((at.x - s.width / 2).coerceIn(0f, max(0f, size.width - s.width)), (at.y - s.height / 2).coerceIn(0f, max(0f, size.height - s.height)))
