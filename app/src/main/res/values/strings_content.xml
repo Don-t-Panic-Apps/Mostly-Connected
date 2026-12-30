@@ -446,6 +446,10 @@
     <string name="s_kavg">Average degree: {r}</string>
     <string name="c_harmax">{a} has the highest harmonic centrality</string>
     <string name="s_harmax">{a}: max harmonic</string>
+    <string name="c_katz">The Katz centrality of {a} is {r}</string>
+    <string name="s_katz">Katz of {a} = {r}</string>
+    <string name="c_katzmax">{a} has the highest Katz centrality</string>
+    <string name="s_katzmax">{a}: max Katz</string>
     <string name="c_prmax">{a} has the highest PageRank</string>
     <string name="s_prmax">{a}: max PageRank</string>
     <string name="tut_kavg_title">Average degree</string>
@@ -693,6 +697,13 @@
     <string name="tut_a2_formula">for each k: edge from i to k and edge from k to j</string>
     <string name="tut_a2_mistake">Leaving the diagonal empty: there and back is a walk of two steps.</string>
     <string name="tut_a2_tip">On the diagonal write the degrees. Elsewhere, count the common neighbours.</string>
+    <string name="tut_katz_title">Katz centrality</string>
+    <string name="tut_katz_text">Counting contacts is not enough: how many they have counts too. Here each contact is worth 1/2 and each walk of two steps is worth 1/4. In practice it is half your degree, plus a quarter of the sum of your neighbours’ degrees.</string>
+    <string name="tut_katz_live">Katz centrality of {1}</string>
+    <string name="tut_katz_goal">Bring {1} to the top with a single edge, even in a tie</string>
+    <string name="tut_katz_formula">degree / 2 + sum of the neighbours’ degrees / 4</string>
+    <string name="tut_katz_mistake">Looking only at the number of contacts: two well-connected ones can be worth three isolated ones.</string>
+    <string name="tut_katz_tip">To raise a node without touching it, add edges to its neighbours.</string>
     <string name="tut_lap_title">Laplacian</string>
     <string name="tut_lap_text">It is the adjacency matrix with its sign changed, and the degrees on the diagonal. It seems a detail, but every row now adds up to zero, and its eigenvalues tell how many pieces the network has and where it breaks most easily.</string>
     <string name="tut_lap_live">Laplacian</string>

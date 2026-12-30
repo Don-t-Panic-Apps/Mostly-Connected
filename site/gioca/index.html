@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Gioca a Mostly Connected</title>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><script>/* Lingua: quella scelta, altrimenti quella del dispositivo. Se non è italiano si passa all'inglese. */
+{let l;try{l=localStorage.getItem('lingua')}catch{}if((l||(/^it\b/i.test(navigator.language)?'it':'en'))==='en')location.replace('../en/gioca/'+location.hash)}</script>
+<title>Gioca a Mostly Connected</title>
 <meta name="description" content="Prova Mostly Connected nel browser: 60 livelli di grafi da costruire.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../assets/icona.svg">
@@ -25,7 +27,7 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 .map text{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.head h2{font-size:28px}.head b{font-weight:600;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:16px}.two h3{font-size:21px;margin-bottom:6px}.two button{margin-top:12px}
-.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}.foot a{color:inherit;font-weight:500;min-height:46px;padding:12px 8px}
 #manual{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
 <main id="home">
@@ -35,7 +37,7 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 <div><h3>Serie infinita</h3><p id="infp"></p><button id="inf">Gioca la serie</button></div>
 <div><h3>Sfida del giorno</h3><p id="dayp"></p><button id="day">Gioca la sfida</button></div></div>
 <h3 style="font-size:21px;margin-top:30px">Le misure</h3><div id="manual"></div>
-<div class="foot"><button id="unlock"></button><button id="reset">Azzera i progressi</button></div></div></section>
+<div class="foot"><button id="unlock"></button><button id="reset">Azzera i progressi</button><a href="../en/gioca/" hreflang="en" lang="en" data-l="en">English</a></div></div></section>
 </main>
 <style>
 #play,#tut{height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--c);padding:8px max(12px,calc(50vw - 360px)) 12px;gap:8px}
@@ -190,4 +192,4 @@ const lose=why=>{if(P.over)return;E3.mood('sad');over();paint();const{mode,w,j}=
 /* ---------- avvio, con ripristino della partita se la pagina si ricarica ---------- */
 const boot=d=>{if(d&&d.P&&d.P.L&&d.P.L.c.every(c=>GS.T[c.t])){P=d.P;$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L,d.E,d.pos);paint();tick()}else show('home')};
 boot();
-}</script></body></html>
+}</script><script>document.addEventListener('click',e=>{const a=e.target.closest('[data-l]');if(a)try{localStorage.setItem('lingua',a.dataset.l)}catch{}})</script></body></html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><!-- Generato da genera-contenuti.mjs: non modificare a mano. --><meta charset="utf-8"><title>Play Mostly Connected</title>
+<meta name="description" content="Try Mostly Connected in the browser: 60 levels of graphs to build.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../assets/icona.svg">
+<style>
+@font-face{font-family:Figtree;font-weight:400;src:url(../../assets/figtree-latin-400-normal.woff2)}@font-face{font-family:Figtree;font-weight:500;src:url(../../assets/figtree-latin-500-normal.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(../../assets/figtree-latin-600-normal.woff2)}
+:root{color-scheme:light dark;--ground:light-dark(#f8f1e7,#1a1614);--c:var(--ground);--ink:light-dark(#2e2825,#f0e7dc);--peg:light-dark(#fffdf9,#28221f);--sheet:light-dark(#fffdf9,#28221f);--main:light-dark(#23605f,#97cec6);--on:light-dark(#fffdf9,#1a1614);--sun:#f0a35b;--ev:light-dark(#b0432a,#f29c7e);--ok:light-dark(#3b6e45,#9ccb98);--line:light-dark(#2e282526,#f0e7dc33)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--c);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:600;line-height:1.05}[hidden]{display:none!important}
+button{font:500 16px/1.1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--main);color:var(--on);border-color:var(--main)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ev);outline-offset:2px}
+.nd{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;padding:0 .3em;border-radius:1em;background:var(--main);color:var(--on);font-weight:600;font-size:.88em;line-height:1;vertical-align:baseline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@font-face{font-family:Figtree;font-weight:800;src:url(../../assets/figtree-latin-800-normal.woff2)}h1,h2{font-weight:800;letter-spacing:-.01em}.eg{width:150px;height:150px;flex:none}.eg.s{width:84px;height:84px}
+#strip{display:flex;align-items:center;gap:8px}#strip div{flex:1;display:flex;justify-content:center}#strip div button{border:0;background:none;padding:0;width:38px;min-height:46px}#strip div button::before{content:"";display:block;margin:auto;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--main)}#strip [aria-current]::before{width:24px;height:24px;background:var(--sun)}#strip .d::before{background:var(--main)}
+</style></head><body>
+<style>
+.band{background:var(--c);padding:26px max(5vw,16px)}.band>div{max-width:680px;margin:auto}
+.hero>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:12px;align-items:center}
+.hero h1{font-size:clamp(34px,9vw,52px)}.hero p{margin:10px 0 16px}.hero svg{width:100%;overflow:visible}
+@media(max-width:520px){.hero>div{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:210px;order:-1}}
+.map{width:100%;display:block;margin-top:6px;overflow:visible}.map g{cursor:pointer}.map g[aria-disabled=true]{cursor:default}.map g[aria-disabled=true] text{fill:var(--ink);opacity:.6}
+.map text{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.head h2{font-size:28px}.head b{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:16px}.two h3{font-size:21px;margin-bottom:6px}.two button{margin-top:12px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}.foot a{color:inherit;font-weight:500;min-height:46px;padding:12px 8px}
+#manual{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<main id="home">
+<section class="band w0 hero"><div><div><h1><a href="../" style="color:inherit;text-decoration:none">Mostly Connected</a></h1><p>Stretch the elastics between the nodes until the graph follows all the rules.</p><button class="go" id="cont"></button></div><svg id="art" class="eg"></svg></div></section>
+<section class="band"><div id="strip"><button id="wp" aria-label="Previous world">←</button><div id="wd"></div><button id="wn" aria-label="Next world">→</button></div></section><div id="worlds"></div>
+<section class="band w6"><div><h2 style="font-size:28px">Generated levels</h2><div class="two">
+<div><h3>Endless run</h3><p id="infp"></p><button id="inf">Play the run</button></div>
+<div><h3>Daily challenge</h3><p id="dayp"></p><button id="day">Play the challenge</button></div></div>
+<h3 style="font-size:21px;margin-top:30px">The measures</h3><div id="manual"></div>
+<div class="foot"><button id="unlock"></button><button id="reset">Reset progress</button><a href="../../gioca/" hreflang="it" lang="it" data-l="it">Italiano</a></div></div></section>
+</main>
+<style>
+#play,#tut{height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--c);padding:8px max(12px,calc(50vw - 360px)) 12px;gap:8px}
+.bar{display:flex;align-items:center;gap:10px}.bar h2{font-size:19px;flex:1}.bar button{min-height:44px;padding:8px 13px}
+.stat{display:flex;gap:12px;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}.stat .low{color:var(--ev)}
+#lives{display:flex;gap:4px}#lives i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);background:var(--ink)}#lives i.off{background:none}
+#bud{background:var(--sheet);border-radius:14px;padding:7px 12px 9px;font-weight:500;display:grid;grid-template-columns:1fr auto;gap:5px 10px}#bud i{grid-column:1/-1;height:7px;border-radius:7px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}#bud i::after{content:'';display:block;height:100%;width:var(--p);background:var(--ink)}#bud.full i::after{background:var(--ev)}
+#cons{list-style:none;margin:0;padding:0;background:var(--sheet);border-radius:16px;overflow-y:auto;max-height:40%;flex:none}
+#cons li{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}#cons li:last-child{border:0}
+#cons button{border:0;background:none;border-radius:0;min-height:44px;text-align:start;line-height:1.3}
+#cons .t{flex:1;padding:5px 4px 5px 12px;display:flex;gap:9px;align-items:center}#cons .q{padding:0;width:44px;text-align:center;opacity:.75}
+#cons .m{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600;line-height:1}
+#cons .ok .m{background:var(--ok);border-color:var(--ok);color:var(--on)}#cons .no .m{background:var(--ev);border-color:var(--ev);color:var(--on)}
+#cons small{display:block;font-size:14px;font-weight:500}#cons .no small{color:var(--ev)}#cons .ok small{color:var(--ok)}#cons .sel{background:color-mix(in srgb,var(--c) 40%,transparent)}
+.board{flex:1;min-height:200px;position:relative}.board svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.board text.v{font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--c);stroke-width:5px;stroke-linejoin:round}
+.board text{font:600 18px Figtree,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.acts{display:flex;gap:8px}.acts button{flex:1;padding:8px 6px}.acts .go{flex:1.5}
+#msg{text-align:center;min-height:23px;font-weight:500}
+#tut article{background:var(--sheet);border-radius:16px;padding:16px}#tut h2{font-size:27px;margin-bottom:8px}
+.live{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:500}.live b{font-size:22px;text-align:end;font-weight:600}.live.hit b{color:var(--ok)}
+#dim{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;background:#0008}
+#dim>div{background:var(--sheet);width:min(100%,520px);padding:22px 20px 24px;border-radius:24px 24px 0 0;display:grid;gap:12px}#dim h2{font-size:29px}
+#dim .r{display:flex;gap:10px;flex-wrap:wrap}#dim .r button{flex:1 1 130px}.stars{display:grid;gap:7px}.stars div{display:flex;gap:10px;align-items:center}.stars svg{width:28px;flex:none}
+</style>
+<section id="play" hidden><div class="bar"><button id="back" aria-label="Back to the levels">←</button><h2 id="name"></h2><div class="stat"><span id="time"></span><span id="lives" role="img"></span></div></div>
+<div id="bud"><span id="budt"></span><b id="cnt"></b><i></i></div>
+<ul id="cons"></ul><div class="board" id="b1"></div><div id="msg" role="status"></div>
+<div class="acts"><button id="undo">Undo</button><button id="clear">Clear</button><button id="probe">Probe</button><button class="go" id="verify">Check</button></div></section>
+<section id="tut" hidden><article><svg id="te" class="eg s" style="float:right;margin:-8px -8px 0 8px"></svg><h2 id="th"></h2><p id="tp"></p></article><div class="live" id="tl"><span></span><b></b></div><div class="board" id="b2"></div><div id="tg" style="text-align:center;font-weight:500"></div><div class="acts"><button class="go" id="tok"></button></div></section>
+<div id="dim" hidden><div role="dialog" aria-modal="true" aria-labelledby="dh"><div style="display:flex;align-items:center;gap:12px"><h2 id="dh" style="flex:1"></h2><svg id="de" class="eg s"></svg></div><p id="dp"></p><div class="stars" id="ds"></div><div class="r" id="dr"></div></div></div>
+<script src="engine.js"></script><script src="../../ed.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
+<script>{
+const $=i=>document.getElementById(i),fmt=s=>s.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>'),clk=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const KINDS=Object.keys(TUT);
+const STAR='M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z';
+class Board{
+ constructor(el,on){this.el=el;this.on=on;this.s=null;this.hi={};this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.append(this.svg);
+  this.ro=new ResizeObserver(()=>this.draw());this.ro.observe(el);
+  this.svg.addEventListener('pointerdown',e=>this.down(e));this.svg.addEventListener('pointermove',e=>this.move(e));
+  for(const x of['pointerup','pointercancel'])this.svg.addEventListener(x,e=>this.up(e));
+  this.svg.addEventListener('keydown',e=>{const n=+e.target.dataset?.n;if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();this.tap(n);this.svg.querySelector(`[data-n="${n}"]`)?.focus()}})}
+ load(L,E=[],pos){const n=L.n,A=L.side,Q=A&&[...Array(n)].map((_,i)=>i+1).filter(i=>!A.includes(i));this.g=GS.mk(L,E);this.sq=new Set(Q||[]);this.pos=pos||[...Array(n)].map((_,i)=>{if(A){const l=A.includes(i+1)?A:Q;return[l===A?.12:.88,(l.indexOf(i+1)+.5)/l.length]}const a=-Math.PI/2+i*2*Math.PI/n;return[.5+.5*Math.cos(a),.5+.5*Math.sin(a)]});this.s=null;this.hi={};this.happy=false;this.lock=false;this.draw()}
+ xy(i){const w=this.el.clientWidth,h=this.el.clientHeight,p=30,[x,y]=this.pos[i-1];return[p+x*(w-2*p),p+y*(h-2*p)]}
+ at(e){const r=this.svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+ near(x,y){let b=0,d=30;for(let i=1;i<=this.g.n;i++){const[a,c]=this.xy(i),k=Math.hypot(a-x,c-y);if(k<d){d=k;b=i}}return b}
+ pt(u,v,t){const[a,b]=this.xy(u),[c,d]=this.xy(v),l=Math.hypot(c-a,d-b)||1,k=this.g.dir&&GS.has(this.g,v,u)?Math.min(34,l*.22):0,qx=(a+c)/2-(d-b)/l*k,qy=(b+d)/2+(c-a)/l*k,s=1-t;return[s*s*a+2*s*t*qx+t*t*c,s*s*b+2*s*t*qy+t*t*d,qx,qy]}
+ edge(x,y){let b=null,d=15;for(const e of GS.edges(this.g))for(let t=.08;t<.93;t+=.03){const[a,c]=this.pt(...e,t),k=Math.hypot(a-x,c-y);if(k<d){d=k;b=e}}return b}
+ down(e){if(this.lock||this.dr)return;const[x,y]=this.at(e);this.dr={id:e.pointerId,x,y,n:this.near(x,y),mv:false};try{this.svg.setPointerCapture(e.pointerId)}catch{}}
+ move(e){const d=this.dr;if(!d||d.id!==e.pointerId||!d.n)return;const[x,y]=this.at(e);if(!d.mv&&Math.hypot(x-d.x,y-d.y)<9)return;d.mv=true;const w=this.el.clientWidth-60,h=this.el.clientHeight-60,c=v=>Math.min(1,Math.max(0,v));this.pos[d.n-1]=[c((x-30)/w),c((y-30)/h)];this.draw()}
+ up(e){const d=this.dr;if(!d||d.id!==e.pointerId)return;this.dr=null;if(d.mv||e.type==='pointercancel')return;if(d.n)return this.tap(d.n);const k=this.edge(d.x,d.y);if(k&&!this.s){this.toggle(...k)}this.s=null;this.draw()}
+ tap(n){if(this.lock)return;if(!this.s)this.s=n;else{if(this.s!==n)this.toggle(this.s,n);this.s=null}this.draw()}
+ toggle(u,v){if(this.sq.size&&this.sq.has(u)===this.sq.has(v)){this.no?.();return}const add=!GS.has(this.g,u,v);if(this.can&&!this.can(add))return;GS.flip(this.g,u,v);this.on?.([u,v])}
+ draw(){if(!this.g||!this.el.clientWidth)return;const f=document.activeElement?.dataset?.n,K=([u,v])=>this.g.dir?u+'-'+v:Math.min(u,v)+'-'+Math.max(u,v),lb=this.hi.l||{},le=this.hi.le||{},he=new Set((this.hi.e||[]).map(K)),hn=new Set(this.hi.n||[]),gr=this.hi.g,col=['var(--peg)',...['#5b93a6','#c98b5e','#7fa06a','#9581ae','#bfa24c','#5fa594','#b87586','#7c8a91','#8c8fc4'].map(h=>`color-mix(in srgb,${h} 42%,var(--peg))`)];
+  let o='',ot='';for(const[u,v]of this.hi.p||[]){const[a,b]=this.xy(u),[c,d]=this.xy(v),k=Math.min(90,Math.abs(d-b)*.4+20);o+=`<path d="M${a} ${b}Q${(a+c)/2+k} ${(b+d)/2} ${c} ${d}" fill="none" stroke="var(--ev)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`}
+  for(const e of GS.edges(this.g)){const h=he.has(K(e)),col2=h?'var(--ev)':'var(--ink)',w=h?9:5,[a,b]=this.xy(e[0]),[c,d]=this.xy(e[1]),[mx,my,qx,qy]=this.pt(...e,.5);
+   if(!this.g.dir)o+=`<path d="M${a} ${b}L${c} ${d}" stroke="${col2}" stroke-width="${w}" stroke-linecap="round"/>`;
+   else{const l=Math.hypot(c-qx,d-qy)||1,ux=(c-qx)/l,uy=(d-qy)/l,tx=c-ux*25,ty=d-uy*25,bx=tx-ux*15,by=ty-uy*15,z=h?11:9;o+=`<path d="M${a} ${b}Q${qx} ${qy} ${bx} ${by}" fill="none" stroke="${col2}" stroke-width="${h?7:4}"/><path d="M${tx} ${ty}L${bx-uy*z} ${by+ux*z}L${bx+uy*z} ${by-ux*z}z" fill="${col2}"/>`}
+   const st=this.hi.s?.[K(e)];if(st)ot+=`<circle cx="${mx}" cy="${my}" r="10" fill="var(--ev)" stroke="var(--c)" stroke-width="1.500"/><text x="${mx}" y="${my+4.5}" style="font-size:13px;fill:var(--on)">${st}</text>`;
+   if(le[K(e)])ot+=`<text class="v" x="${mx}" y="${my+5}">${le[K(e)]}</text>`}
+  for(let i=1;i<=this.g.n;i++){const[x,y]=this.xy(i),s=this.s===i,Q=this.sq.has(i),sh=(yy,at)=>Q?`<rect x="${x-20}" y="${yy-20}" width="40" height="40" rx="8" ${at}/>`:`<circle cx="${x}" cy="${yy}" r="22" ${at}/>`,q=gr?col[gr.findIndex(c=>c.includes(i))%10]:'var(--peg)';
+   o+=`<g data-n="${i}" tabindex="0" role="button" aria-label="Node ${i}, degree ${GS.edges(this.g).filter(e=>e.includes(i)).length}" style="cursor:pointer">${sh(y+2,'fill="#000" opacity=".12"')}${s?`<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="var(--main)" stroke-width="3"/>`:''}${sh(y,`fill="${q}" stroke="${hn.has(i)?'var(--ev)':'var(--ink)'}" stroke-width="${hn.has(i)?4:2}"`)}`+(`<text x="${x}" y="${y+6.5}">${i}</text>`)+'</g>';if(lb[i])ot+=`<text class="v" x="${x}" y="${y+(y>this.el.clientHeight-45?-29:39)}">${lb[i]}</text>`}o+=ot;
+  this.svg.innerHTML=o;if(f&&this.svg.contains(document.activeElement)===false&&document.activeElement===document.body)this.svg.querySelector(`[data-n="${f}"]`)?.focus()}
+}
+const show=id=>{for(const x of['home','play','tut'])$(x).hidden=x!==id;$('dim').hidden=true;document.body.className=id==='home'?'w6':$(id).className;if(id==='home')home();window.scrollTo(0,id==='home'?homeY:0)};
+let homeY=0,P=null,tutNext=null;
+const wStars=w=>WORLDS[w].l.reduce((s,_,j)=>s+(S.stars[w+'-'+j]||0),0),done=(w,j)=>!!S.stars[w+'-'+j];
+const open_=(w,j)=>S.all||(j?done(w,j-1):w===0||WORLDS[w-1].l.filter((_,i)=>done(w-1,i)).length>=7);
+const nextLv=()=>{for(let w=0;w<WORLDS.length;w++)for(let j=0;j<10;j++)if(!done(w,j)&&open_(w,j))return[w,j];return null};
+const pool=()=>S.all?KINDS:KINDS.filter(k=>S.seen[k]);
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+
+const E1=mascotte($('art'),'hello'),E2=mascotte($('te'),'point'),E3=mascotte($('de'),'happy');let cw=-1;
+const go=w=>{cw=Math.max(0,Math.min(WORLDS.length-1,w));home()};$('wp').onclick=()=>go(cw-1);$('wn').onclick=()=>go(cw+1);$('wd').onclick=e=>{if(e.target.dataset.v)go(+e.target.dataset.v)};
+const home=()=>{if(cw<0)cw=(nextLv()||[0])[0];$('wp').disabled=!cw;$('wn').disabled=cw===WORLDS.length-1;$('wd').innerHTML=WORLDS.map((W,i)=>`<button data-v="${i}" aria-label="${W.name}" ${i===cw?'aria-current="true"':''} class="${W.l.every((_,j)=>done(i,j))?'d':''}"></button>`).join('');
+ const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continue: ':'Start: ')+`level ${nx[0]+1}-${nx[1]+1}`:'Play again from the first level';
+ $('worlds').innerHTML=WORLDS.map((W,w)=>{if(w!==cw)return'';const pt=W.l.map((_,j)=>{const r=j<5?0:1,c=r?9-j:j;return[32+c*69,38+r*78+(c%2?16:0)]});
+  return`<section class="band w${w}"><div><div class="head"><h2>${W.name}</h2><b>${wStars(w)} of 30 stars</b></div><p>${W.about}</p>${w&&!open_(w,0)?`<p>Opens with 7 levels solved in ${WORLDS[w-1].name}.</p>`:''}<svg class="map" viewBox="0 0 340 170"><path d="M${pt.join('L')}" fill="none" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>${pt.map(([x,y],j)=>{const st=S.stars[w+'-'+j]||0,o=open_(w,j),cur=nx&&nx[0]===w&&nx[1]===j;return`<g data-w="${w}" data-j="${j}" role="button" tabindex="${o?0:-1}" aria-disabled="${!o}" aria-label="Level ${w+1}-${j+1}, ${o?st+(st===1?' star':' stars'):'locked'}"><circle cx="${x}" cy="${y+3}" r="21" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="21" fill="${st?'var(--main)':'var(--c)'}" stroke="${o?'var(--main)':'var(--line)'}" stroke-width="${cur?4:2}"/><text x="${x}" y="${y+(st?2:5)}" style="fill:${st?'var(--on)':'var(--ink)'}">${j+1}</text>${st?[0,1,2].map(k=>`<path transform="translate(${x-15+k*10.5} ${y+5}) scale(.4)" d="${STAR}" fill="${k<st?'var(--on)':'none'}" stroke="var(--on)" stroke-width="2"/>`).join(''):''}</g>`}).join('')}</svg></div></section>`}).join('');
+ const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Opens once you have met 4 measures in the journey.':`One mistake too many or running out of time ends the run. Every two wins the levels get harder; from the fifth on, new kinds of network may appear too, if you have already met them. Current run ${S.run}, record ${S.best}.`;
+ const d=S.day[today()];$('dayp').textContent=d?(d>0?`Solved today in ${clk(d)}.`:'Not solved today. You can try it again for practice.'):kw()?'A new level every day, in 5 minutes. It only uses measures you already know.':'Opens once you have met all the measures of Basics.';$('day').disabled=!kw();
+ $('unlock').textContent=S.all?'Back to normal progress':'Unlock everything to try it out';
+ $('manual').innerHTML=KINDS.map(k=>`<button data-k="${k}" ${S.all||S.seen[k]?'':'disabled'}>${S.all||S.seen[k]?TUT[k].h:'To discover'}</button>`).join('')};
+const pick=e=>{const g=e.target.closest('[data-w]');if(g&&g.getAttribute('aria-disabled')!=='true')campaign(+g.dataset.w,+g.dataset.j)};
+$('worlds').onclick=pick;$('worlds').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+$('cont').onclick=()=>campaign(...(nextLv()||[0,0]));
+$('manual').onclick=e=>{const k=e.target.dataset.k;if(k){homeY=scrollY;tutorial(k,()=>show('home'),'Back to the levels')}};
+$('unlock').onclick=()=>{S.all=!S.all;save();home()};
+let rs=0;$('reset').onclick=()=>{if(!rs){rs=setTimeout(()=>{rs=0;$('reset').textContent='Reset progress'},4000);$('reset').textContent='Tap again to reset everything';return}clearTimeout(rs);rs=0;$('reset').textContent='Reset progress';S={stars:{},seen:{},best:0,run:0,day:{},all:false};save();home()};
+const B2=new Board($('b2'),()=>tlive());let TK=null;
+const tlive=()=>{const t=TUT[TK],r=GS.check(B2.g,t.c);$('tl').lastElementChild.textContent=r.say;$('tl').className='live'+(r.ok?' hit':'');B2.hi=GS.T[t.c.t].ev(B2.g,t.c);B2.happy=r.ok;E2.mood(r.ok?'happy':'point');$('tg').innerHTML=r.ok?'Exactly!':'Try it: '+fmt(t.goal);B2.draw()};
+const tutorial=(k,next,lab)=>{const t=TUT[k];TK=k;tutNext=next;$('tut').className='w'+t.w;show('tut');$('th').textContent=t.h;$('tp').innerHTML=fmt(t.p);$('tl').firstElementChild.innerHTML=fmt(t.live);$('tok').textContent=lab;B2.load(t,t.E);tlive()};
+$('tok').onclick=()=>{S.seen[TK]=1;save();tutNext()};
+const B=new Board($('b1'),e=>{P.hist.push(e);P.res=null;$('msg').textContent='';paint()});
+B.can=add=>{if(add&&GS.m(B.g)>=P.L.max){$('msg').textContent=`Budget used up: at most ${P.L.max} edges. Remove one.`;return false}return true};
+B.no=()=>$('msg').textContent='In a bipartite graph you can only connect a circle with a square.';B2.no=()=>$('tg').textContent='Connect a circle with a square.';
+const start=(o)=>{P={hist:[],t:0,tries:3,probe:false,res:null,sel:-1,over:false,...o};homeY=$('home').hidden?homeY:scrollY;
+ const need=P.mode==='camp'?[...new Set(P.L.c.map(c=>GS.T[c.t].k))].filter(k=>!S.seen[k]):[];
+ const go=()=>{const k=need.shift();if(k)tutorial(k,go,need.length?'Next':'Go to the level');else begin()};go()};
+const begin=()=>{$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L);$('msg').textContent=P.mode==='camp'&&P.w===0&&P.j===0?'Tap two nodes to connect them.':P.L.dir?'Tap the source, then the destination.':P.L.side?'Only connect circles with squares.':'';paint();tick()};
+const campaign=(w,j)=>{const L=WORLDS[w].l[j];start({mode:'camp',w,j,L,title:`${WORLDS[w].name} ${j+1}`,goal:20+L.c.length*(Math.min(w,3)+2)*8})};
+const infinite=()=>{const K=pool(),r=Math.random(),md=S.run>3&&K.includes('dir')&&r<.25?'dir':S.run>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,S.run,K,md);start({mode:'inf',w:6,L,title:`Run, level ${S.run+1}`,lim:90+L.c.length*25})};
+const kw=()=>{let w=0;while(w<WORLDS.length&&KINDS.every(k=>TUT[k].w!==w||S.all||S.seen[k]))w++;return w};
+const daily=()=>{if(!kw())return;const d=today();start({mode:'day',w:6,L:GS.generate(d*10+kw(),1+kw(),KINDS.filter(k=>TUT[k].w<kw()),['und','und',kw()>4?'dir':'und','und',kw()>5?'bip':'und'][GS.rng(d+7)()*5|0]),title:'Daily challenge',lim:300,day:d})};
+$('inf').onclick=infinite;$('day').onclick=daily;
+const time=()=>{const l=P.lim!=null;$('time').textContent=l?clk(P.lim-P.t):clk(Math.floor(P.t));$('time').className=l?(P.lim-P.t<30?'low':''):(P.t>P.goal?'low':'');$('time').title=l?'Time left':`Third star within ${clk(P.goal)}`};
+const tick=()=>time();
+let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(P&&!P.over&&!$('play').hidden&&!document.hidden&&d<3){P.t+=d;time();if(P.lim!=null&&P.t>=P.lim)lose('Time’s up')}},250);
+const paint=()=>{
+ {const u=GS.m(B.g),M=P.L.max;$('budt').textContent=`${P.L.n} nodes, at most ${M}${P.L.dir?' directed':''} edges`;$('cnt').textContent=`${u}/${M}`;$('bud').style.setProperty('--p',u/M*100+'%');$('bud').className=u>=M?'full':''}$('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<P.tries?'':'off'}"></i>`).join('');$('lives').setAttribute('aria-label',`Attempts left: ${P.tries}`);
+ const sc=$('cons').scrollTop;
+ $('cons').innerHTML=P.L.c.map((c,i)=>{const r=P.res?.[i],pr=P.probe&&!r?GS.check(B.g,c).say:null;return`<li class="${r?(r.ok?'ok':'no'):''} ${P.sel===i?'sel':''}"><button class="t" data-i="${i}" aria-pressed="${P.sel===i}"><span class="m">${r?(r.ok?'✓':'✕'):''}</span><span>${fmt(GS.text(c))}${r&&!r.ok?`<small>Now: ${r.say}</small>`:pr!=null?`<small>Now: ${pr}</small>`:''}</span></button><button class="q" data-q="${GS.T[c.t].k}" aria-label="Explain ${TUT[GS.T[c.t].k].h}">?</button></li>`}).join('');$('cons').scrollTop=sc;
+ $('undo').disabled=!P.hist.length||P.over;$('clear').disabled=!GS.m(B.g)||P.over;$('probe').disabled=P.probe||P.over;$('verify').disabled=!GS.m(B.g)||P.over;
+ const c=P.L.c[P.sel];B.hi=!c?{}:P.res||P.probe?GS.T[c.t].ev(B.g,c):{n:GS.refs(c)};B.draw()};
+$('cons').onclick=e=>{const q=e.target.closest('[data-q]'),t=e.target.closest('[data-i]');
+ if(q){const st={E:GS.edges(B.g),pos:B.pos};return tutorial(q.dataset.q,()=>{show('play');B.load(P.L,st.E,st.pos);B.lock=P.over;paint()},'Back to the level')}
+ if(t){const i=+t.dataset.i;P.sel=P.sel===i?-1:i;paint()}};
+$('undo').onclick=()=>{const h=P.hist.pop();for(const e of Array.isArray(h[0])?h:[h])GS.flip(B.g,...e);P.res=null;B.s=null;paint()};
+$('clear').onclick=()=>{const E=GS.edges(B.g);E.forEach(e=>GS.flip(B.g,...e));P.hist.push(E);P.res=null;B.s=null;paint()};
+$('probe').onclick=()=>{P.probe=true;if(P.lim!=null)P.t+=30;$('msg').textContent=P.lim!=null?'Live values: it cost you 30 seconds.':'Live values: this level is worth at most 2 stars.';paint();time()};
+$('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;save()}P=null;show('home')};
+$('verify').onclick=()=>{P.res=P.L.c.map(c=>GS.check(B.g,c));const bad=P.res.filter(r=>!r.ok).length;B.s=null;
+ if(!bad)return win();P.tries--;P.sel=P.res.findIndex(r=>!r.ok);
+ if(!P.tries)return lose('No attempts left');$('msg').textContent=`${bad===1?'One rule doesn’t hold':bad+' rules don’t hold'}. ${P.tries===1?'Last attempt':'2 attempts left'}.`;paint()};
+const dialog=(h,p,stars,btns)=>{$('dh').textContent=h;$('dp').textContent=p;$('ds').innerHTML=stars.map(([on,t])=>`<div><svg viewBox="0 0 24 24"><path d="${STAR}" fill="${on?'#c2922e':'none'}" stroke="var(--ink)" stroke-width="1.6"/></svg>${t}</div>`).join('');$('dr').innerHTML='';
+ btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.className='go';b.onclick=f;$('dr').append(b)});$('dim').hidden=false;$('dr').firstChild.focus({preventScroll:true})};
+const over=()=>{P.over=true;B.lock=true;P.sel=-1};
+const toHome=['Levels',()=>{P=null;show('home')}],look=['Look at the graph',()=>{$('dim').hidden=true;$('msg').innerHTML='';const b=document.createElement('button');b.textContent='Continue';b.onclick=()=>$('dim').hidden=false;$('msg').append(b)}];
+const win=()=>{over();E3.mood('happy');B.happy=true;paint();const first=P.tries===3,T=clk(P.t);
+ if(P.mode==='camp'){const fast=P.t<=P.goal,st=[[true,'Level solved'],[first,'On the first attempt'],[fast,`Within ${clk(P.goal)}: you took ${T}`]];let n=1+first+fast;if(P.probe)n=Math.min(2,n);
+  const k=P.w+'-'+P.j;S.stars[k]=Math.max(S.stars[k]||0,n);save();const nx=P.j<9?[P.w,P.j+1]:P.w<WORLDS.length-1?[P.w+1,0]:null,ok=nx&&open_(...nx),{w,j}=P;
+  dialog(n===3?'Perfect!':'Solved!',P.probe&&first&&fast?'With the probe the level is worth 2 stars.':`${n} of 3 stars.`,st,[ok?['Next level',()=>campaign(...nx)]:toHome,look,n<3?['Play again',()=>campaign(w,j)]:ok?toHome:null].filter(Boolean))}
+ else if(P.mode==='inf'){S.run++;const rec=S.run>S.best;S.best=Math.max(S.best,S.run);save();dialog(`Run: ${S.run}`,`Solved in ${T}. ${rec?'It’s your new record.':'Record: '+S.best+'.'}`,[],[['Next level',infinite],look,toHome])}
+ else{if(!(S.day[P.day]))S.day={[P.day]:Math.max(1,P.t)};save();dialog('Challenge solved!',`Time ${T}. There’s a new one tomorrow.`,[],[toHome,look])}};
+const lose=why=>{if(P.over)return;E3.mood('sad');over();paint();const{mode,w,j}=P;let p='You can try again from scratch or look at a possible solution.';
+ if(mode==='inf'){p=`The run stops at ${S.run}. Record: ${S.best}.`;S.run=0;save()}if(mode==='day'&&!S.day[P.day]){S.day={[P.day]:-1};save()}
+ const sol=['Show a solution',()=>{B.load(P.L,P.L.sol,B.pos);B.happy=true;B.lock=true;P.res=P.L.c.map(c=>GS.check(B.g,c));P.hist=[];paint();look[1]();}];
+ dialog(why,p,[],[['Try again',mode==='camp'?()=>campaign(w,j):mode==='inf'?infinite:daily],sol,toHome])};
+const boot=d=>{if(d&&d.P&&d.P.L&&d.P.L.c.every(c=>GS.T[c.t])){P=d.P;$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L,d.E,d.pos);paint();tick()}else show('home')};
+boot();
+}</script><script>document.addEventListener('click',e=>{const a=e.target.closest('[data-l]');if(a)try{localStorage.setItem('lingua',a.dataset.l)}catch{}})</script></body></html>

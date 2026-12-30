@@ -158,6 +158,14 @@ object Metrics {
         if (i == 0 || g.n < 2) 0.0 else distances(g, i).let { d -> (1..g.n).sumOf { if (it == i || d[it] == INFINITE) 0.0 else 1.0 / d[it] } / (g.n - 1) }
     }
 
+    /**
+     * Centralità di Katz fermata a due passi, con α = 1/2: metà del grado più un quarto dei gradi dei vicini.
+     * Restituisce il numeratore, con denominatore 4: tutti i valori sono frazioni esatte.
+     */
+    fun katzQuarters(g: Graph, i: Int): Int = 2 * degree(g, i) + g.adj[i].bits().sumOf { degree(g, it) }
+
+    fun katz(g: Graph) = DoubleArray(g.n + 1) { i -> if (i == 0) 0.0 else katzQuarters(g, i) / 4.0 }
+
     const val DAMPING = 0.85
 
     /**

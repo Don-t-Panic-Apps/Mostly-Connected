@@ -40,7 +40,7 @@ class ProgressionTest {
         "articolazione" to Metric.ARTICULATION, "centralit" to Metric.DEGREE_CENTRALITY, "closeness" to Metric.CLOSENESS,
         "betweenness" to Metric.BETWEENNESS, "dirett" to Metric.DIRECTED, "frecc" to Metric.DIRECTED, "reciproc" to Metric.RECIPROCITY,
         "aciclic" to Metric.ACYCLIC, "bipartit" to Metric.BIPARTITE, "tondi" to Metric.BIPARTITE, "proiezion" to Metric.PROJECTION,
-        "matric" to Metric.ADJACENCY, "self-loop" to Metric.MATRIX_READING, "laplacian" to Metric.LAPLACIAN, "autovettor" to Metric.SPECTRAL, "autovalor" to Metric.LAPLACIAN,
+        "matric" to Metric.ADJACENCY, "self-loop" to Metric.MATRIX_READING, "Katz" to Metric.KATZ, "laplacian" to Metric.LAPLACIAN, "autovettor" to Metric.SPECTRAL, "autovalor" to Metric.LAPLACIAN,
         "label propagation" to Metric.LABEL_PROPAGATION, "louvain" to Metric.LOUVAIN, "informazione mutua" to Metric.MUTUAL_INFORMATION, "immun" to Metric.RECOVERY, "line graph" to Metric.LINE_GRAPH,
         "comunit" to Metric.PARTITION, "conduttanz" to Metric.CONDUCTANCE, "modularit" to Metric.MODULARITY, "contagi" to Metric.SPREADING,
         "vaccin" to Metric.IMMUNITY, "influenz" to Metric.INFLUENCE, "iperarc" to Metric.HYPEREDGE, "ipergraf" to Metric.HYPEREDGE, "clique" to Metric.K_CLIQUE,

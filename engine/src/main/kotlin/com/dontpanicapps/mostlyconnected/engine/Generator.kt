@@ -6,7 +6,7 @@ package com.dontpanicapps.mostlyconnected.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 5
+    const val VERSION = 6
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3
@@ -26,7 +26,7 @@ object Generator {
         ConstraintType.TRANSITIVITY, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE, ConstraintType.EDGE_CONNECTIVITY,
         ConstraintType.NODE_CONNECTIVITY, ConstraintType.GIANT_WITHOUT, ConstraintType.ROBUST, ConstraintType.COMMON_NEIGHBOURS,
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL,
-        ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX, ConstraintType.HARMONIC_MAX,
+        ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.KATZ, ConstraintType.KATZ_MAX,
         ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT,
     )
     private val DIRECTED = listOf(
@@ -183,6 +183,7 @@ object Generator {
             }
             ConstraintType.AVERAGE_DISTANCE -> Metrics.totalDistance(g).takeIf { it != INFINITE }?.let { Checker.ratio(it, Metrics.possibleEdges(g)) }?.let { Constraint(type, p = it.p, q = it.q) }
             ConstraintType.ATTACHMENT -> Checker.ratio(Metrics.degree(g, a), 2 * g.edgeCount).takeIf { it.p > 0 && it.q <= 12 }?.let { Constraint(type, a, p = it.p, q = it.q) }
+            ConstraintType.KATZ -> Checker.ratio(Metrics.katzQuarters(g, a), 4).takeIf { it.p > 0 }?.let { Constraint(type, a, p = it.p, q = it.q) }
             ConstraintType.CLUSTERING -> {
                 val d = Metrics.degree(g, a)
                 if (d < 3) null

@@ -115,7 +115,7 @@ class ContentTest {
     fun `i suggerimenti delle schede raggiungono l'obiettivo`() {
         val moves = mapOf(
             Metric.CYCLE to listOf(1 to 4), Metric.TREE to listOf(1 to 2, 1 to 6), Metric.EULER to listOf(1 to 2), Metric.ASSORTATIVITY to listOf(2 to 3, 2 to 4, 3 to 4),
-            Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5), Metric.HARMONIC to listOf(1 to 4), Metric.PAGERANK to listOf(2 to 1),
+            Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5), Metric.KATZ to listOf(1 to 3), Metric.HARMONIC to listOf(1 to 4), Metric.PAGERANK to listOf(2 to 1),
             Metric.RANDOM_GRAPH to listOf(1 to 3, 1 to 4), Metric.AVERAGE_DISTANCE to listOf(1 to 4), Metric.SMALL_WORLD to listOf(1 to 5), Metric.ATTACHMENT to listOf(1 to 3, 1 to 4, 2 to 3, 3 to 4),
         )
         for ((m, pairs) in moves) {

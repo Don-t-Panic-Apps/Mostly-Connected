@@ -12,7 +12,7 @@ enum class Metric(val key: String, val world: Int) {
     COMMON_NEIGHBOURS("cn", 8), JACCARD("jac", 8), PREFERENTIAL("pa", 8), ADAMIC_ADAR("aa", 8),
     DIRECTED("dir", 9), DIRECTED_PATH("dpath", 9), STRONG_COMPONENTS("scc", 9), RECIPROCITY("rec", 9), ACYCLIC("dag", 9), PAGERANK("pr", 9),
     BIPARTITE("bip", 10), FOUR_CYCLES("sq", 10), PROJECTION("proj", 10),
-    ADJACENCY("adj", 11), MATRIX_READING("mread", 11), BLOCK_FORM("blk", 11), WALKS("a2", 11), LAPLACIAN("lap", 11), SPECTRAL("spec", 11),
+    ADJACENCY("adj", 11), MATRIX_READING("mread", 11), BLOCK_FORM("blk", 11), WALKS("a2", 11), KATZ("katz", 11), LAPLACIAN("lap", 11), SPECTRAL("spec", 11),
     RANDOM_GRAPH("er", 12), DEGREE_DISTRIBUTION("pk", 12), AVERAGE_DISTANCE("apl", 12), SMALL_WORLD("ws", 12), ATTACHMENT("ba", 12),
     PARTITION("cden", 13), CONDUCTANCE("cond", 13), MODULARITY("mod", 13),
     GIRVAN_NEWMAN("gn", 14), K_CLIQUE("kcl", 14), LABEL_PROPAGATION("lpa", 14), PING_PONG("pp", 14), LOUVAIN("lou", 14), MUTUAL_INFORMATION("nmi", 14),
@@ -93,6 +93,8 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
     EDGE_BETWEENNESS_MAX("ebetmax", Metric.EDGE_BETWEENNESS),
     EDGE_BETWEENNESS_MIN("ebetmin", Metric.EDGE_BETWEENNESS),
     HARMONIC_MAX("harmax", Metric.HARMONIC),
+    KATZ("katz", Metric.KATZ),
+    KATZ_MAX("katzmax", Metric.KATZ),
     OUT_DEGREE("dout", Metric.DIRECTED),
     IN_DEGREE("din", Metric.DIRECTED),
     IN_DEGREE_MAX("dinmax", Metric.DIRECTED),
@@ -312,7 +314,7 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
         private val RANKINGS by lazy {
             setOf(
                 DEGREE_MAX, DEGREE_MIN, CLOSENESS_MAX, CLOSENESS_MIN, BETWEENNESS_MAX,
-                EDGE_BETWEENNESS_MAX, EDGE_BETWEENNESS_MIN, IN_DEGREE_MAX, HARMONIC_MAX, PAGERANK_MAX,
+                EDGE_BETWEENNESS_MAX, EDGE_BETWEENNESS_MIN, IN_DEGREE_MAX, HARMONIC_MAX, KATZ_MAX, PAGERANK_MAX,
             )
         }
     }

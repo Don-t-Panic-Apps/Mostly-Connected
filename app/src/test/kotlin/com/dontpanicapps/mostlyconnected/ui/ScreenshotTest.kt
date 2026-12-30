@@ -184,14 +184,14 @@ class ScreenshotTest {
     fun mondiAvanzati() {
         val vm = launch()
         vm.unlockAll(true)
-        for (id in listOf("6-7", "11-1", "11-2", "11-3", "11-4", "11-6", "11-7", "11-8", "11-10", "12-6", "13-6", "14-1", "14-3", "14-5", "14-6", "14-7", "14-8", "15-8", "16-1", "16-4", "16-7", "17-2", "17-7", "18-6", "18-9", "19-4", "20-3", "20-5", "20-6")) {
+        for (id in listOf("6-7", "11-1", "11-2", "11-3", "11-4", "11-5", "11-6", "11-7", "11-8", "11-10", "12-6", "13-6", "14-1", "14-3", "14-5", "14-6", "14-7", "14-8", "15-8", "16-1", "16-4", "16-7", "17-2", "17-7", "18-6", "18-9", "19-4", "20-3", "20-5", "20-6")) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
             shoot("mondo-$id-inizio")
             vm.answer(Content.level(id)!!); vm.probe(); shoot("mondo-$id-gioco")
             vm.leaveGame()
         }
         for (m in listOf(Metric.ADJACENCY, Metric.MATRIX_READING, Metric.BLOCK_FORM, Metric.SPECTRAL, Metric.LABEL_PROPAGATION, Metric.THRESHOLD_NODE, Metric.BLOCKED, Metric.INCIDENCE)) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("lezione-${m.key}"); vm.closeCard() }
-        for (m in listOf(Metric.ADJACENCY, Metric.MATRIX_READING, Metric.WALKS, Metric.K_CLIQUE, Metric.LOUVAIN, Metric.MUTUAL_INFORMATION, Metric.THRESHOLD_NODE, Metric.TEMPORAL_DEGREE, Metric.COORDINATION, Metric.LINE_GRAPH)) {
+        for (m in listOf(Metric.ADJACENCY, Metric.MATRIX_READING, Metric.WALKS, Metric.KATZ, Metric.K_CLIQUE, Metric.LOUVAIN, Metric.MUTUAL_INFORMATION, Metric.THRESHOLD_NODE, Metric.TEMPORAL_DEGREE, Metric.COORDINATION, Metric.LINE_GRAPH)) {
             vm.browseCards(m); rule.waitForIdle()
             rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("scheda-${m.key}-retro"); vm.back(); rule.waitForIdle()
         }
@@ -214,6 +214,23 @@ class ScreenshotTest {
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
         for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+    }
+
+    /** Le stesse schermate del sito, per la versione in inglese. */
+    @Test
+    fun sitoInglese() {
+        val vm = launch(Settings(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH))
+        shoot("en-sito-home")
+        vm.openTab(Tab.JOURNEY); rule.mainClock.advanceTimeBy(1500); shoot("en-sito-mondo")
+        vm.build("5-10", 7); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5); shoot("en-sito-verifica")
+        vm.build("5-8"); vm.arrange(); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("en-sito-vittoria"); vm.showResult(false)
+        vm.openCard(Metric.BETWEENNESS, CardOrigin.NOTEBOOK); vm.cardLink(4, 6); shoot("en-sito-lezione"); vm.closeCard()
+        vm.unlockAll(true)
+        vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("en-sito-traccia")
+        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
+        for ((id, name) in listOf("11-3" to "lettura", "14-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
+        vm.leaveGame(); vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
+        vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; shoot("en-sito-laboratorio")
     }
 
     @Test

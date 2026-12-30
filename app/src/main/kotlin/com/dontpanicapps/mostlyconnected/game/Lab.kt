@@ -43,7 +43,7 @@ object Lab {
     private val Local = mapOf(
         GraphKind.UNDIRECTED to listOf(
             ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX,
-            ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.GIANT_WITHOUT,
+            ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.KATZ_MAX, ConstraintType.GIANT_WITHOUT,
             ConstraintType.ATTACHMENT, ConstraintType.SPREAD_TIME,
         ),
         GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.PAGERANK_MAX),

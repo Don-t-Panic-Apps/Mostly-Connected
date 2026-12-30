@@ -47,7 +47,8 @@
 - **Contagi, soglie e opinioni sono deterministici.** I modelli originali hanno probabilità: qui ogni contatto trasmette e ogni durata è fissa, altrimenti una risposta non sarebbe verificabile.
 - **Bloccato non è vaccinato.** Un nodo bloccato non adotta mai ma conta tra i vicini di chi deve decidere: rende la soglia più difficile da superare. Un vaccinato è semplicemente fuori dal contagio.
 - **Le modalità del laboratorio si aprono con i concetti chiave.** Quella chiusa dice in quale mondo si apre, senza nominare misure ancora sconosciute.
-- **Rimasti fuori:** centralità di autovettore e di Katz, legge di potenza, R0, Infomap e i pregiudizi nelle opinioni.
+- **Katz a due passi,** con α = 1/2: metà del grado più un quarto dei gradi dei vicini, un conto che si fa a mente. La versione completa somma passeggiate di ogni lunghezza e chiede di risolvere un sistema. La scheda dice che è una semplificazione.
+- **Rimasti fuori:** centralità di autovettore, che non si calcola a mano, legge di potenza, R0, Infomap e i pregiudizi nelle opinioni.
 
 ## Punti e classifiche
 

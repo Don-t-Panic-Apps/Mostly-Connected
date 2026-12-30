@@ -446,6 +446,10 @@
     <string name="s_kavg">Grado medio: {r}</string>
     <string name="c_harmax">{a} ha la centralità armonica più alta</string>
     <string name="s_harmax">{a}: armonica max</string>
+    <string name="c_katz">La centralità di Katz di {a} è {r}</string>
+    <string name="s_katz">Katz di {a} = {r}</string>
+    <string name="c_katzmax">{a} ha la centralità di Katz più alta</string>
+    <string name="s_katzmax">{a}: Katz massima</string>
     <string name="c_prmax">{a} ha il PageRank più alto</string>
     <string name="s_prmax">{a}: PageRank max</string>
     <string name="tut_kavg_title">Grado medio</string>
@@ -693,6 +697,13 @@
     <string name="tut_a2_formula">per ogni k: arco da i a k e arco da k a j</string>
     <string name="tut_a2_mistake">Lasciare vuota la diagonale: andare e tornare è una passeggiata di due passi.</string>
     <string name="tut_a2_tip">Sulla diagonale scrivi i gradi. Fuori, conta i vicini in comune.</string>
+    <string name="tut_katz_title">Centralità di Katz</string>
+    <string name="tut_katz_text">Contare i contatti non basta: conta anche quanti ne hanno loro. Qui ogni contatto vale 1/2 e ogni passeggiata di due passi vale 1/4. In pratica è metà del tuo grado, più un quarto della somma dei gradi dei tuoi vicini.</string>
+    <string name="tut_katz_live">Centralità di Katz di {1}</string>
+    <string name="tut_katz_goal">Porta {1} in testa con un solo arco, anche a pari merito</string>
+    <string name="tut_katz_formula">grado / 2 + somma dei gradi dei vicini / 4</string>
+    <string name="tut_katz_mistake">Guardare solo il numero di contatti: due contatti ben collegati possono valerne tre isolati.</string>
+    <string name="tut_katz_tip">Per alzare un nodo senza toccarlo, aggiungi archi ai suoi vicini.</string>
     <string name="tut_lap_title">Laplaciano</string>
     <string name="tut_lap_text">È la matrice di adiacenza cambiata di segno, con i gradi sulla diagonale. Sembra un dettaglio, ma ogni riga ora somma a zero, e i suoi autovalori raccontano quanti pezzi ha la rete e dove si spezza più facilmente.</string>
     <string name="tut_lap_live">Laplaciano</string>

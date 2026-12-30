@@ -124,9 +124,9 @@
   {"id":"11-2","nodes":4,"maxEdges":6,"constraints":[{"t":"m_from","v":42}],"solution":[[1,3],[2,3],[3,4]]},
   {"id":"11-3","play":"read","nodes":5,"maxEdges":3,"given":[],"matrix":[[0,0,0,0,1],[0,0,1,1,1],[0,1,0,0,0],[0,1,0,1,1],[1,1,0,1,0]],"constraints":[{"t":"q_dir"},{"t":"q_loop"},{"t":"q_iso"}],"answer":{"answers":[0,1,0]}},
   {"id":"11-4","play":"read","nodes":6,"maxEdges":4,"given":[],"matrix":[[0,0,0,0,0,0],[1,0,1,0,0,0],[0,1,0,0,0,0],[0,0,0,0,0,0],[1,1,0,0,0,0],[1,0,1,0,0,0]],"constraints":[{"t":"q_outmin"},{"t":"q_inmax"},{"t":"q_totmax"},{"t":"q_totmin"}],"answer":{"answers":[1,1,2,4]}},
-  {"id":"11-5","play":"matrix","nodes":5,"directed":true,"maxEdges":7,"given":[[1,5],[2,5],[3,1],[4,1],[4,2],[4,3],[5,1]],"constraints":[{"t":"m_adj"}],"answer":{"cells":[0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,1,1,1,0,0,1,0,0,0,0]}},
-  {"id":"11-6","play":"matrix","nodes":7,"maxEdges":7,"given":[[1,3],[1,5],[2,6],[3,5],[4,7]],"constraints":[{"t":"m_blk"}],"answer":{"order":[1,3,5,2,6,4,7]}},
-  {"id":"11-7","play":"matrix","nodes":4,"maxEdges":8,"given":[[1,3],[2,4],[3,4]],"constraints":[{"t":"m_sq"}],"answer":{"cells":[1,0,0,1,0,1,1,0,0,1,2,0,1,0,0,2]}},
+  {"id":"11-5","play":"matrix","nodes":7,"maxEdges":7,"given":[[1,3],[1,5],[2,6],[3,5],[4,7]],"constraints":[{"t":"m_blk"}],"answer":{"order":[1,3,5,2,6,4,7]}},
+  {"id":"11-6","play":"matrix","nodes":4,"maxEdges":8,"given":[[1,3],[2,4],[3,4]],"constraints":[{"t":"m_sq"}],"answer":{"cells":[1,0,0,1,0,1,1,0,0,1,2,0,1,0,0,2]}},
+  {"id":"11-7","nodes":8,"maxEdges":9,"constraints":[{"t":"deg","a":1,"v":3},{"t":"deg","a":2,"v":4},{"t":"katzmax","a":1},{"t":"katz","a":5,"p":3,"q":2}],"solution":[[1,2],[1,3],[1,4],[2,5],[2,6],[2,7],[3,4],[3,8]]},
   {"id":"11-8","play":"matrix","nodes":4,"maxEdges":12,"given":[[1,3],[1,4],[2,4],[3,4]],"constraints":[{"t":"m_lap"}],"answer":{"cells":[2,0,-1,-1,0,1,0,-1,-1,0,2,-1,-1,-1,-1,3]}},
   {"id":"11-9","play":"read","nodes":7,"maxEdges":3,"given":[],"matrix":[[3,-1,0,0,0,-1,-1],[-1,2,0,-1,0,0,0],[0,0,0,0,0,0,0],[0,-1,0,2,0,0,-1],[0,0,0,0,0,0,0],[-1,0,0,0,0,2,-1],[-1,0,0,-1,0,-1,3]],"constraints":[{"t":"q_ldeg","a":6},{"t":"q_ledges"},{"t":"q_lzero"}],"answer":{"answers":[2,6,3]}},
   {"id":"11-10","play":"colour","nodes":8,"maxEdges":2,"given":[[1,6],[1,8],[2,3],[2,5],[2,6],[2,7],[3,4],[3,5],[3,7],[3,8],[4,5],[4,7]],"groups":2,"constraints":[{"t":"fie"}],"answer":{"colours":[1,2,2,2,2,1,2,1]}}

@@ -75,7 +75,7 @@ object Checker {
             ConstraintType.AVERAGE_DEGREE, ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY, ConstraintType.SAME_TYPE, ConstraintType.OVERLAP,
             ConstraintType.TRANSITIVITY, ConstraintType.JACCARD -> abs(x - c.p.toDouble() / c.q)
             ConstraintType.CLOSENESS_ONE -> abs(x - 1)
-            ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT -> abs(x - c.p.toDouble() / c.q)
+            ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT, ConstraintType.KATZ -> abs(x - c.p.toDouble() / c.q)
             ConstraintType.AVERAGE_DISTANCE_MAX -> maxOf(0.0, x - c.p.toDouble() / c.q)
             ConstraintType.AVERAGE_CLUSTERING_MIN -> maxOf(0.0, c.p.toDouble() / c.q - x)
             ConstraintType.REWIRED_MAX -> maxOf(0.0, x - c.v)
@@ -116,7 +116,7 @@ object Checker {
         ConstraintType.EDGE_BETWEENNESS_MAX, ConstraintType.EDGE_BETWEENNESS_MIN ->
             if (!g.has(c.a, c.b)) 2.0 else ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
         ConstraintType.DEGREE_MAX, ConstraintType.DEGREE_MIN, ConstraintType.CLOSENESS_MAX, ConstraintType.CLOSENESS_MIN,
-        ConstraintType.BETWEENNESS_MAX, ConstraintType.IN_DEGREE_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.PAGERANK_MAX -> ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
+        ConstraintType.BETWEENNESS_MAX, ConstraintType.IN_DEGREE_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.KATZ_MAX, ConstraintType.PAGERANK_MAX -> ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
         ConstraintType.IN_DEGREE -> num(Metrics.degree(g.reversed(), c.a))
         ConstraintType.WEAK_COMPONENTS -> num(Metrics.components(g.undirected()).size)
         ConstraintType.STRONG_COMPONENTS -> num(Metrics.strongComponents(g).size)
@@ -153,6 +153,7 @@ object Checker {
         ConstraintType.AVERAGE_CLUSTERING_MIN -> (1..g.n).sumOf { Metrics.clustering(g, it) } / g.n
         ConstraintType.FROM_MATRIX -> num((Matrices.pack(g) xor c.v).countOneBits())
         ConstraintType.REWIRED_MAX -> num(Metrics.ring(g.n, c.b).count { !g.has(it) })
+        ConstraintType.KATZ -> Metrics.katz(g)[c.a]
         ConstraintType.ATTACHMENT -> g.edgeCount.let { if (it == 0) 0.0 else Metrics.degree(g, c.a) / (2.0 * it) }
         ConstraintType.COMMON_NEIGHBOURS, ConstraintType.JACCARD, ConstraintType.PREFERENTIAL -> Metrics.score(g, c.type.score!!, c.a, c.b)
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX -> {
@@ -165,7 +166,7 @@ object Checker {
 
     /** I nodi con cui si confronta: la componente, oppure tutta la rete per le centralità definite anche se non è connessa. */
     private fun component(g: Graph, c: Constraint) = when (c.type) {
-        ConstraintType.HARMONIC_MAX, ConstraintType.PAGERANK_MAX -> (1 shl g.n + 1) - 2
+        ConstraintType.HARMONIC_MAX, ConstraintType.KATZ_MAX, ConstraintType.PAGERANK_MAX -> (1 shl g.n + 1) - 2
         ConstraintType.IN_DEGREE_MAX -> Metrics.reach(g.undirected(), c.a)
         else -> Metrics.reach(g, c.a)
     }
@@ -177,6 +178,7 @@ object Checker {
         ConstraintType.BETWEENNESS_MAX, ConstraintType.BETWEENNESS_ZERO -> Metrics.betweenness(g)
         ConstraintType.IN_DEGREE_MAX -> Metrics.inDegreeCentrality(g)
         ConstraintType.HARMONIC_MAX -> Metrics.harmonic(g)
+        ConstraintType.KATZ_MAX -> Metrics.katz(g)
         ConstraintType.PAGERANK_MAX -> Metrics.pageRank(g)
         else -> null
     }
@@ -221,6 +223,7 @@ object Checker {
                 Metrics.totalDistance(g).let { if (it == INFINITE) Reading.Infinite else ratio(it, Metrics.possibleEdges(g)) }
             ConstraintType.AVERAGE_DISTANCE_MAX -> value(g, c).let { if (it.isInfinite()) Reading.Infinite else Reading.Decimal(it) }
             ConstraintType.AVERAGE_CLUSTERING_MIN -> Reading.Decimal(value(g, c))
+            ConstraintType.KATZ -> ratio(Metrics.katzQuarters(g, c.a), 4)
             ConstraintType.ATTACHMENT -> ratio(Metrics.degree(g, c.a), 2 * g.edgeCount)
             ConstraintType.CLUSTERING -> Metrics.degree(g, c.a).let { d ->
                 if (d < 2) Reading.TooFewNeighbours else ratio(Metrics.neighbourLinks(g, c.a), d * (d - 1) / 2)
@@ -281,6 +284,8 @@ object Checker {
             ConstraintType.AVERAGE_CLUSTERING_MIN -> Evidence(nodeValues = (1..g.n).associateWith { Metrics.clustering(g, it) })
             ConstraintType.REWIRED_MAX -> Metrics.ring(g.n, c.b).toSet().let { ring -> Evidence(edges = g.edges().filter { it !in ring }) }
             ConstraintType.ATTACHMENT -> Evidence(ab, g.edges().filter { it.touches(c.a) }, nodeValues = (1..g.n).associateWith { Metrics.degree(g, it).toDouble() })
+            // I gradi dei vicini sono gli addendi del conto.
+            ConstraintType.KATZ -> Evidence(ab, g.edges().filter { it.touches(c.a) }, nodeValues = (g.adj[c.a].bits() + c.a).associateWith { Metrics.degree(g, it).toDouble() })
             ConstraintType.DEGREE -> Evidence(ab, g.edges().filter { it.touches(c.a) })
             ConstraintType.OUT_DEGREE -> Evidence(ab, g.edges().filter { it.u == c.a })
             ConstraintType.IN_DEGREE -> Evidence(ab, g.edges().filter { it.v == c.a })

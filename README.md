@@ -9,7 +9,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
-**20 mondi · 200 livelli · 93 misure · 10 modi di giocare · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
+**20 mondi · 200 livelli · 94 misure · 10 modi di giocare · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
 
 <p align="center">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
@@ -38,7 +38,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
 - **Viaggio:** 200 livelli in 20 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
 - **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
-- **93 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **94 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
 - **Laboratorio:** tavola libera in sette modalità: misure, matrici, comunità, contagi, opinioni, tempo e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
@@ -92,6 +92,8 @@ Le parole in inglese stanno in `cards_en.json`; la formula compare solo se conti
 ## Testi e lingue
 
 `values/` è in inglese, perché Android la usa per tutte le lingue non tradotte. `values-it/` è in italiano. Ogni testo nuovo va in tutte e due: `LanguageTest` controlla che esista e abbia gli stessi segnaposto, `ProgressionTest` applica alle due lingue la regola delle parole non ancora introdotte.
+
+Il sito segue la stessa regola: le pagine italiane passano a `site/en/` se il dispositivo non è in italiano e non si è scelta una lingua. Si modifica solo la pagina italiana, con la traduzione in `site/inglese.mjs`; `node site/genera-contenuti.mjs` riscrive quella inglese e si ferma se manca un testo.
 
 ## Aggiungere un livello
 

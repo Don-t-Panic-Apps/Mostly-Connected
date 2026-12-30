@@ -32,7 +32,7 @@ class GoldenMetricsTest {
             }
         }
         assertTrue(covered.isNotEmpty())
-        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + setOf("prmax", "er", "pk", "apl", "aplmax", "ccmin", "rew", "ba", "m_from"))
+        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + setOf("prmax", "er", "pk", "apl", "aplmax", "ccmin", "rew", "ba", "m_from", "katz", "katzmax"))
     }
 
     private fun cases(name: String) = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/$name")).readText()).jsonArray.map { it.jsonObject }
@@ -65,6 +65,9 @@ class GoldenMetricsTest {
             fun check(name: String, expected: Any, actual: Any) = org.junit.Assert.assertEquals("$name ${g.edges()}", expected, actual)
             check("k-clique", table("kcl").toSet(), Communities.kCliques(g, 3).map { it.sorted() }.toSet())
             check("A2", table("a2"), Matrices.square(Matrices.adjacency(g)))
+            // Katz a due passi: la somma pesata delle passeggiate, lette dalle matrici di numpy.
+            val a1 = Matrices.adjacency(g)
+            for (i in 1..g.n) org.junit.Assert.assertEquals(a1[i - 1].sum() / 2.0 + table("a2")[i - 1].sum() / 4.0, Checker.value(g, Constraint(ConstraintType.KATZ, a = i)), 1e-9)
             check("L", table("lap"), Matrices.laplacian(g))
             val spectrum = Matrices.spectrum(g)
             c.getValue("spectrum").jsonArray.forEachIndexed { i, v -> org.junit.Assert.assertEquals(v.jsonPrimitive.content.toDouble(), spectrum[i].first, 1e-6) }

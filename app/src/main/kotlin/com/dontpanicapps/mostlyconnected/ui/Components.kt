@@ -188,6 +188,7 @@ private fun glyph(m: Metric): Glyph = when (m) {
     Metric.MATRIX_READING -> Glyph("1,1 5,1 9,1 1,5 5,5 9,5 1,9 5,9 9,9", "34 45", "345", "34 45", squares = "012345678")
     Metric.BLOCK_FORM -> Glyph("1,1 4,1 1,4 4,4 7,7 10,7 7,10 10,10", "", "01234567", squares = "01234567")
     Metric.WALKS -> Glyph("0,8 5,2 10,8", "01 12", "02", "01 12", arrows = true)
+    Metric.KATZ -> Glyph("5,5 1,3 9,3 0,9 3,10 7,10 10,9", "01 02 13 14 25 26", "0", "01 02")
     Metric.LAPLACIAN -> Glyph("1,1 5,1 9,1 1,5 5,5 9,5 1,9 5,9 9,9", "", "048", squares = "012345678")
     Metric.SPECTRAL -> Glyph("0,3 3,0 4,5 7,5 8,10 10,7", "01 12 02 23 34 45 35", "012", "23")
     Metric.K_CLIQUE -> Glyph("0,8 3,1 5,8 8,1 10,8", "01 12 02 13 23 34 24", "1", "01 12 02 13 23")

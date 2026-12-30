@@ -194,6 +194,11 @@ val Metric.texts: MetricText
             R.string.tut_a2_formula, R.string.tut_a2_mistake, R.string.tut_a2_tip,
             listOf(Metric.ADJACENCY, Metric.PATH, Metric.COMMON_NEIGHBOURS),
         )
+        Metric.KATZ -> MetricText(
+            R.string.tut_katz_title, R.string.tut_katz_text, R.string.tut_katz_live, R.string.tut_katz_goal,
+            R.string.tut_katz_formula, R.string.tut_katz_mistake, R.string.tut_katz_tip,
+            listOf(Metric.WALKS, Metric.DEGREE_CENTRALITY, Metric.PAGERANK),
+        )
         Metric.LAPLACIAN -> MetricText(
             R.string.tut_lap_title, R.string.tut_lap_text, R.string.tut_lap_live, R.string.tut_lap_goal,
             R.string.tut_lap_formula, R.string.tut_lap_mistake, R.string.tut_lap_tip,
@@ -570,6 +575,8 @@ val ConstraintType.texts: Pair<Int, Int>
         "p_aa" -> R.string.c_p_aa to R.string.s_p_aa
         "kavg" -> R.string.c_kavg to R.string.s_kavg
         "harmax" -> R.string.c_harmax to R.string.s_harmax
+        "katz" -> R.string.c_katz to R.string.s_katz
+        "katzmax" -> R.string.c_katzmax to R.string.s_katzmax
         "prmax" -> R.string.c_prmax to R.string.s_prmax
         "s_stc" -> R.string.c_s_stc to R.string.s_s_stc
         "grp" -> R.string.c_grp to R.string.s_grp
