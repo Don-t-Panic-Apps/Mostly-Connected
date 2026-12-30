@@ -359,7 +359,7 @@ private fun MoreWorlds(progress: Progress) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         if (progress.settings.mascot) Ed(Mood.THINK, 170.dp)
-        Text(stringResource(if (next == null) R.string.journey_more else R.string.journey_next_world), color = p.ink, style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(if (next == null) R.string.journey_more else R.string.journey_next_world), color = p.ink, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         Text(
             next?.let { (world, left) -> pluralStringResource(R.plurals.journey_next_world_about, left, left, stringResource(worldName(world - 1))) } ?: stringResource(R.string.journey_more_about),
             Modifier.widthIn(max = 340.dp), color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)

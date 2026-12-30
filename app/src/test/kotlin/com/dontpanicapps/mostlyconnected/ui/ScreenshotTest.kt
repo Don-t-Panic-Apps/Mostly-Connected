@@ -220,8 +220,8 @@ class ScreenshotTest {
     /** Contenuti chiusi, avvisi e formule spiegate. */
     @Test
     fun sblocchi() {
-        fun at(n: Int, dark: Boolean = false) = AppViewModel(MemoryStore(progressAt(n).copy(settings = Settings(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
-        val current = mutableStateOf(at(6))
+        fun at(n: Int, dark: Boolean = false) = AppViewModel(MemoryStore(progressAt(n).copy(seen = Content.levels.take(n).flatMap { it.metrics }.toSet(), settings = Settings(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val current = mutableStateOf(at(2))
         rule.setContent { key(current.value) { Root(current.value) } }
         fun use(v: AppViewModel): AppViewModel { current.value = v; rule.waitForIdle(); return v }
         var vm = use(current.value)
@@ -230,11 +230,13 @@ class ScreenshotTest {
         vm.openTab(Tab.LAB); shoot("sblocchi-laboratorio")
         vm.openTab(Tab.NOTEBOOK); shoot("sblocchi-quaderno"); vm.openSection(Section.CARDS); shoot("sblocchi-schede")
         vm.openTab(Tab.HOME)
-        vm.play("1-7"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
-        vm.answer(Content.level("1-7")!!); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
+        vm.play("1-3"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
+        vm = use(at(6)); vm.play("1-7"); vm.closeAll()
+        for (e in Content.level("1-7")!!.solution) vm.link(e.u, e.v)
+        vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
         vm.leaveGame(); vm.openTab(Tab.HOME); shoot("sblocchi-punti")
         vm = use(at(199, dark = true))
-        for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.BOUNDED_CONFIDENCE, Metric.LABEL_PROPAGATION)) {
+        for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.PATH, Metric.HYPER_DISTANCE, Metric.SPECTRAL)) {
             vm.browseCards(m); rule.waitForIdle(); rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}"); vm.back(); rule.waitForIdle()
         }
     }

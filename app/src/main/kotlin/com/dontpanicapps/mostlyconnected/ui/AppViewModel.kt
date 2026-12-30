@@ -547,7 +547,12 @@ class AppViewModel(
         cue(if (g.status == Status.WON) Cue.WIN else Cue.FAIL)
         // Gli sblocchi di una partita si leggono nel risultato.
         updateProgress(announce = false) { progress }
-        _state.update { it.copy(outcome = outcome, resultVisible = true, message = null, picked = 0) }
+        _state.update { it.copy(
+                // Un avviso non ancora sparito passa nel risultato, così non ricompare dopo.
+                outcome = outcome.copy(news = (outcome.news + it.news.filter { u -> u !is Unlock.Award }).distinct()),
+                news = emptyList(), resultVisible = true, message = null, picked = 0,
+            )
+        }
         saveGame(null)
         submitScores()
         if (g.mode == Mode.SERIES && g.status == Status.WON)

@@ -555,8 +555,7 @@ class AppTest {
     fun `il settimo livello apre un mondo e il risultato lo dice`() {
         val vm = launch()
         for (i in 1..7) {
-            vm.play("1-$i"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
-            vm.answer(Content.level("1-$i")!!); vm.verify(); rule.waitForIdle()
+            vm.win("1-$i"); rule.waitForIdle()
             if (i == 7) rule.onNodeWithText("Nuovo mondo: Cammini").assertExists()
             vm.leaveGame()
         }
