@@ -1,4 +1,4 @@
-/* GraphSudoku – motore: metriche, vincoli, risolutore, generatore. Nessuna dipendenza dal DOM.
+/* Mostly Connected – motore: metriche, vincoli, risolutore, generatore. Nessuna dipendenza dal DOM.
    Grafo: {n, a, dir, side} con a[i] = maschera di bit dei vicini (nodi 1..n); se dir, dei successori.
    side = maschera dei nodi del lato A in un bipartito, 0 se non c'è partizione. */
 (function(root){

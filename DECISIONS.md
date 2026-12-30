@@ -69,7 +69,8 @@ Tre direzioni valutate a parole, senza bozzetti:
 
 - **Palette calda e sobria.** La prima versione aveva un colore acceso per mondo: il committente l'ha trovata infantile e faticosa. La seconda, grigia e blu, era un po' fredda. Ora il fondo è avorio, il colore principale verde petrolio, l'accento mattone segnala solo errori ed evidenze. L'albicocca è riservata a Ed, al livello scelto e alle novità.
 - **Contrasti dei colori di testo e controlli:** almeno 5:1 nel tema chiaro e 7:1 in quello scuro, oltre il 4,5:1 di WCAG AA.
-- **Logo:** una griglia 3×3 da sudoku in cui un cammino visita tutti i nodi una volta sola e disegna una G. Il nodo centrale è Ed.
+- **Logo:** in una griglia 3×3 sette nodi collegati disegnano una M e due restano fuori: una rete quasi tutta connessa, come il nome. Il nodo centrale è Ed.
+- **Nome:** prima GraphSudoku. *Mostly Connected* non promette numeri e griglie, e il motto resta in inglese perché richiama la *Guida galattica* come il nome dell'organizzazione.
 - **Ed** (da *edge*) reagisce a ciò che succede: saluta, indica, pensa, si dispiace, festeggia. È disegnato in codice, senza file esterni. È muto per TalkBack e si può nascondere.
 - **Apertura animata** di circa due secondi, solo all'avvio a freddo. Si salta con un tocco e non compare se c'è una partita da riprendere o se le animazioni di sistema sono disattivate.
 - **Pagina iniziale:** un'azione principale, il viaggio, poi le altre modalità spiegate in una riga ciascuna. Quelle bloccate dicono come si aprono.
@@ -92,7 +93,7 @@ L'unico punto di chiamata è tra un livello vinto e il successivo, con almeno 6 
 
 Per attivarla serviranno:
 
-1. un SDK pubblicitario e un'implementazione di `AdsGateway`, scelta in `GraphSudokuApp`;
+1. un SDK pubblicitario e un'implementazione di `AdsGateway`, scelta in `MostlyConnectedApp`;
 2. i permessi di rete e la rimozione del controllo nella CI;
 3. la raccolta del consenso richiesta dal GDPR prima di qualsiasi annuncio;
 4. l'aggiornamento della dichiarazione sulla sicurezza dei dati nel Play Store, della privacy sul sito e del testo nelle impostazioni;
@@ -100,7 +101,7 @@ Per attivarla serviranno:
 
 ## Da confermare
 
-- **Identificativo del pacchetto:** `com.dontpanicapps.graphsudoku`. Dopo la prima pubblicazione non si può più cambiare.
+- **Identificativo del pacchetto:** `com.dontpanicapps.mostlyconnected`. Dopo la prima pubblicazione non si può più cambiare.
 - **Licenza del codice e autore nei crediti.**
 - **Firma di rilascio:** oggi la CI produce solo l'APK di debug.
 

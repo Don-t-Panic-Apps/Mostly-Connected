@@ -14,7 +14,7 @@ const worlds = json('../content/src/main/resources/campaign.json').filter(w => W
 }));
 writeFileSync(file('gioca/levels.js'), head + 'globalThis.WORLDS=' + JSON.stringify(worlds).replaceAll('{"n":', '\n{"n":') + ';\n');
 
-const world = Object.fromEntries([...text('../engine/src/main/kotlin/com/dontpanicapps/graphsudoku/engine/Constraint.kt').matchAll(/[A-Z_]+\("(\w+)", (\d+)\)/g)].map(m => [m[1], WEB.indexOf(+m[2])]));
+const world = Object.fromEntries([...text('../engine/src/main/kotlin/com/dontpanicapps/mostlyconnected/engine/Constraint.kt').matchAll(/[A-Z_]+\("(\w+)", (\d+)\)/g)].map(m => [m[1], WEB.indexOf(+m[2])]));
 // Nel browser i nodi si collegano toccandoli e si spostano trascinandoli.
 const web = { edges: strings.tut_edges_text.replace(/Trascina da un nodo.*?Tieni premuto un nodo per spostarlo/, 'Tocca due nodi per tendere un elastico tra loro. Ritoccali, o tocca l’elastico, per toglierlo. Trascina un nodo per spostarlo'),
   // Qui il mondo dei cicli non c'è, quindi la parola va spiegata.

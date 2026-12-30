@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">GraphSudoku</string>
+    <string name="app_name" translatable="false">Mostly Connected</string>
+    <string name="tagline" translatable="false">A mostly harmless journey through Network Science.</string>
     <!-- Lingua dei testi, usata per il separatore decimale -->
     <string name="locale">it</string>
 
@@ -216,7 +217,7 @@
     <string name="series_over">La serie si ferma a %1$d. Record: %2$d.</string>
     <string name="time_taken">Tempo: %1$s</string>
     <string name="share">Condividi</string>
-    <string name="share_text">GraphSudoku, sfida del %1$s (%4$s): risolta in %2$s, verifiche usate %3$d.</string>
+    <string name="share_text">Mostly Connected, sfida del %1$s (%4$s): risolta in %2$s, verifiche usate %3$d.</string>
     <string name="unlocked">Traguardo: %1$s</string>
 
     <!-- Osservazioni -->

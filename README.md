@@ -1,4 +1,6 @@
-# GraphSudoku
+# Mostly Connected
+
+*A mostly harmless journey through Network Science.*
 
 Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del livello. Ogni partita insegna una metrica della network science usandola.
 

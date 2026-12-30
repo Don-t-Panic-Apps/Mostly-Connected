@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.dontpanicapps.graphsudoku"
+    namespace = "com.dontpanicapps.mostlyconnected"
     compileSdk = 36
 
     defaultConfig {
         // Identificativo definitivo dopo la prima pubblicazione sul Play Store: confermarlo prima.
-        applicationId = "com.dontpanicapps.graphsudoku"
+        applicationId = "com.dontpanicapps.mostlyconnected"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

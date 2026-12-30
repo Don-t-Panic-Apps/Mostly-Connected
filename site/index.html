@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>GraphSudoku</title>
+<html lang="it"><head><meta charset="utf-8"><title>Mostly Connected</title>
 <meta name="description" content="Il gioco in cui costruisci reti che rispettano le regole, e intanto impari a leggerle.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="GraphSudoku"><meta property="og:description" content="Costruisci reti. Scopri come funzionano.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="Mostly Connected"><meta property="og:description" content="Costruisci reti. Scopri come funzionano.">
 <link rel="icon" href="assets/icona.svg"><link rel="stylesheet" href="stile.css"></head><body>
 <style>
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ground) 90%,transparent);backdrop-filter:blur(10px);padding:10px max(5vw,18px)}nav>div{max-width:1120px;margin:auto;display:flex;align-items:center;gap:26px}
 nav a{text-decoration:none;font-weight:500}nav .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-right:auto}nav svg{width:38px;height:38px}nav .cta{min-height:46px;padding:8px 20px;font-size:16px}nav .l:hover{color:var(--main);text-decoration:underline;text-underline-offset:5px}
 @media(max-width:820px){nav .l{display:none}}
 </style>
-<nav aria-label="Principale"><div><a class="brand" href="#"><svg id="lg"></svg>GraphSudoku</a><a class="l" href="#modi">Modi di giocare</a><a class="l" href="#viaggio">Il viaggio</a><a class="l" href="#prova">Prova una misura</a><a class="l" href="#studio">Per chi insegna</a><a class="cta" href="gioca/">Gioca</a></div></nav>
+<nav aria-label="Principale"><div><a class="brand" href="#"><svg id="lg"></svg>Mostly Connected</a><a class="l" href="#modi">Modi di giocare</a><a class="l" href="#viaggio">Il viaggio</a><a class="l" href="#prova">Prova una misura</a><a class="l" href="#studio">Per chi insegna</a><a class="cta" href="gioca/">Gioca</a></div></nav>
 <style>
 .hero{position:relative;padding-top:clamp(28px,4vw,60px)}.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hero>div{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -22,7 +22,7 @@ nav a{text-decoration:none;font-weight:500}nav .brand{display:flex;align-items:c
 @media(max-width:820px){.hero>div{grid-template-columns:minmax(0,1fr)}#ed{width:132px;height:132px;top:-114px;right:12px}.mini{margin-top:104px}.say{right:142px;top:-76px;max-width:calc(100% - 150px);font-size:15px}}
 </style>
 <header class="band hero"><canvas id="bg"></canvas><div>
-<div><h1>Costruisci reti. Scopri come funzionano.</h1><p class="lead">Hai pochi archi e qualche regola da rispettare. Livello dopo livello impari a riconoscere ponti, scorciatoie e nodi che contano.</p><div class="row"><a class="cta" href="gioca/">Gioca nel browser</a><a class="cta alt" href="#modi">Guarda come si gioca</a></div></div>
+<div><p lang="en" style="font-weight:600;color:var(--main);margin-bottom:12px">A mostly harmless journey through Network Science.</p><h1>Costruisci reti. Scopri come funzionano.</h1><p class="lead">Hai pochi archi e qualche regola da rispettare. Livello dopo livello impari a riconoscere ponti, scorciatoie e nodi che contano.</p><div class="row"><a class="cta" href="gioca/">Gioca nel browser</a><a class="cta alt" href="#modi">Guarda come si gioca</a></div></div>
 <div class="mini"><div class="say" id="say" role="status">Tocca due nodi per collegarli!</div><svg id="ed"></svg><ul id="cons"></ul><svg id="b" class="net" viewBox="0 0 400 300" role="group" aria-label="Rompicapo di prova con 6 nodi"></svg></div>
 </div></header>
 <style>

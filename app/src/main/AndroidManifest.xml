@@ -5,14 +5,14 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:name=".GraphSudokuApp"
+        android:name=".MostlyConnectedApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="false"
-        android:theme="@style/Theme.GraphSudoku.Splash">
+        android:theme="@style/Theme.MostlyConnected.Splash">
         <!-- Letto da Play Giochi solo se le classifiche sono configurate: vedi docs/CLASSIFICHE.md -->
         <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/play_games_app_id" />
         <!-- L'SDK si avvierebbe da solo all'apertura dell'app. Qui parte solo dopo il consenso, in PlayLeaderboards.start(). -->

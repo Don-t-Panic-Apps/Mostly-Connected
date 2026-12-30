@@ -4,10 +4,10 @@ L'app contiene già tutto il codice per Google Play Giochi, spento. Si accende q
 
 ## 1. Play Console
 
-1. Crea l'app con il pacchetto `com.dontpanicapps.graphsudoku`. Dopo la prima pubblicazione il nome non si cambia.
+1. Crea l'app con il pacchetto `com.dontpanicapps.mostlyconnected`. Dopo la prima pubblicazione il nome non si cambia.
 2. Attiva la firma dell'app di Google Play e carica un primo pacchetto firmato in un test interno.
 3. In **Play Giochi: configurazione e gestione** crea il progetto di gioco e collega un progetto Google Cloud.
-4. Crea la credenziale Android con il pacchetto e l'impronta SHA-1 della **chiave di firma dell'app**, non quella di caricamento. Per provare anche APK installati a mano serve una seconda credenziale, con pacchetto e impronta di quella versione. L'APK di debug ha il pacchetto `com.dontpanicapps.graphsudoku.debug`.
+4. Crea la credenziale Android con il pacchetto e l'impronta SHA-1 della **chiave di firma dell'app**, non quella di caricamento. Per provare anche APK installati a mano serve una seconda credenziale, con pacchetto e impronta di quella versione. L'APK di debug ha il pacchetto `com.dontpanicapps.mostlyconnected.debug`.
 5. Aggiungi gli account di chi prova l'app tra i tester.
 
 ## 2. Le nove classifiche
