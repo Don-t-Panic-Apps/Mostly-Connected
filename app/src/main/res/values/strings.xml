@@ -750,4 +750,8 @@
     <string name="calc_step_3">The Nodes and Edges keys type the numbers of your network.</string>
     <string name="calc_step_4">The result is a fraction, as in the rules, and a decimal too. Use it as much as you like: it costs no stars.</string>
     <string name="calc_try">Open it</string>
+    <string name="sum_same_type">edges between similar nodes / total edges</string>
+    <string name="sum_mixing">share between similar nodes = edges between similar nodes / edges; expected = for each type (sum of degrees / (2 × edges)) squared, then add up</string>
+    <string name="sum_modularity">for each group: internal edges / edges − (sum of degrees / (2 × edges)) squared; then add up the groups</string>
+    <string name="sum_average_clustering">sum of the clustering of all nodes / nodes</string>
 </resources>

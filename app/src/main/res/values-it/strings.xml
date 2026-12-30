@@ -745,4 +745,8 @@
     <string name="calc_step_3">I tasti Nodi e Archi scrivono i numeri della tua rete.</string>
     <string name="calc_step_4">Il risultato è una frazione, come nelle regole, e anche un decimale. Usala quanto vuoi: non costa stelle.</string>
     <string name="calc_try">Aprila</string>
+    <string name="sum_same_type">archi tra simili / archi totali</string>
+    <string name="sum_mixing">quota tra simili = archi tra simili / archi; attesa = per ogni tipo (somma dei gradi / (2 × archi)) al quadrato, poi somma</string>
+    <string name="sum_modularity">per ogni gruppo: archi interni / archi − (somma dei gradi / (2 × archi)) al quadrato; poi somma i gruppi</string>
+    <string name="sum_average_clustering">somma del clustering di tutti i nodi / nodi</string>
 </resources>

@@ -37,7 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
-import com.dontpanicapps.mostlyconnected.engine.Metric
+import com.dontpanicapps.mostlyconnected.engine.Constraint
+import com.dontpanicapps.mostlyconnected.engine.ConstraintType
 import com.dontpanicapps.mostlyconnected.game.Calculator
 import com.dontpanicapps.mostlyconnected.game.GameState
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
@@ -52,9 +53,21 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** La misura del conto: quella della regola scelta, se ne chiede uno, altrimenti la prima che lo chiede. */
-private fun measure(g: GameState): Metric? =
-    (g.level.constraints.getOrNull(g.selected)?.takeIf { Calculator.helps(it.type) } ?: g.level.constraints.firstOrNull { Calculator.helps(it.type) })?.metric
+/** La regola del conto: quella scelta, se ne chiede uno, altrimenti la prima che lo chiede. */
+private fun rule(g: GameState): Constraint? =
+    (g.level.constraints.getOrNull(g.selected)?.takeIf { Calculator.helps(it.type) } ?: g.level.constraints.firstOrNull { Calculator.helps(it.type) })
+
+/** La formula da seguire con i tasti. Alcune regole chiedono un conto diverso da quello della loro scheda, o più esplicito. */
+@Composable
+private fun formula(c: Constraint): String = stringResource(
+    when (c.type) {
+        ConstraintType.SAME_TYPE -> R.string.sum_same_type
+        ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC -> R.string.sum_mixing
+        ConstraintType.MODULARITY -> R.string.sum_modularity
+        ConstraintType.AVERAGE_CLUSTERING_MIN -> R.string.sum_average_clustering
+        else -> c.metric.texts.formula
+    },
+).replace('/', Calculator.DIVIDE)
 
 private val Keys = listOf("789÷⌫", "456×(", "123−)", "0.C+=")
 
@@ -69,10 +82,10 @@ fun CalculatorPanel(state: UiState, g: GameState, vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            measure(g)?.let { m ->
+            rule(g)?.let { c ->
                 Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                    Text(stringResource(m.texts.title), color = p.primary, style = MaterialTheme.typography.labelMedium)
-                    Text(stringResource(m.texts.formula), color = p.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(c.metric.texts.title), color = p.primary, style = MaterialTheme.typography.labelMedium)
+                    Text(formula(c), color = p.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
             }
             val help = stringResource(R.string.calc_help)
@@ -127,7 +140,7 @@ private fun Key(key: Char, point: Char, modifier: Modifier, onClick: () -> Unit)
         contentAlignment = Alignment.Center,
     ) {
         val ink: Color = if (strong) p.onStrong else if (number) p.ink else p.primary
-        if (key == Calculator.BACK) Icon(AppIcons.Back, null, Modifier.size(20.dp), tint = ink)
+        if (key == Calculator.BACK) Icon(AppIcons.Erase, null, Modifier.size(24.dp), tint = ink)
         else Text(if (key == Calculator.POINT) "$point" else "$key", color = ink, style = MaterialTheme.typography.titleLarge)
     }
 }
@@ -156,11 +169,11 @@ fun CalculatorIntro(g: GameState, vm: AppViewModel) {
         title = { Text(stringResource(R.string.calc_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                measure(g)?.let { m ->
+                rule(g)?.let { c ->
                     Column(Modifier.fillMaxWidth().background(p.ground, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(m.texts.title), color = p.primary, style = MaterialTheme.typography.labelLarge)
-                        Text(stringResource(m.texts.formula), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(m.texts.tip), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(c.metric.texts.title), color = p.primary, style = MaterialTheme.typography.labelLarge)
+                        Text(formula(c), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(c.metric.texts.tip), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 for (line in listOf(R.string.calc_step_1, R.string.calc_step_2, R.string.calc_step_3, R.string.calc_step_4)) Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
