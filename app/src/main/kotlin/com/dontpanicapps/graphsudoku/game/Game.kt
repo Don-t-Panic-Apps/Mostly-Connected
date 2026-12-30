@@ -133,7 +133,7 @@ object Game {
         mode, level,
         positions = when {
             level.layout.isNotEmpty() -> level.layout.map { Point(it.first, it.second) }
-            level.given.isEmpty() || level.play == Play.BUILD -> Layout.initial(level.shape)
+            level.given.isEmpty() || level.play == Play.BUILD || level.play == Play.MATRIX -> Layout.initial(level.shape) // accanto alla matrice la tavola è bassa: il cerchio ci sta
             else -> Layout.arrange(level.shape, level.given)
         },
         edges = level.given,
@@ -311,7 +311,7 @@ object Game {
     fun move(s: GameState, node: Int, to: Point) =
         s.copy(positions = s.positions.mapIndexed { i, p -> if (i == node - 1) Point(to.x.coerceIn(0f, 1f), to.y.coerceIn(0f, 1f)) else p })
 
-    fun arrange(s: GameState) = s.copy(positions = Layout.arrange(s.level.shape, s.edges))
+    fun arrange(s: GameState) = s.copy(positions = if (s.level.play == Play.MATRIX) Layout.initial(s.level.shape) else Layout.arrange(s.level.shape, s.edges))
 
     fun select(s: GameState, index: Int) = s.copy(selected = if (index == s.selected && s.play != Play.PREDICT && s.play != Play.READ) -1 else index)
 

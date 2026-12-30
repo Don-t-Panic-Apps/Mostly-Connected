@@ -574,7 +574,7 @@ private class BoardPainter(
         val fill = when {
             i in d.chosen -> p.primary
             i in d.sources -> p.accent
-            i in d.blocked -> p.faded(0.25f)
+            i in d.blocked -> androidx.compose.ui.graphics.lerp(p.paper, p.ink, 0.25f)
             group >= 0 -> p.group(group)
             d.groups.isNotEmpty() -> p.group(d.groups[i - 1])
             d.opinions.isNotEmpty() -> lerp(p.group(1), p.group(2), (d.opinions[i - 1] / 100).toFloat().coerceIn(0f, 1f))

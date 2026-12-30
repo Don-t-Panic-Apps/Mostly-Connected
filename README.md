@@ -14,15 +14,15 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 ## Cosa contiene
 
 - **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
-- **Viaggio:** 170 livelli in 17 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
-- **Otto modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura.
-- **71 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **Viaggio:** 200 livelli in 20 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
+- **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
+- **93 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
-- **Laboratorio:** tavola libera con le metriche dal vivo.
+- **Laboratorio:** tavola libera in sette modalità: misure, matrici, comunità, contagi, opinioni, tempo e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
-- **Quaderno:** glossario, padronanza per metrica e 20 traguardi.
+- **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
 
 Funziona senza rete, senza account e senza raccogliere dati.
 

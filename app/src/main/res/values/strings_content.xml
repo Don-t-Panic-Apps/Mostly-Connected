@@ -982,7 +982,7 @@
     <string name="c_s_tas">La novità vale {p}, l’abitudine {q}. Convinci tutti entro il passo {v}</string>
     <string name="s_s_tas">Vale {p} contro {q}: tutti in {v} passi</string>
     <string name="c_o_szn">Tutti arrivano all’opinione {V}: solo due vicini d’accordo convincono</string>
-    <string name="s_o_szn">Tutti {V}, convincono le coppie</string>
+    <string name="s_o_szn">Tutti {V}, a coppie</string>
     <string name="c_s_tdeg">Tra gli istanti {x} e {y}, chi ha più contatti?</string>
     <string name="s_s_tdeg">Più contatti tra {x} e {y}?</string>
 </resources>

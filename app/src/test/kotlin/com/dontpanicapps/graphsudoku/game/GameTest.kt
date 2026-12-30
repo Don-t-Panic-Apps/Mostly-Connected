@@ -189,6 +189,8 @@ class GameTest {
         p = Scoring.record(p, Game.verify(Game.campaign(level("1-1")).solve())).first
         assertEquals(p, Codec.progress(Codec.encode(p)))
         assertEquals(Progress(), Codec.progress(null))
+        // Dalla versione 4: i mondi dopo il decimo hanno cambiato posto.
+        assertEquals(mapOf("10-1" to 1, "13-1" to 3, "15-2" to 2, "20-10" to 1), Codec.progress("""{"version":4,"stars":{"10-1":1,"11-1":3,"13-2":2,"17-10":1}}""").stars)
         assertEquals(mapOf("1-1" to 2), Codec.progress("""{"version":99,"stars":{"1-1":2},"seen":["futura"],"nuovo":{}}""").stars)
     }
 

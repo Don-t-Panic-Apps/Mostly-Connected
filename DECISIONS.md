@@ -38,11 +38,22 @@
 - **La difficoltà è stimata, non provata con persone.** Combina iterazioni del risolutore, nodi, metriche e margine di budget. Va ricalibrata con giocatori veri. L'app non registra ancora i dati necessari: tempi e tentativi per livello.
 - **Ripasso di "grafo bipartito":** usa i livelli del viaggio e non il generatore, perché con i due insiemi già dati il vincolo sarebbe sempre vero.
 
+### Venti mondi
+
+- **Ordine dei mondi.** Le matrici vengono subito dopo i bipartiti: usano archi diretti, componenti e vicini comuni, e preparano il taglio spettrale. I modelli di rete precedono le comunità, perché la modularità è un confronto con il caso. Gli algoritmi seguono le comunità, le soglie variabili seguono i contagi.
+- **Pareggi nella label propagation.** I nodi si aggiornano in ordine di numero. In parità ognuno tiene la propria etichetta, se è tra le più diffuse; altrimenti prende la prima in ordine alfabetico. Nella pratica si sceglie a caso: qui la regola fissa rende verificabile la risposta, e con l'aggiornamento simultaneo mostra il ping pong.
+- **Lettura di una matrice senza calcoli.** Diretta o no, self-loop, nodi isolati, gradi più alti e più bassi: si risponde guardando simmetria, diagonale e righe piene. La rete non viene disegnata, altrimenti darebbe la risposta.
+- **Taglio spettrale con autovettore già calcolato.** Il giocatore scrive il Laplaciano e divide secondo il segno; l'autovettore lo calcola il motore. Farlo a mano non insegnerebbe nulla di più.
+- **Contagi, soglie e opinioni sono deterministici.** I modelli originali hanno probabilità: qui ogni contatto trasmette e ogni durata è fissa, altrimenti una risposta non sarebbe verificabile.
+- **Bloccato non è vaccinato.** Un nodo bloccato non adotta mai ma conta tra i vicini di chi deve decidere: rende la soglia più difficile da superare. Un vaccinato è semplicemente fuori dal contagio.
+- **Le modalità del laboratorio si aprono con i concetti chiave.** Quella chiusa dice in quale mondo si apre, senza nominare misure ancora sconosciute.
+- **Rimasti fuori:** centralità di autovettore e di Katz, legge di potenza, R0, Infomap e i pregiudizi nelle opinioni.
+
 ## Punti e classifiche
 
 - **I punti si ricavano dai progressi:** 10 per stella, 10 per livello del record della serie, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
 - **Sfida: 40 punti per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche.** Chi vince dopo una sconfitta conosce già il livello e ne prende 40.
-- **Cinque fasce per la sfida** (mondi 1, 2, 5, 8, 10). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.
+- **Sette fasce per la sfida** (all'inizio cinque, sui primi dieci mondi). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.
 - **Il giorno cambia alle 0:00 UTC−7,** cioè alle 8 in Italia d'inverno e alle 9 d'estate: è l'ora in cui Play Giochi azzera le classifiche giornaliere.
 - **Partecipare è una scelta.** Senza consenso l'SDK di Play Giochi non viene avviato. Il nome del profilo non esce dal telefono.
 - **I punteggi si possono falsificare** modificando l'app: Play Giochi applica solo limiti e protezioni proprie. Un server che ricontrolla le soluzioni con `engine` è possibile, ma non c'è.

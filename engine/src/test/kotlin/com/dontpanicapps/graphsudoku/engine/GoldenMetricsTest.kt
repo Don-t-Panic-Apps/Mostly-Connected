@@ -56,6 +56,29 @@ class GoldenMetricsTest {
     private fun JsonObject.ints(key: String) = getValue(key).jsonArray.map { it.jsonPrimitive.int }
     private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double
 
+    /** k-clique da networkx, spettro da numpy, il resto da una seconda implementazione in Python. */
+    @Test
+    fun `matrici, algoritmi ed epidemie coincidono con Python`() {
+        for (c in cases("golden_twenty.json")) {
+            val g = Graph(Shape(c.getValue("n").jsonPrimitive.int), c.getValue("edges").jsonArray.map { e -> e.jsonArray.map { it.jsonPrimitive.int }.let { Edge(minOf(it[0], it[1]), maxOf(it[0], it[1])) } })
+            fun table(key: String) = c.getValue(key).jsonArray.map { r -> r.jsonArray.map { it.jsonPrimitive.int } }
+            fun check(name: String, expected: Any, actual: Any) = org.junit.Assert.assertEquals("$name ${g.edges()}", expected, actual)
+            check("k-clique", table("kcl").toSet(), Communities.kCliques(g, 3).map { it.sorted() }.toSet())
+            check("A2", table("a2"), Matrices.square(Matrices.adjacency(g)))
+            check("L", table("lap"), Matrices.laplacian(g))
+            val spectrum = Matrices.spectrum(g)
+            c.getValue("spectrum").jsonArray.forEachIndexed { i, v -> org.junit.Assert.assertEquals(v.jsonPrimitive.content.toDouble(), spectrum[i].first, 1e-6) }
+            // Ogni autovettore soddisfa Lx = λx.
+            val l = Matrices.laplacian(g)
+            for ((value, x) in spectrum) for (i in l.indices) org.junit.Assert.assertEquals(value * x[i], l[i].indices.sumOf { l[i][it] * x[it] }, 1e-6)
+            check("LPA", c.ints("lpa"), Communities.propagate(g, c.ints("start")))
+            check("sincrona", c.ints("sync"), Communities.together(g, c.ints("start"), 3))
+            org.junit.Assert.assertEquals(c.num("nmi"), Communities.nmi(c.ints("start"), c.ints("other")), 1e-9)
+            check("SIR", c.ints("sir"), Contagion.infectedAt(g, listOf(1), 3, 2, again = false).sorted())
+            check("SIS", c.ints("sis"), Contagion.infectedAt(g, listOf(1), 3, 1, again = true).sorted())
+        }
+    }
+
     /** Gruppi, modelli, contagi, tempo e ipergrafi: valori calcolati in Python, con networkx dove esiste. */
     @Test
     fun `le misure dei mondi avanzati coincidono con i valori di riferimento`() {

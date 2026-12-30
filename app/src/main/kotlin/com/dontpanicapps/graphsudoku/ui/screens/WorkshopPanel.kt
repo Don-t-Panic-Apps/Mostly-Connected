@@ -20,6 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,8 +85,10 @@ fun ToolRow(state: UiState, vm: AppViewModel) {
         for (t in LabTool.entries) {
             val open = t.isOpen(state.progress)
             val name = stringResource(t.title)
+            val into = remember { BringIntoViewRequester() }
+            if (state.lab.bench.tool == t) LaunchedEffect(t) { into.bringIntoView() }
             val closed = stringResource(R.string.cd_tool_locked, name)
-            Choice(name, state.lab.bench.tool == t, Modifier.testTag("tool-$t").then(if (open) Modifier else Modifier.alpha(0.5f).semantics { contentDescription = closed })) {
+            Choice(name, state.lab.bench.tool == t, Modifier.bringIntoViewRequester(into).testTag("tool-$t").then(if (open) Modifier else Modifier.alpha(0.5f).semantics { contentDescription = closed })) {
                 asked = if (open) null else t
                 vm.labTool(t)
             }
@@ -134,6 +139,11 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
         val holder = remember(n) { Level("lab", com.dontpanicapps.graphsudoku.engine.Shape(n), 99, emptyList(), emptyList(), Play.HYPER, setting = Setting(groups = Bench.SETS)) }
         SetChips(holder, Marks(sets = b.sets), b.active) { k -> vm.labBench { it.copy(active = k) } }
     }
+    // Con il dito si trascina sempre un arco; con i tocchi bisogna scegliere cosa fare.
+    if (!hyper && b.tool != LabTool.MATRICES) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((draw, name) in listOf(false to R.string.lab_act, true to R.string.lab_draw))
+            Choice(stringResource(name), b.drawing == draw, Modifier.weight(1f).testTag("lab-draw-$draw")) { vm.labBench { it.copy(drawing = draw) } }
+    }
     Board(
         BoardModel(
             // Nell'ipergrafo gli archi della rete non c'entrano: si nascondono, senza perderli.
@@ -145,9 +155,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         IconTile(AppIcons.Minus, stringResource(R.string.lab_fewer), { vm.labShape(lab.shape.kind, n - 1) }, enabled = n > 3)
         IconTile(AppIcons.Plus, stringResource(R.string.lab_more), { vm.labShape(lab.shape.kind, n + 1) }, enabled = n < 10)
-        // Con il dito si trascina sempre un arco; con i tocchi bisogna scegliere cosa fare.
-        if (hyper || b.tool == LabTool.MATRICES) Text(stringResource(R.string.lab_nodes, n), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelLarge)
-        else Choice(stringResource(if (b.drawing) R.string.lab_draw else R.string.lab_act), b.drawing, Modifier.weight(1f).testTag("lab-mode")) { vm.labBench { it.copy(drawing = !it.drawing) } }
+        Text(stringResource(R.string.lab_nodes, n), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelLarge)
         IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::labUndo, enabled = lab.undo.isNotEmpty() && !hyper)
         IconTile(AppIcons.Arrange, stringResource(R.string.arrange), vm::labArrange)
         IconTile(AppIcons.Dice, stringResource(R.string.lab_random), vm::labRandom, enabled = !hyper)

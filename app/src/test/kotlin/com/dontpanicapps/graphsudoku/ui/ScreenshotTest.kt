@@ -200,7 +200,7 @@ class ScreenshotTest {
     @Test
     fun modalitaLaboratorio() {
         val vm = launch()
-        vm.openTab(Tab.LAB); shoot("lab-chiuso")
+        vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.graphsudoku.game.LabTool.TIME); shoot("lab-chiuso")
         vm.unlockAll(true)
         for (t in com.dontpanicapps.graphsudoku.game.LabTool.entries) {
             vm.labTool(t)
