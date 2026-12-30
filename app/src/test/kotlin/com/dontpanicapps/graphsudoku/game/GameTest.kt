@@ -370,6 +370,16 @@ class GameTest {
     }
 
     @Test
+    fun `chi conosceva un mondo non lo ritrova chiuso per le misure aggiunte`() {
+        val p = Codec.progress("""{"version":2,"stars":{"5-1":3},"seen":["edges","deg","dens","comps"]}""")
+        assertTrue(Metric.AVERAGE_DEGREE in p.seen)
+        assertFalse(Metric.HARMONIC in p.seen)
+        assertEquals(1, p.knownWorlds)
+        assertEquals(mapOf("5-1" to 3), p.stars)
+        assertEquals(p, Codec.progress(Codec.encode(p.copy(known = emptySet()))))
+    }
+
+    @Test
     fun `fasce della sfida e nome del profilo`() {
         assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 8, 8, 10), (0..10).map { DailyBand.of(it).world })
         assertEquals("Ada Lovelace", Profile.clean("  Ada \n Lovelace"))

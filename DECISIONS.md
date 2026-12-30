@@ -10,7 +10,11 @@
 - **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
 - **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
 
-- **Omofilia confrontata con il caso.** Conta la quota di archi tra simili rispetto alla quota di coppie simili, non la quota da sola.
+- **Omofilia con l'indice di Newman.** Confronta la quota di archi tra simili con quella attesa dati i gradi. Prima il confronto era con la quota di coppie simili, che ignora i gradi.
+- **Cammino = cammino semplice.** Nessun nodo ripetuto. Nei corsi si chiama anche self-avoiding path; la sequenza con ripetizioni è una passeggiata.
+- **Componenti dopo i cammini.** Si definiscono con i cammini, quindi arrivano nel secondo mondo. Al loro posto, in Basi, c'è il grado medio.
+- **Centralità armonica e PageRank si confrontano su tutta la rete,** le altre dentro la componente: sono definite anche se la rete non è connessa.
+- **Schede in `cards.json`.** Testi in italiano, disegni a forme e formule in un piccolo sottoinsieme di LaTeX. Ogni esempio dichiara cosa afferma e un test lo controlla.
 - **Assortatività: solo il segno.** Il valore esatto è difficile da costruire a mano. Con gradi tutti uguali non è definita.
 - **Forza di un legame:** vicini comuni divisi per tutti i vicini, esclusi i due estremi. Senza vicini comuni l'arco è un ponte locale.
 - **Previsioni: si chiede cosa dice ogni misura,** non quale legame nascerà davvero. A parità di punteggio vale una qualsiasi delle coppie migliori.

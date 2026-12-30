@@ -23,7 +23,7 @@
     <string name="tut_dens_mistake">Contare ogni coppia di nodi due volte: 1 con 2 e 2 con 1 sono lo stesso arco.</string>
     <string name="tut_dens_tip">Trasforma la densità in un numero di archi: moltiplicala per gli archi possibili.</string>
     <string name="tut_comps_title">Componenti</string>
-    <string name="tut_comps_text">Una componente è un gruppo di nodi raggiungibili tra loro. Un nodo isolato è una componente da solo. Se la componente è una sola, il grafo è connesso.</string>
+    <string name="tut_comps_text">Due nodi stanno nella stessa componente se esiste un cammino che li collega. Un nodo isolato è una componente da solo. Se la componente è una sola, il grafo è connesso.</string>
     <string name="tut_comps_live">Componenti</string>
     <string name="tut_comps_goal">Scendi a 2 componenti</string>
     <string name="tut_comps_formula">gruppi massimali di nodi collegati da cammini</string>
@@ -288,10 +288,10 @@
     <string name="tut_ham_mistake">Confonderlo con quello di Eulero: qui contano i nodi, là gli archi.</string>
     <string name="tut_ham_tip">Parti dai nodi con pochi archi: hanno meno scelte, quindi decidono il percorso.</string>
     <string name="tut_hom_title">Omofilia</string>
-    <string name="tut_hom_text">I nodi possono essere di due tipi: quelli con il doppio anello sono il secondo. C’è omofilia quando i simili si collegano più di quanto farebbero a caso. Se succede il contrario si parla di eterofilia.</string>
+    <string name="tut_hom_text">I nodi possono essere di due tipi: quelli con il doppio anello sono il secondo. C’è omofilia quando i simili si collegano più di quanto farebbero a caso, dati i loro gradi. L’indice va da −1 a 1: sotto zero si parla di eterofilia.</string>
     <string name="tut_hom_live">Archi tra simili</string>
     <string name="tut_hom_goal">Rendi la rete omofila</string>
-    <string name="tut_hom_formula">archi tra simili / archi totali, confrontati con le coppie simili / tutte le coppie</string>
+    <string name="tut_hom_formula">(archi tra simili − attesi) / (1 − attesi), in quote</string>
     <string name="tut_hom_mistake">Fermarsi alla quota di archi tra simili: conta quanto supera quella attesa a caso.</string>
     <string name="tut_hom_tip">Collega i nodi dello stesso tipo e usa un solo arco per unire i due gruppi.</string>
     <string name="tut_tie_title">Forza di un legame</string>
@@ -442,4 +442,31 @@
     <string name="s_p_pa">Attaccamento preferenziale</string>
     <string name="c_p_aa">Quale legame prevede l’indice di Adamic-Adar?</string>
     <string name="s_p_aa">Adamic-Adar</string>
+    <string name="c_kavg">Grado medio = {r}</string>
+    <string name="s_kavg">Grado medio: {r}</string>
+    <string name="c_harmax">{a} ha la centralità armonica più alta</string>
+    <string name="s_harmax">{a}: armonica max</string>
+    <string name="c_prmax">{a} ha il PageRank più alto</string>
+    <string name="s_prmax">{a}: PageRank max</string>
+    <string name="tut_kavg_title">Grado medio</string>
+    <string name="tut_kavg_text">Il grado medio è la somma dei gradi divisa per i nodi. Siccome ogni arco conta per due, vale il doppio degli archi diviso i nodi: non importa come sono disposti.</string>
+    <string name="tut_kavg_live">Grado medio</string>
+    <string name="tut_kavg_goal">Portalo a 2</string>
+    <string name="tut_kavg_formula">2 × archi / nodi</string>
+    <string name="tut_kavg_mistake">Pensare che tutti i nodi debbano avere quel grado: è solo una media.</string>
+    <string name="tut_kavg_tip">Moltiplica per i nodi e dividi per 2: ottieni il numero di archi.</string>
+    <string name="tut_har_title">Centralità armonica</string>
+    <string name="tut_har_text">Somma gli inversi delle distanze: un vicino vale 1, un nodo a due passi 1/2, uno irraggiungibile 0. A differenza della closeness, si può calcolare e confrontare anche tra componenti diverse.</string>
+    <string name="tut_har_live">{1} ha la centralità armonica più alta?</string>
+    <string name="tut_har_goal">Fallo vincere: collegalo a {4}</string>
+    <string name="tut_har_formula">media di 1/distanza da tutti gli altri nodi</string>
+    <string name="tut_har_mistake">Usare la closeness su una rete divisa: chi sta in un gruppo piccolo sembra centrale senza esserlo.</string>
+    <string name="tut_har_tip">Conta quanti nodi si raggiungono, poi quanto sono vicini.</string>
+    <string name="tut_pr_title">PageRank</string>
+    <string name="tut_pr_text">Un nodo è importante se riceve archi da nodi importanti. Ognuno divide la propria importanza tra gli archi che escono: un voto dato a pochi pesa di più.</string>
+    <string name="tut_pr_live">{1} ha il PageRank più alto?</string>
+    <string name="tut_pr_goal">Fallo vincere con un solo arco: da {2} a {1}</string>
+    <string name="tut_pr_formula">quota fissa + importanza ricevuta da chi punta al nodo</string>
+    <string name="tut_pr_mistake">Contare solo gli archi entranti: conta anche da chi arrivano e quanti altri ne riceve.</string>
+    <string name="tut_pr_tip">Fatti puntare dal nodo più importante, che non punti a nessun altro.</string>
 </resources>

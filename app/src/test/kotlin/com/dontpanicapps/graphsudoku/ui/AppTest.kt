@@ -445,4 +445,30 @@ class AppTest {
         vm.rename(""); vm.leaveBoards(); vm.joinBoards(); vm.answerName(false)
         assertEquals("", vm.state.value.progress.profile.name)
     }
+
+    @Test
+    fun `schede - si raccolgono, si girano e si ripassano`() {
+        val vm = launch()
+        vm.win("1-1"); vm.leaveGame(); vm.openTab(Tab.NOTEBOOK); vm.openSection(Section.CARDS)
+        rule.waitForIdle()
+        rule.onNodeWithTag("flash-edges").assertExists()
+        rule.onNodeWithTag("flash-deg").assertDoesNotExist()
+        rule.onNodeWithTag("flash-edges").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("formula", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("card-edges").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("formula", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("card-know").performClick()
+        rule.waitForIdle()
+        assertEquals(setOf(com.dontpanicapps.graphsudoku.engine.Metric.EDGES), vm.state.value.progress.known)
+        vm.back()
+        assertEquals("Si torna allo scaffale", Section.CARDS, vm.state.value.section)
+        vm.reviewCards()
+        rule.waitForIdle()
+        rule.onNodeWithTag("card-again").performClick()
+        rule.waitForIdle()
+        assertEquals("Finito il ripasso si torna al quaderno", Screen.Tabs, vm.state.value.screen)
+        assertTrue(vm.state.value.progress.known.isEmpty())
+    }
 }

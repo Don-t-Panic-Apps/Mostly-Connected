@@ -31,7 +31,7 @@ class GoldenMetricsTest {
             }
         }
         assertTrue(covered.isNotEmpty())
-        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures())
+        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + "prmax")
     }
 
     private fun cases(name: String) = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/$name")).readText()).jsonArray.map { it.jsonObject }
@@ -50,5 +50,28 @@ class GoldenMetricsTest {
                 assertEquals("$key su ${g.edges()}", expected.jsonPrimitive.double, Checker.value(g, c), 1e-9)
             }
         }
+    }
+
+    @Test
+    fun `il PageRank coincide con networkx`() {
+        for (o in cases("golden_pagerank.json")) {
+            val n = o.getValue("nodes").jsonPrimitive.int
+            val g = Graph(Shape(n, directed = true), o.getValue("edges").jsonArray.map { e -> Edge(e.jsonArray[0].jsonPrimitive.int, e.jsonArray[1].jsonPrimitive.int) })
+            val expected = o.getValue("rank").jsonArray.map { it.jsonPrimitive.double }
+            val actual = Metrics.pageRank(g)
+            for (i in 1..n) assertEquals("nodo $i su ${g.edges()}", expected[i - 1], actual[i], 1e-10)
+            assertEquals(expected.max() - expected[0], Checker.value(g, Constraint(ConstraintType.PAGERANK_MAX, 1)), 1e-10)
+        }
+    }
+
+    /** L'esempio del corso: r = (Σe_ii − Σa_i²) / (1 − Σa_i²). */
+    @Test
+    fun `omofilia con l'indice di Newman`() {
+        val shape = Shape(6, typeB = setOf(4, 5, 6))
+        val split = Graph(shape, listOf(Edge(1, 2), Edge(2, 3), Edge(4, 5), Edge(5, 6)))
+        assertEquals("Solo archi tra simili", 1.0, Metrics.mixing(split).let { (p, q) -> p.toDouble() / q }, 1e-12)
+        val mixed = Graph(shape, listOf(Edge(1, 4), Edge(2, 5), Edge(3, 6)))
+        assertEquals("Solo archi tra diversi, in parti uguali", -1.0, Metrics.mixing(mixed).let { (p, q) -> p.toDouble() / q }, 1e-12)
+        assertEquals("Un solo tipo collegato", 0, Metrics.mixing(Graph(shape, listOf(Edge(1, 2)))).second)
     }
 }

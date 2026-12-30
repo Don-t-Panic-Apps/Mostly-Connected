@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.ui.screens.BoardsScreen
 import com.dontpanicapps.graphsudoku.ui.screens.CardScreen
+import com.dontpanicapps.graphsudoku.ui.screens.FlashcardsScreen
 import com.dontpanicapps.graphsudoku.ui.screens.HomeScreen
 import com.dontpanicapps.graphsudoku.ui.screens.JourneyScreen
 import com.dontpanicapps.graphsudoku.ui.screens.LabScreen
@@ -76,6 +77,7 @@ fun Root(vm: AppViewModel) {
             Screen.ProfilePage -> ProfileScreen(state, vm, safe)
             is Screen.BoardsPage -> BoardsScreen(state, vm, safe)
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
+            is Screen.Cards -> FlashcardsScreen(screen, state, vm, safe)
             is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }

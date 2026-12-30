@@ -2,15 +2,15 @@ package com.dontpanicapps.graphsudoku.engine
 
 /** Metriche insegnate dal gioco: ognuna ha una scheda interattiva. L'ordine è quello della campagna. */
 enum class Metric(val key: String, val world: Int) {
-    EDGES("edges", 1), DEGREE("deg", 1), DENSITY("dens", 1), COMPONENTS("comps", 1),
-    SHORTEST_PATH("dist", 2), PATH("path", 2), SHORTEST_COUNT("nsp", 2), ECCENTRICITY("ecc", 2), DIAMETER("diam", 2),
+    EDGES("edges", 1), DEGREE("deg", 1), AVERAGE_DEGREE("kavg", 1), DENSITY("dens", 1),
+    SHORTEST_PATH("dist", 2), PATH("path", 2), COMPONENTS("comps", 2), SHORTEST_COUNT("nsp", 2), ECCENTRICITY("ecc", 2), DIAMETER("diam", 2),
     CYCLE("cyc", 3), TREE("tree", 3), EULER("euler", 3), HAMILTON("ham", 3),
     TRIANGLES("tri", 4), CLUSTERING("cc", 4), BRIDGE("bridge", 4), ARTICULATION("cut", 4),
-    DEGREE_CENTRALITY("cdeg", 5), CLOSENESS("clo", 5), BETWEENNESS("bet", 5), EDGE_BETWEENNESS("ebet", 5),
+    DEGREE_CENTRALITY("cdeg", 5), CLOSENESS("clo", 5), BETWEENNESS("bet", 5), EDGE_BETWEENNESS("ebet", 5), HARMONIC("har", 5),
     HOMOPHILY("hom", 6), TIE_STRENGTH("tie", 6), CLOSURE("closure", 6), ASSORTATIVITY("assort", 6),
     EDGE_FAULTS("econn", 7), NODE_FAULTS("nconn", 7), ATTACK("giant", 7),
     COMMON_NEIGHBOURS("cn", 8), JACCARD("jac", 8), PREFERENTIAL("pa", 8), ADAMIC_ADAR("aa", 8),
-    DIRECTED("dir", 9), DIRECTED_PATH("dpath", 9), STRONG_COMPONENTS("scc", 9), RECIPROCITY("rec", 9), ACYCLIC("dag", 9),
+    DIRECTED("dir", 9), DIRECTED_PATH("dpath", 9), STRONG_COMPONENTS("scc", 9), RECIPROCITY("rec", 9), ACYCLIC("dag", 9), PAGERANK("pr", 9),
     BIPARTITE("bip", 10), FOUR_CYCLES("sq", 10), PROJECTION("proj", 10);
 
     companion object {
@@ -32,6 +32,7 @@ enum class Play { BUILD, TRACE, ATTACK, PREDICT }
 enum class ConstraintType(val key: String, val metric: Metric, val play: Play = Play.BUILD) {
     EDGES("edges", Metric.EDGES),
     DEGREE("deg", Metric.DEGREE),
+    AVERAGE_DEGREE("kavg", Metric.AVERAGE_DEGREE),
     DENSITY("dens", Metric.DENSITY),
     COMPONENTS("comps", Metric.COMPONENTS),
     SEPARATED("sep", Metric.COMPONENTS),
@@ -55,6 +56,7 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
     BETWEENNESS_ZERO("bet0", Metric.BETWEENNESS),
     EDGE_BETWEENNESS_MAX("ebetmax", Metric.EDGE_BETWEENNESS),
     EDGE_BETWEENNESS_MIN("ebetmin", Metric.EDGE_BETWEENNESS),
+    HARMONIC_MAX("harmax", Metric.HARMONIC),
     OUT_DEGREE("dout", Metric.DIRECTED),
     IN_DEGREE("din", Metric.DIRECTED),
     IN_DEGREE_MAX("dinmax", Metric.DIRECTED),
@@ -66,6 +68,7 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
     SAME_STRONG("same", Metric.STRONG_COMPONENTS),
     RECIPROCITY("rec", Metric.RECIPROCITY),
     ACYCLIC("dag", Metric.ACYCLIC),
+    PAGERANK_MAX("prmax", Metric.PAGERANK),
     IS_BIPARTITE("isbip", Metric.BIPARTITE),
     FOUR_CYCLES("sq", Metric.FOUR_CYCLES),
     PROJECTED_EDGES("proj", Metric.PROJECTION),
@@ -135,7 +138,7 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
         private val RANKINGS by lazy {
             setOf(
                 DEGREE_MAX, DEGREE_MIN, CLOSENESS_MAX, CLOSENESS_MIN, BETWEENNESS_MAX,
-                EDGE_BETWEENNESS_MAX, EDGE_BETWEENNESS_MIN, IN_DEGREE_MAX,
+                EDGE_BETWEENNESS_MAX, EDGE_BETWEENNESS_MIN, IN_DEGREE_MAX, HARMONIC_MAX, PAGERANK_MAX,
             )
         }
     }

@@ -45,6 +45,11 @@ const betV=g=>{const{N}=brandes(g),o={};for(let i=1;i<=g.n;i++){const k=pc(reach
 const ebetV=g=>{const{A}=brandes(g),o={};for(const[u,v]of edges(g)){const k=pc(reach(g,u));o[u+'-'+v]=A[u*16+v]/(k*(k-1)/2)}return o};
 /* diretti */
 const sccs=g=>{const R=rev(g),r=[];let done=0;for(let i=1;i<=g.n;i++)if(!(done>>i&1)){const c=reach(g,i)&reach(R,i);r.push(c);done|=c}return r};
+const harV=g=>{const o={};for(let i=1;i<=g.n;i++){let s=0;dists(g,i).forEach((x,j)=>{if(j&&j!==i&&x<Infinity)s+=1/x});o[i]=s/(g.n-1)}return o};
+/* PageRank con ripartenza 0,15: si risolve il sistema lineare, come nell'app */
+const prV=g=>{const n=g.n,D=.85,A=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>i===j?1:0).concat((1-D)/n));for(let j=0;j<n;j++){const k=pc(g.a[j+1]);for(let i=0;i<n;i++)A[i][j]-=k?(g.a[j+1]>>(i+1)&1?D/k:0):D/n}for(let k=0;k<n;k++)for(let i=0;i<n;i++)if(i!==k){const f=A[i][k]/A[k][k];for(let j=k;j<=n;j++)A[i][j]-=f*A[k][j]}const o={};A.forEach((r,i)=>o[i+1]=r[n]/r[i]);return o};
+/* massimo su tutta la rete, non sulla componente */
+const top=(k,name,V)=>({k,txt:c=>`{${c.a}} ha ${name} più alto`,val:(g,c)=>Math.max(...Object.values(V(g)))-V(g)[c.a],ok:x=>x<1e-9,say:(x,c,g)=>{const o=V(g),d=v=>v.toFixed(2).replace('.',',');return x<1e-9?`${d(o[c.a])}, il più alto`:`${d(o[c.a])}, il massimo è ${d(Math.max(...Object.values(o)))}`},ev:(g,c)=>({n:[c.a],v:V(g)})});
 const inV=g=>{const R=rev(g),U=und(g),o={};for(let i=1;i<=g.n;i++){const k=pc(reach(U,i));o[i]=k>1?pc(R.a[i])/(k-1):0}return o};
 const recip=g=>edges(g).filter(([u,v])=>has(g,v,u));
 /* bipartiti */
@@ -80,6 +85,8 @@ const rankE=max=>{const cmp=(g,c)=>{if(!has(g,c.a,c.b)||pc(reach(g,c.a))<3)retur
 const T={
  edges:{k:'edges',txt:c=>`Archi totali: ${c.v}`,val:m,say:x=>`${x}`,ev:g=>({e:edges(g)})},
  deg:{k:'deg',txt:c=>`Grado di {${c.a}} = ${c.v}`,val:(g,c)=>deg(g,c.a),say:x=>`${x}`,ev:(g,c)=>({n:[c.a],e:bits(g.a[c.a]).map(v=>[c.a,v])})},
+ kavg:{k:'kavg',txt:c=>`Grado medio = ${c.q===1?c.p:c.p+'/'+c.q}`,val:g=>2*m(g)/g.n,want:c=>c.p/c.q,say:(x,c,g)=>frac(2*m(g),g.n),ev:g=>({e:edges(g)})},
+ harmax:top('har','l’indice armonico',harV),prmax:top('pr','il PageRank',prV),
  dens:{k:'dens',txt:c=>`Densità = ${c.p}/${c.q}`,val:g=>m(g)/tot(g),want:c=>c.p/c.q,say:(x,c,g)=>frac(m(g),tot(g)),ev:g=>({e:edges(g)})},
  comps:{k:'comps',txt:c=>c.v===1?'Il grafo è connesso':`Componenti: ${c.v}`,val:g=>comps(g).length,say:x=>`${x} component${x===1?'e':'i'}`,ev:g=>({g:comps(g).map(bits)})},
  sep:{k:'comps',txt:c=>`{${c.a}} e {${c.b}} in componenti diverse`,val:(g,c)=>reach(g,c.a)>>c.b&1,ok:x=>!x,say:x=>x?'stessa componente':'separati',ev:(g,c)=>({g:comps(g).map(bits)})},

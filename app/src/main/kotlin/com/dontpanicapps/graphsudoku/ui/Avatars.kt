@@ -1,6 +1,5 @@
 package com.dontpanicapps.graphsudoku.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -8,20 +7,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import com.dontpanicapps.graphsudoku.R
+import com.dontpanicapps.graphsudoku.content.Layer
 import com.dontpanicapps.graphsudoku.game.Avatar
 import com.dontpanicapps.graphsudoku.game.Profile
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -67,46 +58,14 @@ fun AvatarBadge(profile: Profile, mascot: Boolean, size: Dp, modifier: Modifier 
     val drawing = Drawings[profile.avatar]
     Box(modifier.size(size).clip(CircleShape).background(p.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
         when {
-            drawing != null -> Portrait(drawing, size)
+            drawing != null -> Scene(drawing.ground, drawing.layers.asList(), 100f, Modifier.size(size))
             mascot && mood != null -> Ed(mood, size * 0.9f)
             else -> Text(profile.name.take(1).ifEmpty { "?" }.uppercase(), color = p.primary, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
 
-/** Una forma del disegno, su una tela di 100 × 100. Con [stroke] è una linea, altrimenti è piena. */
-private class Layer(val color: Char, val path: String, val stroke: Float = 0f)
 private class Drawing(val ground: Char, vararg val layers: Layer)
-
-@Composable
-private fun Portrait(d: Drawing, size: Dp) {
-    val paths = remember(d) { d.layers.map { PathParser().parsePathString(it.path).toPath() } }
-    Canvas(Modifier.size(size)) {
-        drawRect(Inks.getValue(d.ground))
-        scale(this.size.width / 100f, pivot = Offset.Zero) {
-            d.layers.forEachIndexed { i, l ->
-                drawPath(paths[i], Inks.getValue(l.color), style = if (l.stroke > 0f) Stroke(l.stroke, cap = StrokeCap.Round, join = StrokeJoin.Round) else Fill)
-            }
-        }
-    }
-}
-
-/** Colori degli avatar: gli stessi nel tema chiaro e in quello scuro. */
-private val Inks = mapOf(
-    'I' to Color(0xFF2E2825),
-    'S' to Color(0xFFF0A35B),
-    'P' to Color(0xFF23605F),
-    'W' to Color(0xFFFFFDF9),
-    'R' to Color(0xFFC8674B),
-    'M' to Color(0xFF97CEC6),
-    'B' to Color(0xFF8A5A3C),
-    'G' to Color(0xFF8F9BA0),
-    'Y' to Color(0xFFE9BE62),
-    'L' to Color(0xFFDCE9E5),
-    'O' to Color(0xFFF6DFC6),
-    'V' to Color(0xFFE8DDE9),
-    'D' to Color(0xFF4A3F3A),
-)
 
 private val Drawings = mapOf(
     Avatar.CAT to Drawing(

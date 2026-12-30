@@ -6,10 +6,10 @@
   {"id":"1-4","nodes":6,"maxEdges":7,"constraints":[{"t":"deg","a":1,"v":4},{"t":"deg","a":2,"v":3},{"t":"deg","a":3,"v":1},{"t":"deg","a":4,"v":1},{"t":"edges","v":6}],"solution":[[1,2],[1,4],[1,5],[1,6],[2,3],[2,6]]},
   {"id":"1-5","nodes":5,"maxEdges":5,"constraints":[{"t":"dens","p":2,"q":5},{"t":"deg","a":1,"v":2},{"t":"deg","a":2,"v":3}],"solution":[[1,2],[1,4],[2,3],[2,5]]},
   {"id":"1-6","nodes":6,"maxEdges":10,"constraints":[{"t":"dens","p":3,"q":5},{"t":"deg","a":1,"v":5},{"t":"deg","a":2,"v":1}],"solution":[[1,2],[1,3],[1,4],[1,5],[1,6],[3,4],[3,6],[4,6],[5,6]]},
-  {"id":"1-7","nodes":6,"maxEdges":5,"constraints":[{"t":"edges","v":4},{"t":"comps","v":2},{"t":"deg","a":1,"v":3}],"solution":[[1,2],[1,4],[1,5],[3,6]]},
-  {"id":"1-8","nodes":7,"maxEdges":7,"constraints":[{"t":"edges","v":6},{"t":"comps","v":3},{"t":"deg","a":1,"v":3},{"t":"deg","a":2,"v":1}],"solution":[[1,4],[1,5],[1,7],[2,7],[4,5],[4,7]]},
-  {"id":"1-9","nodes":7,"maxEdges":8,"constraints":[{"t":"edges","v":6},{"t":"sep","a":1,"b":2},{"t":"comps","v":2},{"t":"deg","a":1,"v":3},{"t":"deg","a":2,"v":2}],"solution":[[1,3],[1,4],[1,5],[2,6],[2,7],[3,4]]},
-  {"id":"1-10","nodes":8,"maxEdges":9,"constraints":[{"t":"dens","p":1,"q":4},{"t":"comps","v":2},{"t":"sep","a":1,"b":8},{"t":"deg","a":1,"v":4},{"t":"deg","a":8,"v":2}],"solution":[[1,2],[1,3],[1,4],[1,5],[2,3],[6,8],[7,8]]}
+  {"id":"1-7","nodes":6,"maxEdges":7,"constraints":[{"t":"kavg","p":2,"q":1},{"t":"deg","a":1,"v":4},{"t":"deg","a":2,"v":1}],"solution":[[1,3],[1,4],[1,5],[1,6],[2,5],[4,5]]},
+  {"id":"1-8","nodes":6,"maxEdges":9,"constraints":[{"t":"kavg","p":8,"q":3},{"t":"deg","a":1,"v":5},{"t":"deg","a":2,"v":1}],"solution":[[1,2],[1,3],[1,4],[1,5],[1,6],[3,5],[4,6],[5,6]]},
+  {"id":"1-9","nodes":7,"maxEdges":10,"constraints":[{"t":"dens","p":3,"q":7},{"t":"deg","a":1,"v":5},{"t":"deg","a":2,"v":1},{"t":"deg","a":3,"v":4}],"solution":[[1,2],[1,3],[1,4],[1,5],[1,6],[3,4],[3,6],[3,7],[4,6]]},
+  {"id":"1-10","nodes":8,"maxEdges":11,"constraints":[{"t":"kavg","p":5,"q":2},{"t":"deg","a":1,"v":6},{"t":"deg","a":2,"v":1},{"t":"deg","a":3,"v":5},{"t":"deg","a":4,"v":1}],"solution":[[1,2],[1,3],[1,4],[1,5],[1,6],[1,8],[3,5],[3,6],[3,7],[3,8]]}
 ]},
 {"id":2,"levels":[
   {"id":"2-1","nodes":5,"maxEdges":5,"constraints":[{"t":"dist","a":1,"b":2,"v":3}],"solution":[[1,5],[2,3],[3,5]]},
@@ -17,9 +17,9 @@
   {"id":"2-3","nodes":6,"maxEdges":6,"constraints":[{"t":"dist","a":1,"b":2,"v":2},{"t":"dist","a":2,"b":3,"v":2},{"t":"dist","a":1,"b":3,"v":4}],"solution":[[1,6],[2,5],[2,6],[3,5]]},
   {"id":"2-4","nodes":5,"maxEdges":5,"constraints":[{"t":"dist","a":1,"b":2,"v":1},{"t":"path","a":1,"b":2,"v":4}],"solution":[[1,2],[1,3],[2,5],[3,4],[4,5]]},
   {"id":"2-5","nodes":6,"maxEdges":7,"constraints":[{"t":"dist","a":1,"b":2,"v":2},{"t":"path","a":1,"b":2,"v":4},{"t":"path","a":1,"b":2,"v":3},{"t":"deg","a":3,"v":1}],"solution":[[1,5],[1,6],[2,4],[2,6],[3,4],[4,5],[4,6]]},
-  {"id":"2-6","nodes":7,"maxEdges":8,"constraints":[{"t":"nsp","a":1,"b":2,"v":3},{"t":"dist","a":1,"b":2,"v":3},{"t":"comps","v":1}],"solution":[[1,3],[1,4],[2,5],[2,6],[2,7],[3,7],[4,6],[4,7]]},
-  {"id":"2-7","nodes":7,"maxEdges":7,"constraints":[{"t":"ecc","a":1,"v":4},{"t":"ecc","a":2,"v":2},{"t":"deg","a":2,"v":2}],"solution":[[1,7],[2,6],[2,7],[3,6],[4,7],[5,7]]},
-  {"id":"2-8","nodes":6,"maxEdges":8,"constraints":[{"t":"diam","v":2},{"t":"deg","a":1,"v":2},{"t":"deg","a":2,"v":2},{"t":"dist","a":1,"b":2,"v":1}],"solution":[[1,2],[1,3],[2,3],[3,4],[3,5],[3,6]]},
+  {"id":"2-6","nodes":7,"maxEdges":6,"constraints":[{"t":"comps","v":3},{"t":"sep","a":1,"b":2},{"t":"dist","a":1,"b":3,"v":3},{"t":"deg","a":2,"v":1}],"solution":[[1,7],[2,6],[3,4],[4,7]]},
+  {"id":"2-7","nodes":7,"maxEdges":8,"constraints":[{"t":"nsp","a":1,"b":2,"v":3},{"t":"dist","a":1,"b":2,"v":3},{"t":"comps","v":1}],"solution":[[1,3],[1,4],[2,5],[2,6],[2,7],[3,7],[4,6],[4,7]]},
+  {"id":"2-8","nodes":7,"maxEdges":7,"constraints":[{"t":"ecc","a":1,"v":4},{"t":"ecc","a":2,"v":2},{"t":"deg","a":2,"v":2}],"solution":[[1,7],[2,6],[2,7],[3,6],[4,7],[5,7]]},
   {"id":"2-9","nodes":8,"maxEdges":9,"constraints":[{"t":"diam","v":4},{"t":"ecc","a":1,"v":2},{"t":"deg","a":1,"v":2},{"t":"nsp","a":2,"b":3,"v":2},{"t":"dist","a":2,"b":3,"v":3}],"solution":[[1,2],[1,8],[2,4],[2,5],[3,8],[5,8],[6,8],[7,8]]},
   {"id":"2-10","nodes":9,"maxEdges":12,"constraints":[{"t":"diam","v":3},{"t":"dist","a":1,"b":2,"v":3},{"t":"path","a":1,"b":2,"v":6},{"t":"nsp","a":1,"b":2,"v":2},{"t":"deg","a":3,"v":4},{"t":"deg","a":1,"v":2}],"solution":[[1,7],[1,8],[2,3],[3,5],[3,7],[3,8],[4,5],[4,6],[4,8],[4,9],[5,9],[6,8]]}
 ]},
@@ -54,15 +54,15 @@
   {"id":"5-4","nodes":8,"maxEdges":9,"constraints":[{"t":"comps","v":1},{"t":"cdegmax","a":1},{"t":"deg","a":1,"v":4},{"t":"clomax","a":2},{"t":"deg","a":2,"v":2},{"t":"clomin","a":3}],"solution":[[1,2],[1,5],[1,6],[1,8],[2,7],[3,7],[4,7]]},
   {"id":"5-5","nodes":7,"maxEdges":8,"constraints":[{"t":"comps","v":1},{"t":"betmax","a":1},{"t":"deg","a":1,"v":2},{"t":"tri","v":2}],"solution":[[1,4],[1,7],[2,6],[2,7],[3,4],[3,5],[4,5],[6,7]]},
   {"id":"5-6","nodes":7,"maxEdges":10,"constraints":[{"t":"bet0","a":1},{"t":"deg","a":1,"v":3},{"t":"clomax","a":2},{"t":"dist","a":1,"b":2,"v":2}],"solution":[[1,3],[1,4],[1,6],[2,4],[2,6],[2,7],[3,4],[3,6],[4,6],[5,7]]},
-  {"id":"5-7","nodes":8,"maxEdges":9,"constraints":[{"t":"comps","v":1},{"t":"betmax","a":1},{"t":"cdegmax","a":2},{"t":"dist","a":1,"b":2,"v":2},{"t":"bet0","a":3},{"t":"deg","a":3,"v":2}],"solution":[[1,7],[1,8],[2,3],[2,6],[2,7],[3,6],[4,8],[5,8]]},
+  {"id":"5-7","nodes":8,"maxEdges":8,"constraints":[{"t":"comps","v":2},{"t":"sep","a":1,"b":2},{"t":"clo1","a":2},{"t":"harmax","a":1},{"t":"deg","a":1,"v":3}],"solution":[[1,6],[1,7],[1,8],[2,3],[2,4],[5,6],[5,8]]},
   {"id":"5-8","nodes":6,"maxEdges":7,"constraints":[{"t":"ebetmax","a":1,"b":2},{"t":"deg","a":1,"v":3},{"t":"deg","a":2,"v":3},{"t":"tri","v":2}],"solution":[[1,2],[1,3],[1,4],[2,5],[2,6],[3,4],[5,6]]},
   {"id":"5-9","nodes":8,"maxEdges":10,"constraints":[{"t":"diam","v":4},{"t":"ebetmin","a":1,"b":2},{"t":"ebetmax","a":3,"b":4},{"t":"tri","v":1},{"t":"betmax","a":3}],"solution":[[1,2],[1,3],[2,3],[2,6],[2,7],[3,4],[3,5],[4,8]]},
   {"id":"5-10","nodes":10,"maxEdges":15,"constraints":[{"t":"comps","v":2},{"t":"path","a":1,"b":2,"v":4},{"t":"cc","a":2,"p":2,"q":3},{"t":"dist","a":3,"b":1,"v":2},{"t":"cdegmin","a":6},{"t":"clomax","a":7},{"t":"ebetmin","a":8,"b":10}],"solution":[[1,7],[1,9],[2,3],[2,5],[2,7],[3,5],[3,7],[4,10],[6,7],[6,9],[7,9],[8,10]]}
 ]},
 {"id":6,"levels":[
   {"id":"6-1","nodes":6,"typeB":[4,5,6],"maxEdges":7,"constraints":[{"t":"hom","p":2,"q":3},{"t":"comps","v":1},{"t":"deg","a":1,"v":3}],"solution":[[1,2],[1,3],[1,6],[2,5],[4,5],[4,6]]},
-  {"id":"6-2","nodes":6,"typeB":[4,5,6],"maxEdges":6,"constraints":[{"t":"homlo"},{"t":"comps","v":1},{"t":"tri"},{"t":"deg","a":1,"v":1}],"solution":[[1,5],[2,5],[3,4],[3,5],[4,6]]},
-  {"id":"6-3","nodes":7,"typeB":[5,6,7],"maxEdges":7,"constraints":[{"t":"homhi"},{"t":"comps","v":1},{"t":"deg","a":1,"v":3},{"t":"deg","a":5,"v":3}],"solution":[[1,3],[1,4],[1,6],[2,4],[2,5],[5,6],[5,7]]},
+  {"id":"6-2","nodes":6,"typeB":[4,5,6],"maxEdges":7,"constraints":[{"t":"homlo"},{"t":"comps","v":1},{"t":"tri"},{"t":"deg","a":1,"v":2},{"t":"deg","a":4,"v":3}],"solution":[[1,3],[1,4],[2,4],[2,5],[4,6]]},
+  {"id":"6-3","nodes":7,"typeB":[5,6,7],"maxEdges":7,"constraints":[{"t":"homhi"},{"t":"comps","v":1},{"t":"deg","a":1,"v":3},{"t":"deg","a":5,"v":3}],"solution":[[1,2],[1,3],[1,5],[4,5],[5,6],[6,7]]},
   {"id":"6-4","nodes":6,"maxEdges":7,"constraints":[{"t":"lbridge","a":1,"b":2},{"t":"deg","a":1,"v":3},{"t":"deg","a":2,"v":3},{"t":"tri","v":2}],"solution":[[1,2],[1,3],[1,5],[2,4],[2,6],[3,5],[4,6]]},
   {"id":"6-5","nodes":6,"maxEdges":7,"constraints":[{"t":"ovl","a":1,"b":2,"p":2,"q":3},{"t":"comps","v":1},{"t":"deg","a":1,"v":3}],"solution":[[1,2],[1,5],[1,6],[2,4],[2,5],[2,6],[3,6]]},
   {"id":"6-6","nodes":5,"maxEdges":7,"constraints":[{"t":"trans","p":3,"q":5},{"t":"comps","v":1},{"t":"deg","a":1,"v":4},{"t":"deg","a":2,"v":2}],"solution":[[1,2],[1,3],[1,4],[1,5],[2,3],[4,5]]},
@@ -104,7 +104,7 @@
   {"id":"9-6","nodes":6,"directed":true,"maxEdges":8,"constraints":[{"t":"scc","v":2},{"t":"wcc","v":1},{"t":"din","a":1,"v":0},{"t":"dout","a":1,"v":2},{"t":"ddist","a":1,"b":2,"v":3}],"solution":[[1,3],[1,4],[2,4],[3,5],[4,3],[5,2],[5,6],[6,2]]},
   {"id":"9-7","nodes":5,"directed":true,"maxEdges":8,"constraints":[{"t":"rec","p":1,"q":2},{"t":"scc","v":1},{"t":"dout","a":1,"v":1},{"t":"din","a":1,"v":3}],"solution":[[1,2],[2,1],[2,3],[3,1],[3,5],[4,1],[5,3],[5,4]]},
   {"id":"9-8","nodes":6,"directed":true,"maxEdges":8,"constraints":[{"t":"dag"},{"t":"dpath","a":1,"b":2,"v":5},{"t":"ddist","a":1,"b":2,"v":3},{"t":"dout","a":1,"v":3}],"solution":[[1,3],[1,4],[1,5],[3,5],[4,6],[5,4],[6,2]]},
-  {"id":"9-9","nodes":7,"directed":true,"maxEdges":9,"constraints":[{"t":"wcc","v":1},{"t":"scc","v":3},{"t":"rec","p":2,"q":9},{"t":"dinmax","a":1},{"t":"dout","a":1,"v":1}],"solution":[[1,5],[2,6],[2,7],[3,5],[4,1],[5,1],[5,2],[5,7],[6,4]]},
+  {"id":"9-9","nodes":7,"directed":true,"maxEdges":10,"constraints":[{"t":"prmax","a":1},{"t":"din","a":1,"v":2},{"t":"din","a":2,"v":3},{"t":"dinmax","a":2},{"t":"wcc","v":1}],"solution":[[1,6],[2,1],[3,5],[3,7],[4,1],[4,2],[5,2],[6,4],[7,2]]},
   {"id":"9-10","nodes":8,"directed":true,"maxEdges":11,"constraints":[{"t":"scc","v":4},{"t":"same","a":1,"b":2},{"t":"ddist","a":1,"b":2,"v":3},{"t":"din","a":3,"v":0},{"t":"dout","a":4,"v":0},{"t":"dpath","a":3,"b":4,"v":6}],"solution":[[1,5],[2,1],[3,6],[3,8],[5,7],[6,1],[6,8],[7,2],[7,4],[8,6]]}
 ]},
 {"id":10,"levels":[

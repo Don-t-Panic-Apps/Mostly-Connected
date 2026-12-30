@@ -40,13 +40,14 @@ import kotlinx.serialization.json.intOrNull
  * un aggiornamento dell'app non deve mai far perdere stelle.
  */
 object Codec {
-    const val VERSION = 2
+    const val VERSION = 3
 
     // --- Progressi --------------------------------------------------------------------------
 
     fun encode(p: Progress): String = obj(
         "version" to num(VERSION),
         "stars" to JsonObject(p.stars.mapValues { num(it.value) }),
+        "known" to JsonArray(p.known.map { text(it.key) }),
         "seen" to JsonArray(p.seen.map { text(it.key) }),
         "mastery" to JsonObject(p.mastery.entries.associate { (m, v) -> m.key to obj("plays" to num(v.plays), "score" to num(v.score)) }),
         "seriesRun" to num(p.seriesRun),
@@ -83,6 +84,7 @@ object Codec {
         return Progress(
             stars = o.child("stars").mapNotNull { (k, v) -> v.int()?.let { k to it.coerceIn(1, 3) } }.toMap(),
             seen = o.list("seen").mapNotNull { e -> metric(e.string()) }.toSet(),
+            known = o.list("known").mapNotNull { e -> metric(e.string()) }.toSet(),
             mastery = o.child("mastery").mapNotNull { (k, v) ->
                 val m = metric(k) ?: return@mapNotNull null
                 m to Mastery(v.obj().int("plays") ?: 0, v.obj().double("score") ?: 0.0)
@@ -109,7 +111,18 @@ object Codec {
     }
 
     /** Qui vanno le conversioni tra versioni successive del formato. */
-    private fun migrate(o: JsonObject): JsonObject = if ((o.int("version") ?: 1) < 2) toVersion2(o) else o
+    private fun migrate(o: JsonObject): JsonObject {
+        val version = o.int("version") ?: 1
+        val two = if (version < 2) toVersion2(o) else o
+        return if (version < 3) toVersion3(two) else two
+    }
+
+    /** Versione 3: misure nuove dentro mondi già giocati. Chi li conosceva non deve ritrovarli chiusi. */
+    private fun toVersion3(o: JsonObject): JsonObject {
+        val seen = o.list("seen").mapNotNull { it.string() }
+        val added = listOf("dens" to "kavg", "bet" to "har", "dag" to "pr").filter { (old, _) -> old in seen }.map { text(it.second) }
+        return JsonObject(o + ("seen" to JsonArray(o.list("seen") + added)))
+    }
 
     /** Versione 2: quattro mondi nuovi si inseriscono tra i sei esistenti, che cambiano numero. */
     private fun toVersion2(o: JsonObject): JsonObject {
@@ -148,8 +161,8 @@ object Codec {
     /** Null se non c'è una partita o se non è più leggibile: meglio ricominciare che bloccarsi. */
     fun game(json: String?): GameState? = runCatching {
         val o = parse(json) ?: return null
-        // Una partita salvata prima dei nuovi mondi ha identificativi superati: si ricomincia dal livello.
-        if ((o.int("version") ?: 1) < 2) return null
+        // Una partita salvata prima che i livelli cambiassero può non esistere più: si ricomincia dal livello.
+        if ((o.int("version") ?: 1) < 3) return null
         val level = level(o.child("level"))
         val s = GameState(
             mode = Mode.valueOf(o["mode"].string()!!),

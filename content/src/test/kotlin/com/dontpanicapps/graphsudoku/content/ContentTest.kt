@@ -109,7 +109,7 @@ class ContentTest {
     fun `i suggerimenti delle schede raggiungono l'obiettivo`() {
         val moves = mapOf(
             Metric.CYCLE to listOf(1 to 4), Metric.TREE to listOf(1 to 2, 1 to 6), Metric.EULER to listOf(1 to 2), Metric.ASSORTATIVITY to listOf(2 to 3, 2 to 4, 3 to 4),
-            Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5),
+            Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5), Metric.HARMONIC to listOf(1 to 4), Metric.PAGERANK to listOf(2 to 1),
         )
         for ((m, pairs) in moves) {
             val t = Content.tutorials.getValue(m)
@@ -118,5 +118,25 @@ class ContentTest {
             for ((a, b) in pairs) g.flip(t.shape.edge(a, b))
             assertTrue("$m", Checker.isSatisfied(g, t.goal))
         }
+    }
+
+    @Test
+    fun `ogni misura ha una scheda, con un esempio vero e una formula leggibile`() {
+        assertEquals(Metric.entries.toSet(), Content.flashcards.keys)
+        for (c in Content.flashcards.values) {
+            for (k in c.checks) assertTrue("${c.metric} ${k.type}: ${Checker.reading(Graph(c.shape, c.edges), k)}", Checker.isSatisfied(Graph(c.shape, c.edges), k))
+            assertTrue(c.metric.name, Formula.parse(c.formula).parts.isNotEmpty())
+            assertTrue(c.metric.name, c.layers.isNotEmpty() && c.layers.all { it.path.startsWith("M") })
+            assertTrue("${c.metric}: testo lungo", c.definition.length < 420 && c.simple.length < 170 && c.example.length < 170)
+        }
+    }
+
+    @Test
+    fun `lettura delle formule`() {
+        assertEquals(
+            Formula.Line(listOf(Formula.Fraction(Formula.Line(listOf(Formula.Text("2", false), Formula.Text("m", true))), Formula.Line(listOf(Formula.Script(Formula.Text("k", true), Formula.Line(listOf(Formula.Text("i", true))), null)))))),
+            Formula.parse("\\frac{2m}{k_{i}}"),
+        )
+        assertTrue(runCatching { Formula.parse("\\frac{2m}{k") }.isFailure)
     }
 }

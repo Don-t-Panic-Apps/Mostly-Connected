@@ -19,6 +19,21 @@ class MetricText(
 
 val Metric.texts: MetricText
     get() = when (this) {
+        Metric.AVERAGE_DEGREE -> MetricText(
+            R.string.tut_kavg_title, R.string.tut_kavg_text, R.string.tut_kavg_live, R.string.tut_kavg_goal,
+            R.string.tut_kavg_formula, R.string.tut_kavg_mistake, R.string.tut_kavg_tip,
+            listOf(Metric.DEGREE, Metric.DENSITY),
+        )
+        Metric.HARMONIC -> MetricText(
+            R.string.tut_har_title, R.string.tut_har_text, R.string.tut_har_live, R.string.tut_har_goal,
+            R.string.tut_har_formula, R.string.tut_har_mistake, R.string.tut_har_tip,
+            listOf(Metric.CLOSENESS, Metric.COMPONENTS),
+        )
+        Metric.PAGERANK -> MetricText(
+            R.string.tut_pr_title, R.string.tut_pr_text, R.string.tut_pr_live, R.string.tut_pr_goal,
+            R.string.tut_pr_formula, R.string.tut_pr_mistake, R.string.tut_pr_tip,
+            listOf(Metric.DIRECTED, Metric.DEGREE_CENTRALITY),
+        )
         Metric.CYCLE -> MetricText(
             R.string.tut_cyc_title, R.string.tut_cyc_text, R.string.tut_cyc_live, R.string.tut_cyc_goal,
             R.string.tut_cyc_formula, R.string.tut_cyc_mistake, R.string.tut_cyc_tip,
@@ -303,5 +318,8 @@ val ConstraintType.texts: Pair<Int, Int>
         "p_jac" -> R.string.c_p_jac to R.string.s_p_jac
         "p_pa" -> R.string.c_p_pa to R.string.s_p_pa
         "p_aa" -> R.string.c_p_aa to R.string.s_p_aa
+        "kavg" -> R.string.c_kavg to R.string.s_kavg
+        "harmax" -> R.string.c_harmax to R.string.s_harmax
+        "prmax" -> R.string.c_prmax to R.string.s_prmax
         else -> error("Vincolo senza testo: $key")
     }

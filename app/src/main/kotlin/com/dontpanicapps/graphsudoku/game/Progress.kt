@@ -62,6 +62,8 @@ data class DailyResult(
 data class Progress(
     val stars: Map<String, Int> = emptyMap(),
     val seen: Set<Metric> = emptySet(),
+    /** Schede che il giocatore dice di sapere: il ripasso propone prima le altre. */
+    val known: Set<Metric> = emptySet(),
     val mastery: Map<Metric, Mastery> = emptyMap(),
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,

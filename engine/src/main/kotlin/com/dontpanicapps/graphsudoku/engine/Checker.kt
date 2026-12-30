@@ -16,9 +16,7 @@ sealed interface Reading {
     data object ComponentTooSmall : Reading
     data object MissingEdge : Reading
     data object TooFewNeighbours : Reading
-    /** Quota di archi tra simili, con quella attesa se gli archi fossero a caso. */
-    data class Versus(val actual: Ratio, val expected: Ratio) : Reading
-    /** Assortatività con tutti i gradi uguali. */
+    /** Assortatività con tutti i gradi uguali, od omofilia con archi su un solo tipo. */
     data object Undefined : Reading
     /** La coppia è già collegata, quindi non c'è nulla da prevedere. */
     data object AlreadyLinked : Reading
@@ -70,7 +68,7 @@ object Checker {
             ConstraintType.ASSORTATIVE -> if (x > EPS) 0.0 else 0.5 - maxOf(x, -1.0) / 2
             ConstraintType.DISASSORTATIVE -> if (x < -EPS && x > -2) 0.0 else 0.5 + maxOf(x, 0.0) / 2
             ConstraintType.ROBUST -> maxOf(0.0, c.v - x)
-            ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY, ConstraintType.SAME_TYPE, ConstraintType.OVERLAP,
+            ConstraintType.AVERAGE_DEGREE, ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY, ConstraintType.SAME_TYPE, ConstraintType.OVERLAP,
             ConstraintType.TRANSITIVITY, ConstraintType.JACCARD -> abs(x - c.p.toDouble() / c.q)
             ConstraintType.CLOSENESS_ONE -> abs(x - 1)
             ConstraintType.BETWEENNESS_ZERO -> x
@@ -89,6 +87,7 @@ object Checker {
     fun value(g: Graph, c: Constraint): Double = when (c.type) {
         ConstraintType.EDGES -> num(g.edgeCount)
         ConstraintType.DEGREE, ConstraintType.OUT_DEGREE -> num(Metrics.degree(g, c.a))
+        ConstraintType.AVERAGE_DEGREE -> 2.0 * g.edgeCount / g.n
         ConstraintType.DENSITY -> g.edgeCount.toDouble() / Metrics.possibleEdges(g)
         ConstraintType.COMPONENTS -> num(Metrics.components(g).size)
         ConstraintType.SEPARATED, ConstraintType.UNREACHABLE -> num(Metrics.reach(g, c.a) hasBit c.b)
@@ -108,7 +107,7 @@ object Checker {
         ConstraintType.EDGE_BETWEENNESS_MAX, ConstraintType.EDGE_BETWEENNESS_MIN ->
             if (!g.has(c.a, c.b)) 2.0 else ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
         ConstraintType.DEGREE_MAX, ConstraintType.DEGREE_MIN, ConstraintType.CLOSENESS_MAX, ConstraintType.CLOSENESS_MIN,
-        ConstraintType.BETWEENNESS_MAX, ConstraintType.IN_DEGREE_MAX -> ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
+        ConstraintType.BETWEENNESS_MAX, ConstraintType.IN_DEGREE_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.PAGERANK_MAX -> ranked(g, c)?.let { abs(it.best - it.value) } ?: 1.0
         ConstraintType.IN_DEGREE -> num(Metrics.degree(g.reversed(), c.a))
         ConstraintType.WEAK_COMPONENTS -> num(Metrics.components(g.undirected()).size)
         ConstraintType.STRONG_COMPONENTS -> num(Metrics.strongComponents(g).size)
@@ -127,8 +126,8 @@ object Checker {
         ConstraintType.HAMILTON_PATH -> num(Metrics.hasHamiltonPath(g))
         ConstraintType.HAMILTON_CYCLE -> num(Metrics.hasHamiltonCycle(g))
         ConstraintType.SAME_TYPE -> g.edgeCount.let { if (it == 0) 0.0 else Metrics.sameTypeEdges(g).size.toDouble() / it }
-        ConstraintType.HOMOPHILIC -> num(homophilyGap(g) > 0)
-        ConstraintType.HETEROPHILIC -> num(homophilyGap(g) < 0)
+        ConstraintType.HOMOPHILIC -> num(Metrics.mixing(g).first > 0)
+        ConstraintType.HETEROPHILIC -> num(Metrics.mixing(g).first < 0)
         ConstraintType.OVERLAP -> if (!g.has(c.a, c.b)) -1.0 else Metrics.overlap(g, c.a, c.b).let { (p, q) -> if (q == 0) 0.0 else p.toDouble() / q }
         ConstraintType.IS_LOCAL_BRIDGE -> num(Metrics.isLocalBridge(g, Edge(c.a, c.b)))
         ConstraintType.LOCAL_BRIDGES -> num(Metrics.localBridges(g).size)
@@ -147,12 +146,12 @@ object Checker {
         else -> error("${c.type} si valuta con Puzzle")
     }
 
-    /** Positivo se gli archi tra simili sono più di quelli attesi a caso. In interi: nessun errore di arrotondamento. */
-    private fun homophilyGap(g: Graph) =
-        Metrics.sameTypeEdges(g).size * (g.n * (g.n - 1) / 2) - Metrics.sameTypePairs(g.shape) * g.edgeCount
-
-    private fun component(g: Graph, c: Constraint) =
-        Metrics.reach(if (c.type == ConstraintType.IN_DEGREE_MAX) g.undirected() else g, c.a)
+    /** I nodi con cui si confronta: la componente, oppure tutta la rete per le centralità definite anche se non è connessa. */
+    private fun component(g: Graph, c: Constraint) = when (c.type) {
+        ConstraintType.HARMONIC_MAX, ConstraintType.PAGERANK_MAX -> (1 shl g.n + 1) - 2
+        ConstraintType.IN_DEGREE_MAX -> Metrics.reach(g.undirected(), c.a)
+        else -> Metrics.reach(g, c.a)
+    }
 
     /** Valori della centralità a cui si riferisce il vincolo, oppure null se non è una centralità di nodo. */
     private fun nodeCentrality(g: Graph, t: ConstraintType): DoubleArray? = when (t) {
@@ -160,6 +159,8 @@ object Checker {
         ConstraintType.CLOSENESS_MAX, ConstraintType.CLOSENESS_MIN, ConstraintType.CLOSENESS_ONE -> Metrics.closeness(g)
         ConstraintType.BETWEENNESS_MAX, ConstraintType.BETWEENNESS_ZERO -> Metrics.betweenness(g)
         ConstraintType.IN_DEGREE_MAX -> Metrics.inDegreeCentrality(g)
+        ConstraintType.HARMONIC_MAX -> Metrics.harmonic(g)
+        ConstraintType.PAGERANK_MAX -> Metrics.pageRank(g)
         else -> null
     }
 
@@ -195,6 +196,7 @@ object Checker {
     fun reading(g: Graph, c: Constraint): Reading {
         fun count(d: Double) = if (d.isInfinite()) Reading.Infinite else Reading.Count(d.toInt())
         return when (c.type) {
+            ConstraintType.AVERAGE_DEGREE -> ratio(2 * g.edgeCount, g.n)
             ConstraintType.DENSITY -> ratio(g.edgeCount, Metrics.possibleEdges(g))
             ConstraintType.CLUSTERING -> Metrics.degree(g, c.a).let { d ->
                 if (d < 2) Reading.TooFewNeighbours else ratio(Metrics.neighbourLinks(g, c.a), d * (d - 1) / 2)
@@ -207,7 +209,7 @@ object Checker {
             ConstraintType.EULER_CYCLE, ConstraintType.HAMILTON_PATH, ConstraintType.HAMILTON_CYCLE -> Reading.YesNo(value(g, c) == 1.0)
             ConstraintType.SAME_TYPE -> ratio(Metrics.sameTypeEdges(g).size, g.edgeCount)
             ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC ->
-                Reading.Versus(ratio(Metrics.sameTypeEdges(g).size, g.edgeCount), ratio(Metrics.sameTypePairs(g.shape), g.n * (g.n - 1) / 2))
+                Metrics.mixing(g).let { (p, q) -> if (q == 0) Reading.Undefined else Reading.Decimal(p.toDouble() / q) }
             ConstraintType.OVERLAP -> if (!g.has(c.a, c.b)) Reading.MissingEdge else Metrics.overlap(g, c.a, c.b).let { ratio(it.first, it.second) }
             ConstraintType.IS_LOCAL_BRIDGE -> if (!g.has(c.a, c.b)) Reading.MissingEdge else Reading.YesNo(value(g, c) == 1.0)
             ConstraintType.TRANSITIVITY -> ratio(3 * Metrics.triangles(g), Metrics.openAndClosedTriples(g))
@@ -247,7 +249,7 @@ object Checker {
         val ab = c.nodes
         fun groups(masks: List<Int>) = Evidence(groups = masks.map { it.bits() })
         return when (c.type) {
-            ConstraintType.EDGES, ConstraintType.DENSITY -> Evidence(edges = g.edges())
+            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE -> Evidence(edges = g.edges())
             ConstraintType.DEGREE -> Evidence(ab, g.edges().filter { it.touches(c.a) })
             ConstraintType.OUT_DEGREE -> Evidence(ab, g.edges().filter { it.u == c.a })
             ConstraintType.IN_DEGREE -> Evidence(ab, g.edges().filter { it.v == c.a })

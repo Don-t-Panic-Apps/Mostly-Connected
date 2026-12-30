@@ -6,14 +6,14 @@ package com.dontpanicapps.graphsudoku.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3
     private const val REDUNDANCY_ITERATIONS = 350
 
     private val UNDIRECTED = listOf(
-        ConstraintType.EDGES, ConstraintType.DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SEPARATED,
+        ConstraintType.EDGES, ConstraintType.DEGREE, ConstraintType.AVERAGE_DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SEPARATED,
         ConstraintType.SHORTEST_PATH, ConstraintType.PATH, ConstraintType.SHORTEST_COUNT, ConstraintType.ECCENTRICITY,
         ConstraintType.DIAMETER, ConstraintType.TRIANGLES, ConstraintType.CLUSTERING, ConstraintType.IS_BRIDGE,
         ConstraintType.BRIDGES, ConstraintType.IS_ARTICULATION, ConstraintType.ARTICULATIONS, ConstraintType.DEGREE_MAX,
@@ -26,13 +26,13 @@ object Generator {
         ConstraintType.TRANSITIVITY, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE, ConstraintType.EDGE_CONNECTIVITY,
         ConstraintType.NODE_CONNECTIVITY, ConstraintType.GIANT_WITHOUT, ConstraintType.ROBUST, ConstraintType.COMMON_NEIGHBOURS,
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL,
-        ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX,
+        ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX, ConstraintType.HARMONIC_MAX,
     )
     private val DIRECTED = listOf(
         ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.IN_DEGREE_MAX, ConstraintType.DENSITY,
         ConstraintType.DIRECTED_SHORTEST_PATH, ConstraintType.DIRECTED_PATH, ConstraintType.UNREACHABLE,
         ConstraintType.WEAK_COMPONENTS, ConstraintType.STRONG_COMPONENTS, ConstraintType.SAME_STRONG,
-        ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC,
+        ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC, ConstraintType.PAGERANK_MAX,
     )
     private val BIPARTITE = listOf(
         ConstraintType.DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SHORTEST_PATH,
@@ -141,6 +141,9 @@ object Generator {
             if (metric == Metric.HOMOPHILY && g.shape.typeB.isEmpty()) continue
             val limit = if (type in REPEATABLE) 2 else 1
             if (out.count { it.type == type } >= limit || out.count { it.metric == metric } >= 2) continue
+            // Archi, densità e grado medio dicono la stessa cosa: uno solo per livello.
+            if (type in SIZES && out.any { it.type in SIZES }) continue
+            if (type == ConstraintType.AVERAGE_DEGREE && focus != Metric.AVERAGE_DEGREE && rng.chance(0.6)) continue
             if (type == ConstraintType.EDGES && (out.any { it.type == ConstraintType.DENSITY } || (focus != Metric.EDGES && rng.chance(0.6)))) continue
             if (type == ConstraintType.DENSITY && (out.any { it.type == ConstraintType.EDGES } || (focus != Metric.DENSITY && rng.chance(0.6)))) continue
             val c = candidate(type, g, rng) ?: continue
@@ -150,6 +153,7 @@ object Generator {
         return out
     }
 
+    private val SIZES = setOf(ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE)
     private val REPEATABLE = setOf(
         ConstraintType.DEGREE, ConstraintType.SHORTEST_PATH, ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE,
     )
@@ -170,6 +174,7 @@ object Generator {
         fun pair() = if (g.directed) Constraint(type, a, b) else Constraint(type, minOf(a, b), maxOf(a, b))
         return when (type) {
             ConstraintType.DENSITY -> Checker.ratio(g.edgeCount, Metrics.possibleEdges(g)).let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.AVERAGE_DEGREE -> Checker.ratio(2 * g.edgeCount, n).let { Constraint(type, p = it.p, q = it.q) }
             ConstraintType.CLUSTERING -> {
                 val d = Metrics.degree(g, a)
                 if (d < 3) null

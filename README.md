@@ -16,11 +16,12 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 - **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
 - **Viaggio:** 100 livelli in 10 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
 - **Quattro modi di risolvere:** costruire una rete; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura.
-- **40 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **43 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano anche i tre giochi, solo con misure già incontrate.
 - **Laboratorio:** tavola libera con le metriche dal vivo.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
+- **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
 - **Quaderno:** glossario, padronanza per metrica e 18 traguardi.
 
 Funziona senza rete, senza account e senza raccogliere dati.

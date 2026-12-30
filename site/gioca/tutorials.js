@@ -5,8 +5,8 @@ globalThis.TUT={"edges":{"h":"Archi","p":"Un grafo è fatto di nodi e di archi c
 "live":"Grado di {1}","goal":"Porta {1} a grado 4","w":0},
 "dens":{"h":"Densità","p":"La densità è la frazione di archi presenti rispetto a tutti quelli possibili. Con 5 nodi gli archi possibili sono 10, con 6 sono 15.","n":5,"E":[[1,2],[2,3],[3,4]],"c":{"t":"dens","p":1,"q":2},
 "live":"Densità","goal":"Arriva a 1/2, cioè 5 archi su 10","w":0},
-"comps":{"h":"Componenti","p":"Una componente è un gruppo di nodi raggiungibili tra loro. Un nodo isolato è una componente da solo. Se la componente è una sola, il grafo è connesso.","n":6,"E":[[1,2],[2,3],[4,5]],"c":{"t":"comps","v":2},
-"live":"Componenti","goal":"Scendi a 2 componenti","w":0},
+"comps":{"h":"Componenti","p":"Due nodi stanno nella stessa componente se esiste un cammino che li collega. Un nodo isolato è una componente da solo. Se la componente è una sola, il grafo è connesso.","n":6,"E":[[1,2],[2,3],[4,5]],"c":{"t":"comps","v":2},
+"live":"Componenti","goal":"Scendi a 2 componenti","w":1},
 "dist":{"h":"Cammino minimo","p":"Un cammino è una fila di archi che porta da un nodo a un altro. Il cammino minimo è quello con meno archi, e la sua lunghezza è la distanza. Se il vincolo dice 2, non deve esistere una strada più corta.","n":6,"E":[[1,3],[3,4],[4,5],[5,2],[4,6]],"c":{"t":"dist","a":1,"b":2,"v":2},
 "live":"Cammino minimo tra {1} e {2}","goal":"Portalo a 2","w":1},
 "path":{"h":"Cammino qualsiasi","p":"Un cammino va da un nodo all’altro senza ripassare dallo stesso nodo. Qui basta che ne esista uno della lunghezza richiesta: possono esserci anche strade più corte. Sotto, {1} e {2} sono vicini, eppure puoi creare anche un cammino di 4 archi.","n":5,"E":[[1,2],[1,3],[3,4],[5,2]],"c":{"t":"path","a":1,"b":2,"v":4},
@@ -48,4 +48,10 @@ globalThis.TUT={"edges":{"h":"Archi","p":"Un grafo è fatto di nodi e di archi c
 "sq":{"h":"Cicli di 4 archi","p":"In un grafo bipartito non ci sono triangoli: il ciclo più corto ha 4 archi, con due tondi che condividono due quadrati. Contarli dice quanto spesso i nodi hanno contatti in comune.","n":6,"side":[1,2,3],"E":[[1,4],[1,5],[2,4],[3,6]],"c":{"t":"sq","v":1},
 "live":"Cicli di 4 archi","goal":"Chiudine uno","w":5},
 "proj":{"h":"Proiezione","p":"Nella proiezione due tondi sono collegati se hanno almeno un quadrato in comune, come due autori con un articolo insieme. Sotto vedi gli archi della proiezione tratteggiati. Un quadrato con 3 vicini ne crea 3 in un colpo.","n":6,"side":[1,2,3,4],"E":[[1,5],[2,5],[3,6]],"c":{"t":"proj","v":4},
-"live":"Archi della proiezione","goal":"Arriva a 4","w":5}};
+"live":"Archi della proiezione","goal":"Arriva a 4","w":5},
+"kavg":{"h":"Grado medio","p":"Il grado medio è la somma dei gradi divisa per i nodi. Siccome ogni arco conta per due, vale il doppio degli archi diviso i nodi: non importa come sono disposti.","n":5,"E":[[1,2],[1,3],[1,4]],"c":{"t":"kavg","p":2,"q":1},
+"live":"Grado medio","goal":"Portalo a 2","w":0},
+"har":{"h":"Centralità armonica","p":"Somma gli inversi delle distanze: un vicino vale 1, un nodo a due passi 1/2, uno irraggiungibile 0. A differenza della closeness, si può calcolare e confrontare anche tra componenti diverse.","n":7,"E":[[1,2],[1,3],[4,5],[5,6],[5,7]],"c":{"t":"harmax","a":1},
+"live":"{1} ha la centralità armonica più alta?","goal":"Fallo vincere: collegalo a {4}","w":3},
+"pr":{"h":"PageRank","p":"Un nodo è importante se riceve archi da nodi importanti. Ognuno divide la propria importanza tra gli archi che escono: un voto dato a pochi pesa di più.","n":6,"dir":true,"E":[[3,2],[4,2],[5,2],[6,1]],"c":{"t":"prmax","a":1},
+"live":"{1} ha il PageRank più alto?","goal":"Fallo vincere con un solo arco: da {2} a {1}","w":4}};

@@ -59,8 +59,8 @@
     <string name="world_8">Previsioni</string>
     <string name="world_9">Diretti</string>
     <string name="world_10">Bipartiti</string>
-    <string name="world_1_about">Archi, grado, densità, componenti</string>
-    <string name="world_2_about">Strade corte, strade lunghe, distanze</string>
+    <string name="world_1_about">Archi, grado, grado medio, densità</string>
+    <string name="world_2_about">Strade corte, strade lunghe, componenti</string>
     <string name="world_3_about">Giri chiusi, alberi, disegni a penna continua</string>
     <string name="world_4_about">Triangoli, clustering, ponti, nodi critici</string>
     <string name="world_5_about">Chi conta di più, e perché</string>
@@ -175,7 +175,7 @@
     <string name="r_few_neighbours">0: servono 2 vicini</string>
     <string name="r_yes">sì</string>
     <string name="r_no">no</string>
-    <string name="r_versus">%1$s, a caso %2$s</string>
+    <string name="r_undefined_types">non definita: archi su un solo tipo</string>
     <string name="r_undefined">non definita: gradi tutti uguali</string>
     <string name="r_already_linked">già collegati</string>
     <string name="r_missing">nessuna risposta</string>
@@ -312,6 +312,25 @@
     <string name="metric_try">Apri la scheda interattiva</string>
 
 
+    <!-- Schede -->
+    <string name="cards_section">Schede</string>
+    <string name="cards_about">Ogni scheda si aggiunge quando incontri la misura. Toccala per girarla.</string>
+    <string name="cards_browse">Sfoglia</string>
+    <string name="cards_review">Ripassa</string>
+    <string name="cards_left">Da ripassare: %1$d</string>
+    <string name="cards_all_known">Le sai tutte. Puoi ripassarle quando vuoi.</string>
+    <string name="cards_locked">Da scoprire</string>
+    <string name="cards_flip">Tocca per girare</string>
+    <string name="cards_position">%1$d di %2$d</string>
+    <string name="cards_definition">Definizione</string>
+    <string name="cards_simple">In parole semplici</string>
+    <string name="cards_example">Esempio</string>
+    <string name="cards_know">La so</string>
+    <string name="cards_again">Da rivedere</string>
+    <string name="cards_open">Apri la scheda</string>
+    <string name="cards_done">Ripasso finito</string>
+    <string name="cards_empty">La prima scheda arriva con il primo livello.</string>
+
     <!-- Traguardi -->
     <string name="ach_first_win">Primo elastico</string>
     <string name="ach_first_win_d">Risolvi un livello</string>
@@ -348,7 +367,7 @@
     <string name="ach_comeback">Rivincita</string>
     <string name="ach_comeback_d">Recupera una misura che era da ripassare</string>
     <string name="ach_all_cards">Enciclopedia</string>
-    <string name="ach_all_cards_d">Scopri tutte le 40 misure</string>
+    <string name="ach_all_cards_d">Scopri tutte le 43 misure</string>
 
     <!-- Profilo e classifiche -->
     <string name="profile_title">Profilo</string>

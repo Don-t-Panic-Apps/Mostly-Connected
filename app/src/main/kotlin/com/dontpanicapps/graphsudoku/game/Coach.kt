@@ -36,8 +36,8 @@ object Coach {
         Metric.BIPARTITE, Metric.TREE, Metric.HAMILTON, Metric.EULER, Metric.NODE_FAULTS, Metric.EDGE_FAULTS, Metric.ATTACK, Metric.CYCLE, Metric.COMPONENTS, Metric.STRONG_COMPONENTS, Metric.ACYCLIC, Metric.PATH, Metric.DIRECTED_PATH,
         Metric.DIAMETER, Metric.SHORTEST_PATH, Metric.ECCENTRICITY, Metric.SHORTEST_COUNT, Metric.CLUSTERING, Metric.FOUR_CYCLES,
         Metric.TRIANGLES, Metric.PROJECTION, Metric.BRIDGE, Metric.ARTICULATION, Metric.BETWEENNESS, Metric.CLOSENESS,
-        Metric.EDGE_BETWEENNESS, Metric.DEGREE_CENTRALITY, Metric.TIE_STRENGTH, Metric.JACCARD, Metric.ADAMIC_ADAR,
-        Metric.COMMON_NEIGHBOURS, Metric.PREFERENTIAL, Metric.CLOSURE, Metric.ASSORTATIVITY, Metric.HOMOPHILY, Metric.RECIPROCITY, Metric.DEGREE, Metric.DIRECTED, Metric.DENSITY, Metric.EDGES,
+        Metric.EDGE_BETWEENNESS, Metric.HARMONIC, Metric.PAGERANK, Metric.DEGREE_CENTRALITY, Metric.TIE_STRENGTH, Metric.JACCARD, Metric.ADAMIC_ADAR,
+        Metric.COMMON_NEIGHBOURS, Metric.PREFERENTIAL, Metric.CLOSURE, Metric.ASSORTATIVITY, Metric.HOMOPHILY, Metric.RECIPROCITY, Metric.DEGREE, Metric.DIRECTED, Metric.DENSITY, Metric.AVERAGE_DEGREE, Metric.EDGES,
     )
 
     /** Il prossimo aiuto. Il terzo passo usa il risolutore: va chiamato fuori dal thread principale. */

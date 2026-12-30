@@ -74,6 +74,7 @@ import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.GraphText
 import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.ui.MetricIcon
+import com.dontpanicapps.graphsudoku.ui.Section
 import com.dontpanicapps.graphsudoku.ui.Sheet
 import com.dontpanicapps.graphsudoku.ui.StarIcon
 import com.dontpanicapps.graphsudoku.ui.UiState
@@ -219,13 +220,13 @@ internal fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, en
 @Composable
 fun NotebookScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
-    var awards by rememberSaveable { mutableStateOf(false) }
     Page(padding, stringResource(R.string.nav_notebook), stringResource(R.string.notebook_about)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Choice(stringResource(R.string.notebook_metrics), !awards, Modifier.weight(1f)) { awards = false }
-            Choice(stringResource(R.string.notebook_awards), awards, Modifier.weight(1f)) { awards = true }
+            for ((section, name) in listOf(Section.METRICS to R.string.notebook_metrics, Section.CARDS to R.string.cards_section, Section.AWARDS to R.string.notebook_awards))
+                Choice(stringResource(name), state.section == section, Modifier.weight(1f).testTag("section-$section")) { vm.openSection(section) }
         }
-        if (awards) Sheet {
+        if (state.section == Section.CARDS) CardShelf(state, vm)
+        else if (state.section == Section.AWARDS) Sheet {
             for (a in Achievement.entries) {
                 val on = a in state.progress.achievements
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 4.dp)) {
@@ -295,6 +296,7 @@ fun MetricScreen(metric: Metric, known: Set<Metric>, vm: AppViewModel, padding: 
                 color = p.ink, style = MaterialTheme.typography.titleMedium,
             )
         }
+        ActionButton(stringResource(R.string.cards_open), { vm.browseCards(metric) }, Modifier.fillMaxWidth())
         ActionButton(stringResource(R.string.metric_try), { vm.openCard(metric, CardOrigin.NOTEBOOK) }, Modifier.fillMaxWidth(), strong = true)
         Sheet {
             Heading(stringResource(R.string.metric_mistake))

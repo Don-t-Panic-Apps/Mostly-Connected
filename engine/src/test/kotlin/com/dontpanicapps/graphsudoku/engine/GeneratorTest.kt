@@ -41,7 +41,7 @@ class GeneratorTest {
         val print = GraphKind.entries.joinToString("|") { k ->
             Generator.generate(20270101, 5, all, k).let { l -> l.constraints.joinToString(",") { "${it.type.key}:${it.a}:${it.b}:${it.v}:${it.p}/${it.q}" } + "#" + l.maxEdges }
         }
-        assertEquals(2, Generator.VERSION)
+        assertEquals(3, Generator.VERSION)
         assertEquals(FINGERPRINT, print)
     }
 
@@ -77,8 +77,6 @@ class GeneratorTest {
 
     private companion object {
         const val FINGERPRINT =
-            "comps:0:0:2:0/1,cc:4:0:0:1/3,bet0:1:0:0:0/1,leaves:0:0:2:0/1#9" +
-                "|dens:0:0:0:3/14,din:5:0:2:0/1,ddist:2:1:2:0/1,scc:0:0:7:0/1#14" +
-                "|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
-    }
+            "dist:2:3:2:0/1,tri:0:0:3:0/1,cn:5:6:1:0/1,pamax:5:7:0:0/1#13|dout:2:0:3:0/1,nor:7:8:0:0/1,scc:0:0:5:0/1,prmax:1:0:0:0/1#15|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
+}
 }

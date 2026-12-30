@@ -24,12 +24,32 @@ data class World(val id: Int, val levels: List<Level>)
 data class Tutorial(val metric: Metric, val shape: Shape, val edges: List<Edge>, val goal: Constraint)
 
 /** Contenuti della campagna, letti dai file JSON nelle risorse del modulo. */
+/** Una forma del disegno di una scheda, su una tela di 160 × 100. Con [stroke] è una linea, altrimenti è piena. */
+data class Layer(val color: Char, val path: String, val stroke: Float = 0f)
+
+/** Una scheda da sfogliare: davanti il disegno, dietro definizione, formula, parole semplici ed esempio. */
+data class Flashcard(
+    val metric: Metric,
+    val definition: String,
+    val formula: String,
+    val simple: String,
+    val example: String,
+    val shape: Shape,
+    val edges: List<Edge>,
+    /** Cosa afferma l'esempio: lo verifica un test, e il primo si evidenzia sul grafo. */
+    val checks: List<Constraint>,
+    val ground: Char,
+    val layers: List<Layer>,
+)
+
 object Content {
     /** Livelli da risolvere in un mondo per aprire il successivo. */
     const val TO_UNLOCK_NEXT = 7
 
     val worlds: List<World> by lazy { parseWorlds(resource("/campaign.json")) }
     val tutorials: Map<Metric, Tutorial> by lazy { parseTutorials(resource("/tutorials.json")).associateBy { it.metric } }
+    /** In italiano: per un'altra lingua serve un altro file. */
+    val flashcards: Map<Metric, Flashcard> by lazy { parseFlashcards(resource("/cards.json")).associateBy { it.metric } }
     val levels: List<Level> by lazy { worlds.flatMap { it.levels } }
     private val byId by lazy { levels.associateBy { it.id } }
 
@@ -46,6 +66,16 @@ object Content {
 
     fun parseTutorials(text: String): List<Tutorial> = Json.parseToJsonElement(text).jsonArray.map { t ->
         Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges", t.shape()), parseConstraint(t.jsonObject.getValue("goal")))
+    }
+
+    fun parseFlashcards(text: String): List<Flashcard> = Json.parseToJsonElement(text).jsonArray.map { c ->
+        Flashcard(
+            Metric.of(c.text("metric")), c.text("definition"), c.text("formula"), c.text("simple"), c.text("example"),
+            c.shape(), c.edges("edges", c.shape()), c.jsonObject.getValue("checks").jsonArray.map(::parseConstraint), c.text("ground").single(),
+            c.jsonObject.getValue("layers").jsonArray.map { l ->
+                Layer(l.jsonArray[0].jsonPrimitive.content.single(), l.jsonArray[1].jsonPrimitive.content, l.jsonArray.getOrNull(2)?.jsonPrimitive?.float ?: 0f)
+            },
+        )
     }
 
     fun parseLevel(l: JsonElement) = Level(

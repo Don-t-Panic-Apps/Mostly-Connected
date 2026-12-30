@@ -181,6 +181,17 @@ class ScreenshotTest {
     }
 
     @Test
+    fun schede() {
+        val vm = launch()
+        vm.openTab(Tab.NOTEBOOK); vm.openSection(Section.CARDS); shoot("schede-scaffale")
+        vm.unlockAll(true)
+        for (m in listOf(Metric.BRIDGE, Metric.HOMOPHILY, Metric.PAGERANK, Metric.TIE_STRENGTH, Metric.SHORTEST_COUNT)) {
+            vm.browseCards(m); shoot("scheda-${m.key}")
+            rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("scheda-${m.key}-retro"); vm.back(); shoot("scheda-pausa")
+        }
+    }
+
+    @Test
     fun classificheSpente() {
         val vm = launch(Settings(theme = ThemeMode.DARK))
         vm.openBoards(); shoot("classifiche-spente")

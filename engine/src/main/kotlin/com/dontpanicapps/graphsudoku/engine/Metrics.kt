@@ -153,6 +153,35 @@ object Metrics {
         if (s > 0) (k - 1.0) / s else 0.0
     }
 
+    /** Media degli inversi delle distanze da tutti gli altri nodi; chi non è raggiungibile conta zero. Vale per tutta la rete. */
+    fun harmonic(g: Graph) = DoubleArray(g.n + 1) { i ->
+        if (i == 0 || g.n < 2) 0.0 else distances(g, i).let { d -> (1..g.n).sumOf { if (it == i || d[it] == INFINITE) 0.0 else 1.0 / d[it] } / (g.n - 1) }
+    }
+
+    const val DAMPING = 0.85
+
+    /**
+     * PageRank con ripartenza: x = (1-d)/n + d·Σ x_j/uscite_j. Chi non ha uscite distribuisce a tutti.
+     * Si risolve il sistema lineare: a differenza delle iterazioni, il risultato è lo stesso fino all'ultima cifra utile.
+     */
+    fun pageRank(g: Graph): DoubleArray {
+        val n = g.n
+        val a = Array(n) { i -> DoubleArray(n + 1) { j -> if (j == n) (1 - DAMPING) / n else if (i == j) 1.0 else 0.0 } }
+        for (j in 0 until n) {
+            val out = degree(g, j + 1)
+            for (i in 0 until n) a[i][j] -= if (out == 0) DAMPING / n else if (g.has(j + 1, i + 1)) DAMPING / out else 0.0
+        }
+        for (k in 0 until n) {
+            val pivot = (k until n).maxBy { StrictMath.abs(a[it][k]) }
+            val t = a[k]; a[k] = a[pivot]; a[pivot] = t
+            for (i in 0 until n) if (i != k) {
+                val f = a[i][k] / a[k][k]
+                if (f != 0.0) for (j in k..n) a[i][j] -= f * a[k][j]
+            }
+        }
+        return DoubleArray(n + 1) { if (it == 0) 0.0 else a[it - 1][n] / a[it - 1][it - 1] }
+    }
+
     /** Betweenness normalizzata su (k-1)(k-2)/2, con k nodi nella componente. */
     fun betweenness(g: Graph): DoubleArray {
         val raw = brandes(g).first
@@ -356,11 +385,16 @@ object Metrics {
     internal fun sameType(shape: Shape, e: Edge) = (e.u in shape.typeB) == (e.v in shape.typeB)
     fun sameTypeEdges(g: Graph) = g.edges().filter { sameType(g.shape, it) }
 
-    /** Coppie di nodi dello stesso tipo: su tutte le coppie, è la quota attesa se gli archi fossero a caso. */
-    fun sameTypePairs(shape: Shape): Int {
-        val b = shape.typeB.size
-        val a = shape.n - b
-        return (a * (a - 1) + b * (b - 1)) / 2
+    /**
+     * Indice di mescolanza di Newman per i due tipi: r = (Σe_ii − Σa_i²) / (1 − Σa_i²), con e_ii quota di archi
+     * interni al tipo i e a_i quota di estremi di arco sul tipo i. Numeratore e denominatore sono interi; denominatore
+     * zero se tutti gli archi toccano un solo tipo.
+     */
+    fun mixing(g: Graph): Pair<Int, Int> {
+        val ends = 2 * g.edgeCount
+        val b = (1..g.n).filter { it in g.shape.typeB }.sumOf { degree(g, it) }
+        val chance = b * b + (ends - b) * (ends - b)
+        return 2 * sameTypeEdges(g).size * ends - chance to ends * ends - chance
     }
 
     /** Correlazione tra i gradi agli estremi degli archi; null se tutti gli estremi hanno lo stesso grado. */

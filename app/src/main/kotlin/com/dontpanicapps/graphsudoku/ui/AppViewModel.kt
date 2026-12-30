@@ -71,6 +71,7 @@ sealed interface Screen {
     data object ProfilePage : Screen
     data class BoardsPage(val fromProfile: Boolean) : Screen
     data class MetricPage(val metric: Metric) : Screen
+    data class Cards(val deck: List<Metric>, val start: Int = 0, val review: Boolean = false) : Screen
 }
 
 /** Frasi brevi sotto la tavola. */
@@ -85,6 +86,9 @@ sealed interface Message {
     data object AllGood : Message
     data object Solution : Message
 }
+
+/** Le parti del quaderno. */
+enum class Section { METRICS, CARDS, AWARDS }
 
 /** Le tre classifiche mostrate; quella della sfida dipende dalla fascia del giocatore. */
 enum class Ranking { POINTS, DAILY, SERIES }
@@ -136,6 +140,7 @@ data class UiState(
     val card: CardState? = null,
     val lab: LabState = LabState(Shape(6), listOf(Edge(1, 2), Edge(2, 3), Edge(1, 3), Edge(3, 4), Edge(4, 5))),
     val today: Int = 0,
+    val section: Section = Section.METRICS,
     val board: BoardState = BoardState(),
     /** Le classifiche sono configurate in questa versione dell'app. */
     val ranked: Boolean = false,
@@ -178,6 +183,23 @@ class AppViewModel(
     fun endOpening() = _state.update { it.copy(opening = false) }
     fun openTab(tab: Tab) = _state.update { it.copy(tab = tab, today = today()) }
     fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
+    fun openSection(s: Section) = _state.update { it.copy(section = s) }
+
+    /** Tutte le schede note, a partire da [first]. */
+    fun browseCards(first: Metric? = null) = _state.update { s ->
+        val deck = Metric.entries.filter { it in s.progress.pool }
+        if (deck.isEmpty()) s else s.copy(screen = Screen.Cards(deck, deck.indexOf(first).coerceAtLeast(0)))
+    }
+
+    /** Le schede che il giocatore non sa ancora, mescolate; se le sa tutte, tutte. */
+    fun reviewCards() = _state.update { s ->
+        val pool = s.progress.pool
+        val deck = (pool - s.progress.known).ifEmpty { pool }.shuffled()
+        if (deck.isEmpty()) s else s.copy(screen = Screen.Cards(deck, review = true))
+    }
+
+    fun markCard(m: Metric, known: Boolean) = updateProgress { it.copy(known = if (known) it.known + m else it.known - m) }
+
     fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
 
     fun openProfile() = _state.update { it.copy(screen = Screen.ProfilePage) }
@@ -265,7 +287,7 @@ class AppViewModel(
             Screen.Card -> closeCard()
             Screen.Play -> leaveGame()
             is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
-            Screen.SettingsPage, Screen.ProfilePage, is Screen.MetricPage -> _state.update { it.copy(screen = Screen.Tabs) }
+            Screen.SettingsPage, Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards -> _state.update { it.copy(screen = Screen.Tabs) }
         }
         return true
     }

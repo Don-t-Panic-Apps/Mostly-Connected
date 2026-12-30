@@ -18,7 +18,7 @@ data class LabItem(val constraint: Constraint, val reading: Reading?) {
 object Lab {
     private val Global = mapOf(
         GraphKind.UNDIRECTED to listOf(
-            ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER,
+            ConstraintType.EDGES, ConstraintType.AVERAGE_DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER,
             ConstraintType.HAS_CYCLE, ConstraintType.IS_TREE, ConstraintType.EULER_PATH, ConstraintType.HAMILTON_PATH,
             ConstraintType.TRIANGLES, ConstraintType.BRIDGES, ConstraintType.ARTICULATIONS,
             ConstraintType.HOMOPHILIC, ConstraintType.LOCAL_BRIDGES, ConstraintType.TRANSITIVITY, ConstraintType.ASSORTATIVE,
@@ -38,9 +38,9 @@ object Lab {
     private val Local = mapOf(
         GraphKind.UNDIRECTED to listOf(
             ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX,
-            ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.GIANT_WITHOUT,
+            ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.GIANT_WITHOUT,
         ),
-        GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE),
+        GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.PAGERANK_MAX),
         GraphKind.BIPARTITE to listOf(
             ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.DEGREE_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.PROJECTED_DEGREE,
         ),
