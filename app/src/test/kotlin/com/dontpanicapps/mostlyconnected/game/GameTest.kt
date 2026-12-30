@@ -417,7 +417,7 @@ class GameTest {
         assertEquals(null, first.levelUp)
         assertEquals(0, Scoring.record(one, win).second.points)
         val rich = Progress(stars = mapOf("1-1" to 3, "1-2" to 2), seriesBest = 6, daily = mapOf(20270101 to DailyResult(150, 1, true)), achievements = setOf(Achievement.DAILY))
-        assertEquals(Breakdown(5, 1, 80, 6, 1), Points.of(rich))
+        assertEquals(Breakdown(5, 1, 80, 60, 1), Points.of(rich))
         assertEquals(50 + 80 + 60 + 50, Points.of(rich).total)
     }
 
