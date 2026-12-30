@@ -161,7 +161,7 @@ class ScreenshotTest {
     @Test
     fun schedeNuove() {
         val vm = launch()
-        for (m in Metric.entries.filter { it.world in listOf(3, 6, 7, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
+        for (m in Metric.PLAYED.filter { it.world in listOf(3, 6, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
     }
 
     @Test
@@ -216,7 +216,8 @@ class ScreenshotTest {
         vm.browseCards(Metric.THRESHOLD_TIME); rule.waitForIdle()
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
-        for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+        for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION, com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS, com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE, com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS)) { vm.labTool(t); shoot("en-lab-$t") }
+        for (id in listOf("7-1", "9-5", "12-5", "14-5", "17-1", "23-7", "26-1", "28-4")) { vm.play(id); vm.closeAll(); shoot("en-tema-$id"); vm.leaveGame() }
     }
 
     /** Calcolatrice e quota di suggerimenti, anche in inglese e su uno schermo più alto. */
@@ -259,7 +260,7 @@ class ScreenshotTest {
         for (e in Content.level("1-7")!!.solution) vm.link(e.u, e.v)
         vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
         vm.leaveGame(); vm.openTab(Tab.HOME); shoot("sblocchi-punti")
-        vm = use(at(199, dark = true))
+        vm = use(at(279, dark = true))
         for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.PATH, Metric.HYPER_DISTANCE, Metric.SPECTRAL)) {
             vm.browseCards(m); rule.waitForIdle(); rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}"); vm.back(); rule.waitForIdle()
         }
@@ -292,13 +293,68 @@ class ScreenshotTest {
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES) vm.labSplit(com.dontpanicapps.mostlyconnected.game.Splitter.BEST)
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION) vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.HYPERGRAPHS) vm.labBench { it.copy(sets = listOf(listOf(1, 2, 3), listOf(3, 4), listOf(4, 5, 6), emptyList())) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS) vm.labBench { it.copy(hostile = vm.state.value.lab.edges.take(2).toSet()) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS) vm.labBench { it.copy(second = vm.state.value.lab.edges.drop(3).toSet()) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE) vm.labBench { it.copy(step = 1, margin = 2) }
             shoot("lab-$t")
         }
     }
 
+    /** I mondi aggiunti per ultimi: ogni gioco all'inizio e risolto, in italiano. */
+    @Test
+    fun temiNuovi() {
+        val vm = launch()
+        vm.unlockAll(true)
+        for (id in listOf("7-1", "7-3", "7-5", "7-8", "9-1", "9-3", "9-5", "9-7", "9-9", "12-1", "12-5", "12-8", "14-1", "14-3", "14-5", "14-7", "14-9", "17-1", "17-4", "17-6", "17-8", "23-1", "23-3", "23-5", "23-7", "23-9", "26-1", "26-4", "26-7", "28-1", "28-4", "28-8")) {
+            vm.play(id); vm.closeAll(); shoot("tema-$id-inizio")
+            val l = Content.level(id)!!
+            vm.answer(l); for (e in l.solution) if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) vm.link(e.u, e.v)
+            vm.probe(); shoot("tema-$id-gioco"); vm.leaveGame()
+        }
+        for (m in Metric.PLAYED.filter { it.world in listOf(7, 9, 12, 14, 17, 23, 26, 28) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("tema-lezione-${m.key}"); vm.closeCard() }
+    }
+
+    /** Tutte le schede aggiunte, davanti e dietro, metà con il tema scuro e metà in inglese. */
+    @Test
+    fun schedeNuoveRetro() = backs(Settings(theme = ThemeMode.DARK), "retro", 0)
+
+    @Test
+    fun schedeNuoveRetroInglese() = backs(Settings(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "back", 1)
+
+    private fun backs(settings: Settings, name: String, half: Int) {
+        val vm = launch(settings)
+        vm.unlockAll(true)
+        for (m in Metric.entries.filter { it.note || it.world in listOf(7, 9, 12, 14, 17, 23, 26, 28) }.filterIndexed { i, _ -> i % 2 == half }) {
+            vm.browseCards(m); rule.waitForIdle()
+            rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("$name-${m.key}"); vm.back(); rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun ripasso() = study(Settings(), "ripasso")
+
+    @Test
+    fun ripassoInglese() = study(Settings(theme = ThemeMode.DARK, language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "en-ripasso")
+
+    private fun study(settings: Settings, name: String) {
+        val vm = launch(settings)
+        rule.onNodeWithTag("study").performScrollTo(); shoot("$name-home")
+        vm.study()
+        for (i in 0..7) {
+            shoot("$name-domanda-$i")
+            val q = vm.state.value.study.question!!
+            vm.answerQuiz(if (i % 3 == 1) (q.right + 1) % q.size else q.right)
+            if (i < 3) { rule.onNodeWithTag("explanation").performScrollTo(); shoot("$name-risposta-$i") }
+            vm.grade(if (i % 3 == 1) com.dontpanicapps.mostlyconnected.game.Grade.AGAIN else com.dontpanicapps.mostlyconnected.game.Grade.GOOD)
+        }
+        vm.studyMode(false); shoot("$name-girare"); vm.showAnswer(); shoot("$name-girata")
+        while (vm.state.value.study.queue.isNotEmpty()) { vm.showAnswer(); vm.grade(com.dontpanicapps.mostlyconnected.game.Grade.EASY) }
+        shoot("$name-fine")
+    }
+
     @Test
     fun mappaAvanzata() {
-        val vm = AppViewModel(MemoryStore(progressAt(195)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val vm = AppViewModel(MemoryStore(progressAt(265)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
         vm.openTab(Tab.JOURNEY); shoot("mappa-ipergrafi")
     }

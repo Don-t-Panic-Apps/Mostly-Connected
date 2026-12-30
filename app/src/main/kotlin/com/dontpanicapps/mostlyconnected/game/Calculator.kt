@@ -106,6 +106,7 @@ data class Calculator(val text: String = "", val done: Boolean = false) {
             ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX, ConstraintType.AVERAGE_CLUSTERING_MIN, ConstraintType.ATTACHMENT,
             ConstraintType.GROUP_DENSITY, ConstraintType.GROUP_CONDUCTANCE, ConstraintType.MODULARITY, ConstraintType.CASCADE, ConstraintType.RESIST,
             ConstraintType.OPINION_SPREAD, ConstraintType.OPINION_OF, ConstraintType.MATCH,
+            ConstraintType.FALLEN, ConstraintType.FALL_MAX, ConstraintType.FALL_MIN, ConstraintType.FEED_SPREAD,
         )
 
         fun helps(l: Level) = l.constraints.any { helps(it.type) }

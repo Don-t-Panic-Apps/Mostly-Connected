@@ -17,6 +17,7 @@ import com.dontpanicapps.mostlyconnected.game.DailyBand
 import com.dontpanicapps.mostlyconnected.game.DailyResult
 import com.dontpanicapps.mostlyconnected.game.GameState
 import com.dontpanicapps.mostlyconnected.game.Mastery
+import com.dontpanicapps.mostlyconnected.game.Memory
 import com.dontpanicapps.mostlyconnected.game.Mode
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.NodeLook
@@ -43,7 +44,7 @@ import kotlinx.serialization.json.intOrNull
  * un aggiornamento dell'app non deve mai far perdere stelle.
  */
 object Codec {
-    const val VERSION = 5
+    const val VERSION = 6
 
     // --- Progressi --------------------------------------------------------------------------
 
@@ -66,12 +67,15 @@ object Codec {
             obj(
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
                 "theme" to text(it.theme.name), "language" to text(it.language.name), "look" to text(it.look.name), "board" to text(it.board.name),
-                "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online),
+                "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online), "quiz" to JsonPrimitive(it.quiz),
             )
         },
         "plays" to JsonArray(p.plays.map { text(it.name) }),
         "tools" to JsonArray(p.tools.map { text(it.name) }),
         "fresh" to JsonArray(p.fresh.map { text(it) }),
+        "memory" to JsonObject(p.memory.entries.associate { (m, x) ->
+            m.key to obj("s" to num(x.stability), "d" to num(x.difficulty), "first" to num(x.first), "last" to num(x.last), "due" to num(x.due), "reps" to num(x.reps), "lapses" to num(x.lapses))
+        }),
         "hintDay" to num(p.hintDay),
         "hints" to JsonObject(p.hints.entries.associate { (w, n) -> "$w" to num(n) }),
         "calculatorSeen" to JsonPrimitive(p.calculatorSeen),
@@ -115,10 +119,17 @@ object Codec {
                 board = enum<BoardStyle>(s["board"].string()) ?: d.board,
                 mascot = s.bool("mascot") ?: d.mascot,
                 online = s.bool("online") ?: d.online,
+                quiz = s.bool("quiz") ?: d.quiz,
             ),
             plays = o.list("plays").mapNotNull { enum<Play>(it.string()) }.toSet(),
             tools = o.list("tools").mapNotNull { enum<LabTool>(it.string()) }.toSet(),
             fresh = o.list("fresh").mapNotNull { it.string() }.toSet(),
+            memory = o.child("memory").mapNotNull { (k, v) ->
+                val x = v.obj()
+                val s = x.double("s")?.takeIf { it > 0 } ?: return@mapNotNull null
+                val last = x.int("last") ?: return@mapNotNull null
+                metric(k)?.let { it to Memory(s, (x.double("d") ?: 5.0).coerceIn(1.0, 10.0), x.int("first") ?: last, last, x.int("due") ?: last, x.int("reps") ?: 1, x.int("lapses") ?: 0) }
+            }.toMap(),
             hintDay = o.int("hintDay") ?: 0,
             hints = o.child("hints").mapNotNull { (w, n) -> w.toIntOrNull()?.let { k -> n.int()?.let { k to it } } }.toMap(),
             calculatorSeen = o.bool("calculatorSeen") ?: false,
@@ -132,7 +143,18 @@ object Codec {
         val two = if (version < 2) toVersion2(o) else o
         val three = if (version < 3) toVersion3(two) else two
         val four = if (version < 4) toVersion4(three) else three
-        return if (version < 5) toVersion5(four) else four
+        val five = if (version < 5) toVersion5(four) else four
+        return if (version < 6) toVersion6(five) else five
+    }
+
+    /** Versione 6: otto mondi nuovi in mezzo agli altri. Gli avvisi sui mondi non valgono più: hanno cambiato numero. */
+    private fun toVersion6(o: JsonObject): JsonObject {
+        val moved = mapOf(7 to 8, 8 to 10, 9 to 11, 10 to 13, 11 to 15, 12 to 16, 13 to 18, 14 to 19, 15 to 20, 16 to 21, 17 to 22, 18 to 24, 19 to 25, 20 to 27)
+        val stars = o.child("stars").entries.associate { (id, n) ->
+            val world = id.substringBefore('-').toIntOrNull()
+            "${moved[world] ?: world}-${id.substringAfter('-')}" to n
+        }
+        return JsonObject(o + ("stars" to JsonObject(stars)) + ("hints" to JsonObject(emptyMap())) + ("fresh" to JsonArray(o.list("fresh").filter { it.string()?.startsWith("world:") != true })))
     }
 
     /** Versione 5: tre mondi nuovi in mezzo agli altri. Le stelle seguono il mondo in cui sono finiti i livelli. */
@@ -195,7 +217,7 @@ object Codec {
     fun game(json: String?): GameState? = runCatching {
         val o = parse(json) ?: return null
         // Una partita salvata prima che i livelli cambiassero può non esistere più: si ricomincia dal livello.
-        if ((o.int("version") ?: 1) < 5) return null
+        if ((o.int("version") ?: 1) < 6) return null
         val level = level(o.child("level"))
         val s = GameState(
             mode = Mode.valueOf(o["mode"].string()!!),
@@ -243,6 +265,8 @@ object Codec {
                 "times" to JsonArray(l.given.mapNotNull { s.times[it] }.map { num(it) }), "before" to ints(s.before), "groups" to num(s.groups),
                 "opinions" to ints(s.opinions), "confidence" to num(s.confidence), "sources" to ints(s.sources),
                 "thresholds" to ints(s.thresholds), "blocked" to ints(s.blocked), "matrix" to JsonArray(s.matrix.map(::ints)), "sets" to JsonArray(s.sets.map(::ints)),
+                "signs" to edges(s.signs), "fixed" to edges(s.fixed), "weights" to JsonArray(l.given.mapNotNull { s.weights[it] }.map { num(it) }), "layers" to JsonArray(l.given.mapNotNull { s.layers[it] }.map { num(it) }),
+                "loads" to ints(s.loads), "limits" to ints(s.limits),
             )
         },
     )
@@ -282,6 +306,8 @@ object Codec {
                 o["given"].edges().zip(s.list("times").mapNotNull { it.int() }).toMap(), s.list("before").mapNotNull { it.int() }, s.int("groups") ?: 0,
                 s.list("opinions").mapNotNull { it.int() }, s.int("confidence") ?: 0, s.list("sources").mapNotNull { it.int() },
                 s.list("thresholds").mapNotNull { it.int() }, s.list("blocked").mapNotNull { it.int() }, s.rows("matrix"), s.rows("sets"),
+                (s["signs"] ?: JsonArray(emptyList())).edges(), (s["fixed"] ?: JsonArray(emptyList())).edges(), o["given"].edges().zip(s.list("weights").mapNotNull { it.int() }).toMap(),
+                o["given"].edges().zip(s.list("layers").mapNotNull { it.int() }).toMap(), s.list("loads").mapNotNull { it.int() }, s.list("limits").mapNotNull { it.int() },
             )
         },
     )

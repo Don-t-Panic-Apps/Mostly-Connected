@@ -220,7 +220,7 @@ class AppTest {
     @Test
     fun `il ripasso parte per ogni metrica`() {
         val vm = launch(MemoryStore(progressAt(Content.levels.size)))
-        for (m in Metric.entries) {
+        for (m in Metric.PLAYED) {
             vm.playReview(m)
             rule.waitForIdle()
             assertTrue("$m", vm.state.value.game!!.level.metrics.contains(m))
@@ -233,7 +233,7 @@ class AppTest {
         val vm = launch()
         vm.playDaily()
         assertNull("Chi inizia non la trova aperta", vm.state.value.game)
-        for (m in Metric.entries.filter { it.world == 1 }) { vm.openCard(m, CardOrigin.NOTEBOOK); vm.closeCard() }
+        for (m in Metric.PLAYED.filter { it.world == 1 }) { vm.openCard(m, CardOrigin.NOTEBOOK); vm.closeCard() }
         assertEquals(1, vm.state.value.progress.knownWorlds)
         vm.playDaily()
         rule.waitForIdle()
@@ -462,17 +462,64 @@ class AppTest {
         rule.onNodeWithTag("card-edges").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("formula", useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag("card-know").performClick()
-        rule.waitForIdle()
-        assertEquals(setOf(com.dontpanicapps.mostlyconnected.engine.Metric.EDGES), vm.state.value.progress.known)
+        rule.onNodeWithTag("card-next").assertIsNotEnabled()
         vm.back()
         assertEquals("Si torna allo scaffale", Section.CARDS, vm.state.value.section)
-        vm.reviewCards()
-        rule.waitForIdle()
-        rule.onNodeWithTag("card-again").performClick()
-        rule.waitForIdle()
-        assertEquals("Finito il ripasso si torna al quaderno", Screen.Tabs, vm.state.value.screen)
+        // Con una sola scheda il quiz non ha risposte sbagliate da proporre: la si gira.
+        vm.study(); rule.waitForIdle()
+        assertNull(vm.state.value.study.question)
+        rule.onNodeWithTag("study-show").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("grade-AGAIN").performClick(); rule.waitForIdle()
+        assertEquals("Chi non la sa la ritrova subito", listOf(Metric.EDGES), vm.state.value.study.queue)
         assertTrue(vm.state.value.progress.known.isEmpty())
+        rule.onNodeWithTag("study-show").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("grade-GOOD").performClick(); rule.waitForIdle()
+        assertEquals(setOf(Metric.EDGES), vm.state.value.progress.known)
+        rule.onNodeWithTag("study-done").assertExists()
+        rule.onNodeWithTag("study-close").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals("Finito il ripasso si torna al quaderno", Screen.Tabs, vm.state.value.screen)
+    }
+
+    @Test
+    fun `quiz - si risponde, si vota e la scheda torna quando serve`() {
+        val store = MemoryStore(progressAt(20).copy(seen = Metric.PLAYED.take(30).toSet()))
+        var today = LocalDate.of(2027, 1, 1)
+        val vm = AppViewModel(store, background = kotlinx.coroutines.Dispatchers.Unconfined, date = { today })
+        rule.setContent { Root(vm) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("study").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals("Dieci nuove al giorno", 10, vm.state.value.study.queue.size)
+        val first = vm.state.value.study.queue.first()
+        assertEquals("Si comincia dalla prima del percorso", Metric.entries.first(), first)
+        // Sbagliata: si vede quella giusta e la scheda va in fondo.
+        val q = vm.state.value.study.question!!
+        rule.onNodeWithTag("grade-GOOD").assertDoesNotExist()
+        rule.onNodeWithTag("option-${(q.right + 1) % q.size}").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("explanation").assertExists()
+        rule.onNodeWithTag("grade-GOOD").assertDoesNotExist()
+        rule.onNodeWithTag("grade-AGAIN").performClick(); rule.waitForIdle()
+        assertEquals(first, vm.state.value.study.queue.last())
+        // Tutte giuste fino alla fine.
+        var asked = 0
+        while (vm.state.value.study.queue.isNotEmpty()) {
+            val s = vm.state.value.study
+            rule.onNodeWithTag("option-${s.question!!.right}").performScrollTo().performClick(); rule.waitForIdle()
+            rule.onNodeWithTag("grade-GOOD").performClick(); rule.waitForIdle()
+            assertTrue("Il ripasso finisce", ++asked < 30)
+        }
+        rule.onNodeWithTag("study-done").assertExists()
+        assertEquals("Per oggi basta", 0, vm.studyWaiting())
+        vm.study(); rule.waitForIdle()
+        assertTrue(vm.state.value.study.queue.isEmpty())
+        // Il giorno in cui scadono ritornano, prima delle nuove.
+        today = today.plusDays(vm.state.value.progress.memory.values.minOf { it.due } - today.toEpochDay())
+        vm.study(); rule.waitForIdle()
+        assertTrue(vm.state.value.study.queue.first() in vm.state.value.progress.memory)
+        assertEquals("La memoria delle schede si salva", vm.state.value.progress.memory, com.dontpanicapps.mostlyconnected.data.Codec.progress(store.progressJson).memory)
+        // Si può passare alle schede da girare, e la scelta resta.
+        rule.onNodeWithTag("study-quiz-false").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("study-show").assertExists()
+        assertEquals(false, vm.state.value.progress.settings.quiz)
     }
 
     @Test
@@ -518,6 +565,14 @@ class AppTest {
             vm.labTap(2)
             rule.waitForIdle()
         }
+        // Amici e nemici, e gli strati: toccare un arco lo cambia, senza toglierlo.
+        vm.labArrange()
+        val e = vm.state.value.lab.edges.first()
+        vm.labTool(LabTool.SIGNS); vm.labTap(e.u); vm.labTap(e.v)
+        assertEquals(setOf(e), vm.state.value.lab.bench.hostile)
+        vm.labTool(LabTool.LAYERS); vm.labLink(e.u, e.v)
+        assertEquals(setOf(e), vm.state.value.lab.bench.second)
+        assertTrue(e in vm.state.value.lab.edges)
         assertTrue(Achievement.EXPLORER in vm.state.value.progress.achievements)
         vm.labTool(LabTool.COMMUNITIES); vm.labSplit(Splitter.BEST); rule.waitForIdle()
         assertTrue(vm.state.value.lab.bench.groups.distinct().size > 1)

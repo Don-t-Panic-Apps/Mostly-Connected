@@ -41,6 +41,7 @@ object Coach {
         Metric.TRIANGLES, Metric.PROJECTION, Metric.BRIDGE, Metric.ARTICULATION, Metric.BETWEENNESS, Metric.CLOSENESS,
         Metric.EDGE_BETWEENNESS, Metric.HARMONIC, Metric.KATZ, Metric.PAGERANK, Metric.DEGREE_CENTRALITY, Metric.TIE_STRENGTH, Metric.JACCARD, Metric.ADAMIC_ADAR,
         Metric.COMMON_NEIGHBOURS, Metric.PREFERENTIAL, Metric.CLOSURE, Metric.ASSORTATIVITY, Metric.HOMOPHILY, Metric.RECIPROCITY, Metric.DEGREE, Metric.DIRECTED, Metric.DENSITY, Metric.AVERAGE_DEGREE, Metric.EDGES,
+        Metric.CONFIGURATION, Metric.CHROMATIC, Metric.K_CORE, Metric.CORENESS, Metric.PAIRING, Metric.FEEDBACK, Metric.FEED_FORWARD, Metric.TRIAD, Metric.EGO, Metric.SPAN, Metric.GREEDY,
     )
 
     /** Il prossimo aiuto. Il terzo passo usa il risolutore: va chiamato fuori dal thread principale. */

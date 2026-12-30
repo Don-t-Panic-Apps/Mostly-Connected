@@ -105,18 +105,28 @@ private val Shapes = listOf(
     WorldShape("50,2 82,12 97,38 90,68 66,92 34,92 10,68 3,38 18,12 50,50", "1-10 2-10 3-10 4-10 5-10 6-10 7-10 8-10"),
     // Affinità e legami: due gruppi fitti uniti da un legame solo.
     WorldShape("22,2 6,20 34,16 14,40 46,36 58,60 88,56 66,80 94,82 78,98", "1-3 2-4 3-5 1-4 2-3 6-8 7-9 8-10 7-8 9-10 6-7"),
+    // Amici e nemici: due schieramenti divisi da una linea.
+    WorldShape("30,2 8,18 34,34 10,52 36,66 64,40 90,24 68,8 92,60 66,92", "1-3 2-4 3-5 6-7 7-8 7-9 9-10"),
     // Resilienza: un anello doppio, con sempre un'altra strada.
     WorldShape("50,2 86,16 96,48 84,80 50,96 16,80 4,48 14,16 40,34 60,62", "8-1 9-1 9-7 10-3 10-5 9-2 10-6"),
+    // Nuclei e crolli: anelli concentrici, dal bordo al centro.
+    WorldShape("50,2 90,20 94,62 62,94 20,86 4,46 26,20 66,34 60,66 40,48", "1-7 2-8 3-9 4-9 5-10 8-10 7-10"),
     // Previsioni: due sponde e i legami che mancano.
     WorldShape("12,4 40,18 84,6 66,36 92,54 52,58 10,46 26,76 66,82 90,98", "2-4 1-7 3-5 6-8 5-9 2-7 6-9"),
     // Diretti: un anello di frecce.
     WorldShape("28,4 62,2 90,18 94,46 82,74 54,92 22,86 5,60 12,30 48,46", arrows = true),
+    // Motivi: tre triangoli di frecce.
+    WorldShape("30,2 8,24 52,24 74,8 92,32 62,48 26,50 8,76 48,76 78,94", arrows = true),
     // Bipartiti: due colonne, tondi e quadrati.
     WorldShape("16,4 84,4 16,27 84,27 16,50 84,50 16,73 84,73 16,96 84,96", "1-4 3-6 5-8 7-10 2-5 4-7", squares = setOf(2, 4, 6, 8, 10)),
+    // Colori e flussi: tubi che si dividono e si riuniscono.
+    WorldShape("6,50 28,18 28,82 50,50 50,8 50,94 72,24 72,76 94,38 94,66", "1-3 2-5 3-6 4-7 4-8 5-7 6-8 7-9 8-10"),
     // Matrici: una griglia, con la diagonale in evidenza.
     WorldShape("12,6 50,6 88,6 88,36 50,36 12,36 12,66 50,66 88,66 88,96", "1-6 2-5 3-4 4-9 5-8 6-7 1-5 5-9"),
     // Modelli di rete: un anello con due scorciatoie.
     WorldShape("50,2 82,12 97,36 92,64 72,88 42,96 16,84 4,58 8,30 26,10", "1-10 1-6 3-8"),
+    // Vista da vicino: un centro e ciò che ha intorno.
+    WorldShape("50,48 50,8 84,22 94,56 74,88 38,92 10,72 6,36 24,14 48,28", "1-3 1-4 1-5 1-6 1-7 1-8 1-9 2-10"),
     // Comunità: tre gruppi fitti e pochi legami tra loro.
     WorldShape("22,4 6,24 38,26 62,42 94,40 78,62 52,60 22,72 6,92 40,96", "1-3 4-6 5-7 4-7 8-10 5-6"),
     // Algoritmi: triangoli che condividono un lato, come le k-clique.
@@ -127,12 +137,18 @@ private val Shapes = listOf(
     WorldShape("8,96 26,96 26,76 46,76 46,54 66,54 66,32 86,32 86,8 60,8", "1-3 3-5 5-7 7-9"),
     // Opinioni: due schieramenti che si avvicinano.
     WorldShape("8,4 92,8 14,26 84,30 26,46 72,50 36,66 62,70 50,84 50,98", "1-3 2-4 3-5 4-6 5-7 6-8"),
+    // Folle e piattaforme: una fila che si piega tutta dalla stessa parte.
+    WorldShape("6,10 24,6 42,12 60,8 78,16 92,34 82,54 60,62 36,70 12,90", "1-3 2-4 3-5 4-6 5-7 6-8 7-9"),
     // Reti nel tempo: una linea che va avanti, senza ritorni.
     WorldShape("8,4 44,6 84,4 92,28 54,32 14,38 10,64 48,66 88,68 60,94", arrows = true),
     // Comunità nel tempo: due gruppi che si uniscono e poi si dividono.
     WorldShape("10,4 32,14 88,4 66,16 50,34 50,54 28,72 10,92 70,72 90,94", "2-5 3-4 6-9 1-2"),
+    // Reti a strati: due piani, uniti da passaggi.
+    WorldShape("8,20 36,8 66,14 92,4 78,30 72,72 92,56 58,64 30,60 6,76", "1-10 2-9 3-8 4-7 1-3 6-8"),
     // Ipergrafi: insiemi che si sovrappongono.
     WorldShape("30,4 8,22 34,36 58,20 86,28 74,52 46,58 18,72 40,94 78,88", "1-3 3-4 4-6 3-7 6-7 7-9 6-10 8-9"),
+    // Facce e buchi: triangoli attorno a un vuoto.
+    WorldShape("50,2 20,14 38,34 6,46 30,64 14,90 50,96 66,68 88,84 94,40", "1-3 2-4 3-5 4-6 5-7 6-7 7-9 8-10 1-10 3-8"),
 )
 
 /** Il viaggio: un mondo per pagina. Funziona con qualsiasi numero di mondi. */

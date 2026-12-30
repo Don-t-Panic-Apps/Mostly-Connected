@@ -30,10 +30,12 @@ object Lab {
             ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX,
             ConstraintType.IS_BIPARTITE,
             ConstraintType.MODULARITY, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_CLUSTERING_MIN,
+            ConstraintType.DEGENERACY, ConstraintType.CHROMATIC, ConstraintType.PAIRING_SIZE,
         ),
         GraphKind.DIRECTED to listOf(
             ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.STRONG_COMPONENTS, ConstraintType.WEAK_COMPONENTS,
             ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC,
+            ConstraintType.MOTIF_CHAIN, ConstraintType.MOTIF_OUT, ConstraintType.MOTIF_IN, ConstraintType.FEED_FORWARD, ConstraintType.FEEDBACK,
         ),
         GraphKind.BIPARTITE to listOf(
             ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.DIAMETER, ConstraintType.FOUR_CYCLES,
@@ -44,7 +46,7 @@ object Lab {
         GraphKind.UNDIRECTED to listOf(
             ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX,
             ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.KATZ_MAX, ConstraintType.GIANT_WITHOUT,
-            ConstraintType.ATTACHMENT, ConstraintType.SPREAD_TIME,
+            ConstraintType.ATTACHMENT, ConstraintType.SPREAD_TIME, ConstraintType.CORENESS, ConstraintType.EGO_EDGES, ConstraintType.EGO_CIRCLES,
         ),
         GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.PAGERANK_MAX),
         GraphKind.BIPARTITE to listOf(

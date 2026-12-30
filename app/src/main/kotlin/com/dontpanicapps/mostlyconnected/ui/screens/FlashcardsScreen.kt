@@ -60,12 +60,15 @@ import com.dontpanicapps.mostlyconnected.content.Flashcard
 import com.dontpanicapps.mostlyconnected.content.Formula
 import com.dontpanicapps.mostlyconnected.engine.Checker
 import com.dontpanicapps.mostlyconnected.engine.Evidence
+import com.dontpanicapps.mostlyconnected.engine.Arena
 import com.dontpanicapps.mostlyconnected.engine.Graph
 import com.dontpanicapps.mostlyconnected.engine.Metric
 import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Puzzle
+import com.dontpanicapps.mostlyconnected.engine.Rule
 import com.dontpanicapps.mostlyconnected.game.Decor
 import com.dontpanicapps.mostlyconnected.game.Layout
+import com.dontpanicapps.mostlyconnected.game.Point
 import com.dontpanicapps.mostlyconnected.game.Unlock
 import androidx.compose.ui.semantics.semantics
 import com.dontpanicapps.mostlyconnected.ui.Dot
@@ -92,11 +95,11 @@ fun CardShelf(state: UiState, vm: AppViewModel) {
     Sheet {
         Body(stringResource(if (pool.isEmpty()) R.string.cards_empty else R.string.cards_about))
         if (pool.isNotEmpty()) {
-            val left = (pool - state.progress.known).size
-            Text(if (left == 0) stringResource(R.string.cards_all_known) else stringResource(R.string.cards_left, left), color = p.primary, style = MaterialTheme.typography.titleMedium)
+            val left = remember(state.progress, state.today) { vm.studyWaiting() }
+            Text(if (left == 0) stringResource(R.string.cards_all_known) else stringResource(R.string.cards_left, left), Modifier.testTag("cards-left"), color = p.primary, style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionButton(stringResource(R.string.cards_browse), { vm.browseCards() }, Modifier.weight(1f).testTag("cards-browse"))
-                ActionButton(stringResource(R.string.cards_review), vm::reviewCards, Modifier.weight(1f).testTag("cards-review"), strong = true)
+                ActionButton(stringResource(R.string.cards_review), { vm.study() }, Modifier.weight(1f).testTag("cards-review"), strong = true)
             }
         }
     }
@@ -137,25 +140,19 @@ fun FlashcardsScreen(screen: Screen.Cards, state: UiState, vm: AppViewModel, pad
     var flipped by rememberSaveable { mutableStateOf(false) }
     // Ogni scheda si presenta dal lato del disegno.
     LaunchedEffect(pager.currentPage) { flipped = false; vm.cardShown(screen.deck[pager.currentPage]) }
-    val metric = screen.deck[pager.currentPage]
     Box(Modifier.fillMaxSize().background(p.ground).padding(padding), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconTile(AppIcons.Back, stringResource(R.string.back), { vm.back() })
-                Text(stringResource(if (screen.review) R.string.cards_review else R.string.cards_section), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.cards_section), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium)
                 Text(stringResource(R.string.cards_position, pager.currentPage + 1, screen.deck.size), color = p.faded(0.85f), style = MaterialTheme.typography.labelLarge)
             }
             HorizontalPager(pager, Modifier.weight(1f).testTag("cards"), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 12.dp) { i ->
                 FlipCard(Content.flashcards(stringResource(R.string.locale)).getValue(screen.deck[i]), flipped && i == pager.currentPage) { flipped = !flipped }
             }
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                fun answer(known: Boolean) {
-                    vm.markCard(metric, known)
-                    if (pager.currentPage < screen.deck.lastIndex) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                    else if (screen.review) vm.back()
-                }
-                ActionButton(stringResource(R.string.cards_again), { answer(false) }, Modifier.weight(1f).testTag("card-again"))
-                ActionButton(stringResource(R.string.cards_know), { answer(true) }, Modifier.weight(1f).testTag("card-know"), strong = true)
+                ActionButton(stringResource(R.string.cards_previous), { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, Modifier.weight(1f).testTag("card-previous"), enabled = pager.currentPage > 0)
+                ActionButton(stringResource(R.string.cards_next), { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }, Modifier.weight(1f).testTag("card-next"), strong = true, enabled = pager.currentPage < screen.deck.lastIndex)
             }
         }
     }
@@ -194,9 +191,17 @@ private fun Front(card: Flashcard) {
 @Composable
 private fun Back(card: Flashcard, onFlip: () -> Unit) {
     val p = LocalPalette.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { CardAnswer(card, onFlip) }
+}
+
+/** Il retro di una scheda: definizione, formula, legenda ed esempio. */
+@Composable
+internal fun CardAnswer(card: Flashcard, onFlip: () -> Unit = {}) {
+    val p = LocalPalette.current
     val evidence = remember(card) { card.level?.let { l -> Puzzle.evidence(l, l.answer, l.constraints.lastIndex, explain = true) } ?: card.checks.firstOrNull()?.let { Checker.evidence(Graph(card.shape, card.edges), it) } ?: Evidence() }
-    val positions = remember(card) { Layout.arrange(card.shape, card.edges) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val positions = remember(card) { card.level?.layout?.takeIf { it.isNotEmpty() }?.map { Point(it.first, it.second) } ?: Layout.arrange(card.shape, card.edges) }
+    val drawn = remember(card) { card.level?.takeIf { it.rule == Rule.REWIRE }?.let { Arena.drawn(it, it.answer) } ?: card.edges }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(card.metric.texts.title), color = p.ink, style = MaterialTheme.typography.headlineMedium)
         Label(R.string.cards_definition)
         Text(card.definition, color = p.ink, style = MaterialTheme.typography.bodyLarge)
@@ -205,7 +210,7 @@ private fun Back(card: Flashcard, onFlip: () -> Unit) {
         Label(R.string.cards_example)
         // La tavola dell'esempio si guarda soltanto: i tocchi girano la scheda.
         Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp)).background(p.ground).clearAndSetSemantics { contentDescription = card.example }) {
-            if (card.level?.play != Play.READ) Board(BoardModel(card.shape, card.edges, positions, 0, evidence, decor = card.level?.let { Decor.of(it, it.answer) } ?: Decor()), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
+            if (card.level?.play != Play.READ) Board(BoardModel(card.shape, drawn, positions, 0, evidence, decor = card.level?.let { Decor.of(it, it.answer) } ?: Decor()), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
             else LevelMatrix(card.level!!, card.level!!.answer, 0, false, Modifier.fillMaxSize().padding(8.dp))
             Box(Modifier.matchParentSize().clickable(interactionSource = null, indication = null, onClick = onFlip))
         }
@@ -221,7 +226,7 @@ private fun Label(text: Int) = Text(stringResource(text), color = LocalPalette.c
 
 /** Il significato di ogni simbolo della formula, uno per riga. */
 @Composable
-private fun Legend(items: List<Pair<String, String>>) {
+internal fun Legend(items: List<Pair<String, String>>) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().testTag("legend"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((symbol, meaning) in items) Row(
@@ -277,7 +282,7 @@ private fun split(line: Formula.Line): List<Formula.Line> {
 }
 
 @Composable
-private fun MathLine(line: Formula.Line, size: TextUnit) = Row(verticalAlignment = Alignment.CenterVertically) { for (f in line.parts) MathPart(f, size) }
+internal fun MathLine(line: Formula.Line, size: TextUnit) = Row(verticalAlignment = Alignment.CenterVertically) { for (f in line.parts) MathPart(f, size) }
 
 @Composable
 private fun MathText(text: String, size: TextUnit, italic: Boolean) = Text(

@@ -1004,7 +1004,7 @@
     <string name="tut_span_mistake">Counting the edge itself: the span is the route left when it is gone.</string>
     <string name="tut_span_tip">Draw a ring through the edge: with k edges in all, the span is k − 1.</string>
     <string name="tut_bal_title">Structural balance</string>
-    <string name="tut_bal_text">Here ties have a sign: friends (+) or enemies (−). A triangle is balanced if it has zero or two enemy ties: a friend of a friend is a friend, an enemy of an enemy is a friend. Tap an edge to change its sign. Those with a lock are already decided.</string>
+    <string name="tut_bal_text">Here ties have a sign: friends (+) or enemies (−). A triangle is balanced if it has zero or two enemy ties: a friend of a friend is a friend, an enemy of an enemy is a friend. Tap an edge to change its sign. Those on a dark background are already decided.</string>
     <string name="tut_bal_live">Balanced?</string>
     <string name="tut_bal_goal">Change one sign to balance the network</string>
     <string name="tut_bal_formula">a cycle is balanced if its signs multiplied together give +</string>
@@ -1039,7 +1039,7 @@
     <string name="tut_corn_mistake">Mixing it up with degree: a star has a high-degree centre with core number 1.</string>
     <string name="tut_corn_tip">To have number k a node must be in a group where everyone has at least k neighbours inside the group.</string>
     <string name="tut_load_title">Cascading failures</string>
-    <string name="tut_load_text">Each node carries a load and has a limit. When it fails, it splits its load equally among the neighbours still standing. Whoever exceeds the limit fails at the next step. Under each node you read load and limit. Tap those that fail, besides the first one.</string>
+    <string name="tut_load_text">Each node carries a load and has a limit. When it fails, it splits its load equally among the neighbours still standing. Whoever exceeds the limit fails at the next step. Next to each node you read load and limit. Tap those that fail, besides the first one.</string>
     <string name="tut_load_live">Nodes that fail</string>
     <string name="tut_load_goal">{1} breaks down: tap those that fail after it</string>
     <string name="tut_load_formula">new load = load + load of the failed neighbour / its standing neighbours</string>
@@ -1102,7 +1102,7 @@
     <string name="tut_mcut_mistake">Cutting everything near the start: sometimes the narrow point is further on.</string>
     <string name="tut_mcut_tip">Look for a row of edges that every route must cross, and add up their capacities.</string>
     <string name="tut_cfg_title">Configuration model</string>
-    <string name="tut_cfg_text">Each node gets a number of half-edges, equal to the degree it must have. Then half-edges are joined in pairs. The same degrees give very different networks: it helps to tell what depends on degrees and what does not. The number under a node says how many half-edges it has left.</string>
+    <string name="tut_cfg_text">Each node gets a number of half-edges, equal to the degree it must have. Then half-edges are joined in pairs. The same degrees give very different networks: it helps to tell what depends on degrees and what does not. The number next to a node says how many half-edges it has left.</string>
     <string name="tut_cfg_live">Degrees still wrong</string>
     <string name="tut_cfg_goal">Give each node the required degree</string>
     <string name="tut_cfg_formula">the sum of the required degrees is twice the edges</string>
@@ -1276,8 +1276,8 @@
     <string name="s_o_flow">Flow {a}→{b} ≥ {v}</string>
     <string name="c_s_cut">Isolate {b} from {a} cutting at most {v} of capacity</string>
     <string name="s_s_cut">Cut {a}→{b} ≤ {v}</string>
-    <string name="c_cfg">Every node has the degree written next to it</string>
-    <string name="s_cfg">All degrees right</string>
+    <string name="c_cfg">Every node has used all its half-edges</string>
+    <string name="s_cfg">Half-edges used up</string>
     <string name="c_nav">The greedy route from {a} to {b} takes {v} steps</string>
     <string name="s_nav">Greedy {a}–{b}: {v}</string>
     <string name="c_t_nav">Follow the greedy route from {a} to {b}</string>

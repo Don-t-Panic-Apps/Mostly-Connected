@@ -30,6 +30,7 @@ enum class Achievement {
     BOSS, PERFECT_WORLD, HALFWAY, JOURNEY, TEN_WORLDS, STARS_300,
     DAILY, DAILY_7, SERIES_5, SERIES_10,
     SOLID_10, COMEBACK, ALL_CARDS, SCHOLAR, VERSATILE, EXPLORER,
+    DIPLOMAT, ENGINEER, NATURALIST, CARTOGRAPHER, TOPOLOGIST, STUDIOUS, LONG_MEMORY,
 }
 
 /** Aspetto dei nodi: essenziale all'inizio, gli altri si sbloccano con i traguardi. */
@@ -53,6 +54,8 @@ data class Settings(
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
     val mascot: Boolean = true,
+    /** Ripasso delle schede a scelta multipla; altrimenti si gira la scheda e ci si valuta da soli. */
+    val quiz: Boolean = true,
     /** Il giocatore ha scelto di partecipare alle classifiche. */
     val online: Boolean = false,
 )
@@ -67,7 +70,7 @@ data class DailyResult(
 data class Progress(
     val stars: Map<String, Int> = emptyMap(),
     val seen: Set<Metric> = emptySet(),
-    /** Schede che il giocatore dice di sapere: il ripasso propone prima le altre. */
+    /** Schede ricordate all'ultimo ripasso. */
     val known: Set<Metric> = emptySet(),
     val mastery: Map<Metric, Mastery> = emptyMap(),
     val seriesRun: Int = 0,
@@ -88,6 +91,8 @@ data class Progress(
     /** Suggerimenti chiesti nel giorno [hintDay]: per mondo nel viaggio, tutti insieme (chiave 0) negli altri modi. */
     val hints: Map<Int, Int> = emptyMap(),
     val hintDay: Int = 0,
+    /** Cosa si sa della memoria di ogni scheda già ripassata: decide quando riproporla. */
+    val memory: Map<Metric, Memory> = emptyMap(),
     /** La calcolatrice è già stata spiegata. */
     val calculatorSeen: Boolean = false,
     /** Solo per le versioni di prova. */
@@ -124,7 +129,7 @@ data class Progress(
     val current: String? get() = Content.levels.firstOrNull { !solved(it.id) && isOpen(it.id) }?.id
 
     /** Metriche utilizzabili nei livelli generati: solo quelle già incontrate. */
-    val pool: Set<Metric> get() = if (unlockAll) Metric.entries.toSet() else seen
+    val pool: Set<Metric> get() = if (unlockAll) Metric.entries.toSet() else seen + Metric.entries.filter { it.note && it.opener in seen }
     /** Il mondo più avanzato di cui si conoscono tutte le misure, compresi i precedenti. Zero all'inizio. */
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
     /** La fascia della sfida: quella già giocata in quel giorno, altrimenti quella raggiunta. */
@@ -132,6 +137,17 @@ data class Progress(
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
     val seriesOpen get() = pool.count { Generator.kindFor(it) == GraphKind.UNDIRECTED } >= SERIES_METRICS
+
+    /** Registra il ripasso di una scheda. */
+    fun studied(m: Metric, grade: Grade, day: Int): Progress {
+        val next = memory + (m to Fsrs.review(memory[m], grade, day))
+        val won = buildSet {
+            if (next.values.sumOf { it.reps } >= STUDIOUS_REVIEWS) add(Achievement.STUDIOUS)
+            if (next.values.count { it.stability >= Fsrs.MATURE } >= LONG_MEMORY_CARDS) add(Achievement.LONG_MEMORY)
+            if (next.values.count { it.lapses < it.reps } >= SCHOLAR_CARDS && grade != Grade.AGAIN && (known + m).size >= SCHOLAR_CARDS) add(Achievement.SCHOLAR)
+        }
+        return copy(memory = next, known = if (grade == Grade.AGAIN) known - m else known + m, achievements = achievements + won)
+    }
 
     fun has(look: NodeLook) = unlockAll || achievements.size >= look.achievements
     fun has(board: BoardStyle) = unlockAll || totalStars >= board.stars
@@ -143,6 +159,10 @@ data class Progress(
         const val SERIES_METRICS = 4
         /** Suggerimenti al giorno per ogni mondo, e altrettanti per sfida, serie e ripasso insieme. */
         const val HINTS_A_DAY = 3
+        /** Schede ricordate per il traguardo dello studioso. */
+        const val SCHOLAR_CARDS = 25
+        const val STUDIOUS_REVIEWS = 100
+        const val LONG_MEMORY_CARDS = 10
     }
 }
 
@@ -212,7 +232,7 @@ object Scoring {
     }
 
     private fun achieved(before: Progress, p: Progress, s: GameState, won: Boolean): Set<Achievement> = buildSet {
-        if (p.seen.size == Metric.entries.size) add(Achievement.ALL_CARDS)
+        if (p.pool.size == Metric.entries.size) add(Achievement.ALL_CARDS)
         if (!won) return@buildSet
         add(Achievement.FIRST_WIN)
         val n = s.level.shape.n
@@ -227,14 +247,22 @@ object Scoring {
             Play.TRACE -> add(Achievement.ONE_STROKE)
             Play.ATTACK -> add(Achievement.WEAK_SPOT)
             Play.PREDICT -> if (s.level.constraints.size >= 3) add(Achievement.ORACLE)
-            Play.COLOUR -> add(Achievement.SOCIOLOGIST)
+            Play.COLOUR -> if (s.level.metrics.any { it.world == Metric.PARTITION.world || it.world == Metric.GIRVAN_NEWMAN.world }) add(Achievement.SOCIOLOGIST)
             Play.ORDER -> add(Achievement.GOOD_TIMING)
             Play.MATRIX, Play.READ -> add(Achievement.ANALYST)
             Play.HYPER -> add(Achievement.ARCHITECT)
-            Play.SELECT -> if (s.level.metrics.any { it.world == 15 || it.world == 16 }) add(Achievement.EPIDEMIOLOGIST)
+            Play.SELECT -> if (s.level.metrics.any { it.world == Metric.SPREADING.world || it.world == Metric.THRESHOLD_NODE.world }) add(Achievement.EPIDEMIOLOGIST)
             Play.BUILD -> Unit
         }
-        if (s.level.metrics.any { it.world == 17 } && s.marks.moves.isNotEmpty() && !s.assisted) add(Achievement.PEACEMAKER)
+        if (s.level.metrics.any { it.world == Metric.VOTER.world || it.world == Metric.Q_VOTER.world } && s.marks.moves.isNotEmpty() && !s.assisted) add(Achievement.PEACEMAKER)
+        if (s.firstTry && !s.assisted) {
+            val worlds = s.level.metrics.map { it.world }
+            if (Metric.BALANCE.world in worlds && s.play != Play.BUILD) add(Achievement.DIPLOMAT)
+            if (s.level.metrics.any { it == Metric.OVERLOAD || it == Metric.FLOW || it == Metric.MIN_CUT }) add(Achievement.ENGINEER)
+            if (Metric.TRIAD.world in worlds) add(Achievement.NATURALIST)
+            if (Metric.MULTIPLEX.world in worlds) add(Achievement.CARTOGRAPHER)
+            if (Metric.HOLES in s.level.metrics) add(Achievement.TOPOLOGIST)
+        }
         if (p.stars.keys.map { Content.worldOf(it) }.distinct().size >= 10) add(Achievement.TEN_WORLDS)
         if (p.totalStars >= 300) add(Achievement.STARS_300)
         if (p.plays.size == Play.entries.size) add(Achievement.VERSATILE)
@@ -261,9 +289,9 @@ object Challenges {
     const val SPECIAL_FROM = 4
 
     /** Stesso giorno e stessa fascia ([DailyBand]): stesso livello per tutti. */
-    fun dailySeed(date: Int, world: Int) = date * 20 + world
+    fun dailySeed(date: Int, world: Int) = date * 32 + world
     fun dailyTier(world: Int) = minOf(6, 1 + world)
-    fun dailyMetrics(world: Int): Set<Metric> = Metric.entries.filter { it.world <= world }.toSet()
+    fun dailyMetrics(world: Int): Set<Metric> = Metric.entries.filter { it.world <= world && !it.note }.toSet()
 
     fun dailyKind(date: Int, world: Int): GraphKind = when (Prng(date xor 0x5EED).int(5)) {
         3 -> if (world >= Metric.DIRECTED.world) GraphKind.DIRECTED else GraphKind.UNDIRECTED
@@ -298,6 +326,10 @@ object Challenges {
     /** Altre misure che una ricetta nomina. */
     private fun needs(metric: Metric): List<Metric> = when (metric) {
         Metric.CONDUCTANCE -> listOf(Metric.PARTITION)
+        Metric.FACTIONS, Metric.FRUSTRATION -> listOf(Metric.BALANCE)
+        Metric.FEED -> listOf(Metric.BOUNDED_CONFIDENCE)
+        Metric.COMPLEX, Metric.HOLES -> listOf(Metric.COMPLEX, Metric.FACES)
+        Metric.FACES -> listOf(Metric.COMPLEX)
         Metric.MATRIX_READING, Metric.WALKS, Metric.LAPLACIAN -> listOf(Metric.ADJACENCY)
         Metric.BLOCK_FORM -> listOf(Metric.ADJACENCY, Metric.COMPONENTS)
         Metric.SPECTRAL -> listOf(Metric.LAPLACIAN)

@@ -113,7 +113,7 @@ private class Glyph(nodes: String, edges: String, val hotNodes: String = "", hot
 }
 
 /** Ogni metrica ha un piccolo grafo che la racconta. */
-private fun glyph(m: Metric): Glyph = when (m) {
+private fun glyph(m: Metric): Glyph = if (m.note) glyph(m.opener) else when (m) {
     Metric.EDGES -> Glyph("1,8 9,2", "01", hotEdges = "01")
     Metric.DEGREE -> Glyph("5,5 1,1 9,1 5,10", "01 02 03", "0", "01 02 03")
     Metric.DENSITY -> Glyph("1,1 9,1 9,9 1,9", "01 12 23 30 02 13", hotEdges = "01 12 02")
@@ -208,6 +208,35 @@ private fun glyph(m: Metric): Glyph = when (m) {
     Metric.INCIDENCE -> Glyph("1,1 5,1 1,4 5,4 1,7 5,7 1,10 5,10 9,4 9,7", "", "024579", squares = "01234567")
     Metric.LINE_GRAPH -> Glyph("1,2 5,8 9,2", "01 12", hotEdges = "01 12", squares = "012")
     Metric.SIMPLICIAL -> Glyph("5,0 0,9 10,9 2,4 8,4 5,9", "03 31 04 42 15 52", "012", squares = "345")
+    Metric.SPAN -> Glyph("0,6 10,6 2,1 8,1", "01 02 23 31", hotNodes = "01", hotEdges = "02 23 31")
+    Metric.BALANCE -> Glyph("5,1 0,9 10,9", "01 12 02", hotNodes = "0", hotEdges = "12")
+    Metric.FACTIONS -> Glyph("1,1 1,9 9,1 9,9", "01 23 02 13", hotNodes = "01", hotEdges = "01 23")
+    Metric.FRUSTRATION -> Glyph("5,0 0,5 10,5 5,10", "01 02 12 13 23", hotNodes = "12", hotEdges = "12")
+    Metric.K_CORE -> Glyph("4,3 8,6 3,9 0,0 10,0", "01 12 02 03 14", hotNodes = "012", hotEdges = "01 12 02")
+    Metric.CORENESS -> Glyph("5,5 2,2 8,2 5,9 0,10", "01 02 12 03 34", hotNodes = "0", hotEdges = "01 02 12")
+    Metric.OVERLOAD -> Glyph("0,5 5,5 10,1 10,9", "01 12 13", hotNodes = "01", hotEdges = "12 13")
+    Metric.TRIAD -> Glyph("0,9 5,1 10,9", "10 12", hotNodes = "1", hotEdges = "10 12", arrows = true)
+    Metric.FEED_FORWARD -> Glyph("0,9 5,1 10,9", "01 12 02", hotNodes = "2", hotEdges = "02", arrows = true)
+    Metric.FEEDBACK -> Glyph("0,9 5,1 10,9", "01 12 20", hotEdges = "01 12 20", arrows = true)
+    Metric.COLOURING -> Glyph("5,0 0,5 10,5 5,10", "01 02 13 23", hotNodes = "03")
+    Metric.CHROMATIC -> Glyph("5,1 0,9 10,9", "01 12 02", hotNodes = "1")
+    Metric.PAIRING -> Glyph("1,1 9,1 1,9 9,9", "01 23 02 13", hotEdges = "01 23")
+    Metric.FLOW -> Glyph("0,5 5,1 5,9 10,5", "01 02 13 23", hotNodes = "03", hotEdges = "01 13", arrows = true)
+    Metric.MIN_CUT -> Glyph("0,5 4,1 4,9 10,5", "01 02 13 23", hotNodes = "0", hotEdges = "13 23", arrows = true)
+    Metric.CONFIGURATION -> Glyph("5,5 0,2 10,2 5,10", "01 02 03", hotNodes = "0")
+    Metric.GREEDY -> Glyph("0,9 4,6 9,1 0,2 10,9", "01 12 03 14", hotNodes = "2", hotEdges = "01 12", arrows = true)
+    Metric.EGO -> Glyph("5,5 0,1 0,7 10,1 10,7", "01 02 03 04 12 34", hotNodes = "0", hotEdges = "12 34")
+    Metric.Q_VOTER -> Glyph("0,1 0,9 10,5", "02 12", hotNodes = "01", hotEdges = "02 12", arrows = true)
+    Metric.HERDING -> Glyph("0,5 3,5 6,5 9,5 10,1", "01 12 23", hotNodes = "012", hotEdges = "01 12 23", arrows = true)
+    Metric.FEED -> Glyph("0,5 4,5 10,5", "01", hotNodes = "01", hotEdges = "01", arrows = true)
+    Metric.COEVOLVING -> Glyph("0,9 5,1 10,9", "01 02", hotNodes = "02", hotEdges = "02")
+    Metric.MULTIPLEX -> Glyph("1,1 9,1 1,9 9,9", "01 23 02 13", hotNodes = "01", hotEdges = "01")
+    Metric.LAYER_PATH -> Glyph("0,2 5,2 5,8 10,8", "01 12 23", hotNodes = "03", hotEdges = "01 12 23")
+    Metric.MUTUAL -> Glyph("1,1 9,1 5,5 1,9 9,9", "01 02 12 34 23", hotNodes = "012", hotEdges = "01 02 12")
+    Metric.COMPLEX -> Glyph("5,1 0,9 10,9 5,6", "01 12 02 03 13 23", hotEdges = "01 12 02")
+    Metric.FACES -> Glyph("0,9 4,1 8,9 10,2", "01 12 02 13 23", hotEdges = "01 12 02 13 23")
+    Metric.HOLES -> Glyph("5,0 10,5 5,10 0,5", "01 12 23 30", hotEdges = "01 12 23 30")
+    else -> error("Misura senza icona: $m")
 }
 
 @Composable

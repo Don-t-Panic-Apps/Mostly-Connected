@@ -183,7 +183,7 @@ object Game {
                 node in m.nodes -> Triple(mark(s, m.copy(nodes = m.nodes - node)), Move.UNDONE, null)
                 else -> Arena.refusePick(s.level, m, node)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(nodes = m.nodes + node)), Move.DONE, null)
             }
-            Play.ORDER -> if (s.level.rule == Rule.FOLLOW || s.level.rule == Rule.RELABEL) step(s, Edge(node, node)) else Triple(s, Move.NONE, null)
+            Play.ORDER -> if (s.level.rule?.single == true) step(s, Edge(node, node)) else Triple(s, Move.NONE, null)
             Play.HYPER -> {
                 val now = Arena.sets(s.level, m)
                 val inside = node in now[s.active - 1]
@@ -205,7 +205,7 @@ object Game {
     fun oneTap(level: Level) = when (level.play) {
         Play.TRACE, Play.COLOUR, Play.HYPER -> true
         Play.ATTACK, Play.SELECT -> !level.cutsEdges
-        Play.ORDER -> level.rule == Rule.FOLLOW || level.rule == Rule.RELABEL
+        Play.ORDER -> level.rule?.single == true
         Play.MATRIX, Play.READ -> true
         Play.BUILD, Play.PREDICT -> false
     }
@@ -264,14 +264,15 @@ object Game {
             }
             Play.SELECT -> when {
                 !s.level.cutsEdges -> Triple(s, Move.NONE, null)
-                e !in s.level.given -> Triple(s, Move.REFUSED, Puzzle.Refusal.NO_EDGE)
                 e in m.edges -> Triple(mark(s, m.copy(edges = m.edges - e)), Move.UNDONE, null)
-                else -> Triple(mark(s, m.copy(edges = m.edges + e)), Move.DONE, null)
+                else -> Arena.refuseEdge(s.level, m, e)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(edges = m.edges + e)), Move.DONE, null)
             }
             Play.ORDER -> when (s.level.rule) {
-                Rule.FOLLOW, Rule.RELABEL -> Triple(s, Move.NONE, null)
+                Rule.FOLLOW, Rule.RELABEL, Rule.QUORUM, Rule.FEED -> Triple(s, Move.NONE, null)
+                // Un tubo pieno si svuota.
+                Rule.PUSH -> if (e in s.level.given && m.moves.count { it == e } >= s.level.setting.weights.getValue(e)) Triple(mark(s, m.copy(moves = m.moves.filter { it != e })), Move.UNDONE, null) else step(s, e)
                 // Il primo nodo è chi parla.
-                Rule.SPEAK, Rule.JOIN -> step(s, Edge(a, b))
+                Rule.SPEAK, Rule.JOIN, Rule.REWIRE -> step(s, Edge(a, b))
                 else -> step(s, e)
             }
             Play.BUILD, Play.COLOUR, Play.HYPER, Play.MATRIX, Play.READ -> Triple(s, Move.NONE, null)
@@ -319,7 +320,7 @@ object Game {
     fun canProbe(s: GameState) = s.play != Play.TRACE && s.play != Play.PREDICT && s.play != Play.READ && s.play != Play.MATRIX && s.level.constraints.none { it.type.isPrediction || it.type in HIDDEN }
 
     /** Contare gli errori porterebbe alla risposta per tentativi. */
-    private val HIDDEN = setOf(ConstraintType.FROM_MATRIX, ConstraintType.LABELS_FINAL, ConstraintType.LABELS_TOGETHER, ConstraintType.SPECTRAL_CUT, ConstraintType.CLIQUE_COMMUNITIES)
+    private val HIDDEN = setOf(ConstraintType.FROM_MATRIX, ConstraintType.LABELS_FINAL, ConstraintType.LABELS_TOGETHER, ConstraintType.SPECTRAL_CUT, ConstraintType.CLIQUE_COMMUNITIES, ConstraintType.FIND_FORWARD, ConstraintType.FIND_BACK, ConstraintType.EGO_NET)
 
     fun probe(s: GameState): GameState {
         // Nei percorsi non serve, nelle previsioni darebbe la risposta.

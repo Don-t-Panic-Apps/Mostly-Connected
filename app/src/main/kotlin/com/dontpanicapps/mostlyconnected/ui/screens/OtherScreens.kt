@@ -140,6 +140,13 @@ private fun labName(c: Constraint): String = stringResource(
         ConstraintType.AVERAGE_CLUSTERING_MIN -> R.string.lab_clustering
         ConstraintType.ATTACHMENT -> R.string.lab_attachment
         ConstraintType.SPREAD_TIME -> R.string.lab_spread
+        ConstraintType.DEGENERACY -> R.string.lab_degeneracy
+        ConstraintType.PAIRING_SIZE -> R.string.lab_pairs
+        ConstraintType.EGO_EDGES -> R.string.lab_ego_edges
+        ConstraintType.EGO_CIRCLES -> R.string.lab_circles
+        ConstraintType.MOTIF_CHAIN -> R.string.lab_chains
+        ConstraintType.MOTIF_OUT -> R.string.lab_fan_out
+        ConstraintType.MOTIF_IN -> R.string.lab_fan_in
         else -> c.metric.texts.title
     },
 )
@@ -253,9 +260,9 @@ fun NotebookScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 }
             }
         } else if (state.progress.pool.isEmpty()) Body(stringResource(R.string.cards_empty))
-        else for (w in 1..Content.worlds.size) if (Metric.entries.any { it.world == w && it in state.progress.pool }) Sheet(padding = 8.dp) {
+        else for (w in 1..Content.worlds.size) if (Metric.PLAYED.any { it.world == w && it in state.progress.pool }) Sheet(padding = 8.dp) {
             Text(stringResource(worldName(w)), Modifier.padding(start = 8.dp, top = 4.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)
-            for (m in Metric.entries.filter { it.world == w && it in state.progress.pool }) Row(
+            for (m in Metric.PLAYED.filter { it.world == w && it in state.progress.pool }) Row(
                 Modifier
                     .fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
                     .testTag("metric-${m.key}")

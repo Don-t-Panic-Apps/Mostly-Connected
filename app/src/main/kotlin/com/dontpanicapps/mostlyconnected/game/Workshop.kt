@@ -2,6 +2,7 @@ package com.dontpanicapps.mostlyconnected.game
 
 import com.dontpanicapps.mostlyconnected.engine.Communities
 import com.dontpanicapps.mostlyconnected.engine.Contagion
+import com.dontpanicapps.mostlyconnected.engine.Cores
 import com.dontpanicapps.mostlyconnected.engine.Edge
 import com.dontpanicapps.mostlyconnected.engine.Graph
 import com.dontpanicapps.mostlyconnected.engine.INFINITE
@@ -19,9 +20,14 @@ enum class LabTool(val needs: Set<Metric>) {
     CONTAGION(setOf(Metric.SPREADING, Metric.THRESHOLD, Metric.RECOVERY, Metric.REINFECTION)),
     OPINIONS(setOf(Metric.VOTER, Metric.MAJORITY)),
     TIME(setOf(Metric.TIMED_PATH, Metric.INFLUENCE)),
+    SIGNS(setOf(Metric.BALANCE, Metric.FACTIONS, Metric.FRUSTRATION)),
+    COLLAPSE(setOf(Metric.OVERLOAD)),
+    LAYERS(setOf(Metric.MULTIPLEX, Metric.MUTUAL)),
     HYPERGRAPHS(setOf(Metric.HYPEREDGE, Metric.INCIDENCE, Metric.CLIQUE_PROJECTION));
 
     fun isOpen(p: Progress) = p.pool.containsAll(needs)
+    /** Qui il tocco cambia gli archi, non i nodi. */
+    val onEdges get() = this == SIGNS || this == LAYERS
 }
 
 enum class MatrixView { ADJACENCY, SQUARE, LAPLACIAN }
@@ -44,6 +50,12 @@ data class Bench(
     val source: Int = 1,
     val sets: List<List<Int>> = List(SETS) { emptyList() },
     val active: Int = 1,
+    /** Gli archi ostili, e quelli dello strato B. */
+    val hostile: Set<Edge> = emptySet(),
+    val second: Set<Edge> = emptySet(),
+    /** Chi si guasta per primo, e di quanto il limite supera il carico: in sesti. */
+    val broken: Int = 1,
+    val margin: Int = 3,
 ) {
     companion object {
         const val GROUPS = 4
@@ -64,8 +76,23 @@ object Workshop {
         LabTool.CONTAGION -> b.copy(seeds = if (node in b.seeds) b.seeds - node else b.seeds + node, step = 0)
         LabTool.OPINIONS -> b.copy(opinions = opinions(n, b).mapIndexed { i, x -> if (i == node - 1) 3 - x else x })
         LabTool.TIME -> b.copy(source = node)
+        LabTool.COLLAPSE -> b.copy(broken = node, step = 0)
+        LabTool.SIGNS, LabTool.LAYERS -> b
         LabTool.HYPERGRAPHS -> b.copy(sets = b.sets.mapIndexed { i, s -> if (i != b.active - 1) s else if (node in s) s - node else (s + node).sorted() })
     }
+
+    /** Il tocco su un arco che c'è già: cambia segno o strato. Null se la modalità non ne fa nulla. */
+    fun touchEdge(b: Bench, e: Edge): Bench? = when (b.tool) {
+        LabTool.SIGNS -> b.copy(hostile = if (e in b.hostile) b.hostile - e else b.hostile + e)
+        LabTool.LAYERS -> b.copy(second = if (e in b.second) b.second - e else b.second + e)
+        else -> null
+    }
+
+    fun loads(g: Graph) = (1..g.n).map { 6 * Metrics.degree(g, it) }
+    fun limits(g: Graph, b: Bench) = loads(g).map { it + it * b.margin / 6 }
+    /** A quale passo cade ogni nodo. */
+    fun falls(g: Graph, b: Bench): Map<Int, Int> = Cores.collapse(g, loads(g), limits(g, b), listOf(b.broken)).first.let { t -> (1..g.n).filter { t[it] != INFINITE }.associateWith { t[it] } }
+    fun layers(edges: List<Edge>, b: Bench): Map<Edge, Int> = edges.associateWith { if (it in b.second) 2 else 1 }
 
     /** Dopo un cambio della rete: via ciò che riguarda nodi o archi che non ci sono più, un tempo a ogni arco nuovo. */
     fun fit(n: Int, edges: List<Edge>, b: Bench): Bench {
@@ -73,7 +100,7 @@ object Workshop {
         for (e in edges) if (e !in next) next = next + (e to 1 + (next.size * 4 + e.u + 2 * e.v) % 9)
         return b.copy(
             groups = b.groups.take(n), opinions = b.opinions.take(n), seeds = b.seeds.filter { it <= n }.toSet(), source = b.source.coerceAtMost(n),
-            sets = b.sets.map { s -> s.filter { it <= n } }, times = next,
+            sets = b.sets.map { s -> s.filter { it <= n } }, times = next, hostile = b.hostile.filter { it in edges }.toSet(), second = b.second.filter { it in edges }.toSet(), broken = b.broken.coerceAtMost(n),
         )
     }
 

@@ -1004,7 +1004,7 @@
     <string name="tut_span_mistake">Contare anche l’arco stesso: lo span è la strada che resta quando non c’è più.</string>
     <string name="tut_span_tip">Disegna un anello che passa per l’arco: con k archi in tutto, lo span è k − 1.</string>
     <string name="tut_bal_title">Equilibrio strutturale</string>
-    <string name="tut_bal_text">Qui i legami hanno un segno: amici (+) o nemici (−). Un triangolo è in equilibrio se i nemici sono zero o due: l’amico di un amico è amico, il nemico di un nemico è amico. Tocca un arco per cambiarne il segno. Quelli con il lucchetto sono già decisi.</string>
+    <string name="tut_bal_text">Qui i legami hanno un segno: amici (+) o nemici (−). Un triangolo è in equilibrio se i nemici sono zero o due: l’amico di un amico è amico, il nemico di un nemico è amico. Tocca un arco per cambiarne il segno. Quelli su fondo scuro sono già decisi.</string>
     <string name="tut_bal_live">In equilibrio?</string>
     <string name="tut_bal_goal">Cambia un segno e metti in equilibrio la rete</string>
     <string name="tut_bal_formula">un ciclo è in equilibrio se i suoi segni moltiplicati danno +</string>
@@ -1039,7 +1039,7 @@
     <string name="tut_corn_mistake">Confonderlo con il grado: una stella ha un centro di grado alto e numero di nucleo 1.</string>
     <string name="tut_corn_tip">Per avere numero k un nodo deve stare in un gruppo in cui tutti hanno almeno k vicini dentro il gruppo.</string>
     <string name="tut_load_title">Guasti a cascata</string>
-    <string name="tut_load_text">Ogni nodo porta un carico e ha un limite. Quando cade, divide il suo carico in parti uguali tra i vicini ancora in piedi. Chi supera il limite cade al passo dopo. Sotto ogni nodo leggi carico e limite. Tocca chi cade, oltre a quello di partenza.</string>
+    <string name="tut_load_text">Ogni nodo porta un carico e ha un limite. Quando cade, divide il suo carico in parti uguali tra i vicini ancora in piedi. Chi supera il limite cade al passo dopo. Accanto a ogni nodo leggi carico e limite. Tocca chi cade, oltre a quello di partenza.</string>
     <string name="tut_load_live">Nodi che cadono</string>
     <string name="tut_load_goal">{1} si guasta: tocca chi cade dopo di lui</string>
     <string name="tut_load_formula">nuovo carico = carico + carico del vicino caduto / suoi vicini in piedi</string>
@@ -1102,7 +1102,7 @@
     <string name="tut_mcut_mistake">Tagliare tutto vicino alla partenza: a volte il punto stretto è più avanti.</string>
     <string name="tut_mcut_tip">Cerca una fila di archi che ogni strada deve attraversare, e somma le loro capacità.</string>
     <string name="tut_cfg_title">Configuration model</string>
-    <string name="tut_cfg_text">Ogni nodo riceve un numero di mezzi archi, pari al grado che deve avere. Poi i mezzi archi si uniscono a due a due. Con gli stessi gradi nascono reti molto diverse: serve a capire cosa dipende dai gradi e cosa no. Il numero sotto un nodo dice quanti mezzi archi gli restano.</string>
+    <string name="tut_cfg_text">Ogni nodo riceve un numero di mezzi archi, pari al grado che deve avere. Poi i mezzi archi si uniscono a due a due. Con gli stessi gradi nascono reti molto diverse: serve a capire cosa dipende dai gradi e cosa no. Il numero vicino a un nodo dice quanti mezzi archi gli restano.</string>
     <string name="tut_cfg_live">Gradi ancora sbagliati</string>
     <string name="tut_cfg_goal">Dai a ogni nodo il grado richiesto</string>
     <string name="tut_cfg_formula">la somma dei gradi richiesti è il doppio degli archi</string>
@@ -1276,8 +1276,8 @@
     <string name="s_o_flow">Flusso {a}→{b} ≥ {v}</string>
     <string name="c_s_cut">Isola {b} da {a} tagliando al più {v} di capacità</string>
     <string name="s_s_cut">Taglio {a}→{b} ≤ {v}</string>
-    <string name="c_cfg">Ogni nodo ha il grado scritto accanto</string>
-    <string name="s_cfg">Tutti i gradi giusti</string>
+    <string name="c_cfg">Ogni nodo ha usato tutti i suoi mezzi archi</string>
+    <string name="s_cfg">Mezzi archi finiti</string>
     <string name="c_nav">La strada golosa da {a} a {b} fa {v} passi</string>
     <string name="s_nav">Golosa {a}–{b}: {v}</string>
     <string name="c_t_nav">Segui la strada golosa da {a} a {b}</string>

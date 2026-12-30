@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
+import com.dontpanicapps.mostlyconnected.engine.Edge
 import com.dontpanicapps.mostlyconnected.engine.Arena
 import com.dontpanicapps.mostlyconnected.engine.Checker
 import com.dontpanicapps.mostlyconnected.engine.ConstraintType
@@ -106,6 +107,8 @@ import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 import kotlinx.coroutines.delay
 
 private enum class Offer { HINT, PROBE }
+
+private fun Level.has(t: ConstraintType) = constraints.any { it.type == t }
 
 @Composable
 fun PlayScreen(state: UiState, vm: AppViewModel) {
@@ -220,12 +223,12 @@ private fun Budget(g: GameState) {
             Text(
                 when (g.play) {
                     Play.BUILD -> stringResource(if (g.level.shape.directed) R.string.budget_directed else R.string.budget, g.level.shape.n, max)
-                    Play.TRACE -> stringResource(if (g.countsNodes) R.string.budget_trace_nodes else R.string.budget_trace_edges)
+                    Play.TRACE -> if (g.level.setting.layers.isNotEmpty()) stringResource(R.string.budget_trace_edges) else stringResource(if (g.countsNodes) R.string.budget_trace_nodes else R.string.budget_trace_edges)
                     Play.ATTACK -> pluralStringResource(if (g.level.cutsEdges) R.plurals.budget_attack_edges else R.plurals.budget_attack_nodes, max, max)
                     Play.PREDICT -> stringResource(R.string.budget_predict)
-                    Play.COLOUR -> stringResource(R.string.budget_colour)
-                    Play.SELECT -> stringResource(if (g.level.cutsEdges) R.string.budget_strong else R.string.budget_select, max)
-                    Play.HYPER -> stringResource(if (g.level.given.isEmpty()) R.string.budget_hyper else R.string.budget_cliques, g.level.shape.n, max)
+                    Play.COLOUR -> stringResource(if (g.level.has(ConstraintType.PROPER)) R.string.budget_colours else if (g.level.has(ConstraintType.FACTIONS)) R.string.budget_factions else R.string.budget_colour)
+                    Play.SELECT -> stringResource(if (!g.level.cutsEdges) R.string.budget_select else if (g.level.has(ConstraintType.STRONG_CLOSURE)) R.string.budget_strong else if (g.level.setting.signs.isNotEmpty() || g.level.has(ConstraintType.NEGATIVES)) R.string.budget_signs else if (g.level.has(ConstraintType.LAYERS_CONNECTED)) R.string.budget_layer else R.string.budget_edges, max)
+                    Play.HYPER -> stringResource(if (g.level.has(ConstraintType.COMPLEX)) R.string.budget_faces else if (g.level.given.isEmpty()) R.string.budget_hyper else R.string.budget_cliques, g.level.shape.n, max)
                     Play.MATRIX -> stringResource(if (Arena.reorders(g.level)) R.string.budget_blocks else R.string.budget_cells)
                     Play.READ -> stringResource(R.string.budget_read)
                     Play.ORDER -> when (g.level.rule) {
@@ -236,6 +239,10 @@ private fun Budget(g: GameState) {
                         Rule.JOIN -> stringResource(R.string.budget_join, max)
                         Rule.PERSUADE -> stringResource(R.string.budget_persuade, max)
                         Rule.MEET -> stringResource(R.string.budget_meet, max, g.level.setting.confidence)
+                        Rule.QUORUM -> stringResource(R.string.budget_follow, max)
+                        Rule.FEED -> stringResource(R.string.budget_feed, max, g.level.setting.confidence)
+                        Rule.REWIRE -> stringResource(R.string.budget_persuade, max)
+                        Rule.PUSH -> stringResource(R.string.budget_push)
                         else -> stringResource(R.string.budget_contacts)
                     }
                 },
@@ -384,10 +391,11 @@ private fun GameBoard(state: UiState, g: GameState, vm: AppViewModel, modifier: 
 
 @Composable
 private fun PlayBoard(state: UiState, g: GameState, vm: AppViewModel, evidence: Evidence, solved: Boolean, modifier: Modifier) {
-    val decor = remember(g.level, g.marks, g.active) { Decor.of(g.level, g.marks, g.active) }
+    val drawn = remember(g.level, g.marks, g.edges) { if (g.level.rule == Rule.REWIRE) Arena.drawn(g.level, g.marks) else g.edges }
+    val decor = remember(g.level, g.marks, g.active, g.edges) { Decor.of(g.level, g.marks, g.active, g.edges) }
     Board(
         BoardModel(
-            g.level.shape, g.edges, g.positions, if (g.play == Play.TRACE) g.marks.trail.lastOrNull() ?: 0 else state.picked, evidence, happy = solved, enabled = g.playing,
+            g.level.shape, drawn, g.positions, if (g.play == Play.TRACE) g.marks.trail.lastOrNull() ?: 0 else state.picked, evidence, happy = solved, enabled = g.playing,
             look = state.progress.settings.look, style = state.progress.settings.board,
             decor = decor, sweep = g.play == Play.TRACE,
         ),
@@ -492,7 +500,9 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                 Puzzle.Refusal.HAS_SPOKEN -> R.string.no_has_spoken
                 Puzzle.Refusal.NO_EFFECT -> R.string.no_effect
                 Puzzle.Refusal.TOO_FAR -> R.string.no_too_far
-                Puzzle.Refusal.DISAGREE -> R.string.no_disagree
+                Puzzle.Refusal.DISAGREE -> if (g.level.rule == Rule.REWIRE) R.string.no_other_view else R.string.no_disagree
+                Puzzle.Refusal.FIXED -> R.string.no_fixed
+                Puzzle.Refusal.NO_QUORUM -> R.string.no_quorum
             },
         )
         Message.AllGood -> stringResource(R.string.hint_none)
@@ -513,7 +523,7 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
             is Hint.Guess -> return fill(stringResource(R.string.hint_guess), h.edge.u, h.edge.v)
             is Hint.Paint -> return fill(stringResource(R.string.hint_paint), h.node, h.group)
             is Hint.Pick -> return fill(stringResource(if (h.add) R.string.hint_pick else R.string.hint_unpick), h.node)
-            is Hint.PickEdge -> return fill(stringResource(if (h.add) R.string.hint_strong else R.string.hint_weak), h.edge.u, h.edge.v)
+            is Hint.PickEdge -> return fill(stringResource(if (g.level.has(ConstraintType.STRONG_CLOSURE)) (if (h.add) R.string.hint_strong else R.string.hint_weak) else if (h.add) R.string.hint_edge else R.string.hint_edge_off), h.edge.u, h.edge.v)
             is Hint.Member -> return fill(stringResource(if (h.add) R.string.hint_member else R.string.hint_leave), h.node, h.set)
             is Hint.Cell -> {
                 val type = g.level.constraints.first().type
@@ -534,6 +544,10 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                             Rule.JOIN -> R.string.hint_join
                             Rule.PERSUADE -> R.string.hint_persuade
                             Rule.MEET -> R.string.hint_meet
+                            Rule.QUORUM -> R.string.hint_quorum
+                            Rule.FEED -> R.string.hint_feed
+                            Rule.REWIRE -> if (Edge(minOf(e.u, e.v), maxOf(e.u, e.v)) in Arena.drawn(g.level, g.marks)) R.string.hint_speak else R.string.hint_rewire
+                            Rule.PUSH -> R.string.hint_push
                             else -> R.string.hint_contact
                         },
                     ),
@@ -543,16 +557,34 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
         }
         Message.Start -> if (c == null || g.play != Play.BUILD) stringResource(
             when {
+                g.level.has(ConstraintType.GREEDY_ROUTE) -> R.string.msg_start_greedy
+                g.level.setting.layers.isNotEmpty() -> if (g.play == Play.TRACE) R.string.msg_start_layers else R.string.msg_start_mutual
+                g.level.has(ConstraintType.DEGREE_SEQUENCE) -> R.string.msg_start_stubs
                 g.play == Play.TRACE -> if (g.level.setting.times.isEmpty()) R.string.msg_start_trace else R.string.msg_start_timed
                 g.play == Play.READ -> R.string.msg_start_read
                 g.play == Play.MATRIX -> if (Arena.reorders(g.level)) R.string.msg_start_blocks else R.string.msg_start_cells
                 g.level.hasMatrix -> R.string.msg_start_matrix
                 g.level.constraints.any { it.type == ConstraintType.SPECTRAL_CUT } -> R.string.msg_start_spectral
                 g.level.constraints.any { it.type == ConstraintType.LABELS_FINAL || it.type == ConstraintType.LABELS_TOGETHER } -> R.string.msg_start_labels
+                g.level.has(ConstraintType.PROPER) -> R.string.msg_start_colours
+                g.level.has(ConstraintType.FACTIONS) -> R.string.msg_start_factions
+                g.level.has(ConstraintType.COMPLEX) -> R.string.msg_start_faces
                 g.play == Play.COLOUR -> if (g.level.setting.before.isEmpty()) R.string.msg_start_colour else R.string.msg_start_before
                 g.play == Play.HYPER -> if (g.level.given.isEmpty()) R.string.msg_start_hyper else R.string.msg_start_cliques
                 g.play == Play.SELECT -> when {
-                    g.level.cutsEdges -> R.string.msg_start_strong
+                    g.level.has(ConstraintType.STRONG_CLOSURE) -> R.string.msg_start_strong
+                    g.level.has(ConstraintType.PAIRING) -> R.string.msg_start_pairs
+                    g.level.has(ConstraintType.MIN_CUT) -> R.string.msg_start_min_cut
+                    g.level.has(ConstraintType.EGO_NET) -> R.string.msg_start_ego
+                    g.level.has(ConstraintType.LAYERS_CONNECTED) -> R.string.msg_start_split
+                    g.level.cutsEdges -> R.string.msg_start_signs
+                    g.level.has(ConstraintType.CORE_NODES) -> R.string.msg_start_core
+                    g.level.has(ConstraintType.FALLEN) -> R.string.msg_start_fallen
+                    g.level.has(ConstraintType.FALL_MAX) -> R.string.msg_start_reinforce
+                    g.level.has(ConstraintType.FALL_MIN) -> R.string.msg_start_hit
+                    g.level.has(ConstraintType.FIND_FORWARD) || g.level.has(ConstraintType.FIND_BACK) -> R.string.msg_start_find
+                    g.level.has(ConstraintType.HERD) -> R.string.msg_start_herd
+                    g.level.has(ConstraintType.HERD_SEEDS) -> R.string.msg_start_sway
                     g.level.constraints.any { it.type == ConstraintType.WINDOW_DEGREE } -> R.string.msg_start_window
                     g.level.constraints.any { it.type == ConstraintType.INFECTED_SIR || it.type == ConstraintType.INFECTED_SIS } -> R.string.msg_start_sick
                     g.level.constraints.any { it.type.isThreshold && it.type.isPrediction } -> R.string.msg_start_adopters
@@ -569,6 +601,10 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                     Rule.JOIN -> R.string.msg_start_join
                     Rule.PERSUADE -> R.string.msg_start_persuade
                     Rule.MEET -> R.string.msg_start_meet
+                    Rule.QUORUM -> R.string.msg_start_quorum
+                    Rule.FEED -> R.string.msg_start_feed
+                    Rule.REWIRE -> R.string.msg_start_rewire
+                    Rule.PUSH -> R.string.msg_start_push
                     else -> R.string.msg_start_contacts
                 }
                 g.play == Play.BUILD && g.level.given.isNotEmpty() -> R.string.msg_start_ring
@@ -589,6 +625,7 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                 g.play == Play.PREDICT -> R.string.msg_picked_pair
                 g.play == Play.ATTACK || g.play == Play.SELECT -> R.string.msg_picked_cut
                 g.level.rule == Rule.SPEAK -> R.string.msg_picked_speak
+                g.level.rule == Rule.REWIRE -> R.string.msg_picked_rewire
                 g.level.rule == Rule.JOIN -> R.string.msg_picked_join
                 g.play == Play.MATRIX -> R.string.msg_picked_swap
                 g.play == Play.ORDER -> R.string.msg_picked_cut

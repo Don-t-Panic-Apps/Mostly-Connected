@@ -233,6 +233,13 @@ val Achievement.title: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10
         Achievement.COMEBACK -> R.string.ach_comeback
         Achievement.ALL_CARDS -> R.string.ach_all_cards
+        Achievement.DIPLOMAT -> R.string.ach_diplomat
+        Achievement.ENGINEER -> R.string.ach_engineer
+        Achievement.NATURALIST -> R.string.ach_naturalist
+        Achievement.CARTOGRAPHER -> R.string.ach_cartographer
+        Achievement.TOPOLOGIST -> R.string.ach_topologist
+        Achievement.STUDIOUS -> R.string.ach_studious
+        Achievement.LONG_MEMORY -> R.string.ach_long_memory
     }
 
 val Achievement.about: Int
@@ -266,4 +273,11 @@ val Achievement.about: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10_d
         Achievement.COMEBACK -> R.string.ach_comeback_d
         Achievement.ALL_CARDS -> R.string.ach_all_cards_d
+        Achievement.DIPLOMAT -> R.string.ach_diplomat_d
+        Achievement.ENGINEER -> R.string.ach_engineer_d
+        Achievement.NATURALIST -> R.string.ach_naturalist_d
+        Achievement.CARTOGRAPHER -> R.string.ach_cartographer_d
+        Achievement.TOPOLOGIST -> R.string.ach_topologist_d
+        Achievement.STUDIOUS -> R.string.ach_studious_d
+        Achievement.LONG_MEMORY -> R.string.ach_long_memory_d
     }

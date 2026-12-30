@@ -190,7 +190,7 @@ class GameTest {
         assertEquals(p, Codec.progress(Codec.encode(p)))
         assertEquals(Progress(), Codec.progress(null))
         // Dalla versione 4: i mondi dopo il decimo hanno cambiato posto.
-        assertEquals(mapOf("10-1" to 1, "13-1" to 3, "15-2" to 2, "20-10" to 1), Codec.progress("""{"version":4,"stars":{"10-1":1,"11-1":3,"13-2":2,"17-10":1}}""").stars)
+        assertEquals(mapOf("13-1" to 1, "18-1" to 3, "20-2" to 2, "27-10" to 1), Codec.progress("""{"version":4,"stars":{"10-1":1,"11-1":3,"13-2":2,"17-10":1}}""").stars)
         assertEquals(mapOf("1-1" to 2), Codec.progress("""{"version":99,"stars":{"1-1":2},"seen":["futura"],"nuovo":{}}""").stars)
     }
 
@@ -321,19 +321,19 @@ class GameTest {
     fun `i progressi della versione precedente passano ai mondi rinumerati`() {
         val old = """{"version":1,"stars":{"1-1":3,"2-10":2,"3-1":1,"4-10":3,"5-3":2,"6-10":1},"achievements":["EXAM","TREE"],"seen":["tri"]}"""
         val p = Codec.progress(old)
-        assertEquals(mapOf("1-1" to 3, "2-10" to 2, "4-1" to 1, "5-10" to 3, "9-3" to 2, "10-10" to 1), p.stars)
+        assertEquals(mapOf("1-1" to 3, "2-10" to 2, "4-1" to 1, "5-10" to 3, "11-3" to 2, "13-10" to 1), p.stars)
         assertEquals("Un traguardo rimosso si ignora", setOf(Achievement.TREE), p.achievements)
         assertEquals("La conversione avviene una volta sola", p, Codec.progress(Codec.encode(p)))
-        assertTrue("I mondi già iniziati restano aperti", p.isWorldOpen(4) && p.isWorldOpen(5) && p.isWorldOpen(9))
+        assertTrue("I mondi già iniziati restano aperti", p.isWorldOpen(4) && p.isWorldOpen(5) && p.isWorldOpen(11))
     }
 
     @Test
     fun `sfida del giorno e serie usano anche i giochi nuovi`() {
         val all = Metric.entries.toSet()
-        val days = (1..12).flatMap { m -> (1..28).map { 20270000 + 100 * m + it } }.map { Challenges.dailyLevel(it, 17) }
+        val days = (1..12).flatMap { m -> (1..28).map { 20270000 + 100 * m + it } }.map { Challenges.dailyLevel(it, 22) }
         assertEquals(Play.entries.toSet(), days.map { it.play }.toSet())
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 2).let { l -> l.play == Play.BUILD && l.metrics.all { it.world <= 2 } } })
-        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 7).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 7 } } })
+        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 9).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 9 } } })
         val series = (1..300).map { Challenges.seriesLevel(6, all, it * 991) }
         assertEquals(Play.entries.toSet(), series.map { it.play }.toSet())
         assertTrue((1..40).all { Challenges.seriesLevel(0, all, it).play == Play.BUILD })
@@ -341,7 +341,7 @@ class GameTest {
 
     @Test
     fun `il ripasso propone sempre la misura richiesta`() {
-        for (m in Metric.entries) for (seed in 1..12) {
+        for (m in Metric.PLAYED) for (seed in 1..12) {
             val pool = Metric.entries.filter { it.world <= m.world }.toSet()
             assertTrue("$m $seed", m in Challenges.reviewLevel(m, pool, seed * 7919).metrics)
         }
@@ -431,7 +431,7 @@ class GameTest {
 
     @Test
     fun `fasce della sfida e nome del profilo`() {
-        assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 8, 8, 10), (0..10).map { DailyBand.of(it).world })
+        assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 5, 5, 10, 10, 10, 13), (0..13).map { DailyBand.of(it).world })
         assertEquals("Ada Lovelace", Profile.clean("  Ada \n Lovelace"))
         assertEquals(20, Profile.clean("x".repeat(50)).length)
     }

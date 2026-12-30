@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,6 +44,7 @@ import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.ui.screens.BoardsScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.CardScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.FlashcardsScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.StudyScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.HomeScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.JourneyScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.LabScreen
@@ -62,6 +65,11 @@ fun Root(vm: AppViewModel) {
 
 @Composable
 private fun Screens(state: UiState, vm: AppViewModel) {
+    val context = LocalContext.current
+    SideEffect {
+        vm.cardTitle = { context.getString(it.texts.title) }
+        vm.language = { context.getString(R.string.locale) }
+    }
     GraphTheme(state.progress.settings.theme) {
         val dark = LocalPalette.current.dark
         val activity = LocalActivity.current
@@ -85,6 +93,7 @@ private fun Screens(state: UiState, vm: AppViewModel) {
             is Screen.BoardsPage -> BoardsScreen(state, vm, safe)
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
             is Screen.Cards -> FlashcardsScreen(screen, state, vm, safe)
+            Screen.Study -> StudyScreen(state, vm, safe)
             is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }

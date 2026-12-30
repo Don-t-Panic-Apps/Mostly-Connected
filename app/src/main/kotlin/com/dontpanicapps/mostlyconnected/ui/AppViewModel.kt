@@ -29,7 +29,11 @@ import com.dontpanicapps.mostlyconnected.game.Calculator
 import com.dontpanicapps.mostlyconnected.game.Coach
 import com.dontpanicapps.mostlyconnected.game.Game
 import com.dontpanicapps.mostlyconnected.game.GameState
+import com.dontpanicapps.mostlyconnected.game.Grade
 import com.dontpanicapps.mostlyconnected.game.Hint
+import com.dontpanicapps.mostlyconnected.game.Question
+import com.dontpanicapps.mostlyconnected.game.Quiz
+import com.dontpanicapps.mostlyconnected.game.Study
 import com.dontpanicapps.mostlyconnected.game.Layout
 import com.dontpanicapps.mostlyconnected.game.Mode
 import com.dontpanicapps.mostlyconnected.game.Move
@@ -79,7 +83,8 @@ sealed interface Screen {
     data object ProfilePage : Screen
     data class BoardsPage(val fromProfile: Boolean) : Screen
     data class MetricPage(val metric: Metric) : Screen
-    data class Cards(val deck: List<Metric>, val start: Int = 0, val review: Boolean = false) : Screen
+    data class Cards(val deck: List<Metric>, val start: Int = 0) : Screen
+    data object Study : Screen
 }
 
 /** Frasi brevi sotto la tavola. */
@@ -139,8 +144,18 @@ data class LabState(
     val acts get() = bench.tool != LabTool.MEASURES && bench.tool != LabTool.MATRICES && !bench.drawing
 }
 
-/** Schede segnate come note per il traguardo. */
-const val SCHOLAR_CARDS = 25
+/** Una sessione di ripasso. La prima scheda di [queue] è quella in corso. */
+data class StudyState(
+    val queue: List<Metric> = emptyList(),
+    val done: Int = 0,
+    val day: Int = 0,
+    /** La domanda del quiz; nulla se si gira la scheda. */
+    val question: Question? = null,
+    /** L'opzione scelta, da zero; −1 se non si è ancora risposto. */
+    val picked: Int = -1,
+    /** La scheda è girata. */
+    val shown: Boolean = false,
+)
 
 data class UiState(
     val loaded: Boolean = false,
@@ -165,6 +180,7 @@ data class UiState(
     val lab: LabState = LabState(Shape(6), listOf(Edge(1, 2), Edge(2, 3), Edge(1, 3), Edge(3, 4), Edge(4, 5))),
     val today: Int = 0,
     val section: Section = Section.METRICS,
+    val study: StudyState = StudyState(),
     val board: BoardState = BoardState(),
     /** Le classifiche sono configurate in questa versione dell'app. */
     val ranked: Boolean = false,
@@ -249,16 +265,54 @@ class AppViewModel(
         if (deck.isEmpty()) s else s.copy(screen = Screen.Cards(deck, deck.indexOf(first).coerceAtLeast(0)))
     }
 
-    /** Le schede che il giocatore non sa ancora, mescolate; se le sa tutte, tutte. */
-    fun reviewCards() = _state.update { s ->
-        val pool = s.progress.pool
-        val deck = (pool - s.progress.known).ifEmpty { pool }.shuffled()
-        if (deck.isEmpty()) s else s.copy(screen = Screen.Cards(deck, review = true))
+    // --- Ripasso delle schede ---------------------------------------------------------------
+
+    /** I giorni del ripasso sono quelli del telefono. */
+    private fun studyDay() = date().toEpochDay().toInt()
+    fun studyWaiting(): Int = Study.queue(_state.value.progress, studyDay()).size
+
+    /** Apre il ripasso di oggi. Con [extra] si continua anche se nulla è in scadenza. */
+    fun study(extra: Boolean = false) {
+        val day = studyDay()
+        val p = _state.value.progress
+        val queue = Study.queue(p, day).ifEmpty { if (extra) Study.extra(p, day) else emptyList() }
+        _state.update { it.copy(screen = Screen.Study, study = asked(StudyState(queue, day = day), it.progress)) }
     }
 
-    fun markCard(m: Metric, known: Boolean) = updateProgress {
-        val next = it.copy(known = if (known) it.known + m else it.known - m)
-        if (next.known.size >= SCHOLAR_CARDS) next.copy(achievements = next.achievements + Achievement.SCHOLAR) else next
+    /** Prepara la domanda per la prima scheda della coda. */
+    private fun asked(s: StudyState, p: Progress): StudyState {
+        val m = s.queue.firstOrNull() ?: return s.copy(question = null, picked = -1, shown = false)
+        val seed = s.day * 7 + (p.memory[m]?.reps ?: 0)
+        return s.copy(question = if (p.settings.quiz) Quiz.question(m, p.pool, Content.flashcards(language()), seed, cardTitle) else null, picked = -1, shown = false)
+    }
+
+    /** I titoli delle schede e la lingua dei testi li conosce solo l'interfaccia. */
+    var cardTitle: (Metric) -> String = { "" }
+    var language: () -> String = { "it" }
+
+    fun studyMode(quiz: Boolean) {
+        cue(Cue.TAP)
+        settings { it.copy(quiz = quiz) }
+        _state.update { it.copy(study = asked(it.study, it.progress)) }
+    }
+
+    fun answerQuiz(option: Int) {
+        val s = _state.value.study
+        if (s.question == null || s.picked >= 0) return
+        cue(if (option == s.question.right) Cue.LINK else Cue.BLOCKED)
+        _state.update { it.copy(study = s.copy(picked = option)) }
+    }
+
+    fun showAnswer() { cue(Cue.TAP); _state.update { it.copy(study = it.study.copy(shown = true)) } }
+
+    /** Il voto decide quando la scheda torna. Quelle dimenticate tornano in fondo alla sessione. */
+    fun grade(g: Grade) {
+        val s = _state.value.study
+        val m = s.queue.firstOrNull() ?: return
+        if (s.question != null && s.picked < 0 || s.question == null && !s.shown) return
+        updateProgress { it.studied(m, g, s.day) }
+        cardShown(m)
+        _state.update { it.copy(study = asked(s.copy(queue = s.queue.drop(1) + if (g == Grade.AGAIN) listOf(m) else emptyList(), done = s.done + if (g == Grade.AGAIN) 0 else 1), it.progress)) }
     }
 
     fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
@@ -349,7 +403,7 @@ class AppViewModel(
             Screen.Play -> leaveGame()
             is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
             Screen.SettingsPage -> { leave(s); _state.update { it.copy(screen = Screen.Tabs) } }
-            Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards -> _state.update { it.copy(screen = Screen.Tabs) }
+            Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards, Screen.Study -> _state.update { it.copy(screen = Screen.Tabs) }
         }
         return true
     }
@@ -709,7 +763,8 @@ class AppViewModel(
 
     fun labTap(node: Int) {
         val l = _state.value.lab
-        if (l.acts) { cue(Cue.TAP); return lab { it.copy(bench = Workshop.touch(it.shape.n, it.bench, node)) } }
+        // Dove si agisce sugli archi, i nodi servono a indicarli: un estremo, poi l'altro.
+        if (l.acts && !l.bench.tool.onEdges) { cue(Cue.TAP); return lab { it.copy(bench = Workshop.touch(it.shape.n, it.bench, node)) } }
         when (l.picked) {
             0 -> { cue(Cue.TAP); lab { it.copy(picked = node) } }
             node -> lab { it.copy(picked = 0) }
@@ -721,6 +776,8 @@ class AppViewModel(
         val l = _state.value.lab
         if (!l.shape.allows(a, b)) return cue(Cue.BLOCKED).also { lab { it.copy(picked = b) } }
         val e = l.shape.edge(a, b)
+        // Dove gli archi hanno un segno o uno strato, toccarli li cambia invece di toglierli.
+        if (l.acts && e in l.edges) Workshop.touchEdge(l.bench, e)?.let { next -> cue(Cue.TAP); return lab { it.copy(bench = next, picked = 0) } }
         val adding = e !in l.edges
         cue(if (adding) Cue.LINK else Cue.UNLINK)
         lab { it.copy(edges = if (adding) it.edges + e else it.edges - e, picked = 0, undo = it.undo + listOf(it.edges)) }

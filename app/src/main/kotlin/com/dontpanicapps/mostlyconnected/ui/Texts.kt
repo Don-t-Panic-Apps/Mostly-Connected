@@ -147,6 +147,7 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
         when (c.type) {
             ConstraintType.PATH, ConstraintType.DIRECTED_PATH -> if (r.holds) R.string.r_exists else R.string.r_not_exists
             ConstraintType.ACYCLIC -> if (r.holds) R.string.r_acyclic else R.string.r_cycle
+            ConstraintType.MIN_CUT -> if (r.holds) R.string.r_yes else R.string.r_still_linked
             ConstraintType.IS_BIPARTITE -> if (r.holds) R.string.r_yes else R.string.r_odd_cycle
             else -> if (r.holds) R.string.r_yes else R.string.r_no
         },
@@ -155,6 +156,7 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
         when (c.type) {
             ConstraintType.ECCENTRICITY, ConstraintType.DIAMETER, ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX -> R.string.r_disconnected
             ConstraintType.HYPER_DISTANCE -> R.string.r_no_walk
+            ConstraintType.GREEDY_STEPS -> R.string.r_stuck
             else -> R.string.r_unreachable
         },
     )
@@ -167,6 +169,10 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
     is Reading.Failing -> pluralStringResource(
         when (c.type) {
             ConstraintType.STRONG_CLOSURE -> R.plurals.r_violations
+            ConstraintType.PROPER, ConstraintType.SETTLED -> R.plurals.r_conflicts
+            ConstraintType.PAIRING -> R.plurals.r_clashes
+            ConstraintType.FLOW -> R.plurals.r_leaks
+            ConstraintType.COMPLEX -> R.plurals.r_parts
             ConstraintType.RESIST -> R.plurals.r_weak
             ConstraintType.WRITE_BLOCKS -> R.plurals.r_blocks
             ConstraintType.CLIQUE_COMMUNITIES -> R.plurals.r_communities

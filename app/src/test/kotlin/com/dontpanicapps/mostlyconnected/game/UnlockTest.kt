@@ -18,7 +18,7 @@ class UnlockTest {
         assertEquals(listOf(1), solved(6).openWorlds)
         assertEquals(2 to 1, solved(6).nextWorld)
         assertEquals(3 to 7, solved(7).nextWorld)
-        assertEquals(null, solved(200).nextWorld)
+        assertEquals(null, solved(280).nextWorld)
     }
 
     @Test

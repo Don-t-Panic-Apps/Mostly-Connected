@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
+import com.dontpanicapps.mostlyconnected.engine.Rule
 import com.dontpanicapps.mostlyconnected.engine.Arena
 import com.dontpanicapps.mostlyconnected.engine.Checker
 import com.dontpanicapps.mostlyconnected.ui.constraintText
@@ -67,7 +68,8 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
     Box(Modifier.fillMaxSize()) {
         val p = LocalPalette.current
         val game = card.game
-        val decor = remember(card.metric, game) { game?.let { Decor.of(it.level, it.marks, it.active) } ?: Decor() }
+        val decor = remember(card.metric, game, card.edges) { game?.let { Decor.of(it.level, it.marks, it.active) } ?: Decor(labels = Decor.stubs(t.goal, t.shape.n, card.edges)) }
+        val drawn = if (game?.level?.rule == Rule.REWIRE) Arena.drawn(game.level, game.marks) else card.edges
         val (check, evidence) = remember(card.metric, card.edges, game?.marks) {
             if (game != null) {
                 val i = game.level.constraints.indexOf(t.goal)
@@ -112,7 +114,7 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                 if (game?.play == Play.READ) game.level.constraints.getOrNull(game.selected)?.let { GraphText(constraintText(it), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, align = TextAlign.Center) }
                 if (game?.play != Play.READ) Board(
                     BoardModel(
-                        t.shape, card.edges, card.positions, if (game?.play == Play.TRACE) game.marks.trail.lastOrNull() ?: 0 else card.picked, evidence, happy = check.ok,
+                        t.shape, drawn, card.positions, if (game?.play == Play.TRACE) game.marks.trail.lastOrNull() ?: 0 else card.picked, evidence, happy = check.ok,
                         decor = decor, sweep = game?.play == Play.TRACE,
                         look = state.progress.settings.look, style = state.progress.settings.board,
                     ),
