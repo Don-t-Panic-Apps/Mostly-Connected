@@ -59,8 +59,10 @@ private fun rule(g: GameState): Constraint? =
 
 /** La formula da seguire con i tasti. Alcune regole chiedono un conto diverso da quello della loro scheda, o più esplicito. */
 @Composable
-private fun formula(c: Constraint): String = stringResource(
+private fun formula(g: GameState, c: Constraint): String = stringResource(
     when (c.type) {
+        // Le coppie possibili dipendono dal tipo di rete.
+        ConstraintType.DENSITY -> if (g.level.shape.directed) R.string.sum_density_directed else if (g.level.shape.bipartite) R.string.sum_density_bipartite else c.metric.texts.formula
         ConstraintType.SAME_TYPE -> R.string.sum_same_type
         ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC -> R.string.sum_mixing
         ConstraintType.MODULARITY -> R.string.sum_modularity
@@ -85,7 +87,7 @@ fun CalculatorPanel(state: UiState, g: GameState, vm: AppViewModel) {
             rule(g)?.let { c ->
                 Column(Modifier.weight(1f).padding(start = 6.dp)) {
                     Text(stringResource(c.metric.texts.title), color = p.primary, style = MaterialTheme.typography.labelMedium)
-                    Text(formula(c), color = p.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                    Text(formula(g, c), color = p.ink, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
             }
             val help = stringResource(R.string.calc_help)
@@ -172,8 +174,9 @@ fun CalculatorIntro(g: GameState, vm: AppViewModel) {
                 rule(g)?.let { c ->
                     Column(Modifier.fillMaxWidth().background(p.ground, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(c.metric.texts.title), color = p.primary, style = MaterialTheme.typography.labelLarge)
-                        Text(formula(c), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(c.metric.texts.tip), style = MaterialTheme.typography.bodyMedium)
+                        Text(formula(g, c), style = MaterialTheme.typography.titleMedium)
+                        // Il consiglio della scheda vale per le reti semplici.
+                        if (!g.level.shape.directed && !g.level.shape.bipartite) Text(stringResource(c.metric.texts.tip), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 for (line in listOf(R.string.calc_step_1, R.string.calc_step_2, R.string.calc_step_3, R.string.calc_step_4)) Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)

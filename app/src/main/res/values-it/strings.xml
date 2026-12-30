@@ -749,4 +749,6 @@
     <string name="sum_mixing">quota tra simili = archi tra simili / archi; attesa = per ogni tipo (somma dei gradi / (2 × archi)) al quadrato, poi somma</string>
     <string name="sum_modularity">per ogni gruppo: archi interni / archi − (somma dei gradi / (2 × archi)) al quadrato; poi somma i gruppi</string>
     <string name="sum_average_clustering">somma del clustering di tutti i nodi / nodi</string>
+    <string name="sum_density_directed">archi presenti / archi possibili; con n nodi e archi orientati i possibili sono n(n−1)</string>
+    <string name="sum_density_bipartite">archi presenti / archi possibili; i possibili sono nodi di un gruppo × nodi dell’altro</string>
 </resources>

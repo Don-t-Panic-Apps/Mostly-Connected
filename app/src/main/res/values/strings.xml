@@ -754,4 +754,6 @@
     <string name="sum_mixing">share between similar nodes = edges between similar nodes / edges; expected = for each type (sum of degrees / (2 × edges)) squared, then add up</string>
     <string name="sum_modularity">for each group: internal edges / edges − (sum of degrees / (2 × edges)) squared; then add up the groups</string>
     <string name="sum_average_clustering">sum of the clustering of all nodes / nodes</string>
+    <string name="sum_density_directed">edges present / possible edges; with n nodes and directed edges the possible ones are n(n−1)</string>
+    <string name="sum_density_bipartite">edges present / possible edges; the possible ones are nodes of one group × nodes of the other</string>
 </resources>
