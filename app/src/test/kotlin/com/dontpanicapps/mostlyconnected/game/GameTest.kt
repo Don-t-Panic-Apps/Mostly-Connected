@@ -217,14 +217,27 @@ class GameTest {
     @Test
     fun `serie, sfida del giorno e padronanza`() {
         val l = level("1-2")
-        var p = Progress(seriesRun = 4, seriesBest = 4)
+        var p = Progress(seriesRun = 4, seriesBest = 4, seriesTier = 6)
         val (q, out) = Scoring.record(p, Game.verify(Game.series(l, 4).solve()))
         assertEquals(5, q.seriesBest); assertTrue(out.record); assertTrue(Achievement.SERIES_5 in out.unlocked)
         p = Scoring.record(q, Game.tick(Game.series(l, 5), 9999.0)).first
         assertEquals(0, p.seriesRun); assertEquals(5, p.seriesBest)
+        assertEquals("La difficoltà scende solo di due", 7 to 5, q.seriesTier to p.seriesTier)
+        assertEquals("E si salva", 5, Codec.progress(Codec.encode(p)).seriesTier)
+        assertEquals("Chi giocava già riparte vicino al record", 6, Codec.progress("""{"version":6,"seriesRun":0,"seriesBest":8}""").seriesTier)
+        assertEquals("Non sale oltre il massimo", Progress.SERIES_TOP, Scoring.record(q.copy(seriesTier = Progress.SERIES_TOP), Game.verify(Game.series(l, 5).solve())).first.seriesTier)
         assertTrue(p.mastery.getValue(Metric.DEGREE).score < 1.0)
         val day = Scoring.record(p, Game.verify(Game.daily(l, 20270102).solve())).first
         assertTrue(day.daily.getValue(20270102).won)
+    }
+
+    @Test
+    fun `la serie alterna livelli facili e difficili`() {
+        assertEquals(listOf(4, 6, 3, 7, 4, 6), (0..5).map { Challenges.seriesStep(6, it) })
+        assertEquals("Mai sotto zero", listOf(0, 0, 0, 1), (0..3).map { Challenges.seriesStep(0, it) })
+        // A vittorie consecutive la difficoltà sale comunque, un giro dopo l'altro.
+        val climb = (0..11).map { Challenges.seriesStep(minOf(Progress.SERIES_TOP, it), it) }
+        assertTrue(climb.chunked(4).map { it.sum() }.zipWithNext().all { (a, b) -> a < b })
     }
 
     @Test

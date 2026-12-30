@@ -72,7 +72,7 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 <script src="engine.js"></script><script src="../ed.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
 <script>{
 const $=i=>document.getElementById(i),fmt=s=>s.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>'),clk=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
+const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,tier:0,day:{},all:false};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const KINDS=Object.keys(TUT);
@@ -124,7 +124,7 @@ const home=()=>{if(cw<0)cw=(nextLv()||[0])[0];$('wp').disabled=!cw;$('wn').disab
  const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continua: ':'Inizia: ')+`livello ${nx[0]+1}-${nx[1]+1}`:'Rigioca dal primo livello';
  $('worlds').innerHTML=WORLDS.map((W,w)=>{if(w!==cw)return'';const pt=W.l.map((_,j)=>{const r=j<5?0:1,c=r?9-j:j;return[32+c*69,38+r*78+(c%2?16:0)]});
   return`<section class="band w${w}"><div><div class="head"><h2>${W.name}</h2><b>${wStars(w)} stelle su 30</b></div><p>${W.about}</p>${w&&!open_(w,0)?`<p>Si apre con 7 livelli risolti in ${WORLDS[w-1].name}.</p>`:''}<svg class="map" viewBox="0 0 340 170"><path d="M${pt.join('L')}" fill="none" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>${pt.map(([x,y],j)=>{const st=S.stars[w+'-'+j]||0,o=open_(w,j),cur=nx&&nx[0]===w&&nx[1]===j;return`<g data-w="${w}" data-j="${j}" role="button" tabindex="${o?0:-1}" aria-disabled="${!o}" aria-label="Livello ${w+1}-${j+1}, ${o?st+' stelle':'bloccato'}"><circle cx="${x}" cy="${y+3}" r="21" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="21" fill="${st?'var(--main)':'var(--c)'}" stroke="${o?'var(--main)':'var(--line)'}" stroke-width="${cur?4:2}"/><text x="${x}" y="${y+(st?2:5)}" style="fill:${st?'var(--on)':'var(--ink)'}">${j+1}</text>${st?[0,1,2].map(k=>`<path transform="translate(${x-15+k*10.5} ${y+5}) scale(.4)" d="${STAR}" fill="${k<st?'var(--on)':'none'}" stroke="var(--on)" stroke-width="2"/>`).join(''):''}</g>`}).join('')}</svg></div></section>`}).join('');
- const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Si apre quando avrai incontrato 4 misure nel viaggio.':`Un errore di troppo o il tempo scaduto chiudono la serie. Ogni due vittorie i livelli si complicano; dalla quinta possono comparire anche tipi di rete nuovi, se li hai già incontrati. Serie attuale ${S.run}, record ${S.best}.`;
+ const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Si apre quando avrai incontrato 4 misure nel viaggio.':`Un errore di troppo o il tempo scaduto azzerano il conto, non la difficoltà. Ogni due vittorie i livelli si complicano; dalla quinta possono comparire anche tipi di rete nuovi, se li hai già incontrati. Serie attuale ${S.run}, record ${S.best}.`;
  const d=S.day[today()];$('dayp').textContent=d?(d>0?`Risolta oggi in ${clk(d)}.`:'Non risolta oggi. Puoi riprovarla per allenarti.'):kw()?'Un livello nuovo ogni giorno, in 5 minuti. Usa solo misure che conosci già.':'Si apre quando avrai incontrato tutte le misure di Basi.';$('day').disabled=!kw();
  $('unlock').textContent=S.all?'Torna alla progressione normale':'Sblocca tutto per provare';
  $('manual').innerHTML=KINDS.map(k=>`<button data-k="${k}" ${S.all||S.seen[k]?'':'disabled'}>${S.all||S.seen[k]?TUT[k].h:'Da scoprire'}</button>`).join('')};
@@ -133,7 +133,7 @@ $('worlds').onclick=pick;$('worlds').onkeydown=e=>{if(e.key==='Enter'||e.key==='
 $('cont').onclick=()=>campaign(...(nextLv()||[0,0]));
 $('manual').onclick=e=>{const k=e.target.dataset.k;if(k){homeY=scrollY;tutorial(k,()=>show('home'),'Torna ai livelli')}};
 $('unlock').onclick=()=>{S.all=!S.all;save();home()};
-let rs=0;$('reset').onclick=()=>{if(!rs){rs=setTimeout(()=>{rs=0;$('reset').textContent='Azzera i progressi'},4000);$('reset').textContent='Tocca ancora per azzerare tutto';return}clearTimeout(rs);rs=0;$('reset').textContent='Azzera i progressi';S={stars:{},seen:{},best:0,run:0,day:{},all:false};save();home()};
+let rs=0;$('reset').onclick=()=>{if(!rs){rs=setTimeout(()=>{rs=0;$('reset').textContent='Azzera i progressi'},4000);$('reset').textContent='Tocca ancora per azzerare tutto';return}clearTimeout(rs);rs=0;$('reset').textContent='Azzera i progressi';S={stars:{},seen:{},best:0,run:0,tier:0,day:{},all:false};save();home()};
 
 /* ---------- tutorial ---------- */
 const B2=new Board($('b2'),()=>tlive());let TK=null;
@@ -150,7 +150,7 @@ const start=(o)=>{P={hist:[],t:0,tries:3,probe:false,res:null,sel:-1,over:false,
  const go=()=>{const k=need.shift();if(k)tutorial(k,go,need.length?'Avanti':'Vai al livello');else begin()};go()};
 const begin=()=>{$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L);$('msg').textContent=P.mode==='camp'&&P.w===0&&P.j===0?'Tocca due nodi per collegarli.':P.L.dir?'Tocca partenza, poi arrivo.':P.L.side?'Collega solo tondi con quadrati.':'';paint();tick()};
 const campaign=(w,j)=>{const L=WORLDS[w].l[j];start({mode:'camp',w,j,L,title:`${WORLDS[w].name} ${j+1}`,goal:20+L.c.length*(Math.min(w,3)+2)*8})};
-const infinite=()=>{const K=pool(),r=Math.random(),md=S.run>3&&K.includes('dir')&&r<.25?'dir':S.run>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,S.run,K,md);start({mode:'inf',w:6,L,title:`Serie, livello ${S.run+1}`,lim:90+L.c.length*25})};
+const infinite=()=>{const K=pool(),lv=Math.max(0,S.tier+[-2,0,-3,1][S.run%4]),r=Math.random(),md=lv>3&&K.includes('dir')&&r<.25?'dir':lv>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,lv,K,md);start({mode:'inf',w:6,L,title:`Serie, livello ${S.run+1}`,lim:90+L.c.length*25})};
 /* mondi di cui si conoscono tutte le misure */
 const kw=()=>{let w=0;while(w<WORLDS.length&&KINDS.every(k=>TUT[k].w!==w||S.all||S.seen[k]))w++;return w};
 const daily=()=>{if(!kw())return;const d=today();start({mode:'day',w:6,L:GS.generate(d*10+kw(),1+kw(),KINDS.filter(k=>TUT[k].w<kw()),['und','und',kw()>4?'dir':'und','und',kw()>5?'bip':'und'][GS.rng(d+7)()*5|0]),title:'Sfida del giorno',lim:300,day:d,at:Date.now(),...(S.dp&&S.dp.day===d?S.dp:{})})};
@@ -170,7 +170,7 @@ $('cons').onclick=e=>{const q=e.target.closest('[data-q]'),t=e.target.closest('[
 $('undo').onclick=()=>{const h=P.hist.pop();for(const e of Array.isArray(h[0])?h:[h])GS.flip(B.g,...e);P.res=null;B.s=null;paint()};
 $('clear').onclick=()=>{const E=GS.edges(B.g);E.forEach(e=>GS.flip(B.g,...e));P.hist.push(E);P.res=null;B.s=null;paint()};
 $('probe').onclick=()=>{P.probe=true;if(P.lim!=null)P.t+=30;$('msg').textContent=P.lim!=null?'Valori dal vivo: ti è costato 30 secondi.':'Valori dal vivo: questo livello vale al massimo 2 stelle.';paint();time()};
-$('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;save()}P=null;show('home')};
+$('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;S.tier=Math.max(0,S.tier-2);save()}P=null;show('home')};
 $('verify').onclick=()=>{P.res=P.L.c.map(c=>GS.check(B.g,c));const bad=P.res.filter(r=>!r.ok).length;B.s=null;
  if(!bad)return win();P.tries--;P.sel=P.res.findIndex(r=>!r.ok);
  if(!P.tries)return lose('Tentativi finiti');$('msg').textContent=`${bad===1?'Un vincolo non torna':bad+' vincoli non tornano'}. ${P.tries===1?'Ultimo tentativo':'Restano 2 tentativi'}.`;paint()};
@@ -182,10 +182,10 @@ const win=()=>{over();E3.mood('happy');B.happy=true;paint();const first=P.tries=
  if(P.mode==='camp'){const fast=P.t<=P.goal,st=[[true,'Livello risolto'],[first,'Al primo tentativo'],[fast,`Entro ${clk(P.goal)}: ci hai messo ${T}`]];let n=1+first+fast;if(P.probe)n=Math.min(2,n);
   const k=P.w+'-'+P.j;S.stars[k]=Math.max(S.stars[k]||0,n);save();const nx=P.j<9?[P.w,P.j+1]:P.w<WORLDS.length-1?[P.w+1,0]:null,ok=nx&&open_(...nx),{w,j}=P;
   dialog(n===3?'Perfetto!':'Risolto!',P.probe&&first&&fast?'Con la sonda il livello vale 2 stelle.':`${n} ${n===1?'stella':'stelle'} su 3.`,st,[ok?['Livello successivo',()=>campaign(...nx)]:toHome,look,n<3?['Rigioca',()=>campaign(w,j)]:ok?toHome:null].filter(Boolean))}
- else if(P.mode==='inf'){S.run++;const rec=S.run>S.best;S.best=Math.max(S.best,S.run);save();dialog(`Serie: ${S.run}`,`Risolto in ${T}. ${rec?'È il tuo nuovo record.':'Record: '+S.best+'.'}`,[],[['Livello successivo',infinite],look,toHome])}
+ else if(P.mode==='inf'){S.run++;S.tier=Math.min(9,S.tier+1);const rec=S.run>S.best;S.best=Math.max(S.best,S.run);save();dialog(`Serie: ${S.run}`,`Risolto in ${T}. ${rec?'È il tuo nuovo record.':'Record: '+S.best+'.'}`,[],[['Livello successivo',infinite],look,toHome])}
  else{if(!(S.day[P.day]))S.day={[P.day]:Math.max(1,P.t)};save();dialog('Sfida risolta!',`Tempo ${T}. Domani ce n’è una nuova.`,[],[toHome,look])}};
 const lose=why=>{if(P.over)return;E3.mood('sad');over();paint();const{mode,w,j}=P;let p='Puoi riprovare da capo o guardare una soluzione possibile.';
- if(mode==='inf'){p=`La serie si ferma a ${S.run}. Record: ${S.best}.`;S.run=0;save()}if(mode==='day'&&!S.day[P.day]){S.day={[P.day]:-1};save()}
+ if(mode==='inf'){p=`La serie si ferma a ${S.run}. Record: ${S.best}.`;S.run=0;S.tier=Math.max(0,S.tier-2);save()}if(mode==='day'&&!S.day[P.day]){S.day={[P.day]:-1};save()}
  const sol=['Mostra una soluzione',()=>{B.load(P.L,P.L.sol,B.pos);B.happy=true;B.lock=true;P.res=P.L.c.map(c=>GS.check(B.g,c));P.hist=[];paint();look[1]();}];
  dialog(why,p,[],[['Riprova',mode==='camp'?()=>campaign(w,j):mode==='inf'?infinite:daily],sol,toHome])};
 

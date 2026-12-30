@@ -70,7 +70,7 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 <script src="engine.js"></script><script src="../../ed.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
 <script>{
 const $=i=>document.getElementById(i),fmt=s=>s.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>'),clk=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
+const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,tier:0,day:{},all:false};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const KINDS=Object.keys(TUT);
@@ -117,7 +117,7 @@ const home=()=>{if(cw<0)cw=(nextLv()||[0])[0];$('wp').disabled=!cw;$('wn').disab
  const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continue: ':'Start: ')+`level ${nx[0]+1}-${nx[1]+1}`:'Play again from the first level';
  $('worlds').innerHTML=WORLDS.map((W,w)=>{if(w!==cw)return'';const pt=W.l.map((_,j)=>{const r=j<5?0:1,c=r?9-j:j;return[32+c*69,38+r*78+(c%2?16:0)]});
   return`<section class="band w${w}"><div><div class="head"><h2>${W.name}</h2><b>${wStars(w)} of 30 stars</b></div><p>${W.about}</p>${w&&!open_(w,0)?`<p>Opens with 7 levels solved in ${WORLDS[w-1].name}.</p>`:''}<svg class="map" viewBox="0 0 340 170"><path d="M${pt.join('L')}" fill="none" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>${pt.map(([x,y],j)=>{const st=S.stars[w+'-'+j]||0,o=open_(w,j),cur=nx&&nx[0]===w&&nx[1]===j;return`<g data-w="${w}" data-j="${j}" role="button" tabindex="${o?0:-1}" aria-disabled="${!o}" aria-label="Level ${w+1}-${j+1}, ${o?st+(st===1?' star':' stars'):'locked'}"><circle cx="${x}" cy="${y+3}" r="21" fill="var(--c)"/><circle cx="${x}" cy="${y}" r="21" fill="${st?'var(--main)':'var(--c)'}" stroke="${o?'var(--main)':'var(--line)'}" stroke-width="${cur?4:2}"/><text x="${x}" y="${y+(st?2:5)}" style="fill:${st?'var(--on)':'var(--ink)'}">${j+1}</text>${st?[0,1,2].map(k=>`<path transform="translate(${x-15+k*10.5} ${y+5}) scale(.4)" d="${STAR}" fill="${k<st?'var(--on)':'none'}" stroke="var(--on)" stroke-width="2"/>`).join(''):''}</g>`}).join('')}</svg></div></section>`}).join('');
- const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Opens once you have met 4 measures in the journey.':`One mistake too many or running out of time ends the run. Every two wins the levels get harder; from the fifth on, new kinds of network may appear too, if you have already met them. Current run ${S.run}, record ${S.best}.`;
+ const p=pool().length;$('inf').disabled=p<4;$('infp').innerHTML=p<4?'Opens once you have met 4 measures in the journey.':`One mistake too many or running out of time resets the count, not the difficulty. Every two wins the levels get harder; from the fifth on, new kinds of network may appear too, if you have already met them. Current run ${S.run}, record ${S.best}.`;
  const d=S.day[today()];$('dayp').textContent=d?(d>0?`Solved today in ${clk(d)}.`:'Not solved today. You can try it again for practice.'):kw()?'A new level every day, in 5 minutes. It only uses measures you already know.':'Opens once you have met all the measures of Basics.';$('day').disabled=!kw();
  $('unlock').textContent=S.all?'Back to normal progress':'Unlock everything to try it out';
  $('manual').innerHTML=KINDS.map(k=>`<button data-k="${k}" ${S.all||S.seen[k]?'':'disabled'}>${S.all||S.seen[k]?TUT[k].h:'To discover'}</button>`).join('')};
@@ -126,7 +126,7 @@ $('worlds').onclick=pick;$('worlds').onkeydown=e=>{if(e.key==='Enter'||e.key==='
 $('cont').onclick=()=>campaign(...(nextLv()||[0,0]));
 $('manual').onclick=e=>{const k=e.target.dataset.k;if(k){homeY=scrollY;tutorial(k,()=>show('home'),'Back to the levels')}};
 $('unlock').onclick=()=>{S.all=!S.all;save();home()};
-let rs=0;$('reset').onclick=()=>{if(!rs){rs=setTimeout(()=>{rs=0;$('reset').textContent='Reset progress'},4000);$('reset').textContent='Tap again to reset everything';return}clearTimeout(rs);rs=0;$('reset').textContent='Reset progress';S={stars:{},seen:{},best:0,run:0,day:{},all:false};save();home()};
+let rs=0;$('reset').onclick=()=>{if(!rs){rs=setTimeout(()=>{rs=0;$('reset').textContent='Reset progress'},4000);$('reset').textContent='Tap again to reset everything';return}clearTimeout(rs);rs=0;$('reset').textContent='Reset progress';S={stars:{},seen:{},best:0,run:0,tier:0,day:{},all:false};save();home()};
 const B2=new Board($('b2'),()=>tlive());let TK=null;
 const tlive=()=>{const t=TUT[TK],r=GS.check(B2.g,t.c);$('tl').lastElementChild.textContent=r.say;$('tl').className='live'+(r.ok?' hit':'');B2.hi=GS.T[t.c.t].ev(B2.g,t.c);B2.happy=r.ok;E2.mood(r.ok?'happy':'point');$('tg').innerHTML=r.ok?'Exactly!':'Try it: '+fmt(t.goal);B2.draw()};
 const tutorial=(k,next,lab)=>{const t=TUT[k];TK=k;tutNext=next;$('tut').className='w'+t.w;show('tut');$('th').textContent=t.h;$('tp').innerHTML=fmt(t.p);$('tl').firstElementChild.innerHTML=fmt(t.live);$('tok').textContent=lab;B2.load(t,t.E);tlive()};
@@ -139,7 +139,7 @@ const start=(o)=>{P={hist:[],t:0,tries:3,probe:false,res:null,sel:-1,over:false,
  const go=()=>{const k=need.shift();if(k)tutorial(k,go,need.length?'Next':'Go to the level');else begin()};go()};
 const begin=()=>{$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L);$('msg').textContent=P.mode==='camp'&&P.w===0&&P.j===0?'Tap two nodes to connect them.':P.L.dir?'Tap the source, then the destination.':P.L.side?'Only connect circles with squares.':'';paint();tick()};
 const campaign=(w,j)=>{const L=WORLDS[w].l[j];start({mode:'camp',w,j,L,title:`${WORLDS[w].name} ${j+1}`,goal:20+L.c.length*(Math.min(w,3)+2)*8})};
-const infinite=()=>{const K=pool(),r=Math.random(),md=S.run>3&&K.includes('dir')&&r<.25?'dir':S.run>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,S.run,K,md);start({mode:'inf',w:6,L,title:`Run, level ${S.run+1}`,lim:90+L.c.length*25})};
+const infinite=()=>{const K=pool(),lv=Math.max(0,S.tier+[-2,0,-3,1][S.run%4]),r=Math.random(),md=lv>3&&K.includes('dir')&&r<.25?'dir':lv>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,lv,K,md);start({mode:'inf',w:6,L,title:`Run, level ${S.run+1}`,lim:90+L.c.length*25})};
 const kw=()=>{let w=0;while(w<WORLDS.length&&KINDS.every(k=>TUT[k].w!==w||S.all||S.seen[k]))w++;return w};
 const daily=()=>{if(!kw())return;const d=today();start({mode:'day',w:6,L:GS.generate(d*10+kw(),1+kw(),KINDS.filter(k=>TUT[k].w<kw()),['und','und',kw()>4?'dir':'und','und',kw()>5?'bip':'und'][GS.rng(d+7)()*5|0]),title:'Daily challenge',lim:300,day:d,at:Date.now(),...(S.dp&&S.dp.day===d?S.dp:{})})};
 $('inf').onclick=infinite;$('day').onclick=daily;
@@ -158,7 +158,7 @@ $('cons').onclick=e=>{const q=e.target.closest('[data-q]'),t=e.target.closest('[
 $('undo').onclick=()=>{const h=P.hist.pop();for(const e of Array.isArray(h[0])?h:[h])GS.flip(B.g,...e);P.res=null;B.s=null;paint()};
 $('clear').onclick=()=>{const E=GS.edges(B.g);E.forEach(e=>GS.flip(B.g,...e));P.hist.push(E);P.res=null;B.s=null;paint()};
 $('probe').onclick=()=>{P.probe=true;if(P.lim!=null)P.t+=30;$('msg').textContent=P.lim!=null?'Live values: it cost you 30 seconds.':'Live values: this level is worth at most 2 stars.';paint();time()};
-$('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;save()}P=null;show('home')};
+$('back').onclick=()=>{if(P.mode==='inf'&&!P.over){P.over=true;S.run=0;S.tier=Math.max(0,S.tier-2);save()}P=null;show('home')};
 $('verify').onclick=()=>{P.res=P.L.c.map(c=>GS.check(B.g,c));const bad=P.res.filter(r=>!r.ok).length;B.s=null;
  if(!bad)return win();P.tries--;P.sel=P.res.findIndex(r=>!r.ok);
  if(!P.tries)return lose('No attempts left');$('msg').textContent=`${bad===1?'One rule doesn’t hold':bad+' rules don’t hold'}. ${P.tries===1?'Last attempt':'2 attempts left'}.`;paint()};
@@ -170,10 +170,10 @@ const win=()=>{over();E3.mood('happy');B.happy=true;paint();const first=P.tries=
  if(P.mode==='camp'){const fast=P.t<=P.goal,st=[[true,'Level solved'],[first,'On the first attempt'],[fast,`Within ${clk(P.goal)}: you took ${T}`]];let n=1+first+fast;if(P.probe)n=Math.min(2,n);
   const k=P.w+'-'+P.j;S.stars[k]=Math.max(S.stars[k]||0,n);save();const nx=P.j<9?[P.w,P.j+1]:P.w<WORLDS.length-1?[P.w+1,0]:null,ok=nx&&open_(...nx),{w,j}=P;
   dialog(n===3?'Perfect!':'Solved!',P.probe&&first&&fast?'With the probe the level is worth 2 stars.':`${n} of 3 stars.`,st,[ok?['Next level',()=>campaign(...nx)]:toHome,look,n<3?['Play again',()=>campaign(w,j)]:ok?toHome:null].filter(Boolean))}
- else if(P.mode==='inf'){S.run++;const rec=S.run>S.best;S.best=Math.max(S.best,S.run);save();dialog(`Run: ${S.run}`,`Solved in ${T}. ${rec?'It’s your new record.':'Record: '+S.best+'.'}`,[],[['Next level',infinite],look,toHome])}
+ else if(P.mode==='inf'){S.run++;S.tier=Math.min(9,S.tier+1);const rec=S.run>S.best;S.best=Math.max(S.best,S.run);save();dialog(`Run: ${S.run}`,`Solved in ${T}. ${rec?'It’s your new record.':'Record: '+S.best+'.'}`,[],[['Next level',infinite],look,toHome])}
  else{if(!(S.day[P.day]))S.day={[P.day]:Math.max(1,P.t)};save();dialog('Challenge solved!',`Time ${T}. There’s a new one tomorrow.`,[],[toHome,look])}};
 const lose=why=>{if(P.over)return;E3.mood('sad');over();paint();const{mode,w,j}=P;let p='You can try again from scratch or look at a possible solution.';
- if(mode==='inf'){p=`The run stops at ${S.run}. Record: ${S.best}.`;S.run=0;save()}if(mode==='day'&&!S.day[P.day]){S.day={[P.day]:-1};save()}
+ if(mode==='inf'){p=`The run stops at ${S.run}. Record: ${S.best}.`;S.run=0;S.tier=Math.max(0,S.tier-2);save()}if(mode==='day'&&!S.day[P.day]){S.day={[P.day]:-1};save()}
  const sol=['Show a solution',()=>{B.load(P.L,P.L.sol,B.pos);B.happy=true;B.lock=true;P.res=P.L.c.map(c=>GS.check(B.g,c));P.hist=[];paint();look[1]();}];
  dialog(why,p,[],[['Try again',mode==='camp'?()=>campaign(w,j):mode==='inf'?infinite:daily],sol,toHome])};
 const boot=d=>{if(d&&d.P&&d.P.L&&d.P.L.c.every(c=>GS.T[c.t])){P=d.P;$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L,d.E,d.pos);paint();tick()}else show('home')};

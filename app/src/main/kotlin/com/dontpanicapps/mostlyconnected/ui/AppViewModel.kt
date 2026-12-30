@@ -412,7 +412,7 @@ class AppViewModel(
     fun leaveGame() {
         val g = _state.value.game
         // Uscire da una serie a metà livello la conclude, altrimenti si potrebbe scegliere il livello.
-        if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.copy(seriesRun = 0) }
+        if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.seriesEnded() }
         // La sfida invece resta aperta: chi rientra ritrova la rete, le verifiche usate e il tempo che intanto è passato.
         if (g != null && g.mode == Mode.DAILY && g.playing) updateProgress { it.copy(openDaily = Game.tick(g, 0.0, clock())) }
         _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
@@ -453,15 +453,15 @@ class AppViewModel(
         val p = _state.value.progress
         if (!p.seriesOpen) return
         generate {
-            val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(p.seriesRun, p.pool)
+            val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(Challenges.seriesStep(p.seriesTier, p.seriesRun), p.pool)
             nextSeries = null
             Game.series(ready.await(), p.seriesRun)
         }
     }
 
-    private fun seriesLevel(run: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
+    private fun seriesLevel(tier: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
         val seed = Random.nextInt()
-        Challenges.seriesLevel(run, pool, seed)
+        Challenges.seriesLevel(tier, pool, seed)
     }
 
     fun playDaily() {
@@ -655,7 +655,7 @@ class AppViewModel(
         saveGame(null)
         submitScores()
         if (g.mode == Mode.SERIES && g.status == Status.WON)
-            nextSeries = progress.seriesRun to seriesLevel(progress.seriesRun, progress.pool)
+            nextSeries = progress.seriesRun to seriesLevel(Challenges.seriesStep(progress.seriesTier, progress.seriesRun), progress.pool)
     }
 
     fun showResult(visible: Boolean) = _state.update { it.copy(resultVisible = visible) }

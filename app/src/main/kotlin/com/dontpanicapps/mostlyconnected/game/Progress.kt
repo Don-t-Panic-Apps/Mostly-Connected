@@ -75,6 +75,8 @@ data class Progress(
     val mastery: Map<Metric, Mastery> = emptyMap(),
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,
+    /** Difficoltà a cui è arrivata la serie: una sconfitta azzera il conto, non questa. */
+    val seriesTier: Int = 0,
     val daily: Map<Int, DailyResult> = emptyMap(),
     /** La sfida lasciata a metà: si riprende da qui, con il tempo che intanto è corso. */
     val openDaily: GameState? = null,
@@ -135,6 +137,9 @@ data class Progress(
     /** Il mondo più avanzato di cui si conoscono tutte le misure, compresi i precedenti. Zero all'inizio. */
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
     /** La fascia della sfida: quella già giocata in quel giorno, altrimenti quella raggiunta. */
+    /** La serie finisce: il conto torna a zero, la difficoltà scende di poco. */
+    fun seriesEnded() = copy(seriesRun = 0, seriesTier = maxOf(0, seriesTier - SERIES_DROP))
+
     fun band(day: Int) = daily[day]?.band ?: DailyBand.of(knownWorlds)
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
@@ -163,6 +168,9 @@ data class Progress(
         const val HINTS_A_DAY = 3
         /** Schede ricordate per il traguardo dello studioso. */
         const val SCHOLAR_CARDS = 25
+        /** Oltre questa difficoltà i livelli non crescono più. */
+        const val SERIES_TOP = 9
+        const val SERIES_DROP = 2
         const val STUDIOUS_REVIEWS = 100
         const val LONG_MEMORY_CARDS = 10
     }
@@ -194,7 +202,7 @@ object Scoring {
         if (s.mode == Mode.CAMPAIGN && won) next = next.copy(stars = next.stars + (s.level.id to maxOf(before, stars)))
         if (s.mode == Mode.SERIES) {
             val run = if (won) p.seriesRun + 1 else 0
-            next = next.copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run))
+            next = (if (won) next.copy(seriesTier = minOf(Progress.SERIES_TOP, p.seriesTier + 1)) else next.seriesEnded()).copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run))
         }
         // Vale il primo risultato del giorno; una sconfitta può essere riscattata.
         if (s.mode == Mode.DAILY && p.daily[s.tag]?.won != true) {
@@ -310,6 +318,10 @@ object Challenges {
     }
 
     /** Il prossimo livello della serie. */
+    /** Il ritmo della serie: un respiro, uno normale, uno facile, uno impegnativo. Uguale per tutti, così i record si confrontano. */
+    private val RHYTHM = listOf(-2, 0, -3, 1)
+    fun seriesStep(tier: Int, run: Int) = maxOf(0, tier + RHYTHM[run % RHYTHM.size])
+
     fun seriesLevel(run: Int, pool: Set<Metric>, seed: Int): Level {
         return (if (run < 2) null else special(Prng(seed xor 0x3C1), pool, chance = 0.4, seed, run)) ?: Generator.generate(seed, run, pool, seriesKind(run, pool, seed))
     }

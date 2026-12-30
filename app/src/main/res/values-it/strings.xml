@@ -245,7 +245,7 @@
 
     <!-- Sfide -->
     <string name="series_title">Serie infinita</string>
-    <string name="series_about">Livelli e giochi sempre più difficili, a tempo. Alla prima sconfitta la serie finisce.</string>
+    <string name="series_about">Livelli e giochi sempre più difficili, a tempo. Se perdi riparte il conto, non la difficoltà.</string>
     <string name="series_continue">Continua dalla %1$d</string>
     <string name="series_best">Record: %1$d</string>
     <string name="daily_title">Sfida del giorno</string>

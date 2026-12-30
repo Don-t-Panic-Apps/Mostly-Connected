@@ -8,6 +8,8 @@
 - **Cammino minimo e cammino sono vincoli diversi.** Il secondo chiede che esista un cammino semplice di quella lunghezza, anche se ce n'è uno più corto.
 - **Grafo non connesso:** eccentricità e diametro sono infiniti.
 - **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
+- **Una sconfitta nella serie azzera il conto, non la difficoltà:** scende di due gradini, così non si rifanno ogni volta i livelli facili e chi è in difficoltà trova comunque un po' di respiro. Vale anche per chi esce.
+- **La serie alterna le difficoltà** in un ritmo di quattro: respiro, normale, facile, impegnativo (−2, 0, −3, +1 rispetto al punto raggiunto). Il ritmo è fisso e non casuale: i record restano confrontabili.
 - **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
 
 - **Omofilia con l'indice di Newman.** Confronta la quota di archi tra simili con quella attesa dati i gradi. Prima il confronto era con la quota di coppie simili, che ignora i gradi.

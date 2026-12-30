@@ -56,6 +56,7 @@ object Codec {
         "mastery" to JsonObject(p.mastery.entries.associate { (m, v) -> m.key to obj("plays" to num(v.plays), "score" to num(v.score)) }),
         "seriesRun" to num(p.seriesRun),
         "seriesBest" to num(p.seriesBest),
+        "seriesTier" to num(p.seriesTier),
         "daily" to JsonObject(p.daily.entries.associate { (d, r) ->
             "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won), "points" to num(r.points), "band" to text(r.band.name))
         }),
@@ -105,6 +106,8 @@ object Codec {
             }.toMap(),
             seriesRun = o.int("seriesRun") ?: 0,
             seriesBest = o.int("seriesBest") ?: 0,
+            // Chi giocava già riparte vicino al proprio record.
+            seriesTier = (o.int("seriesTier") ?: maxOf(o.int("seriesRun") ?: 0, (o.int("seriesBest") ?: 0) - Progress.SERIES_DROP)).coerceIn(0, Progress.SERIES_TOP),
             daily = daily,
             openDaily = (o["openDaily"] as? JsonObject)?.let { game(it.toString()) },
             dailyPoints = o.int("dailyPoints") ?: daily.values.sumOf { it.points },

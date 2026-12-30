@@ -247,7 +247,7 @@
 
     <!-- Sfide -->
     <string name="series_title">Endless run</string>
-    <string name="series_about">Harder and harder levels and games, against the clock. The run ends at your first defeat.</string>
+    <string name="series_about">Harder and harder levels and games, against the clock. If you lose, the count restarts, not the difficulty.</string>
     <string name="series_continue">Continue from %1$d</string>
     <string name="series_best">Record: %1$d</string>
     <string name="daily_title">Daily challenge</string>
