@@ -184,21 +184,36 @@ class ScreenshotTest {
     fun mondiAvanzati() {
         val vm = launch()
         vm.unlockAll(true)
-        for (id in listOf("6-7", "11-4", "11-6", "11-10", "13-2", "13-4", "13-8", "14-2", "14-5", "15-3", "15-6", "15-7", "16-4", "16-8", "17-4", "17-7", "12-6")) {
-            vm.play(id); shoot("mondo-$id-inizio")
-            vm.answer(Content.level(id)!!); vm.select(0); vm.probe(); shoot("mondo-$id-gioco")
+        for (id in listOf("6-7", "11-1", "11-2", "11-3", "11-4", "11-6", "11-7", "11-8", "11-10", "12-6", "13-6", "14-1", "14-3", "14-5", "14-6", "14-7", "14-8", "15-8", "16-1", "16-4", "16-7", "17-2", "17-7", "18-6", "18-9", "19-4", "20-3", "20-5", "20-6")) {
+            vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+            shoot("mondo-$id-inizio")
+            vm.answer(Content.level(id)!!); vm.probe(); shoot("mondo-$id-gioco")
             vm.leaveGame()
         }
-        for (m in listOf(Metric.MATCHING, Metric.HYPEREDGE, Metric.BOUNDED_CONFIDENCE, Metric.TIMED_PATH, Metric.THRESHOLD)) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("lezione-${m.key}"); vm.closeCard() }
-        for (m in listOf(Metric.MODULARITY, Metric.SIMPLICIAL, Metric.BOUNDED_CONFIDENCE, Metric.INFLUENCE, Metric.SMALL_WORLD, Metric.MAJORITY, Metric.HYPER_DISTANCE, Metric.IMMUNITY)) {
+        for (m in listOf(Metric.ADJACENCY, Metric.MATRIX_READING, Metric.BLOCK_FORM, Metric.SPECTRAL, Metric.LABEL_PROPAGATION, Metric.THRESHOLD_NODE, Metric.BLOCKED, Metric.INCIDENCE)) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("lezione-${m.key}"); vm.closeCard() }
+        for (m in listOf(Metric.ADJACENCY, Metric.MATRIX_READING, Metric.WALKS, Metric.K_CLIQUE, Metric.LOUVAIN, Metric.MUTUAL_INFORMATION, Metric.THRESHOLD_NODE, Metric.TEMPORAL_DEGREE, Metric.COORDINATION, Metric.LINE_GRAPH)) {
             vm.browseCards(m); rule.waitForIdle()
             rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("scheda-${m.key}-retro"); vm.back(); rule.waitForIdle()
         }
     }
 
     @Test
+    fun modalitaLaboratorio() {
+        val vm = launch()
+        vm.openTab(Tab.LAB); shoot("lab-chiuso")
+        vm.unlockAll(true)
+        for (t in com.dontpanicapps.graphsudoku.game.LabTool.entries) {
+            vm.labTool(t)
+            if (t == com.dontpanicapps.graphsudoku.game.LabTool.COMMUNITIES) vm.labSplit(com.dontpanicapps.graphsudoku.game.Splitter.BEST)
+            if (t == com.dontpanicapps.graphsudoku.game.LabTool.CONTAGION) vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.graphsudoku.game.Spread.SIR) }
+            if (t == com.dontpanicapps.graphsudoku.game.LabTool.HYPERGRAPHS) vm.labBench { it.copy(sets = listOf(listOf(1, 2, 3), listOf(3, 4), listOf(4, 5, 6), emptyList())) }
+            shoot("lab-$t")
+        }
+    }
+
+    @Test
     fun mappaAvanzata() {
-        val vm = AppViewModel(MemoryStore(progressAt(165)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val vm = AppViewModel(MemoryStore(progressAt(195)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
         vm.openTab(Tab.JOURNEY); shoot("mappa-ipergrafi")
     }

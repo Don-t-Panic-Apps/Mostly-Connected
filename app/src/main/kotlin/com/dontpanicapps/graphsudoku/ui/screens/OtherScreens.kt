@@ -63,6 +63,7 @@ import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.BoardStyle
 import com.dontpanicapps.graphsudoku.game.Lab
+import com.dontpanicapps.graphsudoku.game.LabTool
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.ThemeMode
@@ -156,6 +157,8 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         Modifier.fillMaxSize().background(p.ground).padding(padding).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        ToolRow(state, vm)
+        if (lab.bench.tool != LabTool.MEASURES) { WorkshopPanel(state, vm); return@Column }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((k, name) in listOf(GraphKind.UNDIRECTED to R.string.lab_undirected, GraphKind.DIRECTED to R.string.lab_directed, GraphKind.BIPARTITE to R.string.lab_bipartite))
                 Choice(stringResource(name), lab.shape.kind == k, Modifier.weight(1f)) { shown = -1; vm.labShape(k, lab.shape.n) }

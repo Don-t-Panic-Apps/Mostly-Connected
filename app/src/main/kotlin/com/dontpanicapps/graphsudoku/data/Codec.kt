@@ -17,6 +17,7 @@ import com.dontpanicapps.graphsudoku.game.DailyResult
 import com.dontpanicapps.graphsudoku.game.GameState
 import com.dontpanicapps.graphsudoku.game.Mastery
 import com.dontpanicapps.graphsudoku.game.Mode
+import com.dontpanicapps.graphsudoku.game.LabTool
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.Point
 import com.dontpanicapps.graphsudoku.game.Points
@@ -41,7 +42,7 @@ import kotlinx.serialization.json.intOrNull
  * un aggiornamento dell'app non deve mai far perdere stelle.
  */
 object Codec {
-    const val VERSION = 4
+    const val VERSION = 5
 
     // --- Progressi --------------------------------------------------------------------------
 
@@ -67,6 +68,8 @@ object Codec {
                 "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online),
             )
         },
+        "plays" to JsonArray(p.plays.map { text(it.name) }),
+        "tools" to JsonArray(p.tools.map { text(it.name) }),
         "unlockAll" to JsonPrimitive(p.unlockAll),
     ).toString()
 
@@ -107,6 +110,8 @@ object Codec {
                 mascot = s.bool("mascot") ?: d.mascot,
                 online = s.bool("online") ?: d.online,
             ),
+            plays = o.list("plays").mapNotNull { enum<Play>(it.string()) }.toSet(),
+            tools = o.list("tools").mapNotNull { enum<LabTool>(it.string()) }.toSet(),
             unlockAll = o.bool("unlockAll") ?: false,
         )
     }
@@ -116,7 +121,18 @@ object Codec {
         val version = o.int("version") ?: 1
         val two = if (version < 2) toVersion2(o) else o
         val three = if (version < 3) toVersion3(two) else two
-        return if (version < 4) toVersion4(three) else three
+        val four = if (version < 4) toVersion4(three) else three
+        return if (version < 5) toVersion5(four) else four
+    }
+
+    /** Versione 5: tre mondi nuovi in mezzo agli altri. Le stelle seguono il mondo in cui sono finiti i livelli. */
+    private fun toVersion5(o: JsonObject): JsonObject {
+        val moved = mapOf(11 to 13, 13 to 15, 14 to 17, 15 to 18, 16 to 19, 17 to 20)
+        val stars = o.child("stars").entries.associate { (id, n) ->
+            val world = id.substringBefore('-').toIntOrNull()
+            "${moved[world] ?: world}-${id.substringAfter('-')}" to n
+        }
+        return JsonObject(o + ("stars" to JsonObject(stars)))
     }
 
     /** Versione 4: i legami forti entrano nel sesto mondo. */
@@ -169,7 +185,7 @@ object Codec {
     fun game(json: String?): GameState? = runCatching {
         val o = parse(json) ?: return null
         // Una partita salvata prima che i livelli cambiassero può non esistere più: si ricomincia dal livello.
-        if ((o.int("version") ?: 1) < 4) return null
+        if ((o.int("version") ?: 1) < 5) return null
         val level = level(o.child("level"))
         val s = GameState(
             mode = Mode.valueOf(o["mode"].string()!!),
@@ -216,6 +232,7 @@ object Codec {
             obj(
                 "times" to JsonArray(l.given.mapNotNull { s.times[it] }.map { num(it) }), "before" to ints(s.before), "groups" to num(s.groups),
                 "opinions" to ints(s.opinions), "confidence" to num(s.confidence), "sources" to ints(s.sources),
+                "thresholds" to ints(s.thresholds), "blocked" to ints(s.blocked), "matrix" to JsonArray(s.matrix.map(::ints)), "sets" to JsonArray(s.sets.map(::ints)),
             )
         },
     )
@@ -224,13 +241,15 @@ object Codec {
         "trail" to JsonArray(m.trail.map { num(it) }), "nodes" to JsonArray(m.nodes.map { num(it) }), "edges" to edges(m.edges),
         "pairs" to JsonObject(m.pairs.entries.associate { (i, e) -> "$i" to JsonArray(listOf(num(e.u), num(e.v))) }),
         "colours" to ints(m.colours), "moves" to edges(m.moves), "sets" to JsonArray(m.sets.map(::ints)),
+        "cells" to ints(m.cells), "order" to ints(m.order), "answers" to JsonArray(m.answers.map { (i, x) -> ints(listOf(i, x)) }),
     )
 
     private fun JsonElement?.marks(): Marks = obj().let { o ->
         Marks(
             o.list("trail").mapNotNull { it.int() }, o.list("nodes").mapNotNull { it.int() }, (o["edges"] ?: JsonArray(emptyList())).edges(),
             o.child("pairs").entries.associate { (i, e) -> i.toInt() to JsonArray(listOf(e)).edges().first() },
-            o.list("colours").mapNotNull { it.int() }, (o["moves"] ?: JsonArray(emptyList())).edges(), o.list("sets").map { s -> (s as JsonArray).mapNotNull { it.int() } },
+            o.list("colours").mapNotNull { it.int() }, (o["moves"] ?: JsonArray(emptyList())).edges(), o.rows("sets"),
+            o.list("cells").mapNotNull { it.int() }, o.list("order").mapNotNull { it.int() }, o.rows("answers").associate { (i, x) -> i to x },
         )
     }
 
@@ -252,6 +271,7 @@ object Codec {
             Setting(
                 o["given"].edges().zip(s.list("times").mapNotNull { it.int() }).toMap(), s.list("before").mapNotNull { it.int() }, s.int("groups") ?: 0,
                 s.list("opinions").mapNotNull { it.int() }, s.int("confidence") ?: 0, s.list("sources").mapNotNull { it.int() },
+                s.list("thresholds").mapNotNull { it.int() }, s.list("blocked").mapNotNull { it.int() }, s.rows("matrix"), s.rows("sets"),
             )
         },
     )
@@ -262,6 +282,7 @@ object Codec {
     private fun obj(vararg p: Pair<String, JsonElement>) = JsonObject(p.toMap())
     private fun num(x: Number) = JsonPrimitive(x)
     private fun text(s: String) = JsonPrimitive(s)
+    private fun JsonObject.rows(key: String) = list(key).map { s -> (s as JsonArray).mapNotNull { it.int() } }
     private fun ints(l: List<Int>) = JsonArray(l.map { num(it) })
     private fun edges(l: List<Edge>) = JsonArray(l.map { JsonArray(listOf(num(it.u), num(it.v))) })
     private fun metric(key: String?) = Metric.entries.firstOrNull { it.key == key }

@@ -101,7 +101,8 @@ object Content {
                 colours = a.ints("colours"),
                 // Non normalizzati: il primo nodo è chi parla.
                 moves = a.jsonObject["moves"]?.jsonArray?.map { it.jsonArray.let { (u, v) -> Edge(u.jsonPrimitive.int, v.jsonPrimitive.int) } }.orEmpty(),
-                sets = a.jsonObject["sets"]?.jsonArray?.map { s -> s.jsonArray.map { it.jsonPrimitive.int } }.orEmpty(),
+                sets = a.rows("sets"),
+                cells = a.ints("cells"), order = a.ints("order"), answers = a.ints("answers").withIndex().associate { it.index to it.value },
             )
         } ?: Marks(),
         cutsEdges = l.jsonObject["cutsEdges"]?.jsonPrimitive?.boolean ?: false,
@@ -109,10 +110,12 @@ object Content {
         setting = Setting(
             times = l.edgesOrEmpty("given").zip(l.ints("times")).toMap(), before = l.ints("before"), groups = l.int("groups", 0),
             opinions = l.ints("opinions"), confidence = l.int("confidence", 0), sources = l.ints("sources"),
+            thresholds = l.ints("thresholds"), blocked = l.ints("blocked"), matrix = l.rows("matrix"), sets = l.rows("sets"),
         ),
     )
 
     private fun JsonElement.ints(key: String) = jsonObject[key]?.jsonArray?.map { it.jsonPrimitive.int }.orEmpty()
+    private fun JsonElement.rows(key: String) = jsonObject[key]?.jsonArray?.map { s -> s.jsonArray.map { it.jsonPrimitive.int } }.orEmpty()
     private fun JsonElement.edgesOrEmpty(key: String) = if (key in jsonObject) edges(key, shape()) else emptyList()
 
     private fun parseConstraint(c: JsonElement) = Constraint(

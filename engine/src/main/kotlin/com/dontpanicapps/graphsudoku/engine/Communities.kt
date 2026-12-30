@@ -77,6 +77,67 @@ object Communities {
     fun deaths(before: List<Int>, after: List<Int>) = before.distinct().filter { a -> after.distinct().none { matches(before, a, after, it) } }
     fun changed(before: List<Int>, after: List<Int>) = before.indices.filter { before[it] != after[it] }.map { it + 1 }
 
+    // --- k-clique ---------------------------------------------------------------------------
+
+    /** Clique di [k] nodi collegate se ne condividono k - 1: ogni gruppo di clique è una comunità. Possono sovrapporsi. */
+    fun kCliques(g: Graph, k: Int): List<List<Int>> {
+        val cliques = ArrayList<Int>()
+        Metrics.subsets(g.n, k) { s -> if (s.bits().all { i -> (s and (1 shl i).inv() and g.adj[i].inv()) == 0 }) cliques += s }
+        val left = cliques.toMutableList()
+        val out = ArrayList<List<Int>>()
+        while (left.isNotEmpty()) {
+            val group = mutableListOf(left.removeAt(0))
+            var i = 0
+            while (i < group.size) {
+                val near = left.filter { (it and group[i]).countOneBits() == k - 1 }
+                left -= near.toSet()
+                group += near
+                i++
+            }
+            out += group.fold(0) { a, b -> a or b }.bits()
+        }
+        return out.sortedBy { it.joinToString("") { x -> "%02d".format(x) } }
+    }
+
+    // --- Label propagation ------------------------------------------------------------------
+
+    /** L'etichetta più diffusa tra i vicini. In parità resta la propria, se è tra le più diffuse; altrimenti la prima in ordine alfabetico. */
+    fun relabel(g: Graph, labels: List<Int>, i: Int): Int {
+        val count = g.adj[i].bits().groupingBy { labels[it - 1] }.eachCount()
+        val top = count.values.maxOrNull() ?: return labels[i - 1]
+        val best = count.filterValues { it == top }.keys
+        return if (labels[i - 1] in best) labels[i - 1] else best.min()
+    }
+
+    /** I nodi si aggiornano uno alla volta, in ordine di numero, finché nessuno cambia. Ogni cambio aumenta gli archi concordi: si finisce sempre. */
+    fun propagate(g: Graph, start: List<Int>): List<Int> {
+        val now = start.toMutableList()
+        do {
+            var moved = false
+            for (i in 1..g.n) relabel(g, now, i).let { if (it != now[i - 1]) { now[i - 1] = it; moved = true } }
+        } while (moved)
+        return now
+    }
+
+    /** Tutti insieme: qui le etichette possono rimbalzare per sempre. */
+    fun together(g: Graph, start: List<Int>, steps: Int): List<Int> {
+        var now = start
+        repeat(steps) { now = (1..g.n).map { relabel(g, now, it) } }
+        return now
+    }
+
+    // --- Confronto tra divisioni ------------------------------------------------------------
+
+    /** Informazione mutua normalizzata sulla media delle entropie: 1 se le divisioni coincidono, 0 se sono indipendenti. */
+    fun nmi(a: List<Int>, b: List<Int>): Double {
+        val n = a.size.toDouble()
+        fun entropy(x: List<Any>) = -x.groupingBy { it }.eachCount().values.sumOf { (it / n) * StrictMath.log(it / n) }
+        val ha = entropy(a)
+        val hb = entropy(b)
+        if (ha + hb < Checker.EPS) return 1.0
+        return (2 * (ha + hb - entropy(a.zip(b))) / (ha + hb)).coerceIn(0.0, 1.0)
+    }
+
     // --- Girvan e Newman --------------------------------------------------------------------
 
     /** Gli archi con betweenness più alta. */

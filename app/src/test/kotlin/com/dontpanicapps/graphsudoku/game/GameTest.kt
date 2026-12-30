@@ -32,7 +32,28 @@ class GameTest {
         }
         Play.SELECT -> level.answer.edges.fold(level.answer.nodes.fold(this) { s, n -> Game.touch(s, n).first }) { s, e -> Game.pair(s, e.u, e.v).first }
         Play.ORDER -> level.answer.moves.fold(this) { s, m -> (if (m.u == m.v) Game.touch(s, m.u) else Game.pair(s, m.u, m.v)).also { assertEquals("${level.id} $m", Move.DONE, it.second) }.first }
+        Play.MATRIX -> if (Arena.reorders(level)) level.answer.order.indices.fold(this) { s, i -> Game.swap(s, Arena.order(level, s.marks)[i], level.answer.order[i]) } else {
+            var s = this
+            for ((i, j) in Arena.wrongCells(level, s.marks)) repeat(level.shape.n) { if (i to j in Arena.wrongCells(level, s.marks)) s = Game.cell(s, i, j) }
+            s
+        }
+        Play.READ -> level.constraints.indices.fold(this) { s, i -> Game.answer(Game.select(s, i).copy(selected = i), level.answer.answers.getValue(i)) }
         Play.HYPER -> level.answer.sets.foldIndexed(this) { i, s, set -> set.fold(Game.activate(s, i + 1)) { t, n -> Game.touch(t, n).first } }
+    }
+
+    /** Fa ciò che un aiuto suggerisce. */
+    private fun follow(s: GameState, h: Hint): GameState = when (h) {
+        is Hint.Paint -> generateSequence(s) { Game.touch(it, h.node).first }.first { Arena.colours(it.level, it.marks)[h.node - 1] == h.group }
+        is Hint.Pick -> Game.touch(s, h.node).first
+        is Hint.PickEdge -> Game.pair(s, h.edge.u, h.edge.v).first
+        is Hint.Step -> h.move?.let { if (it.u == it.v) Game.touch(s, it.u) else Game.pair(s, it.u, it.v) }?.first ?: Game.undo(s)
+        is Hint.Member -> Game.touch(Game.activate(s, h.set), h.node).first
+        is Hint.Cell -> generateSequence(s) { Game.cell(it, h.row, h.col) }.first { Arena.cells(it.level, it.marks)[h.row][h.col] == h.value }
+        is Hint.Swap -> Game.swap(s, h.a, h.b)
+        is Hint.Answer -> Game.answer(s.copy(selected = h.index), h.value)
+        is Hint.Next -> Game.touch(s, h.node!!).first
+        is Hint.Move -> Game.toggle(s, h.edge.u, h.edge.v).first
+        else -> error("$h")
     }
 
     @Test
@@ -40,20 +61,12 @@ class GameTest {
         for (m in Scenarios.METRICS) for (seed in 1..3) {
             val l = Scenarios.make(m, seed, tier = 2 * seed - 1)
             assertTrue("${l.id}", m in l.metrics)
-            assertFalse("${l.id} si vince senza giocare", Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
+            assertFalse("${l.id} si vince senza giocare", Game.review(l).evaluate().all { it.ok })
             assertEquals(l.id, Status.WON, Game.verify(Game.campaign(l.copy(id = "1-1")).solve()).status)
             var s = Game.campaign(l.copy(id = "1-1")).copy(hintsUsed = 2)
             for (step in 0..60) {
                 val h = Coach.nextHint(s) ?: break
-                s = when (h) {
-                    is Hint.Paint -> { var t = s; while (Arena.colours(l, t.marks)[h.node - 1] != h.group) t = Game.touch(t, h.node).first; t }
-                    is Hint.Pick -> Game.touch(s, h.node).first
-                    is Hint.PickEdge -> Game.pair(s, h.edge.u, h.edge.v).first
-                    is Hint.Step -> h.move!!.let { if (it.u == it.v) Game.touch(s, it.u) else Game.pair(s, it.u, it.v) }.first
-                    is Hint.Member -> Game.touch(Game.activate(s, h.set), h.node).first
-                    is Hint.Next -> Game.touch(s, h.node!!).first
-                    else -> error("$h")
-                }
+                s = follow(s, h)
             }
             assertTrue("${l.id}: gli aiuti non arrivano in fondo", s.evaluate().all { it.ok })
         }
@@ -273,14 +286,6 @@ class GameTest {
 
     @Test
     fun `gli aiuti risolvono anche i giochi con il grafo dato`() {
-        fun follow(s: GameState, h: Hint): GameState = when (h) {
-            is Hint.Paint -> generateSequence(s) { Game.touch(it, h.node).first }.first { Arena.colours(it.level, it.marks)[h.node - 1] == h.group }
-            is Hint.Pick -> Game.touch(s, h.node).first
-            is Hint.PickEdge -> Game.pair(s, h.edge.u, h.edge.v).first
-            is Hint.Step -> h.move?.let { if (it.u == it.v) Game.touch(s, it.u) else Game.pair(s, it.u, it.v) }?.first ?: Game.undo(s)
-            is Hint.Member -> Game.touch(s, h.node).first
-            else -> error("$h")
-        }
         for (l in Content.levels.filter { it.play != Play.BUILD }) {
             var s = Game.campaign(l).copy(hintsUsed = 2)
             var moves = 0

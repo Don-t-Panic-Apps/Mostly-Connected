@@ -174,6 +174,116 @@ val Metric.texts: MetricText
             R.string.tut_hsc_formula, R.string.tut_hsc_mistake, R.string.tut_hsc_tip,
             listOf(Metric.CLIQUE_PROJECTION, Metric.CLOSURE),
         )
+        Metric.ADJACENCY -> MetricText(
+            R.string.tut_adj_title, R.string.tut_adj_text, R.string.tut_adj_live, R.string.tut_adj_goal,
+            R.string.tut_adj_formula, R.string.tut_adj_mistake, R.string.tut_adj_tip,
+            listOf(Metric.EDGES, Metric.DEGREE),
+        )
+        Metric.MATRIX_READING -> MetricText(
+            R.string.tut_mread_title, R.string.tut_mread_text, R.string.tut_mread_live, R.string.tut_mread_goal,
+            R.string.tut_mread_formula, R.string.tut_mread_mistake, R.string.tut_mread_tip,
+            listOf(Metric.ADJACENCY, Metric.DIRECTED),
+        )
+        Metric.BLOCK_FORM -> MetricText(
+            R.string.tut_blk_title, R.string.tut_blk_text, R.string.tut_blk_live, R.string.tut_blk_goal,
+            R.string.tut_blk_formula, R.string.tut_blk_mistake, R.string.tut_blk_tip,
+            listOf(Metric.ADJACENCY, Metric.COMPONENTS),
+        )
+        Metric.WALKS -> MetricText(
+            R.string.tut_a2_title, R.string.tut_a2_text, R.string.tut_a2_live, R.string.tut_a2_goal,
+            R.string.tut_a2_formula, R.string.tut_a2_mistake, R.string.tut_a2_tip,
+            listOf(Metric.ADJACENCY, Metric.PATH, Metric.COMMON_NEIGHBOURS),
+        )
+        Metric.LAPLACIAN -> MetricText(
+            R.string.tut_lap_title, R.string.tut_lap_text, R.string.tut_lap_live, R.string.tut_lap_goal,
+            R.string.tut_lap_formula, R.string.tut_lap_mistake, R.string.tut_lap_tip,
+            listOf(Metric.ADJACENCY, Metric.DEGREE),
+        )
+        Metric.SPECTRAL -> MetricText(
+            R.string.tut_spec_title, R.string.tut_spec_text, R.string.tut_spec_live, R.string.tut_spec_goal,
+            R.string.tut_spec_formula, R.string.tut_spec_mistake, R.string.tut_spec_tip,
+            listOf(Metric.LAPLACIAN, Metric.COMPONENTS, Metric.BRIDGE),
+        )
+        Metric.K_CLIQUE -> MetricText(
+            R.string.tut_kcl_title, R.string.tut_kcl_text, R.string.tut_kcl_live, R.string.tut_kcl_goal,
+            R.string.tut_kcl_formula, R.string.tut_kcl_mistake, R.string.tut_kcl_tip,
+            listOf(Metric.TRIANGLES, Metric.PARTITION),
+        )
+        Metric.LABEL_PROPAGATION -> MetricText(
+            R.string.tut_lpa_title, R.string.tut_lpa_text, R.string.tut_lpa_live, R.string.tut_lpa_goal,
+            R.string.tut_lpa_formula, R.string.tut_lpa_mistake, R.string.tut_lpa_tip,
+            listOf(Metric.GIRVAN_NEWMAN, Metric.DEGREE),
+        )
+        Metric.PING_PONG -> MetricText(
+            R.string.tut_pp_title, R.string.tut_pp_text, R.string.tut_pp_live, R.string.tut_pp_goal,
+            R.string.tut_pp_formula, R.string.tut_pp_mistake, R.string.tut_pp_tip,
+            listOf(Metric.LABEL_PROPAGATION),
+        )
+        Metric.LOUVAIN -> MetricText(
+            R.string.tut_lou_title, R.string.tut_lou_text, R.string.tut_lou_live, R.string.tut_lou_goal,
+            R.string.tut_lou_formula, R.string.tut_lou_mistake, R.string.tut_lou_tip,
+            listOf(Metric.MODULARITY),
+        )
+        Metric.MUTUAL_INFORMATION -> MetricText(
+            R.string.tut_nmi_title, R.string.tut_nmi_text, R.string.tut_nmi_live, R.string.tut_nmi_goal,
+            R.string.tut_nmi_formula, R.string.tut_nmi_mistake, R.string.tut_nmi_tip,
+            listOf(Metric.PARTITION, Metric.MODULARITY),
+        )
+        Metric.RECOVERY -> MetricText(
+            R.string.tut_sir_title, R.string.tut_sir_text, R.string.tut_sir_live, R.string.tut_sir_goal,
+            R.string.tut_sir_formula, R.string.tut_sir_mistake, R.string.tut_sir_tip,
+            listOf(Metric.SPREADING, Metric.IMMUNITY),
+        )
+        Metric.REINFECTION -> MetricText(
+            R.string.tut_sis_title, R.string.tut_sis_text, R.string.tut_sis_live, R.string.tut_sis_goal,
+            R.string.tut_sis_formula, R.string.tut_sis_mistake, R.string.tut_sis_tip,
+            listOf(Metric.RECOVERY),
+        )
+        Metric.THRESHOLD_NODE -> MetricText(
+            R.string.tut_tnode_title, R.string.tut_tnode_text, R.string.tut_tnode_live, R.string.tut_tnode_goal,
+            R.string.tut_tnode_formula, R.string.tut_tnode_mistake, R.string.tut_tnode_tip,
+            listOf(Metric.THRESHOLD),
+        )
+        Metric.THRESHOLD_PARITY -> MetricText(
+            R.string.tut_tpar_title, R.string.tut_tpar_text, R.string.tut_tpar_live, R.string.tut_tpar_goal,
+            R.string.tut_tpar_formula, R.string.tut_tpar_mistake, R.string.tut_tpar_tip,
+            listOf(Metric.THRESHOLD_NODE, Metric.DEGREE),
+        )
+        Metric.THRESHOLD_TIME -> MetricText(
+            R.string.tut_ttime_title, R.string.tut_ttime_text, R.string.tut_ttime_live, R.string.tut_ttime_goal,
+            R.string.tut_ttime_formula, R.string.tut_ttime_mistake, R.string.tut_ttime_tip,
+            listOf(Metric.THRESHOLD),
+        )
+        Metric.BLOCKED -> MetricText(
+            R.string.tut_tblk_title, R.string.tut_tblk_text, R.string.tut_tblk_live, R.string.tut_tblk_goal,
+            R.string.tut_tblk_formula, R.string.tut_tblk_mistake, R.string.tut_tblk_tip,
+            listOf(Metric.THRESHOLD, Metric.IMMUNITY),
+        )
+        Metric.COORDINATION -> MetricText(
+            R.string.tut_pay_title, R.string.tut_pay_text, R.string.tut_pay_live, R.string.tut_pay_goal,
+            R.string.tut_pay_formula, R.string.tut_pay_mistake, R.string.tut_pay_tip,
+            listOf(Metric.THRESHOLD),
+        )
+        Metric.SZNAJD -> MetricText(
+            R.string.tut_szn_title, R.string.tut_szn_text, R.string.tut_szn_live, R.string.tut_szn_goal,
+            R.string.tut_szn_formula, R.string.tut_szn_mistake, R.string.tut_szn_tip,
+            listOf(Metric.VOTER, Metric.MAJORITY),
+        )
+        Metric.TEMPORAL_DEGREE -> MetricText(
+            R.string.tut_tdeg_title, R.string.tut_tdeg_text, R.string.tut_tdeg_live, R.string.tut_tdeg_goal,
+            R.string.tut_tdeg_formula, R.string.tut_tdeg_mistake, R.string.tut_tdeg_tip,
+            listOf(Metric.TIMED_PATH, Metric.DEGREE),
+        )
+        Metric.INCIDENCE -> MetricText(
+            R.string.tut_inc_title, R.string.tut_inc_text, R.string.tut_inc_live, R.string.tut_inc_goal,
+            R.string.tut_inc_formula, R.string.tut_inc_mistake, R.string.tut_inc_tip,
+            listOf(Metric.HYPEREDGE, Metric.ADJACENCY),
+        )
+        Metric.LINE_GRAPH -> MetricText(
+            R.string.tut_line_title, R.string.tut_line_text, R.string.tut_line_live, R.string.tut_line_goal,
+            R.string.tut_line_formula, R.string.tut_line_mistake, R.string.tut_line_tip,
+            listOf(Metric.HYPER_OVERLAP, Metric.INCIDENCE),
+        )
         Metric.CYCLE -> MetricText(
             R.string.tut_cyc_title, R.string.tut_cyc_text, R.string.tut_cyc_live, R.string.tut_cyc_goal,
             R.string.tut_cyc_formula, R.string.tut_cyc_mistake, R.string.tut_cyc_tip,
@@ -503,5 +613,46 @@ val ConstraintType.texts: Pair<Int, Int>
         "h_dist" -> R.string.c_h_dist to R.string.s_h_dist
         "h_open" -> R.string.c_h_open to R.string.s_h_open
         "h_full" -> R.string.c_h_full to R.string.s_h_full
+        "m_from" -> R.string.c_m_from to R.string.s_m_from
+        "m_adj" -> R.string.c_m_adj to R.string.s_m_adj
+        "m_blk" -> R.string.c_m_blk to R.string.s_m_blk
+        "m_sq" -> R.string.c_m_sq to R.string.s_m_sq
+        "m_lap" -> R.string.c_m_lap to R.string.s_m_lap
+        "m_inc" -> R.string.c_m_inc to R.string.s_m_inc
+        "m_line" -> R.string.c_m_line to R.string.s_m_line
+        "q_dir" -> R.string.c_q_dir to R.string.s_q_dir
+        "q_loop" -> R.string.c_q_loop to R.string.s_q_loop
+        "q_iso" -> R.string.c_q_iso to R.string.s_q_iso
+        "q_edges" -> R.string.c_q_edges to R.string.s_q_edges
+        "q_outmax" -> R.string.c_q_outmax to R.string.s_q_outmax
+        "q_outmin" -> R.string.c_q_outmin to R.string.s_q_outmin
+        "q_inmax" -> R.string.c_q_inmax to R.string.s_q_inmax
+        "q_inmin" -> R.string.c_q_inmin to R.string.s_q_inmin
+        "q_totmax" -> R.string.c_q_totmax to R.string.s_q_totmax
+        "q_totmin" -> R.string.c_q_totmin to R.string.s_q_totmin
+        "q_ldeg" -> R.string.c_q_ldeg to R.string.s_q_ldeg
+        "q_ledges" -> R.string.c_q_ledges to R.string.s_q_ledges
+        "q_lzero" -> R.string.c_q_lzero to R.string.s_q_lzero
+        "fie" -> R.string.c_fie to R.string.s_fie
+        "h_kcl" -> R.string.c_h_kcl to R.string.s_h_kcl
+        "lpaend" -> R.string.c_lpaend to R.string.s_lpaend
+        "o_lpa" -> R.string.c_o_lpa to R.string.s_o_lpa
+        "lpasync" -> R.string.c_lpasync to R.string.s_lpasync
+        "o_lou" -> R.string.c_o_lou to R.string.s_o_lou
+        "nmi" -> R.string.c_nmi to R.string.s_nmi
+        "s_sir" -> R.string.c_s_sir to R.string.s_s_sir
+        "s_sis" -> R.string.c_s_sis to R.string.s_s_sis
+        "s_tnp" -> R.string.c_s_tnp to R.string.s_s_tnp
+        "s_tns" -> R.string.c_s_tns to R.string.s_s_tns
+        "s_tpp" -> R.string.c_s_tpp to R.string.s_s_tpp
+        "s_tps" -> R.string.c_s_tps to R.string.s_s_tps
+        "s_ttp" -> R.string.c_s_ttp to R.string.s_s_ttp
+        "s_tts" -> R.string.c_s_tts to R.string.s_s_tts
+        "s_tbp" -> R.string.c_s_tbp to R.string.s_s_tbp
+        "s_tbs" -> R.string.c_s_tbs to R.string.s_s_tbs
+        "s_tap" -> R.string.c_s_tap to R.string.s_s_tap
+        "s_tas" -> R.string.c_s_tas to R.string.s_s_tas
+        "o_szn" -> R.string.c_o_szn to R.string.s_o_szn
+        "s_tdeg" -> R.string.c_s_tdeg to R.string.s_s_tdeg
         else -> error("Vincolo senza testo: $key")
     }

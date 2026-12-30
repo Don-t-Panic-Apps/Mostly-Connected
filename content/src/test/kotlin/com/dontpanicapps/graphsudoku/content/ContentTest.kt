@@ -19,8 +19,8 @@ import org.junit.Test
 
 class ContentTest {
     @Test
-    fun `diciassette mondi da dieci livelli con identificativi ordinati`() {
-        assertEquals((1..17).toList(), Content.worlds.map { it.id })
+    fun `venti mondi da dieci livelli con identificativi ordinati`() {
+        assertEquals((1..20).toList(), Content.worlds.map { it.id })
         for (w in Content.worlds) assertEquals((1..10).map { "${w.id}-$it" }, w.levels.map { it.id })
     }
 
@@ -94,14 +94,14 @@ class ContentTest {
         assertEquals(Play.entries.toSet() - Play.BUILD, special.map { it.play }.toSet())
         for (l in special) {
             assertFalse(l.id, Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
-            assertTrue(l.id, (l.given.isNotEmpty() || l.play == Play.HYPER) && l.solution.isEmpty())
+            assertTrue(l.id, (l.given.isNotEmpty() || l.play == Play.HYPER || l.play == Play.READ || l.play == Play.MATRIX) && l.solution.isEmpty())
             for (i in l.answer.trail.indices) assertEquals(l.id, null, Puzzle.refuseStep(l, l.answer.trail.take(i), l.answer.trail[i]))
         }
     }
 
     @Test
     fun `dal secondo mondo nessun livello e banale, tranne quelli di esordio`() {
-        val allowed = setOf("2-4", "7-1") // l'anello è proprio la scoperta richiesta
+        val allowed = setOf("2-4", "7-1", "11-2") // l'anello è proprio la scoperta richiesta; una matrice dice già tutto
         for (l in Content.levels) if (l.play == Play.BUILD && Content.worldOf(l.id) > 1 && l.id !in allowed) assertFalse(l.id, Generator.isTrivial(l))
     }
 

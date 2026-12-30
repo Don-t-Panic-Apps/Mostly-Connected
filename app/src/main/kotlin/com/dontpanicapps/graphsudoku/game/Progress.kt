@@ -26,10 +26,10 @@ data class Mastery(val plays: Int = 0, val score: Double = 0.0) {
 
 enum class Achievement {
     FIRST_WIN, UNDER_BUDGET, TREE, LAST_CHANCE,
-    ONE_STROKE, WEAK_SPOT, ORACLE, SOCIOLOGIST, GOOD_TIMING,
-    BOSS, PERFECT_WORLD, HALFWAY, JOURNEY,
+    ONE_STROKE, WEAK_SPOT, ORACLE, SOCIOLOGIST, GOOD_TIMING, ANALYST, EPIDEMIOLOGIST, PEACEMAKER, ARCHITECT,
+    BOSS, PERFECT_WORLD, HALFWAY, JOURNEY, TEN_WORLDS, STARS_300,
     DAILY, DAILY_7, SERIES_5, SERIES_10,
-    SOLID_10, COMEBACK, ALL_CARDS,
+    SOLID_10, COMEBACK, ALL_CARDS, SCHOLAR, VERSATILE, EXPLORER,
 }
 
 /** Aspetto dei nodi: essenziale all'inizio, gli altri si sbloccano con i traguardi. */
@@ -75,6 +75,10 @@ data class Progress(
     val achievements: Set<Achievement> = emptySet(),
     val profile: Profile = Profile(),
     val settings: Settings = Settings(),
+    /** I giochi vinti almeno una volta, in qualunque modalità. */
+    val plays: Set<Play> = emptySet(),
+    /** Le modalità del laboratorio già provate. */
+    val tools: Set<LabTool> = emptySet(),
     /** Solo per le versioni di prova. */
     val unlockAll: Boolean = false,
 ) {
@@ -136,7 +140,7 @@ object Scoring {
         val won = s.status == Status.WON
         val stars = if (s.mode == Mode.CAMPAIGN) Game.stars(s, p.settings.noTimer) else 0
         val before = p.stars[s.level.id] ?: 0
-        var next = p.copy(mastery = p.mastery + learn(p, s, won))
+        var next = p.copy(mastery = p.mastery + learn(p, s, won), plays = if (won) p.plays + s.play else p.plays)
         if (s.mode == Mode.CAMPAIGN && won) next = next.copy(stars = next.stars + (s.level.id to maxOf(before, stars)))
         if (s.mode == Mode.SERIES) {
             val run = if (won) p.seriesRun + 1 else 0
@@ -196,8 +200,15 @@ object Scoring {
             Play.PREDICT -> if (s.level.constraints.size >= 3) add(Achievement.ORACLE)
             Play.COLOUR -> add(Achievement.SOCIOLOGIST)
             Play.ORDER -> add(Achievement.GOOD_TIMING)
-            Play.BUILD, Play.SELECT, Play.HYPER -> Unit
+            Play.MATRIX, Play.READ -> add(Achievement.ANALYST)
+            Play.HYPER -> add(Achievement.ARCHITECT)
+            Play.SELECT -> if (s.level.metrics.any { it.world == 15 || it.world == 16 }) add(Achievement.EPIDEMIOLOGIST)
+            Play.BUILD -> Unit
         }
+        if (s.level.metrics.any { it.world == 17 } && s.marks.moves.isNotEmpty() && !s.assisted) add(Achievement.PEACEMAKER)
+        if (p.stars.keys.map { Content.worldOf(it) }.distinct().size >= 10) add(Achievement.TEN_WORLDS)
+        if (p.totalStars >= 300) add(Achievement.STARS_300)
+        if (p.plays.size == Play.entries.size) add(Achievement.VERSATILE)
         if (Content.worlds.any { it.levels.last().id == s.level.id } && p.stars[s.level.id] == 3) add(Achievement.BOSS)
         if (p.stars.size >= Content.levels.size / 2) add(Achievement.HALFWAY)
         if (p.stars.size == Content.levels.size) add(Achievement.JOURNEY)
@@ -235,7 +246,7 @@ object Challenges {
     fun dailyLevel(date: Int, world: Int): Level {
         val seed = dailySeed(date, world)
         val metrics = dailyMetrics(world)
-        return special(Prng(date xor 0x2B7), metrics, chance = if (world > 10) 0.6 else 0.35, seed, dailyTier(world))
+        return special(Prng(date xor 0x2B7), metrics, chance = 0.35, seed, dailyTier(world))
             ?: Generator.generate(seed, dailyTier(world), metrics, dailyKind(date, world))
     }
 
@@ -249,7 +260,8 @@ object Challenges {
         val plays = Generator.playsFor(metrics)
         // Una ricetta per mondo alla volta: i mondi con tante misure non devono dominare.
         val worlds = Scenarios.METRICS.filter { it in metrics && needs(it).all { m -> m in metrics } }.groupBy { it.world }.values.toList()
-        if (plays.size + worlds.size == 0 || !rng.chance(chance)) return null
+        // Più giochi si conoscono, più spesso compaiono.
+        if (plays.size + worlds.size == 0 || !rng.chance(chance + minOf(0.3, worlds.size * 0.03))) return null
         val i = rng.int(plays.size + worlds.size)
         return if (i < plays.size) Generator.special(plays[i], seed, tier, metrics) else Scenarios.make(rng.pick(worlds[i - plays.size]), seed, minOf(tier, 6), metrics)
     }
@@ -257,6 +269,14 @@ object Challenges {
     /** Altre misure che una ricetta nomina. */
     private fun needs(metric: Metric): List<Metric> = when (metric) {
         Metric.CONDUCTANCE -> listOf(Metric.PARTITION)
+        Metric.MATRIX_READING, Metric.WALKS, Metric.LAPLACIAN -> listOf(Metric.ADJACENCY)
+        Metric.BLOCK_FORM -> listOf(Metric.ADJACENCY, Metric.COMPONENTS)
+        Metric.SPECTRAL -> listOf(Metric.LAPLACIAN)
+        Metric.PING_PONG -> listOf(Metric.LABEL_PROPAGATION)
+        Metric.LOUVAIN -> listOf(Metric.MODULARITY)
+        Metric.MUTUAL_INFORMATION -> listOf(Metric.PARTITION, Metric.MODULARITY)
+        Metric.THRESHOLD_NODE, Metric.THRESHOLD_PARITY, Metric.THRESHOLD_TIME, Metric.BLOCKED, Metric.COORDINATION -> listOf(Metric.THRESHOLD)
+        Metric.INCIDENCE, Metric.LINE_GRAPH -> listOf(Metric.HYPEREDGE)
         Metric.TIMED_PATH, Metric.BEST_TIMED -> listOf(Metric.PATH)
         Metric.MATCHING, Metric.EVENTS, Metric.SMOOTHNESS -> listOf(Metric.MODULARITY)
         else -> emptyList()

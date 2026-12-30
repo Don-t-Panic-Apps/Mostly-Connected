@@ -12,13 +12,16 @@ enum class Metric(val key: String, val world: Int) {
     COMMON_NEIGHBOURS("cn", 8), JACCARD("jac", 8), PREFERENTIAL("pa", 8), ADAMIC_ADAR("aa", 8),
     DIRECTED("dir", 9), DIRECTED_PATH("dpath", 9), STRONG_COMPONENTS("scc", 9), RECIPROCITY("rec", 9), ACYCLIC("dag", 9), PAGERANK("pr", 9),
     BIPARTITE("bip", 10), FOUR_CYCLES("sq", 10), PROJECTION("proj", 10),
-    PARTITION("cden", 11), CONDUCTANCE("cond", 11), MODULARITY("mod", 11), GIRVAN_NEWMAN("gn", 11),
+    ADJACENCY("adj", 11), MATRIX_READING("mread", 11), BLOCK_FORM("blk", 11), WALKS("a2", 11), LAPLACIAN("lap", 11), SPECTRAL("spec", 11),
     RANDOM_GRAPH("er", 12), DEGREE_DISTRIBUTION("pk", 12), AVERAGE_DISTANCE("apl", 12), SMALL_WORLD("ws", 12), ATTACHMENT("ba", 12),
-    SPREADING("si", 13), IMMUNITY("vax", 13), THRESHOLD("thr", 13), BLOCKING("clu", 13),
-    VOTER("vot", 14), MAJORITY("maj", 14), BOUNDED_CONFIDENCE("def", 14),
-    TIMED_PATH("tpath", 15), BEST_TIMED("tbest", 15), INFLUENCE("treach", 15),
-    MATCHING("cj", 16), EVENTS("ev", 16), SMOOTHNESS("smo", 16),
-    HYPEREDGE("hyp", 17), HYPER_OVERLAP("hs", 17), CLIQUE_PROJECTION("hproj", 17), HYPER_DISTANCE("hd", 17), SIMPLICIAL("hsc", 17);
+    PARTITION("cden", 13), CONDUCTANCE("cond", 13), MODULARITY("mod", 13),
+    GIRVAN_NEWMAN("gn", 14), K_CLIQUE("kcl", 14), LABEL_PROPAGATION("lpa", 14), PING_PONG("pp", 14), LOUVAIN("lou", 14), MUTUAL_INFORMATION("nmi", 14),
+    SPREADING("si", 15), IMMUNITY("vax", 15), THRESHOLD("thr", 15), BLOCKING("clu", 15), RECOVERY("sir", 15), REINFECTION("sis", 15),
+    THRESHOLD_NODE("tnode", 16), THRESHOLD_PARITY("tpar", 16), THRESHOLD_TIME("ttime", 16), BLOCKED("tblk", 16), COORDINATION("pay", 16),
+    VOTER("vot", 17), MAJORITY("maj", 17), BOUNDED_CONFIDENCE("def", 17), SZNAJD("szn", 17),
+    TIMED_PATH("tpath", 18), BEST_TIMED("tbest", 18), INFLUENCE("treach", 18), TEMPORAL_DEGREE("tdeg", 18),
+    MATCHING("cj", 19), EVENTS("ev", 19), SMOOTHNESS("smo", 19),
+    HYPEREDGE("hyp", 20), INCIDENCE("inc", 20), HYPER_OVERLAP("hs", 20), LINE_GRAPH("line", 20), CLIQUE_PROJECTION("hproj", 20), HYPER_DISTANCE("hd", 20), SIMPLICIAL("hsc", 20);
 
     companion object {
         private val byKey = entries.associateBy { it.key }
@@ -36,8 +39,10 @@ enum class Metric(val key: String, val world: Int) {
  * - [SELECT]: il grafo è dato e si scelgono dei nodi, o degli archi.
  * - [ORDER]: il grafo è dato e conta l'ordine delle mosse: tagli, contatti, conversazioni. Vedi [Rule].
  * - [HYPER]: si costruisce un ipergrafo, decidendo chi sta in ogni iperarco.
+ * - [MATRIX]: si riempiono le caselle di una matrice, o se ne riordinano righe e colonne.
+ * - [READ]: la matrice è data e si risponde a domande.
  */
-enum class Play { BUILD, TRACE, ATTACK, PREDICT, COLOUR, SELECT, ORDER, HYPER }
+enum class Play { BUILD, TRACE, ATTACK, PREDICT, COLOUR, SELECT, ORDER, HYPER, MATRIX, READ }
 
 /** Cosa fa una mossa nei livelli [Play.ORDER]. */
 enum class Rule {
@@ -51,6 +56,12 @@ enum class Rule {
     FOLLOW,
     /** Due nodi con opinioni vicine si incontrano a metà strada. */
     MEET,
+    /** Un nodo prende l'etichetta più diffusa tra i vicini. */
+    RELABEL,
+    /** Un nodo entra nel gruppo di un vicino, se la modularità sale. */
+    JOIN,
+    /** Due vicini d'accordo convincono tutti quelli intorno. */
+    PERSUADE,
 }
 
 /** Tipi di vincolo. [key] è il nome usato nei file dei livelli. */
@@ -192,7 +203,74 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
     /** Distanza tra gli iperarchi a e b passando per iperarchi che condividono almeno [Constraint.p] nodi. */
     HYPER_DISTANCE("h_dist", Metric.HYPER_DISTANCE, Play.HYPER),
     HYPER_OPEN("h_open", Metric.SIMPLICIAL, Play.HYPER),
-    HYPER_CLOSED("h_full", Metric.SIMPLICIAL, Play.HYPER);
+    HYPER_CLOSED("h_full", Metric.SIMPLICIAL, Play.HYPER),
+
+    /** Il grafo da costruire è quello di una matrice, scritta nei bit di [Constraint.v]. */
+    FROM_MATRIX("m_from", Metric.ADJACENCY),
+    WRITE_ADJACENCY("m_adj", Metric.ADJACENCY, Play.MATRIX),
+    WRITE_BLOCKS("m_blk", Metric.BLOCK_FORM, Play.MATRIX),
+    WRITE_SQUARE("m_sq", Metric.WALKS, Play.MATRIX),
+    WRITE_LAPLACIAN("m_lap", Metric.LAPLACIAN, Play.MATRIX),
+    WRITE_INCIDENCE("m_inc", Metric.INCIDENCE, Play.MATRIX),
+    WRITE_LINE("m_line", Metric.LINE_GRAPH, Play.MATRIX),
+    ASK_DIRECTED("q_dir", Metric.MATRIX_READING, Play.READ),
+    ASK_LOOPS("q_loop", Metric.MATRIX_READING, Play.READ),
+    ASK_ISOLATED("q_iso", Metric.MATRIX_READING, Play.READ),
+    ASK_EDGES("q_edges", Metric.MATRIX_READING, Play.READ),
+    ASK_OUT_MAX("q_outmax", Metric.MATRIX_READING, Play.READ),
+    ASK_OUT_MIN("q_outmin", Metric.MATRIX_READING, Play.READ),
+    ASK_IN_MAX("q_inmax", Metric.MATRIX_READING, Play.READ),
+    ASK_IN_MIN("q_inmin", Metric.MATRIX_READING, Play.READ),
+    ASK_TOTAL_MAX("q_totmax", Metric.MATRIX_READING, Play.READ),
+    ASK_TOTAL_MIN("q_totmin", Metric.MATRIX_READING, Play.READ),
+    ASK_LAPLACIAN_DEGREE("q_ldeg", Metric.LAPLACIAN, Play.READ),
+    ASK_LAPLACIAN_EDGES("q_ledges", Metric.LAPLACIAN, Play.READ),
+    ASK_ZERO_EIGENVALUES("q_lzero", Metric.SPECTRAL, Play.READ),
+    SPECTRAL_CUT("fie", Metric.SPECTRAL, Play.COLOUR),
+
+    /** Le comunità k-clique con k = [Constraint.v]. */
+    CLIQUE_COMMUNITIES("h_kcl", Metric.K_CLIQUE, Play.HYPER),
+    /** Le etichette finali aggiornando i nodi in ordine di numero. */
+    LABELS_FINAL("lpaend", Metric.LABEL_PROPAGATION, Play.COLOUR),
+    LABELS_LEFT("o_lpa", Metric.LABEL_PROPAGATION, Play.ORDER),
+    /** Le etichette dopo [Constraint.v] passi in cui tutti si aggiornano insieme. */
+    LABELS_TOGETHER("lpasync", Metric.PING_PONG, Play.COLOUR),
+    LOUVAIN("o_lou", Metric.LOUVAIN, Play.ORDER),
+    /** Informazione mutua normalizzata con la divisione di riferimento, in [Setting.before]. */
+    MUTUAL_INFORMATION("nmi", Metric.MUTUAL_INFORMATION, Play.COLOUR),
+
+    /** Chi è infetto al passo [Constraint.v], se l'infezione dura [Constraint.p] passi e poi si è immuni. */
+    INFECTED_SIR("s_sir", Metric.RECOVERY, Play.SELECT),
+    /** Come sopra, ma dopo un passo si torna suscettibili. */
+    INFECTED_SIS("s_sis", Metric.REINFECTION, Play.SELECT),
+
+    // Soglie variabili: chi adotta entro il passo v, oppure da chi partire per convincere tutti in v passi.
+    NODE_PREDICT("s_tnp", Metric.THRESHOLD_NODE, Play.SELECT),
+    NODE_SEEDS("s_tns", Metric.THRESHOLD_NODE, Play.SELECT),
+    /** Quota p/q per i nodi di grado pari, a/b per quelli di grado dispari. */
+    PARITY_PREDICT("s_tpp", Metric.THRESHOLD_PARITY, Play.SELECT),
+    PARITY_SEEDS("s_tps", Metric.THRESHOLD_PARITY, Play.SELECT),
+    /** Quota p/q nei primi due passi, poi a/b. */
+    TIME_PREDICT("s_ttp", Metric.THRESHOLD_TIME, Play.SELECT),
+    TIME_SEEDS("s_tts", Metric.THRESHOLD_TIME, Play.SELECT),
+    BLOCKED_PREDICT("s_tbp", Metric.BLOCKED, Play.SELECT),
+    BLOCKED_SEEDS("s_tbs", Metric.BLOCKED, Play.SELECT),
+    /** La novità vale p, l'abitudine q: la soglia è q/(p+q). */
+    PAYOFF_PREDICT("s_tap", Metric.COORDINATION, Play.SELECT),
+    PAYOFF_SEEDS("s_tas", Metric.COORDINATION, Play.SELECT),
+
+    CONSENSUS_SZNAJD("o_szn", Metric.SZNAJD, Play.ORDER),
+    /** I nodi con più contatti tra gli istanti a e b. */
+    WINDOW_DEGREE("s_tdeg", Metric.TEMPORAL_DEGREE, Play.SELECT);
+
+    /** I vincoli in cui a e b non indicano nodi. */
+    val plainNumbers: Boolean get() = this in setOf(REWIRED_MAX, PARITY_PREDICT, PARITY_SEEDS, TIME_PREDICT, TIME_SEEDS, WINDOW_DEGREE)
+
+    /** Si sceglie un insieme di nodi che è già determinato: la sonda darebbe la risposta. */
+    val isPrediction: Boolean
+        get() = this in setOf(INFLUENCE_SET, INFECTED_SIR, INFECTED_SIS, NODE_PREDICT, PARITY_PREDICT, TIME_PREDICT, BLOCKED_PREDICT, PAYOFF_PREDICT, WINDOW_DEGREE)
+
+    val isThreshold: Boolean get() = metric.world == 16
 
     val rule: Rule?
         get() = when (this) {
@@ -201,6 +279,9 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
             CONSENSUS_MAJORITY -> Rule.FOLLOW
             OPINION_SPREAD, OPINION_OF -> Rule.MEET
             INFORMS, KEEPS_FROM, INFORMS_COUNT -> Rule.CONTACT
+            LABELS_LEFT -> Rule.RELABEL
+            LOUVAIN -> Rule.JOIN
+            CONSENSUS_SZNAJD -> Rule.PERSUADE
             else -> null
         }
 
@@ -249,7 +330,7 @@ data class Constraint(
     val p: Int = 0,
     val q: Int = 1,
 ) {
-    val nodes: List<Int> get() = listOf(if (type.lettersA) 0 else a, if (type.lettersB || type == ConstraintType.REWIRED_MAX) 0 else b).filter { it > 0 }
+    val nodes: List<Int> get() = listOf(if (type.lettersA || type.plainNumbers) 0 else a, if (type.lettersB || type.plainNumbers) 0 else b).filter { it > 0 }
     val metric: Metric get() = type.metric
 }
 
@@ -269,6 +350,12 @@ data class Marks(
     val moves: List<Edge> = emptyList(),
     /** [Play.HYPER]: i nodi di ogni iperarco. */
     val sets: List<List<Int>> = emptyList(),
+    /** [Play.MATRIX]: i valori delle caselle, riga per riga. */
+    val cells: List<Int> = emptyList(),
+    /** [Play.MATRIX]: l'ordine di righe e colonne, quando si riordinano. */
+    val order: List<Int> = emptyList(),
+    /** [Play.READ]: la risposta a ogni domanda. */
+    val answers: Map<Int, Int> = emptyMap(),
 )
 
 /** Ciò che un livello con il grafo dato aggiunge agli archi. */
@@ -285,6 +372,14 @@ data class Setting(
     val confidence: Int = 0,
     /** Da chi parte il contagio. */
     val sources: List<Int> = emptyList(),
+    /** Quanti vicini servono per convincere ogni nodo. */
+    val thresholds: List<Int> = emptyList(),
+    /** Nodi che non adottano mai, ma contano tra i vicini. */
+    val blocked: List<Int> = emptyList(),
+    /** [Play.READ]: la matrice su cui rispondere. */
+    val matrix: List<List<Int>> = emptyList(),
+    /** Gli iperarchi, quando sono dati. */
+    val sets: List<List<Int>> = emptyList(),
 )
 
 /** Un livello. [solution] e [answer] dimostrano solo che è risolvibile: non servono mai a giudicare il giocatore. */

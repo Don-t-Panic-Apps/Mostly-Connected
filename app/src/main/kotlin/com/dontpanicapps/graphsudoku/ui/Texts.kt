@@ -33,7 +33,9 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Matrices
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Reading
 import com.dontpanicapps.graphsudoku.game.letter
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -47,7 +49,7 @@ private val Slot = Regex("\\{(\\w+)\\}")
  * Sostituisce i segnaposto di un testo: `{1}`, `{a}` e `{b}` diventano un nodo disegnato, `{v}`,
  * `{r}` e `{arcs}` un valore in evidenza.
  */
-fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", arcs: String = "", d: String = "", p: String = ""): AnnotatedString =
+fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", arcs: String = "", d: String = "", p: String = "", q: String = "", s: String = ""): AnnotatedString =
     buildAnnotatedString {
         var from = 0
         for (m in Slot.findAll(text)) {
@@ -61,6 +63,11 @@ fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", a
                 "arcs" -> strong(arcs)
                 "d" -> strong(d)
                 "p" -> strong(p)
+                "q" -> strong(q)
+                // a e b come frazione o come numeri: qui non sono nodi.
+                "s" -> strong(s)
+                "x" -> strong("$a")
+                "y" -> strong("$b")
                 // Gruppi, opinioni e iperarchi si indicano con una lettera.
                 "A" -> strong(letter(a))
                 "B" -> strong(letter(b))
@@ -107,7 +114,7 @@ fun constraintText(c: Constraint, short: Boolean = false): AnnotatedString {
     if (c.type == ConstraintType.BRIDGES && c.v == 0) return AnnotatedString(stringResource(R.string.c_no_bridges))
     return fill(
         stringResource(if (short) brief else long), c.a, c.b, "${c.v}", ratio(c.p, c.q),
-        pluralStringResource(R.plurals.arcs, c.v, c.v), decimal(c.p.toDouble() / c.q), "${c.p}",
+        pluralStringResource(R.plurals.arcs, c.v, c.v), decimal(c.p.toDouble() / c.q), "${c.p}", "${c.q}", "${c.a}/${c.b}",
     )
 }
 
@@ -122,10 +129,15 @@ fun decimal(x: Double): String = decimal(x, Locale.forLanguageTag(stringResource
 fun decimal(x: Double, locale: Locale): String =
     NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 3 }.format(x)
 
+/** La risposta a una domanda sulla matrice. */
+@Composable
+fun answerText(c: Constraint, value: Int): String =
+    if (Matrices.kind(c.type) == Matrices.Answer.YES_NO) stringResource(if (value == 1) R.string.r_yes else R.string.r_no) else "$value"
+
 /** Il valore attuale di un vincolo, in parole. */
 @Composable
 fun readingText(c: Constraint, r: Reading): String = when (r) {
-    is Reading.Count -> "${r.value}"
+    is Reading.Count -> if (c.type.play == Play.READ) answerText(c, r.value) else "${r.value}"
     is Reading.Ratio -> ratio(r.p, r.q)
     is Reading.Decimal -> decimal(r.value)
     is Reading.Ranked ->
@@ -156,6 +168,10 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
         when (c.type) {
             ConstraintType.STRONG_CLOSURE -> R.plurals.r_violations
             ConstraintType.RESIST -> R.plurals.r_weak
+            ConstraintType.WRITE_BLOCKS -> R.plurals.r_blocks
+            ConstraintType.CLIQUE_COMMUNITIES -> R.plurals.r_communities
+            ConstraintType.FROM_MATRIX -> R.plurals.r_arcs_to_fix
+            ConstraintType.WRITE_ADJACENCY, ConstraintType.WRITE_SQUARE, ConstraintType.WRITE_LAPLACIAN, ConstraintType.WRITE_INCIDENCE, ConstraintType.WRITE_LINE -> R.plurals.r_cells
             else -> R.plurals.r_to_fix
         },
         r.count, r.count,

@@ -6,7 +6,7 @@ package com.dontpanicapps.graphsudoku.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 4
+    const val VERSION = 5
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3

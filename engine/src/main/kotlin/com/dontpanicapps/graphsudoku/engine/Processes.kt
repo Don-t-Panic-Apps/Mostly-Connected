@@ -10,6 +10,46 @@ object Contagion {
     /** Contagio complesso: serve almeno una quota p/q di vicini. */
     fun threshold(g: Graph, from: List<Int>, p: Int, q: Int): IntArray = run(g, from, emptyList()) { x, k -> k > 0 && x * q >= p * k }
 
+    /** Infetti al passo [steps], se l'infezione dura [length] passi. Con [again] si torna suscettibili, altrimenti immuni. */
+    fun infectedAt(g: Graph, from: List<Int>, steps: Int, length: Int, again: Boolean): List<Int> {
+        val left = IntArray(g.n + 1)
+        val immune = BooleanArray(g.n + 1)
+        for (i in from) left[i] = length
+        repeat(steps) {
+            val sick = (1..g.n).filter { left[it] > 0 }
+            // Chi è ancora infetto non può reinfettarsi: si contagia solo chi era suscettibile all'inizio del passo.
+            val fresh = (1..g.n).filter { i -> left[i] == 0 && !immune[i] && sick.any { g.has(i, it) } }
+            for (i in sick) { left[i]--; if (left[i] == 0 && !again) immune[i] = true }
+            for (i in fresh) left[i] = length
+        }
+        return (1..g.n).filter { left[it] > 0 }
+    }
+
+    /** Cascata con le soglie variabili di [c], per esattamente c.v passi: con soglie che calano, un passo fermo non è la fine. */
+    fun varying(level: Level, from: List<Int>, c: Constraint): IntArray {
+        val g = Graph(level.shape, level.given)
+        val s = level.setting
+        val at = IntArray(g.n + 1) { INFINITE }
+        var on = 0
+        for (i in from) { at[i] = 0; on = on or (1 shl i) }
+        for (step in 1..c.v) {
+            val fresh = (1..g.n).filter { i ->
+                val k = g.adj[i].countOneBits()
+                val x = (g.adj[i] and on).countOneBits()
+                fun quota(p: Int, q: Int) = k > 0 && x * q >= p * k
+                !(on hasBit i) && when (c.metric) {
+                    Metric.THRESHOLD_NODE -> x >= s.thresholds[i - 1]
+                    Metric.THRESHOLD_PARITY -> if (k % 2 == 0) quota(c.p, c.q) else quota(c.a, c.b)
+                    Metric.THRESHOLD_TIME -> if (step <= 2) quota(c.p, c.q) else quota(c.a, c.b)
+                    Metric.COORDINATION -> quota(c.q, c.p + c.q)
+                    else -> i !in s.blocked && quota(c.p, c.q)
+                }
+            }
+            for (i in fresh) { at[i] = step; on = on or (1 shl i) }
+        }
+        return at
+    }
+
     private fun run(g: Graph, from: List<Int>, immune: List<Int>, joins: (Int, Int) -> Boolean): IntArray {
         val at = IntArray(g.n + 1) { INFINITE }
         var on = 0
@@ -51,6 +91,9 @@ object Opinions {
             Rule.SPEAK -> x[m.v] = x[m.u]
             Rule.FOLLOW -> x[m.u] = 3 - x[m.u]
             Rule.MEET -> ((x[m.u] + x[m.v]) / 2).let { x[m.u] = it; x[m.v] = it }
+            Rule.RELABEL -> x[m.u] = Communities.relabel(Graph(level.shape, level.given), x.drop(1).map { it.toInt() }, m.u).toDouble()
+            Rule.JOIN -> x[m.u] = x[m.v]
+            Rule.PERSUADE -> Graph(level.shape, level.given).let { g -> (g.adj[m.u] or g.adj[m.v]).forEachBit { x[it] = x[m.u] } }
             else -> Unit
         }
         return x
@@ -67,6 +110,20 @@ object Opinions {
     fun refuse(level: Level, g: Graph, moves: List<Edge>, m: Edge): Puzzle.Refusal? {
         val x = after(level, moves)
         return when (level.rule) {
+            Rule.RELABEL -> x.drop(1).map { it.toInt() }.let { l -> if (Communities.relabel(g, l, m.u) != l[m.u - 1]) null else Puzzle.Refusal.NO_EFFECT }
+            Rule.JOIN -> when {
+                !g.has(m.u, m.v) -> Puzzle.Refusal.NO_EDGE
+                else -> x.drop(1).map { it.toInt() }.let { l ->
+                    val next = l.mapIndexed { i, k -> if (i == m.u - 1) l[m.v - 1] else k }
+                    if (Communities.modularity(g, next) > Communities.modularity(g, l) + Checker.EPS) null else Puzzle.Refusal.NO_EFFECT
+                }
+            }
+            Rule.PERSUADE -> when {
+                !g.has(m.u, m.v) -> Puzzle.Refusal.NO_EDGE
+                x[m.u] != x[m.v] -> Puzzle.Refusal.DISAGREE
+                (g.adj[m.u] or g.adj[m.v]).bits().all { x[it] == x[m.u] } -> Puzzle.Refusal.NO_EFFECT
+                else -> null
+            }
             Rule.FOLLOW -> if (outvoted(g, x, m.u)) null else Puzzle.Refusal.NO_EFFECT
             Rule.SPEAK -> when {
                 !g.has(m.u, m.v) -> Puzzle.Refusal.NO_EDGE
@@ -113,6 +170,12 @@ object Temporal {
             else if (at[e.v] < t && at[e.u] == INFINITE) at[e.u] = t
         }
         return at
+    }
+
+    /** I nodi con più contatti tra gli istanti [from] e [to], estremi compresi. */
+    fun busiest(n: Int, times: Map<Edge, Int>, from: Int, to: Int): List<Int> {
+        val k = (1..n).associateWith { i -> times.count { (e, t) -> t in from..to && e.touches(i) } }
+        return k.filterValues { it == k.values.max() }.keys.toList()
     }
 
     fun reached(n: Int, times: Map<Edge, Int>, a: Int): List<Int> = arrivals(n, times, a).let { t -> (1..n).filter { it != a && t[it] != INFINITE } }

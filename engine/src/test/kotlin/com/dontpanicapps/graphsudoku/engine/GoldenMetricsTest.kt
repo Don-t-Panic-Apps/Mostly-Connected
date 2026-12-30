@@ -32,7 +32,7 @@ class GoldenMetricsTest {
             }
         }
         assertTrue(covered.isNotEmpty())
-        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + setOf("prmax", "er", "pk", "apl", "aplmax", "ccmin", "rew", "ba"))
+        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + setOf("prmax", "er", "pk", "apl", "aplmax", "ccmin", "rew", "ba", "m_from"))
     }
 
     private fun cases(name: String) = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/$name")).readText()).jsonArray.map { it.jsonObject }

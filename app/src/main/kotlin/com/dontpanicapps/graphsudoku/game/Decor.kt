@@ -5,6 +5,7 @@ import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Marks
+import com.dontpanicapps.graphsudoku.engine.Matrices
 import com.dontpanicapps.graphsudoku.engine.Opinions
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Rule
@@ -29,6 +30,12 @@ data class Decor(
     /** Basta toccare un nodo: trascinare non serve. */
     val oneTap: Boolean = false,
     val removed: Set<Int> = emptySet(),
+    /** Gli insiemi si indicano con lettere accanto ai nodi: c'è già un grafo da vedere. */
+    val overGraph: Boolean = false,
+    /** Numeri da mostrare sempre: quanti vicini servono, o il secondo autovettore. */
+    val values: Map<Int, Double> = emptyMap(),
+    /** Chi non adotta mai. */
+    val blocked: Set<Int> = emptySet(),
     val cut: Set<Edge> = emptySet(),
 ) {
     companion object {
@@ -36,16 +43,18 @@ data class Decor(
             val s = level.setting
             val vaccine = level.constraints.any { it.type == ConstraintType.CONTAIN }
             val asked = level.constraints.filter { it.type == ConstraintType.INFLUENCE_SET }.map { it.a }
-            val base = Decor(times = s.times, sources = s.sources.toSet() + asked, oneTap = Game.oneTap(level))
+            val base = Decor(times = s.times, sources = s.sources.toSet() + asked, oneTap = Game.oneTap(level), blocked = s.blocked.toSet(), sets = s.sets,
+                values = s.thresholds.withIndex().associate { (i, x) -> i + 1 to x.toDouble() })
             return when (level.play) {
-                Play.BUILD, Play.PREDICT, Play.TRACE -> base
+                Play.BUILD, Play.PREDICT, Play.TRACE, Play.MATRIX, Play.READ -> base
                 Play.ATTACK -> base.copy(removed = marks.nodes.toSet(), cut = marks.edges.toSet())
-                Play.COLOUR -> base.copy(groups = Arena.colours(level, marks), before = s.before)
+                Play.COLOUR -> base.copy(groups = Arena.colours(level, marks), before = s.before,
+                    values = if (level.constraints.any { it.type == ConstraintType.SPECTRAL_CUT }) Matrices.fiedler(Arena.graph(level)).withIndex().associate { (i, x) -> i + 1 to x } else emptyMap())
                 Play.SELECT -> if (vaccine) base.copy(removed = marks.nodes.toSet()) else base.copy(chosen = marks.nodes.toSet(), strong = marks.edges.toSet())
-                Play.HYPER -> base.copy(sets = Arena.sets(level, marks), active = active)
+                Play.HYPER -> base.copy(sets = Arena.sets(level, marks), active = active, overGraph = level.given.isNotEmpty())
                 Play.ORDER -> when (level.rule) {
                     Rule.CUT -> base.copy(cut = marks.moves.toSet())
-                    Rule.SPEAK, Rule.FOLLOW -> base.copy(
+                    Rule.SPEAK, Rule.FOLLOW, Rule.RELABEL, Rule.JOIN, Rule.PERSUADE -> base.copy(
                         groups = Opinions.after(level, marks.moves).drop(1).map { it.toInt() },
                         spent = if (level.rule == Rule.SPEAK) marks.moves.map { it.u }.toSet() else emptySet(),
                     )

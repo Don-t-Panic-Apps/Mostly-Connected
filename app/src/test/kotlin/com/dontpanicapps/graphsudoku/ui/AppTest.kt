@@ -14,6 +14,9 @@ import androidx.compose.ui.test.performTouchInput
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.game.Splitter
+import com.dontpanicapps.graphsudoku.game.Achievement
+import com.dontpanicapps.graphsudoku.game.LabTool
 import com.dontpanicapps.graphsudoku.game.Game
 import com.dontpanicapps.graphsudoku.game.Progress
 import com.dontpanicapps.graphsudoku.game.Status
@@ -490,15 +493,53 @@ class AppTest {
         val vm = launch()
         vm.unlockAll(true)
         fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle() }
-        open("11-1")
+        open("13-1")
         rule.onNodeWithTag("node-3").performClick()
         rule.waitForIdle()
         assertEquals(2, vm.state.value.game!!.marks.colours[2])
-        vm.leaveGame(); open("17-1")
+        vm.leaveGame(); open("20-1")
         rule.onNodeWithTag("set-2").performClick()
         rule.onNodeWithTag("node-1").performClick()
         rule.waitForIdle()
         assertEquals(listOf(emptyList(), listOf(1), emptyList()), vm.state.value.game!!.marks.sets)
+    }
+
+    @Test
+    fun `le modalita del laboratorio si aprono con i loro concetti`() {
+        val vm = launch()
+        vm.openTab(Tab.LAB)
+        vm.labTool(LabTool.COMMUNITIES)
+        assertEquals("Chiusa all'inizio", LabTool.MEASURES, vm.state.value.lab.bench.tool)
+        vm.unlockAll(true)
+        for (t in LabTool.entries) {
+            vm.labTool(t)
+            rule.waitForIdle()
+            assertEquals(t, vm.state.value.lab.bench.tool)
+            vm.labTap(2)
+            rule.waitForIdle()
+        }
+        assertTrue(Achievement.EXPLORER in vm.state.value.progress.achievements)
+        vm.labTool(LabTool.COMMUNITIES); vm.labSplit(Splitter.BEST); rule.waitForIdle()
+        assertTrue(vm.state.value.lab.bench.groups.distinct().size > 1)
+        // Togliere nodi non lascia riferimenti a quelli spariti.
+        vm.labTool(LabTool.CONTAGION); repeat(3) { vm.labShape(com.dontpanicapps.graphsudoku.engine.GraphKind.UNDIRECTED, vm.state.value.lab.shape.n - 1) }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `una matrice si riempie e si legge con i tocchi`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle() }
+        open("11-1")
+        rule.onNodeWithTag("cell-0-1").performClick()
+        rule.waitForIdle()
+        assertEquals(1, vm.state.value.game!!.marks.cells[1])
+        vm.leaveGame(); open("11-3")
+        rule.onNodeWithTag("answer-0").performClick()
+        rule.waitForIdle()
+        assertEquals(mapOf(0 to 0), vm.state.value.game!!.marks.answers)
+        assertEquals("Passa alla domanda dopo", 1, vm.state.value.game!!.selected)
     }
 
     @Test
@@ -513,6 +554,12 @@ class AppTest {
             for (m in a.moves) if (m.u == m.v) vm.cardTap(m.u) else vm.cardLink(m.u, m.v)
             a.colours.forEachIndexed { i, k -> while (com.dontpanicapps.graphsudoku.engine.Arena.colours(t.level!!, vm.state.value.card!!.game!!.marks)[i] != k) vm.cardTap(i + 1) }
             a.sets.forEachIndexed { i, set -> vm.cardSet(i + 1); for (n in set) vm.cardTap(n) }
+            if (t.level!!.play == com.dontpanicapps.graphsudoku.engine.Play.MATRIX) {
+                fun game() = vm.state.value.card!!.game!!
+                a.order.forEachIndexed { i, n -> com.dontpanicapps.graphsudoku.engine.Arena.order(t.level!!, game().marks)[i].let { if (it != n) { vm.cardHead(it); vm.cardHead(n) } } }
+                if (a.cells.isNotEmpty()) for ((i, j) in com.dontpanicapps.graphsudoku.engine.Arena.wrongCells(t.level!!, game().marks)) while (i to j in com.dontpanicapps.graphsudoku.engine.Arena.wrongCells(t.level!!, game().marks)) vm.cardCell(i, j)
+            }
+            for (i in a.answers.keys.sorted()) vm.cardAnswer(a.answers.getValue(i))
             val g = vm.state.value.card!!.game!!
             assertTrue("${t.metric}", com.dontpanicapps.graphsudoku.engine.Puzzle.isSolved(g.level, g.marks))
             vm.closeCard()
@@ -528,4 +575,8 @@ internal fun AppViewModel.answer(l: com.dontpanicapps.graphsudoku.engine.Level) 
     for (m in a.moves) if (m.u == m.v) tapNode(m.u) else link(m.u, m.v)
     a.colours.forEachIndexed { i, k -> while (com.dontpanicapps.graphsudoku.engine.Arena.colours(l, state.value.game!!.marks)[i] != k) tapNode(i + 1) }
     a.sets.forEachIndexed { i, set -> activate(i + 1); for (n in set) tapNode(n) }
+    val arena = com.dontpanicapps.graphsudoku.engine.Arena
+    a.order.forEachIndexed { i, n -> arena.order(l, state.value.game!!.marks)[i].let { if (it != n) { head(it); head(n) } } }
+    if (a.cells.isNotEmpty()) for ((i, j) in arena.wrongCells(l, state.value.game!!.marks)) while (i to j in arena.wrongCells(l, state.value.game!!.marks)) cell(i, j)
+    for (i in a.answers.keys.sorted()) answer(a.answers.getValue(i))
 }

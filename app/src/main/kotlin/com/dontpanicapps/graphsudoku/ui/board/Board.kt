@@ -285,6 +285,8 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
         d.opinions.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_opinion, decimal(it)) },
         if (i in d.sources) stringResource(R.string.cd_node_source) else null,
         if (i in d.chosen) stringResource(R.string.cd_node_chosen) else null,
+        if (i in d.blocked) stringResource(R.string.cd_node_blocked) else null,
+        d.values[i]?.let { stringResource(R.string.cd_node_value, decimal(it)) },
         if (i in d.spent) stringResource(R.string.cd_node_spent) else null,
         d.sets.indices.filter { i in d.sets[it] }.takeIf { it.isNotEmpty() }?.let { s -> stringResource(R.string.cd_node_sets, s.joinToString(", ") { letter(it + 1) }) },
         near.mapNotNull { e -> d.times[e]?.let { t -> stringResource(R.string.cd_edge_time, if (e.u == i) e.v else e.u, t) } }.takeIf { it.isNotEmpty() }?.joinToString(", "),
@@ -403,6 +405,7 @@ private class BoardPainter(
         val taken = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
         m.decor.sets.forEachIndexed { k, set ->
             if (set.isEmpty()) return@forEachIndexed
+            if (m.decor.overGraph) return@forEachIndexed
             val at = set.map { geo.at(m.positions, it) }
             val mid = at.fold(Offset.Zero) { a, b -> a + b } / at.size.toFloat()
             val reach = min(size.width, size.height) * 0.16f
@@ -426,9 +429,22 @@ private class BoardPainter(
         for (i in 1..m.shape.n) {
             val c = geo.at(m.positions, i)
             m.decor.groups.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(r * 0.85f, r * 0.8f), 9.dp.toPx(), p.ink, p.onStrong) }
+            // Sopra un grafo gli insiemi si leggono dalle lettere: a destra, a sinistra, in alto.
+            if (m.decor.overGraph) m.decor.sets.indices.filter { i in m.decor.sets[it] }.forEachIndexed { at, k ->
+                val side = listOf(Offset(0.95f, 0.75f), Offset(-0.95f, 0.75f), Offset(0.95f, -0.75f), Offset(-0.95f, -0.75f))[at % 4]
+                badge(letter(k + 1), c + side * r, 9.5.dp.toPx(), if (m.decor.active == k + 1) p.primary else p.ink, p.onStrong)
+            }
+            if (i in m.decor.blocked) lock(c + Offset(-r * 0.9f, -r * 0.8f))
             if (i in m.decor.spent) badge("…", c + Offset(-r * 0.9f, -r * 0.8f), 7.5.dp.toPx(), p.ground, p.ink, border = true)
             m.decor.before.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(-r * 0.9f, -r * 0.8f), 7.5.dp.toPx(), p.ground, p.ink, border = true) }
         }
+    }
+
+    private fun lock(at: Offset) = with(scope) {
+        val s = 6.5.dp.toPx()
+        drawCircle(p.ground, s * 1.75f, at)
+        drawArc(p.ink, 180f, 180f, false, Offset(at.x - s * 0.55f, at.y - s * 1.15f), Size(s * 1.1f, s * 1.4f), style = Stroke(2.dp.toPx()))
+        drawRoundRect(p.ink, Offset(at.x - s, at.y - s * 0.4f), Size(s * 2, s * 1.5f), CornerRadius(2.dp.toPx()))
     }
 
     private fun badge(text: String, at: Offset, size: Float, fill: Color, ink: Color, border: Boolean = false) = with(scope) {
@@ -556,8 +572,9 @@ private class BoardPainter(
         val d = m.decor
         val full = i in d.sources || i in d.chosen
         val fill = when {
-            i in d.sources -> p.accent
             i in d.chosen -> p.primary
+            i in d.sources -> p.accent
+            i in d.blocked -> p.faded(0.25f)
             group >= 0 -> p.group(group)
             d.groups.isNotEmpty() -> p.group(d.groups[i - 1])
             d.opinions.isNotEmpty() -> lerp(p.group(1), p.group(2), (d.opinions[i - 1] / 100).toFloat().coerceIn(0f, 1f))
@@ -647,7 +664,7 @@ private class BoardPainter(
 
     /** Valori delle centralità accanto a nodi e archi. */
     fun values() = with(scope) {
-        val shown = m.decor.opinions.withIndex().associate { (i, x) -> i + 1 to x } + m.evidence.nodeValues
+        val shown = m.decor.opinions.withIndex().associate { (i, x) -> i + 1 to x } + m.decor.values + m.evidence.nodeValues
         for ((i, x) in shown) {
             val c = geo.at(m.positions, i)
             val below = c.y + r * 2.4f < size.height

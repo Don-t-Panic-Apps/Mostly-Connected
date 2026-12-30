@@ -79,6 +79,7 @@ object Checker {
             ConstraintType.AVERAGE_DISTANCE_MAX -> maxOf(0.0, x - c.p.toDouble() / c.q)
             ConstraintType.AVERAGE_CLUSTERING_MIN -> maxOf(0.0, c.p.toDouble() / c.q - x)
             ConstraintType.REWIRED_MAX -> maxOf(0.0, x - c.v)
+            ConstraintType.FROM_MATRIX -> x
             ConstraintType.BETWEENNESS_ZERO -> x
             else -> if (c.type.isRanking || c.type.isPairMax) x else abs(x - c.v)
         }
@@ -150,6 +151,7 @@ object Checker {
         ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX ->
             Metrics.totalDistance(g).let { if (it == INFINITE) Double.POSITIVE_INFINITY else it.toDouble() / Metrics.possibleEdges(g) }
         ConstraintType.AVERAGE_CLUSTERING_MIN -> (1..g.n).sumOf { Metrics.clustering(g, it) } / g.n
+        ConstraintType.FROM_MATRIX -> num((Matrices.pack(g) xor c.v).countOneBits())
         ConstraintType.REWIRED_MAX -> num(Metrics.ring(g.n, c.b).count { !g.has(it) })
         ConstraintType.ATTACHMENT -> g.edgeCount.let { if (it == 0) 0.0 else Metrics.degree(g, c.a) / (2.0 * it) }
         ConstraintType.COMMON_NEIGHBOURS, ConstraintType.JACCARD, ConstraintType.PREFERENTIAL -> Metrics.score(g, c.type.score!!, c.a, c.b)
@@ -213,6 +215,7 @@ object Checker {
         return when (c.type) {
             ConstraintType.AVERAGE_DEGREE -> ratio(2 * g.edgeCount, g.n)
             ConstraintType.DENSITY, ConstraintType.EXPECTED_EDGES -> ratio(g.edgeCount, Metrics.possibleEdges(g))
+            ConstraintType.FROM_MATRIX -> Reading.Failing(value(g, c).toInt())
             ConstraintType.DEGREE_SHARE -> ratio((1..g.n).count { Metrics.degree(g, it) == c.v }, g.n)
             ConstraintType.AVERAGE_DISTANCE ->
                 Metrics.totalDistance(g).let { if (it == INFINITE) Reading.Infinite else ratio(it, Metrics.possibleEdges(g)) }
@@ -271,6 +274,7 @@ object Checker {
         fun groups(masks: List<Int>) = Evidence(groups = masks.map { it.bits() })
         return when (c.type) {
             ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE -> Evidence(edges = g.edges())
+            ConstraintType.FROM_MATRIX -> Matrices.unpack(g.shape, c.v).let { goal -> Evidence(edges = g.edges().filter { !goal.has(it) }) }
             ConstraintType.EXPECTED_EDGES -> Evidence(edges = g.edges())
             ConstraintType.DEGREE_SHARE -> Evidence((1..g.n).filter { Metrics.degree(g, it) == c.v }, nodeValues = (1..g.n).associateWith { Metrics.degree(g, it).toDouble() })
             ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX -> farthest(g, (1..g.n).toList()) ?: groups(Metrics.components(g))

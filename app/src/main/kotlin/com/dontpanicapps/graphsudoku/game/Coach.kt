@@ -5,6 +5,7 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Graph
+import com.dontpanicapps.graphsudoku.engine.Matrices
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Metrics
 import com.dontpanicapps.graphsudoku.engine.Play
@@ -35,7 +36,7 @@ object Coach {
     /** Dai vincoli che condizionano di più il disegno a quelli che si aggiustano alla fine. */
     private val PRIORITY = listOf(
         Metric.BIPARTITE, Metric.TREE, Metric.HAMILTON, Metric.EULER, Metric.NODE_FAULTS, Metric.EDGE_FAULTS, Metric.ATTACK, Metric.CYCLE, Metric.COMPONENTS, Metric.STRONG_COMPONENTS, Metric.ACYCLIC, Metric.PATH, Metric.DIRECTED_PATH,
-        Metric.SMALL_WORLD, Metric.AVERAGE_DISTANCE, Metric.DEGREE_DISTRIBUTION, Metric.ATTACHMENT, Metric.RANDOM_GRAPH,
+        Metric.ADJACENCY, Metric.SMALL_WORLD, Metric.AVERAGE_DISTANCE, Metric.DEGREE_DISTRIBUTION, Metric.ATTACHMENT, Metric.RANDOM_GRAPH,
         Metric.DIAMETER, Metric.SHORTEST_PATH, Metric.ECCENTRICITY, Metric.SHORTEST_COUNT, Metric.CLUSTERING, Metric.FOUR_CYCLES,
         Metric.TRIANGLES, Metric.PROJECTION, Metric.BRIDGE, Metric.ARTICULATION, Metric.BETWEENNESS, Metric.CLOSENESS,
         Metric.EDGE_BETWEENNESS, Metric.HARMONIC, Metric.PAGERANK, Metric.DEGREE_CENTRALITY, Metric.TIE_STRENGTH, Metric.JACCARD, Metric.ADAMIC_ADAR,
@@ -103,10 +104,17 @@ object Coach {
             }
             Play.HYPER -> {
                 val now = Arena.sets(s.level, m)
-                val goal = s.level.answer.sets
+                val goal = Arena.closestSets(s.level, m)
                 goal.indices.firstNotNullOfOrNull { i -> now[i].firstOrNull { it !in goal[i] }?.let { Hint.Member(i + 1, it, add = false) } }
                     ?: goal.indices.firstNotNullOfOrNull { i -> goal[i].firstOrNull { it !in now[i] }?.let { Hint.Member(i + 1, it, add = true) } }
             }
+            Play.MATRIX -> if (Arena.reorders(s.level)) {
+                // Il primo posto occupato da un nodo di troppo: ci va quello della soluzione.
+                val now = Arena.order(s.level, m)
+                val goal = s.level.answer.order
+                now.indices.firstOrNull { now[it] != goal[it] }?.let { Hint.Swap(now[it], goal[it]) }
+            } else Arena.wrongCells(s.level, m).firstOrNull()?.let { (i, j) -> Hint.Cell(i, j, Matrices.target(s.level)[i][j]) }
+            Play.READ -> Hint.Answer(open, s.level.answer.answers.getValue(open))
             else -> Hint.Guess(open, Puzzle.predictions(s.level).getValue(open).first())
         }
     }
@@ -125,7 +133,7 @@ object Coach {
                 Puzzle.randomFailure(s.level.shape, s.level.given, s.marks.nodes.size),
             )
             Play.PREDICT -> s.marks.pairs.values.toSet().size.takeIf { it > 1 }?.let { Insight.ManyForecasts(it) }
-            Play.BUILD, Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER -> null
+            else -> null
         }
     }
 

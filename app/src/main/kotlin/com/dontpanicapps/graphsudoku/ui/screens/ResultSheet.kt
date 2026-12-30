@@ -209,6 +209,15 @@ val Achievement.title: Int
         Achievement.ORACLE -> R.string.ach_oracle
         Achievement.SOCIOLOGIST -> R.string.ach_sociologist
         Achievement.GOOD_TIMING -> R.string.ach_good_timing
+        Achievement.ANALYST -> R.string.ach_analyst
+        Achievement.EPIDEMIOLOGIST -> R.string.ach_epidemiologist
+        Achievement.PEACEMAKER -> R.string.ach_peacemaker
+        Achievement.ARCHITECT -> R.string.ach_architect
+        Achievement.TEN_WORLDS -> R.string.ach_ten_worlds
+        Achievement.STARS_300 -> R.string.ach_stars_300
+        Achievement.SCHOLAR -> R.string.ach_scholar
+        Achievement.VERSATILE -> R.string.ach_versatile
+        Achievement.EXPLORER -> R.string.ach_explorer
         Achievement.BOSS -> R.string.ach_boss
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world
         Achievement.HALFWAY -> R.string.ach_halfway
@@ -233,6 +242,15 @@ val Achievement.about: Int
         Achievement.ORACLE -> R.string.ach_oracle_d
         Achievement.SOCIOLOGIST -> R.string.ach_sociologist_d
         Achievement.GOOD_TIMING -> R.string.ach_good_timing_d
+        Achievement.ANALYST -> R.string.ach_analyst_d
+        Achievement.EPIDEMIOLOGIST -> R.string.ach_epidemiologist_d
+        Achievement.PEACEMAKER -> R.string.ach_peacemaker_d
+        Achievement.ARCHITECT -> R.string.ach_architect_d
+        Achievement.TEN_WORLDS -> R.string.ach_ten_worlds_d
+        Achievement.STARS_300 -> R.string.ach_stars_300_d
+        Achievement.SCHOLAR -> R.string.ach_scholar_d
+        Achievement.VERSATILE -> R.string.ach_versatile_d
+        Achievement.EXPLORER -> R.string.ach_explorer_d
         Achievement.BOSS -> R.string.ach_boss_d
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world_d
         Achievement.HALFWAY -> R.string.ach_halfway_d

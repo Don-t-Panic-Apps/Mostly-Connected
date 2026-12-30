@@ -32,7 +32,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Arena
 import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.ui.constraintText
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.game.Decor
@@ -106,7 +108,9 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                 if (game != null) IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::cardUndo, enabled = game.canUndo)
                 }
                 if (game?.play == Play.HYPER) SetChips(game.level, game.marks, game.active, vm::cardSet)
-                Board(
+                val matrix = game?.level?.hasMatrix == true
+                if (game?.play == Play.READ) game.level.constraints.getOrNull(game.selected)?.let { GraphText(constraintText(it), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, align = TextAlign.Center) }
+                if (game?.play != Play.READ) Board(
                     BoardModel(
                         t.shape, card.edges, card.positions, if (game?.play == Play.TRACE) game.marks.trail.lastOrNull() ?: 0 else card.picked, evidence, happy = check.ok,
                         decor = decor, sweep = game?.play == Play.TRACE,
@@ -115,6 +119,11 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     onTap = vm::cardTap, onLink = vm::cardLink, onMove = vm::cardMove,
                     modifier = (if (big) Modifier.height(boardHeight) else Modifier.weight(1f)).fillMaxWidth(),
                 )
+                if (matrix && game != null) LevelMatrix(
+                    game.level, game.marks, card.picked, showWrong = false, (if (big) Modifier.height(boardHeight) else Modifier.weight(1.1f)).fillMaxWidth(),
+                    onCell = if (Arena.reorders(game.level)) null else vm::cardCell, onHead = if (Arena.reorders(game.level)) vm::cardHead else null,
+                )
+                if (game?.play == Play.READ) game.level.constraints.getOrNull(game.selected)?.let { AnswerButtons(it, t.shape.n, game.marks.answers[game.selected], true, vm::cardAnswer) }
                 if (check.ok) Text(stringResource(R.string.tut_done), Modifier.fillMaxWidth(), color = p.ok, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 else GraphText(fill(stringResource(R.string.tut_try, stringResource(text.goal))), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, align = TextAlign.Center)
                 ActionButton(

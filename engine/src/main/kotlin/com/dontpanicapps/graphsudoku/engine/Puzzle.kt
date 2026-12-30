@@ -5,7 +5,7 @@ import kotlin.math.abs
 /** Regole dei giochi in cui il grafo è dato: percorrere, attaccare, prevedere. Gli altri sono in [Arena]. */
 object Puzzle {
     /** Perché una mossa non è ammessa. */
-    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED, TOO_EARLY, HAS_SPOKEN, NO_EFFECT, TOO_FAR }
+    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED, TOO_EARLY, HAS_SPOKEN, NO_EFFECT, TOO_FAR, DISAGREE }
 
     private fun visitsOnce(level: Level) = level.constraints.none { it.type == ConstraintType.TRACE_EVERY_EDGE }
     private fun closes(level: Level) = level.constraints.any { it.type == ConstraintType.TRACE_CLOSED || it.type == ConstraintType.TRACE_CYCLE }
@@ -107,7 +107,7 @@ object Puzzle {
                 Evidence(listOfNotNull(pair?.u, pair?.v), listOfNotNull(pair), pairValues = values)
             }
             Play.BUILD -> Evidence()
-            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER -> Arena.evidence(level, marks, c, explain)
+            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER, Play.MATRIX, Play.READ -> Arena.evidence(level, marks, c, explain)
         }
     }
 

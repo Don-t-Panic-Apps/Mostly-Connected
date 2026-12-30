@@ -9,6 +9,7 @@ import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Marks
+import com.dontpanicapps.graphsudoku.engine.Matrices
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.engine.Rule
@@ -38,6 +39,11 @@ sealed interface Hint {
     data class PickEdge(val edge: Edge, val add: Boolean) : Hint
     /** Sequenze: la prossima mossa, oppure null se da qui non si può più finire. */
     data class Step(val move: Edge?) : Hint
+    /** Matrici: il valore di una casella, oppure due nodi da scambiare. */
+    data class Cell(val row: Int, val col: Int, val value: Int) : Hint
+    data class Swap(val a: Int, val b: Int) : Hint
+    /** Domande: la risposta giusta. */
+    data class Answer(val index: Int, val value: Int) : Hint
     /** Ipergrafi: un nodo da mettere in un iperarco, o da togliere. */
     data class Member(val set: Int, val node: Int, val add: Boolean) : Hint
 
@@ -83,7 +89,7 @@ data class GameState(
 
     /** Il giocatore ha fatto almeno una mossa; nelle previsioni, ha risposto a tutto. */
     val started get() = if (play == Play.BUILD) edges.toSet() != level.given.toSet() else marks != Marks()
-    val ready get() = if (play == Play.PREDICT) marks.pairs.size == total else if (level.usesAll) used == total else if (play == Play.BUILD) edges.isNotEmpty() else started
+    val ready get() = if (play == Play.PREDICT || play == Play.READ) used == total else if (level.usesAll) used == total else if (play == Play.BUILD) edges.isNotEmpty() else started
 
     /** Quanto è stato usato e quanto è disponibile: archi, passi, rimozioni o risposte. */
     val used: Int
@@ -92,7 +98,7 @@ data class GameState(
             Play.TRACE -> if (countsNodes) marks.trail.toSet().size else maxOf(0, marks.trail.size - 1)
             Play.ATTACK -> marks.nodes.size + marks.edges.size
             Play.PREDICT -> marks.pairs.size
-            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER -> Arena.used(level, marks)
+            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER, Play.MATRIX, Play.READ -> Arena.used(level, marks)
         }
     val total: Int
         get() = when {
@@ -127,11 +133,11 @@ object Game {
         mode, level,
         positions = when {
             level.layout.isNotEmpty() -> level.layout.map { Point(it.first, it.second) }
-            level.play == Play.BUILD || level.play == Play.HYPER -> Layout.initial(level.shape)
+            level.given.isEmpty() || level.play == Play.BUILD -> Layout.initial(level.shape)
             else -> Layout.arrange(level.shape, level.given)
         },
         edges = level.given,
-        selected = if (level.play == Play.PREDICT) 0 else -1,
+        selected = if (level.play == Play.PREDICT || level.play == Play.READ) 0 else -1,
     )
 
     fun campaign(level: Level) = new(Mode.CAMPAIGN, level).copy(timeGoal = timeGoal(level))
@@ -177,14 +183,14 @@ object Game {
                 node in m.nodes -> Triple(mark(s, m.copy(nodes = m.nodes - node)), Move.UNDONE, null)
                 else -> Arena.refusePick(s.level, m, node)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(nodes = m.nodes + node)), Move.DONE, null)
             }
-            Play.ORDER -> if (s.level.rule == Rule.FOLLOW) step(s, Edge(node, node)) else Triple(s, Move.NONE, null)
+            Play.ORDER -> if (s.level.rule == Rule.FOLLOW || s.level.rule == Rule.RELABEL) step(s, Edge(node, node)) else Triple(s, Move.NONE, null)
             Play.HYPER -> {
                 val now = Arena.sets(s.level, m)
                 val inside = node in now[s.active - 1]
                 if (!inside && now.sumOf { it.size } >= s.level.maxEdges) Triple(s, Move.REFUSED, Puzzle.Refusal.NO_MOVES_LEFT)
                 else Triple(mark(s, m.copy(sets = now.mapIndexed { i, e -> if (i != s.active - 1) e else if (inside) e - node else (e + node).sorted() })), if (inside) Move.UNDONE else Move.DONE, null)
             }
-            Play.BUILD, Play.PREDICT -> Triple(s, Move.NONE, null)
+            Play.BUILD, Play.PREDICT, Play.MATRIX, Play.READ -> Triple(s, Move.NONE, null)
         }
     }
 
@@ -199,8 +205,32 @@ object Game {
     fun oneTap(level: Level) = when (level.play) {
         Play.TRACE, Play.COLOUR, Play.HYPER -> true
         Play.ATTACK, Play.SELECT -> !level.cutsEdges
-        Play.ORDER -> level.rule == Rule.FOLLOW
+        Play.ORDER -> level.rule == Rule.FOLLOW || level.rule == Rule.RELABEL
+        Play.MATRIX, Play.READ -> true
         Play.BUILD, Play.PREDICT -> false
+    }
+
+    /** Un tocco su una casella: passa al valore successivo. Riga e colonna partono da zero. */
+    fun cell(s: GameState, row: Int, col: Int): GameState {
+        if (!s.playing || s.play != Play.MATRIX || Arena.reorders(s.level)) return s
+        val now = Arena.cells(s.level, s.marks)
+        val values = Matrices.values(s.level, row, col)
+        val next = values[(values.indexOf(now[row][col]) + 1) % values.size]
+        return mark(s, s.marks.copy(cells = now.flatMapIndexed { i, r -> r.mapIndexed { j, x -> if (i == row && j == col) next else x } }))
+    }
+
+    /** Scambia due nodi nell'ordine di righe e colonne. */
+    fun swap(s: GameState, a: Int, b: Int): GameState {
+        if (!s.playing || s.play != Play.MATRIX || !Arena.reorders(s.level) || a == b) return s
+        return mark(s, s.marks.copy(order = Arena.order(s.level, s.marks).map { if (it == a) b else if (it == b) a else it }))
+    }
+
+    /** Risponde alla domanda scelta e passa alla prossima senza risposta. */
+    fun answer(s: GameState, value: Int): GameState {
+        if (!s.playing || s.play != Play.READ) return s
+        val i = s.selected.coerceAtLeast(0)
+        val next = mark(s, s.marks.copy(answers = s.marks.answers + (i to value)))
+        return next.copy(selected = s.level.constraints.indices.firstOrNull { it !in next.marks.answers } ?: i)
     }
 
     fun activate(s: GameState, set: Int) = s.copy(active = set.coerceIn(1, maxOf(1, s.level.setting.groups)))
@@ -239,12 +269,12 @@ object Game {
                 else -> Triple(mark(s, m.copy(edges = m.edges + e)), Move.DONE, null)
             }
             Play.ORDER -> when (s.level.rule) {
-                Rule.FOLLOW -> Triple(s, Move.NONE, null)
+                Rule.FOLLOW, Rule.RELABEL -> Triple(s, Move.NONE, null)
                 // Il primo nodo è chi parla.
-                Rule.SPEAK -> step(s, Edge(a, b))
+                Rule.SPEAK, Rule.JOIN -> step(s, Edge(a, b))
                 else -> step(s, e)
             }
-            Play.BUILD, Play.COLOUR, Play.HYPER -> Triple(s, Move.NONE, null)
+            Play.BUILD, Play.COLOUR, Play.HYPER, Play.MATRIX, Play.READ -> Triple(s, Move.NONE, null)
         }
     }
 
@@ -283,10 +313,13 @@ object Game {
 
     fun arrange(s: GameState) = s.copy(positions = Layout.arrange(s.level.shape, s.edges))
 
-    fun select(s: GameState, index: Int) = s.copy(selected = if (index == s.selected && s.play != Play.PREDICT) -1 else index)
+    fun select(s: GameState, index: Int) = s.copy(selected = if (index == s.selected && s.play != Play.PREDICT && s.play != Play.READ) -1 else index)
 
     /** La sonda serve dove il valore cambia mentre si gioca e non è già la risposta. */
-    fun canProbe(s: GameState) = s.play != Play.TRACE && s.play != Play.PREDICT && s.level.constraints.none { it.type == ConstraintType.INFLUENCE_SET }
+    fun canProbe(s: GameState) = s.play != Play.TRACE && s.play != Play.PREDICT && s.play != Play.READ && s.play != Play.MATRIX && s.level.constraints.none { it.type.isPrediction || it.type in HIDDEN }
+
+    /** Contare gli errori porterebbe alla risposta per tentativi. */
+    private val HIDDEN = setOf(ConstraintType.FROM_MATRIX, ConstraintType.LABELS_FINAL, ConstraintType.LABELS_TOGETHER, ConstraintType.SPECTRAL_CUT, ConstraintType.CLIQUE_COMMUNITIES)
 
     fun probe(s: GameState): GameState {
         // Nei percorsi non serve, nelle previsioni darebbe la risposta.
@@ -306,6 +339,7 @@ object Game {
                 is Hint.Focus -> hint.index
                 is Hint.Tip -> hint.index
                 is Hint.Guess -> hint.index
+                is Hint.Answer -> hint.index
                 else -> -1
             },
         )
@@ -335,7 +369,7 @@ object Game {
 
     /** Mostra una soluzione possibile dopo una sconfitta. */
     fun reveal(s: GameState): GameState {
-        if (s.play != Play.BUILD) return s.copy(marks = s.level.answer, past = emptyList(), future = emptyList(), selected = if (s.play == Play.PREDICT) 0 else -1).let { it.copy(checks = it.evaluate()) }
+        if (s.play != Play.BUILD) return s.copy(marks = s.level.answer, past = emptyList(), future = emptyList(), selected = if (s.play == Play.PREDICT || s.play == Play.READ) 0 else -1).let { it.copy(checks = it.evaluate()) }
         val solved = s.copy(edges = s.level.solution, undo = emptyList(), redo = emptyList(), selected = -1)
         return solved.copy(positions = Layout.arrange(s.level.shape, s.level.solution), checks = Checker.checkAll(solved.graph, s.level))
     }

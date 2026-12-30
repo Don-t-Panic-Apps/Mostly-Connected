@@ -62,6 +62,7 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Evidence
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.game.Decor
 import com.dontpanicapps.graphsudoku.game.Layout
@@ -199,9 +200,11 @@ private fun Back(card: Flashcard, onFlip: () -> Unit) {
         Label(R.string.cards_example)
         // La tavola dell'esempio si guarda soltanto: i tocchi girano la scheda.
         Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp)).background(p.ground).clearAndSetSemantics { contentDescription = card.example }) {
-            Board(BoardModel(card.shape, card.edges, positions, 0, evidence, decor = card.level?.let { Decor.of(it, it.answer) } ?: Decor()), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
+            if (card.level?.play != Play.READ) Board(BoardModel(card.shape, card.edges, positions, 0, evidence, decor = card.level?.let { Decor.of(it, it.answer) } ?: Decor()), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
+            else LevelMatrix(card.level!!, card.level!!.answer, 0, false, Modifier.fillMaxSize().padding(8.dp))
             Box(Modifier.matchParentSize().clickable(interactionSource = null, indication = null, onClick = onFlip))
         }
+        card.level?.takeIf { it.play == Play.MATRIX }?.let { LevelMatrix(it, it.answer, 0, false, Modifier.fillMaxWidth().height(44.dp * (it.shape.n + 1)).clearAndSetSemantics { }) }
         Text(card.example, color = p.ink, style = MaterialTheme.typography.bodyLarge)
         Label(R.string.cards_simple)
         Text(card.simple, color = p.ink, style = MaterialTheme.typography.bodyLarge)

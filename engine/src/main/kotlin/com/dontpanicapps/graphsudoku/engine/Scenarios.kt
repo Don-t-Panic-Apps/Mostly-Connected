@@ -10,6 +10,10 @@ object Scenarios {
         Metric.STRONG_TIES, Metric.PARTITION, Metric.CONDUCTANCE, Metric.MODULARITY, Metric.GIRVAN_NEWMAN,
         Metric.SPREADING, Metric.IMMUNITY, Metric.THRESHOLD, Metric.BLOCKING, Metric.VOTER, Metric.MAJORITY, Metric.BOUNDED_CONFIDENCE,
         Metric.TIMED_PATH, Metric.BEST_TIMED, Metric.INFLUENCE, Metric.MATCHING, Metric.EVENTS, Metric.SMOOTHNESS,
+        Metric.ADJACENCY, Metric.MATRIX_READING, Metric.BLOCK_FORM, Metric.WALKS, Metric.LAPLACIAN, Metric.SPECTRAL,
+        Metric.K_CLIQUE, Metric.LABEL_PROPAGATION, Metric.PING_PONG, Metric.LOUVAIN, Metric.MUTUAL_INFORMATION, Metric.RECOVERY, Metric.REINFECTION,
+        Metric.THRESHOLD_NODE, Metric.THRESHOLD_PARITY, Metric.THRESHOLD_TIME, Metric.BLOCKED, Metric.COORDINATION, Metric.SZNAJD, Metric.TEMPORAL_DEGREE,
+        Metric.INCIDENCE, Metric.LINE_GRAPH,
         Metric.HYPEREDGE, Metric.HYPER_OVERLAP, Metric.CLIQUE_PROJECTION, Metric.HYPER_DISTANCE, Metric.SIMPLICIAL,
     )
 
@@ -19,9 +23,9 @@ object Scenarios {
     fun make(metric: Metric, seed: Int, tier: Int, metrics: Set<Metric> = Metric.entries.toSet(), variant: Int? = null): Level {
         val rng = Prng(seed)
         repeat(ATTEMPTS) { attempt ->
-            // Se con questa grandezza non si trova nulla, se ne prova una più piccola.
+            // Dopo molti tentativi ci si accontenta di un livello più facile. Se con questa grandezza non si trova nulla, se ne prova una più piccola.
             val n = minOf(9, 6 + tier / 2) - attempt / 1000
-            build(metric, "${metric.key}-$seed", maxOf(5, n), rng, tier, metrics, variant)?.let { return it }
+            build(metric, "${metric.key}-$seed", maxOf(5, n), rng, if (attempt < ATTEMPTS / 2) tier else 0, metrics, variant)?.let { return it }
         }
         error("Nessun livello di $metric per il seme $seed")
     }
@@ -43,6 +47,23 @@ object Scenarios {
         Metric.MATCHING -> matching(id, n, rng, if (tier < 3) 2 else 3)
         Metric.EVENTS -> events(id, maxOf(8, n), rng, variant)
         Metric.SMOOTHNESS -> smoothness(id, n, rng)
+        Metric.ADJACENCY -> adjacency(id, rng, tier, variant ?: rng.int(3))
+        Metric.MATRIX_READING -> reading(id, rng, tier, variant ?: rng.int(2))
+        Metric.BLOCK_FORM -> blocks(id, if (tier < 3) 6 else 7, rng)
+        Metric.WALKS -> square(id, if (tier < 3) 4 else 5, rng)
+        Metric.LAPLACIAN -> if ((variant ?: rng.int(2)) == 0) laplacian(id, if (tier < 3) 4 else 5, rng) else askLaplacian(id, minOf(n, 6), rng, zeros = false)
+        Metric.SPECTRAL -> if ((variant ?: rng.int(2)) == 0) askLaplacian(id, minOf(n, 7), rng, zeros = true) else spectralCut(id, n, rng)
+        Metric.K_CLIQUE -> kClique(id, maxOf(7, n), rng, if (tier < 4) 3 else 3 + rng.int(2))
+        Metric.LABEL_PROPAGATION -> if ((variant ?: rng.int(2)) == 0) labels(id, n, rng, together = false) else labelOrder(id, n, rng)
+        Metric.PING_PONG -> labels(id, minOf(n, 7), rng, together = true)
+        Metric.LOUVAIN -> louvain(id, minOf(n, 7), rng)
+        Metric.MUTUAL_INFORMATION -> mutual(id, rng)
+        Metric.RECOVERY, Metric.REINFECTION -> infected(metric, id, n, rng, tier)
+        Metric.THRESHOLD_NODE, Metric.THRESHOLD_PARITY, Metric.THRESHOLD_TIME, Metric.BLOCKED, Metric.COORDINATION ->
+            varying(metric, id, maxOf(7, n), rng, if (tier < 2) 1 else 2, seeds = (variant ?: rng.int(2)) == 1)
+        Metric.SZNAJD -> sznajd(id, maxOf(7, n), rng)
+        Metric.TEMPORAL_DEGREE -> window(id, n, rng)
+        Metric.INCIDENCE, Metric.LINE_GRAPH -> hyperMatrix(metric, id, rng, tier)
         else -> hyper(metric, id, rng, tier, known)
     }
 
@@ -196,9 +217,248 @@ object Scenarios {
         )
     }
 
+    // --- Matrici ----------------------------------------------------------------------------
+
+    private fun randomArcs(n: Int, rng: Prng, arcs: Int): Graph = Graph(Shape(n, directed = true)).also { g -> while (g.edgeCount < arcs) rng.pick(g.shape.allowedEdges).let { if (!g.has(it)) g.flip(it) } }
+
+    private fun adjacency(id: String, rng: Prng, tier: Int, form: Int): Level? {
+        val n = if (tier < 2) 4 else 5
+        val g = if (form == 0 || (form == 1 && tier < 3)) sparse(n, rng, 1 + rng.int(2)) else randomArcs(n, rng, n + rng.int(3))
+        if ((1..n).map { Metrics.degree(g, it) }.distinct().size < 2) return null
+        if (form == 1) return Level(id, g.shape, g.shape.allowedEdges.size, listOf(Constraint(ConstraintType.FROM_MATRIX, v = Matrices.pack(g))), g.edges())
+        val cells = Matrices.adjacency(g).flatten()
+        return Level(id, g.shape, cells.sum(), listOf(Constraint(ConstraintType.WRITE_ADJACENCY)), emptyList(), Play.MATRIX, g.edges(), Marks(cells = cells))
+    }
+
+    private fun quiz(id: String, m: List<List<Int>>, asks: List<Constraint>): Level =
+        Level(id, Shape(m.size), asks.size, asks, emptyList(), Play.READ, answer = Marks(answers = asks.indices.associateWith { Matrices.answers(m, asks[it]).min() }), setting = Setting(matrix = m))
+
+    private fun reading(id: String, rng: Prng, tier: Int, form: Int): Level? {
+        val n = if (tier < 2) 5 else 6
+        val directed = form == 1 || rng.chance(0.5)
+        val g = if (directed) randomArcs(n, rng, n + 1 + rng.int(4)) else sparse(n, rng, 2 + rng.int(2))
+        // A volte un nodo resta solo.
+        val alone = if (form == 0 && rng.chance(0.5)) 1 + rng.int(n) else 0
+        val loops = if (form == 0 && rng.chance(0.5)) listOf(1 + rng.int(n)).filter { it != alone } else emptyList()
+        val m = Matrices.adjacency(g).mapIndexed { i, r -> r.mapIndexed { j, x -> if (i + 1 == alone || j + 1 == alone) 0 else if (i == j && i + 1 in loops) 1 else x } }
+        if (m.sumOf { it.sum() } < 5) return null
+        fun ask(t: ConstraintType) = Constraint(t)
+        val asks = if (form == 0) listOfNotNull(ask(ConstraintType.ASK_DIRECTED), ask(ConstraintType.ASK_LOOPS), ask(ConstraintType.ASK_ISOLATED), if (loops.isEmpty()) ask(ConstraintType.ASK_EDGES) else null)
+        else shuffled(
+            listOf(ConstraintType.ASK_OUT_MAX, ConstraintType.ASK_OUT_MIN, ConstraintType.ASK_IN_MAX, ConstraintType.ASK_IN_MIN, ConstraintType.ASK_TOTAL_MAX, ConstraintType.ASK_TOTAL_MIN), rng,
+        ).map(::ask).filter { Matrices.answers(m, it).size <= 2 }.take(4).sortedBy { it.type.ordinal }
+        if (asks.size < 3 || asks.map { Matrices.answers(m, it) }.distinct().size < 2) return null
+        return quiz(id, m, asks)
+    }
+
+    private fun blocks(id: String, n: Int, rng: Prng): Level? {
+        val k = 2 + rng.int(2)
+        val group = shuffled(List(n) { it % k }, rng)
+        val g = Graph(Shape(n))
+        for (e in g.shape.allowedEdges) if (group[e.u - 1] == group[e.v - 1] && rng.chance(0.85)) g.flip(e)
+        val parts = Metrics.components(g)
+        if (parts.size != k || Matrices.broken(g, (1..n).toList()) < 2) return null
+        return Level(id, g.shape, n, listOf(Constraint(ConstraintType.WRITE_BLOCKS)), emptyList(), Play.MATRIX, g.edges(), Marks(order = parts.flatMap { it.bits() }))
+    }
+
+    private fun square(id: String, n: Int, rng: Prng): Level? {
+        val g = sparse(n, rng, 1 + rng.int(2))
+        val cells = Matrices.square(Matrices.adjacency(g)).flatten()
+        if (cells.max() > 3 || (1..n).map { Metrics.degree(g, it) }.distinct().size < 2) return null
+        return Level(id, g.shape, cells.count { it != 0 }, listOf(Constraint(ConstraintType.WRITE_SQUARE)), emptyList(), Play.MATRIX, g.edges(), Marks(cells = cells))
+    }
+
+    private fun laplacian(id: String, n: Int, rng: Prng): Level? {
+        val g = sparse(n, rng, 1 + rng.int(2))
+        val cells = Matrices.laplacian(g).flatten()
+        if ((1..n).map { Metrics.degree(g, it) }.distinct().size < 2) return null
+        return Level(id, g.shape, cells.count { it != 0 }, listOf(Constraint(ConstraintType.WRITE_LAPLACIAN)), emptyList(), Play.MATRIX, g.edges(), Marks(cells = cells))
+    }
+
+    private fun askLaplacian(id: String, n: Int, rng: Prng, zeros: Boolean): Level? {
+        val g = Graph(Shape(n))
+        repeat(n - 1 + rng.int(2)) { rng.pick(g.shape.allowedEdges).let { if (!g.has(it)) g.flip(it) } }
+        val parts = Metrics.components(g).size
+        if (zeros && parts !in 2..3 || !zeros && parts > 1 || g.edgeCount < 4) return null
+        val a = 1 + rng.int(n)
+        val asks = listOfNotNull(Constraint(ConstraintType.ASK_LAPLACIAN_DEGREE, a), Constraint(ConstraintType.ASK_LAPLACIAN_EDGES), if (zeros) Constraint(ConstraintType.ASK_ZERO_EIGENVALUES) else null)
+        return quiz(id, Matrices.laplacian(g), asks)
+    }
+
+    private fun spectralCut(id: String, n: Int, rng: Prng): Level? {
+        val (g, _) = planted(n, 2, rng)
+        if (!connected(g)) return null
+        val s = Matrices.spectrum(g)
+        // Il taglio deve essere unico: secondo autovalore semplice e nessun nodo in bilico.
+        if (s[2].first - s[1].first < 0.05 || s[1].second.any { kotlin.math.abs(it) < 0.06 }) return null
+        return Level(
+            id, g.shape, 2, listOf(Constraint(ConstraintType.SPECTRAL_CUT)), emptyList(), Play.COLOUR, g.edges(), Marks(colours = Matrices.fiedler(g).map { if (it > 0) 1 else 2 }), setting = Setting(groups = 2),
+        )
+    }
+
+    // --- Algoritmi di comunità ----------------------------------------------------------------
+
+    private fun kClique(id: String, n: Int, rng: Prng, k: Int): Level? {
+        val (g, _) = planted(n, 2 + rng.int(2), rng)
+        val found = Communities.kCliques(g, k)
+        val covered = found.flatten()
+        // Almeno una particolarità: un nodo in due comunità, o uno in nessuna.
+        if (found.size !in 2..3 || (covered.size == covered.distinct().size && covered.distinct().size == n) || found.all { it.size == k } && k == 3 && n > 8) return null
+        return Level(
+            id, g.shape, found.sumOf { it.size } + 2, listOf(Constraint(ConstraintType.CLIQUE_COMMUNITIES, v = k)), emptyList(), Play.HYPER, g.edges(), Marks(sets = found), setting = Setting(groups = found.size),
+        )
+    }
+
+    private fun labels(id: String, n: Int, rng: Prng, together: Boolean): Level? {
+        val g = if (together) sparse(n, rng, 1 + rng.int(2)) else planted(n, 2, rng).first
+        if (!connected(g)) return null
+        val k = 3
+        val start = List(n) { 1 + rng.int(k) }
+        if (start.distinct().size < k) return null
+        if (!together) {
+            val end = Communities.propagate(g, start)
+            if (end.distinct().size < 2 || start.indices.count { start[it] != end[it] } < 3) return null
+            return Level(id, g.shape, k, listOf(Constraint(ConstraintType.LABELS_FINAL)), emptyList(), Play.COLOUR, g.edges(), Marks(colours = end), setting = Setting(before = start, groups = k))
+        }
+        val all = (0..12).map { Communities.together(g, start, it) }
+        // Deve rimbalzare davvero: da un certo passo si alternano due stati diversi.
+        if (all[12] != all[10] || all[12] == all[11]) return null
+        val steps = 2 + rng.int(2)
+        if (all[steps] == start || all[steps] == all[steps - 1]) return null
+        return Level(id, g.shape, k, listOf(Constraint(ConstraintType.LABELS_TOGETHER, v = steps)), emptyList(), Play.COLOUR, g.edges(), Marks(colours = all[steps]), setting = Setting(before = start, groups = k))
+    }
+
+    private fun labelOrder(id: String, n: Int, rng: Prng): Level? {
+        val g = sparse(n, rng, 2 + rng.int(3))
+        val start = List(n) { 1 + rng.int(3) }
+        if (start.distinct().size < 3) return null
+        val base = Level(id, g.shape, 7, listOf(Constraint(ConstraintType.LABELS_LEFT, v = 1)), emptyList(), Play.ORDER, g.edges(), setting = Setting(opinions = start))
+        val moves = (3..7).firstNotNullOfOrNull { k -> Arena.finish(base.copy(maxEdges = k), emptyList(), 3000) } ?: return null
+        return base.copy(maxEdges = moves.size, answer = Marks(moves = moves)).takeIf { luck(it, rng) in 0..30 }
+    }
+
+    private fun louvain(id: String, n: Int, rng: Prng): Level? {
+        val (g, _) = planted(n, 2, rng)
+        if (!connected(g)) return null
+        val (best, at) = Communities.best(g, 3)
+        val moves = n - at.distinct().size
+        val base = Level(
+            id, g.shape, moves, listOf(Constraint(ConstraintType.LOUVAIN, p = (best * 100 + 1e-6).toInt(), q = 100)), emptyList(), Play.ORDER, g.edges(), setting = Setting(opinions = (1..n).toList()),
+        )
+        if (base.constraints[0].p < 12) return null
+        val answer = Arena.finish(base, emptyList(), 6000) ?: return null
+        return base.copy(answer = Marks(moves = answer)).takeIf { luck(it, rng) <= 30 }
+    }
+
+    private fun mutual(id: String, rng: Prng): Level? {
+        val n = 8
+        val (g, now) = planted(n, 2, rng)
+        if (!connected(g) || now.count { it == 1 } != 4) return null
+        // Due gruppi da quattro che non dicono nulla di quelli di partenza, scelti in modo che la rete ne preferisca pochi.
+        var best = -1.0
+        var at = emptyList<List<Int>>()
+        for (s in 0 until (1 shl n)) if (s.countOneBits() == 4) {
+            val c = List(n) { if (s hasBit it) 1 else 2 }
+            if (Communities.nmi(now, c) > Checker.EPS) continue
+            val q = Communities.modularity(g, c)
+            if (q > best + Checker.EPS) { best = q; at = listOf(c) } else if (q > best - Checker.EPS) at = at + listOf(c)
+        }
+        if (at.isEmpty() || at.size > 4) return null
+        val hundredth = StrictMath.floor(best * 100 + 1e-6).toInt()
+        val rules = listOf(Constraint(ConstraintType.GROUPS, v = 2), Constraint(ConstraintType.MUTUAL_INFORMATION, p = 0, q = 1)) + if (hundredth > 0) listOf(Constraint(ConstraintType.MODULARITY, p = hundredth, q = 100)) else emptyList()
+        return Level(id, g.shape, 2, rules.sortedBy { it.type.ordinal }, emptyList(), Play.COLOUR, g.edges(), Marks(colours = at.first()), setting = Setting(before = now, groups = 2))
+    }
+
+    // --- Contagi e soglie ----------------------------------------------------------------------
+
+    private fun infected(metric: Metric, id: String, n: Int, rng: Prng, tier: Int): Level? {
+        val g = sparse(n, rng, 2 + rng.int(2))
+        val again = metric == Metric.REINFECTION
+        val from = listOf(1 + rng.int(n))
+        val length = if (again) 1 else 1 + rng.int(2)
+        val steps = 2 + rng.int(if (tier < 3) 2 else 3)
+        val sick = Contagion.infectedAt(g, from, steps, length, again)
+        if (sick.size !in 2..n - 2) return null
+        // Nel SIS deve contare la reinfezione, altrimenti sarebbe come il SIR.
+        if (again && sick == Contagion.infectedAt(g, from, steps, 1, again = false)) return null
+        val rule = if (again) Constraint(ConstraintType.INFECTED_SIS, v = steps) else Constraint(ConstraintType.INFECTED_SIR, v = steps, p = length)
+        return Level(id, g.shape, sick.size, listOf(rule), emptyList(), Play.SELECT, g.edges(), Marks(nodes = sick), setting = Setting(sources = from))
+    }
+
+    private fun varying(metric: Metric, id: String, n: Int, rng: Prng, k: Int, seeds: Boolean): Level? {
+        val g = sparse(n, rng, n / 2 + rng.int(2))
+        val steps = if (seeds) 4 else 3 + rng.int(2)
+        val (p, q) = rng.pick(QUOTAS)
+        val (a, b) = rng.pick(QUOTAS)
+        val blocked = if (metric == Metric.BLOCKED) listOf(1 + rng.int(n)) else emptyList()
+        val need = if (metric == Metric.THRESHOLD_NODE) (1..n).map { 1 + rng.int(minOf(3, Metrics.degree(g, it))) } else emptyList()
+        val rule = when (metric) {
+            Metric.THRESHOLD_NODE -> Constraint(if (seeds) ConstraintType.NODE_SEEDS else ConstraintType.NODE_PREDICT, v = steps)
+            Metric.THRESHOLD_PARITY -> Constraint(if (seeds) ConstraintType.PARITY_SEEDS else ConstraintType.PARITY_PREDICT, a, b, steps, p, q)
+            // La novità diventa più facile da accettare col passare del tempo.
+            Metric.THRESHOLD_TIME -> Constraint(if (seeds) ConstraintType.TIME_SEEDS else ConstraintType.TIME_PREDICT, 1, 3, steps, 1, 2)
+            Metric.BLOCKED -> Constraint(if (seeds) ConstraintType.BLOCKED_SEEDS else ConstraintType.BLOCKED_PREDICT, v = steps, p = p, q = q)
+            else -> Constraint(if (seeds) ConstraintType.PAYOFF_SEEDS else ConstraintType.PAYOFF_PREDICT, v = steps, p = 2 + rng.int(3), q = 1 + rng.int(3))
+        }
+        if (metric == Metric.THRESHOLD_PARITY && p * b == a * q) return null
+        if (metric == Metric.COORDINATION && Checker.gcd(rule.p, rule.q) > 1) return null
+        val base = Level(id, g.shape, k, listOf(rule), emptyList(), Play.SELECT, g.edges(), setting = Setting(thresholds = need, blocked = blocked))
+        fun left(from: List<Int>) = Contagion.varying(base, from, rule).drop(1).count { it == INFINITE } - blocked.size
+        if (seeds) {
+            val picks = (1..3).firstNotNullOfOrNull { x -> bestPicks(n, x, blocked, ::left).takeIf { it.first == 0 } } ?: return null
+            val size = picks.second.first().size
+            if (size == 1 && k > 1 && metric != Metric.THRESHOLD_TIME || picks.second.size > n / 2 || left(hubs(g, size, blocked)) == 0) return null
+            return base.copy(maxEdges = size, answer = Marks(nodes = picks.second.first()))
+        }
+        val from = shuffled((1..n).filter { it !in blocked }, rng).take(k).sorted()
+        val with = base.copy(setting = base.setting.copy(sources = from))
+        val won = Arena.predicted(with, rule).sorted()
+        val at = Contagion.varying(base, from, rule)
+        // Serve una cascata vera, di almeno due ondate, e qualcuno che resista.
+        if (won.size !in 2..n - k - blocked.size - 1 || won.none { at[it] >= 2 }) return null
+        return with.copy(maxEdges = won.size, answer = Marks(nodes = won))
+    }
+
+    private fun sznajd(id: String, n: Int, rng: Prng): Level? {
+        val g = sparse(n, rng, 2 + rng.int(2))
+        val win = 1 + rng.int(2)
+        val start = (1..n).map { if (rng.chance(0.45)) win else 3 - win }
+        if (start.count { it != win } < 3) return null
+        val base = Level(id, g.shape, 5, listOf(Constraint(ConstraintType.CONSENSUS_SZNAJD, v = win)), emptyList(), Play.ORDER, g.edges(), setting = Setting(opinions = start))
+        val moves = (2..5).firstNotNullOfOrNull { k -> Arena.finish(base.copy(maxEdges = k), emptyList(), 4000) } ?: return null
+        return base.copy(maxEdges = moves.size, answer = Marks(moves = moves)).takeIf { luck(it, rng) in 0..25 }
+    }
+
+    private fun window(id: String, n: Int, rng: Prng): Level? {
+        val g = sparse(n, rng, n / 2 + 1)
+        val times = clocked(g, rng)
+        val from = 1 + rng.int(5)
+        val to = from + 2 + rng.int(3)
+        if (to > 9) return null
+        val top = Temporal.busiest(n, times, from, to)
+        val always = Temporal.busiest(n, times, 1, 9)
+        if (top.size > 2 || top.any { it in always } || times.values.count { it in from..to } < 4) return null
+        return Level(id, g.shape, top.size, listOf(Constraint(ConstraintType.WINDOW_DEGREE, from, to, top.size)), emptyList(), Play.SELECT, g.edges(), Marks(nodes = top), setting = Setting(times = times))
+    }
+
+    private fun hyperMatrix(metric: Metric, id: String, rng: Prng, tier: Int): Level? {
+        val line = metric == Metric.LINE_GRAPH
+        val n = if (tier < 3) 5 else 6
+        val k = (if (line) 4 else 3) + if (tier < 3) 0 else 1
+        val sets = List(k) { shuffled((1..n).toList(), rng).take(2 + rng.int(2)).sorted() }
+        if (sets.distinct().size < k || sets.flatten().distinct().size < n) return null
+        val m = if (line) Matrices.line(sets) else Matrices.incidence(n, sets)
+        // Un line graph completo, o vuoto, non insegna nulla.
+        if (line && m.sumOf { it.sum() } !in 4..k * (k - 1) - 2) return null
+        val cells = m.flatten()
+        return Level(
+            id, Shape(n), cells.sum(), listOf(Constraint(if (line) ConstraintType.WRITE_LINE else ConstraintType.WRITE_INCIDENCE)), emptyList(), Play.MATRIX, answer = Marks(cells = cells), setting = Setting(sets = sets),
+        )
+    }
+
     /** Quante partite giocate a caso, su cento, arrivano in fondo. */
     private fun luck(level: Level, rng: Prng): Int {
-        val all = if (level.rule == Rule.FOLLOW) (1..level.shape.n).map { Edge(it, it) } else level.given.flatMap { listOf(it, Edge(it.v, it.u)) }
+        val all = if (level.rule == Rule.FOLLOW || level.rule == Rule.RELABEL) (1..level.shape.n).map { Edge(it, it) } else level.given.flatMap { listOf(it, Edge(it.v, it.u)) }
         return (1..100).count {
             var moves = emptyList<Edge>()
             while (moves.size < level.maxEdges) moves = moves + (shuffled(all, rng).firstOrNull { Arena.refuseMove(level, moves, it) == null } ?: break)

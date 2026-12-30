@@ -9,6 +9,7 @@ import com.dontpanicapps.graphsudoku.audio.Feedback
 import com.dontpanicapps.graphsudoku.audio.SilentFeedback
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.data.Store
+import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.GraphKind
 import com.dontpanicapps.graphsudoku.engine.Level
@@ -16,6 +17,11 @@ import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
 import com.dontpanicapps.graphsudoku.engine.Shape
+import com.dontpanicapps.graphsudoku.game.Workshop
+import com.dontpanicapps.graphsudoku.game.Splitter
+import com.dontpanicapps.graphsudoku.game.LabTool
+import com.dontpanicapps.graphsudoku.game.Bench
+import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.Avatar
 import com.dontpanicapps.graphsudoku.game.Challenges
 import com.dontpanicapps.graphsudoku.game.Coach
@@ -125,7 +131,14 @@ data class LabState(
     val positions: List<Point> = Layout.initial(shape),
     val picked: Int = 0,
     val undo: List<List<Edge>> = emptyList(),
-)
+    val bench: Bench = Bench(),
+) {
+    /** Il tocco agisce sul nodo invece di iniziare un arco. */
+    val acts get() = bench.tool != LabTool.MEASURES && bench.tool != LabTool.MATRICES && !bench.drawing
+}
+
+/** Schede segnate come note per il traguardo. */
+const val SCHOLAR_CARDS = 25
 
 data class UiState(
     val loaded: Boolean = false,
@@ -200,7 +213,10 @@ class AppViewModel(
         if (deck.isEmpty()) s else s.copy(screen = Screen.Cards(deck, review = true))
     }
 
-    fun markCard(m: Metric, known: Boolean) = updateProgress { it.copy(known = if (known) it.known + m else it.known - m) }
+    fun markCard(m: Metric, known: Boolean) = updateProgress {
+        val next = it.copy(known = if (known) it.known + m else it.known - m)
+        if (next.known.size >= SCHOLAR_CARDS) next.copy(achievements = next.achievements + Achievement.SCHOLAR) else next
+    }
 
     fun openMetric(m: Metric) = _state.update { it.copy(screen = Screen.MetricPage(m)) }
 
@@ -439,6 +455,18 @@ class AppViewModel(
         game { next }
     }
 
+    fun cell(row: Int, col: Int) { cue(Cue.TAP); game { Game.cell(it, row, col) } }
+    fun answer(value: Int) { cue(Cue.TAP); game { Game.answer(it, value) } }
+
+    /** Il primo tocco sceglie un nodo, il secondo lo scambia. */
+    fun head(node: Int) {
+        val first = _state.value.picked
+        cue(Cue.TAP)
+        if (first == 0) return _state.update { it.copy(picked = node) }
+        _state.update { it.copy(picked = 0) }
+        if (first != node) game { Game.swap(it, first, node) }
+    }
+
     fun activate(set: Int) = game { Game.activate(it, set) }
     fun moveNode(node: Int, to: Point) = game { Game.move(it, node, to) }
     fun arrange() = game { Game.arrange(it) }
@@ -534,6 +562,19 @@ class AppViewModel(
         _state.update { it.copy(card = c.copy(game = result.first, picked = 0)) }
     }
 
+    fun cardCell(row: Int, col: Int) = cardGame { Game.cell(it, row, col) }
+    fun cardAnswer(value: Int) = cardGame { Game.answer(it, value) }
+    fun cardHead(node: Int) {
+        val c = _state.value.card ?: return
+        if (c.picked == 0 || c.picked == node) { cue(Cue.TAP); _state.update { it.copy(card = c.copy(picked = if (c.picked == 0) node else 0)) } }
+        else cardGame { Game.swap(it, c.picked, node) }
+    }
+
+    private fun cardGame(change: (GameState) -> GameState) {
+        cue(Cue.TAP)
+        _state.update { s -> s.copy(card = s.card?.let { it.copy(game = it.game?.let(change), picked = 0) }) }
+    }
+
     fun cardUndo() = _state.update { s -> s.copy(card = s.card?.let { it.copy(game = it.game?.let(Game::undo), picked = 0) }) }
     fun cardSet(set: Int) = _state.update { s -> s.copy(card = s.card?.let { it.copy(game = it.game?.let { g -> Game.activate(g, set) }) }) }
 
@@ -554,7 +595,23 @@ class AppViewModel(
 
     // --- Laboratorio ------------------------------------------------------------------------
 
-    private fun lab(change: (LabState) -> LabState) = _state.update { it.copy(lab = change(it.lab)) }
+    private fun lab(change: (LabState) -> LabState) = _state.update { s -> s.copy(lab = change(s.lab).let { it.copy(bench = Workshop.fit(it.shape.n, it.edges, it.bench)) }) }
+
+    /** Cambia modalità. Fuori da misure e matrici si lavora su reti non dirette. */
+    fun labTool(tool: LabTool) {
+        if (!tool.isOpen(_state.value.progress)) return
+        if (tool != LabTool.MEASURES && tool != LabTool.MATRICES && _state.value.lab.shape.kind != GraphKind.UNDIRECTED) labShape(GraphKind.UNDIRECTED, _state.value.lab.shape.n)
+        lab { it.copy(picked = 0, bench = it.bench.copy(tool = tool, drawing = false)) }
+        updateProgress {
+            val next = it.copy(tools = it.tools + tool)
+            if (next.tools.size == LabTool.entries.size) next.copy(achievements = next.achievements + Achievement.EXPLORER) else next
+        }
+    }
+
+    fun labBench(change: (Bench) -> Bench) { cue(Cue.TAP); lab { it.copy(bench = change(it.bench)) } }
+    fun labSplit(how: Splitter) = labBench { b -> b.copy(groups = _state.value.lab.let { Workshop.split(Graph(it.shape, it.edges), how) }) }
+    fun labFollow() = labBench { b -> b.copy(opinions = _state.value.lab.let { Workshop.follow(Graph(it.shape, it.edges), Workshop.opinions(it.shape.n, b)) }) }
+    fun labTimes() = labBench { b -> b.copy(times = Workshop.shuffle(_state.value.lab.edges) { kotlin.random.Random.nextInt(9) }) }
 
     fun labShape(kind: GraphKind, n: Int) = lab {
         val size = n.coerceIn(3, 10)
@@ -564,7 +621,7 @@ class AppViewModel(
             GraphKind.BIPARTITE -> Shape(size, sideA = (1..(size + 1) / 2).toSet())
         }
         val kept = it.edges.filter { e -> shape.allows(e.u, e.v) }.map { e -> shape.edge(e.u, e.v) }.distinct()
-        LabState(shape, kept)
+        LabState(shape, kept, bench = it.bench)
     }
 
     private fun secondHalf(n: Int) = (n / 2 + 1..n).toSet()
@@ -574,6 +631,7 @@ class AppViewModel(
 
     fun labTap(node: Int) {
         val l = _state.value.lab
+        if (l.acts) { cue(Cue.TAP); return lab { it.copy(bench = Workshop.touch(it.shape.n, it.bench, node)) } }
         when (l.picked) {
             0 -> { cue(Cue.TAP); lab { it.copy(picked = node) } }
             node -> lab { it.copy(picked = 0) }

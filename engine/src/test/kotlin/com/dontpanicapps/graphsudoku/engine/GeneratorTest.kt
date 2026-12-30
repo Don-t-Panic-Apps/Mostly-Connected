@@ -41,7 +41,7 @@ class GeneratorTest {
         val print = GraphKind.entries.joinToString("|") { k ->
             Generator.generate(20270101, 5, all, k).let { l -> l.constraints.joinToString(",") { "${it.type.key}:${it.a}:${it.b}:${it.v}:${it.p}/${it.q}" } + "#" + l.maxEdges }
         }
-        assertEquals(4, Generator.VERSION)
+        assertEquals(5, Generator.VERSION)
         assertEquals(FINGERPRINT, print)
     }
 
