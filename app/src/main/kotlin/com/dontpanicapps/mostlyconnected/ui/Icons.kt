@@ -38,6 +38,8 @@ object AppIcons {
     val Plus = line("M12 5V19M5 12H19", 2.8f)
     val Minus = line("M5 12H19", 2.8f)
     val Dice = line("M5 5H19V19H5ZM9 9V9.010M15 15V15.010M15 9V9.010M9 15V15.010", 2.4f)
+    val Play = line("M8 5L19 12L8 19Z")
+    val Pen = line("M4 20L5 15.500L16 4.500L19.500 8L8.500 19ZM13.500 7L17 10.500")
     val Star = fill("M12 2.500L15 8.900L22 9.800L16.900 14.600L18.200 21.500L12 18.100L5.800 21.500L7.100 14.600L2 9.800L9 8.900Z")
 
     private fun builder(name: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)

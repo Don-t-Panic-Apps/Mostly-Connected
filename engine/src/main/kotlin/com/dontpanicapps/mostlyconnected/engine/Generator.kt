@@ -159,6 +159,15 @@ object Generator {
         return out
     }
 
+    /** Regole vere per la rete disegnata dal giocatore, tra le misure [metrics]: al più una per tipo, in ordine di percorso. */
+    fun proposals(g: Graph, metrics: Set<Metric>, seed: Int): List<Constraint> {
+        if (g.edgeCount == 0) return emptyList()
+        val rng = Prng(seed)
+        return typesFor(g.shape.kind).filter { it.metric in metrics && (it.metric != Metric.HOMOPHILY || g.shape.typeB.isNotEmpty()) }
+            .mapNotNull { t -> (1..12).firstNotNullOfOrNull { candidate(t, g, rng) } }
+            .filter { Checker.isSatisfied(g, it) }.sortedBy { it.type.ordinal }
+    }
+
     private val SIZES = setOf(ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE, ConstraintType.EXPECTED_EDGES)
     private val FROM_DEGREES = SIZES + setOf(ConstraintType.DEGREE, ConstraintType.DEGREE_SHARE, ConstraintType.ATTACHMENT, ConstraintType.PREFERENTIAL, ConstraintType.PREFERENTIAL_MAX, ConstraintType.DEGREE_MAX, ConstraintType.DEGREE_MIN, ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE)
     private val REPEATABLE = setOf(

@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import com.dontpanicapps.mostlyconnected.game.Exam
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,6 +121,24 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 },
                 open = progress.seriesOpen && !state.busy, tag = "series", onClick = vm::playSeries,
             )
+            if (Exam.isOpen(progress)) ModeCard(
+                AppIcons.Pen, stringResource(R.string.exam_title), stringResource(R.string.exam_home),
+                status = when {
+                    progress.openExam != null -> stringResource(R.string.exam_open)
+                    progress.bestGrade > 0 -> stringResource(R.string.exam_best, progress.bestGrade)
+                    else -> null
+                },
+                open = true, tag = "exam", onClick = vm::openExamPage,
+            )
+            // Le raccolte si creano dal laboratorio; qui compaiono quando ce n'è una da giocare.
+            if (progress.packs.any { !it.mine }) {
+                val todo = progress.packs.filter { !it.mine }.sumOf { it.levels.size - it.won }
+                ModeCard(
+                    AppIcons.Share, stringResource(R.string.packs_title), stringResource(R.string.packs_home),
+                    status = if (todo == 0) stringResource(R.string.packs_done) else pluralStringResource(R.plurals.packs_todo, todo, todo),
+                    open = true, tag = "packs", onClick = vm::openPacks,
+                )
+            }
             // Il ripasso delle schede compare con la prima scheda.
             if (progress.pool.isNotEmpty()) {
                 val waiting = remember(progress, state.today) { vm.studyWaiting() }

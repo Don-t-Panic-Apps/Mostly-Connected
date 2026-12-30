@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import com.dontpanicapps.mostlyconnected.game.Exam
 import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -138,13 +139,13 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
             if (wide) Row(Modifier.fillMaxSize().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.width(360.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TopBar(g, state.progress.settings.noTimer, vm)
+                    TopBar(g, state.progress.settings.noTimer, vm, state.exam.takeIf { g.mode == Mode.EXAM })
                     Constraints(g, vm, columns = 1, Modifier.weight(1f, fill = false))
                     Bottom(state, g, vm) { offer = it }
                 }
             }
             else if (roomy) Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TopBar(g, state.progress.settings.noTimer, vm)
+                TopBar(g, state.progress.settings.noTimer, vm, state.exam.takeIf { g.mode == Mode.EXAM })
                 Constraints(g, vm, columns = 2, Modifier.heightIn(max = listHeight))
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxWidth())
                 Bottom(state, g, vm) { offer = it }
@@ -154,7 +155,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TopBar(g, state.progress.settings.noTimer, vm)
+                TopBar(g, state.progress.settings.noTimer, vm, state.exam.takeIf { g.mode == Mode.EXAM })
                 Constraints(g, vm, columns = 1, scrolls = false)
                 GameBoard(state, g, vm, Modifier.height(boardHeight).fillMaxWidth())
                 Bottom(state, g, vm) { offer = it }
@@ -177,10 +178,13 @@ fun gameTitle(g: GameState): String = when (g.mode) {
     Mode.SERIES -> stringResource(R.string.series_level, g.tag + 1, g.worth)
     Mode.DAILY -> stringResource(R.string.daily_title)
     Mode.REVIEW -> stringResource(R.string.review_title)
+    Mode.PACK -> levelName(g.level, mine = false)
+    Mode.TRIAL -> stringResource(R.string.trial_title)
+    Mode.EXAM -> stringResource(R.string.exam_title)
 }
 
 @Composable
-private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel) {
+private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel, exam: Exam?) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         IconTile(AppIcons.Back, stringResource(R.string.back), { vm.back() })
@@ -189,17 +193,17 @@ private fun TopBar(g: GameState, noTimer: Boolean, vm: AppViewModel) {
             Budget(g)
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            val left = g.timeLeft
+            val left = exam?.timeLeft ?: g.timeLeft
             val shown = clock(left?.let { kotlin.math.ceil(it) } ?: g.elapsed)
             val label = stringResource(R.string.cd_time, shown)
-            if (g.mode != Mode.REVIEW && !(g.mode == Mode.CAMPAIGN && noTimer)) Text(
+            if (g.mode != Mode.REVIEW && !((g.mode == Mode.CAMPAIGN || g.mode == Mode.PACK || g.mode == Mode.TRIAL) && noTimer) && (g.mode != Mode.EXAM || exam?.done == false)) Text(
                 shown,
                 Modifier.semantics { contentDescription = label },
-                color = if ((left != null && left < 30) || (left == null && g.elapsed > g.timeGoal)) p.accent else p.ink,
+                color = if ((left != null && left < 30) || (left == null && g.mode == Mode.CAMPAIGN && g.elapsed > g.timeGoal)) p.accent else p.ink,
                 style = MaterialTheme.typography.titleMedium,
             )
             val attempts = stringResource(R.string.cd_attempts, g.attemptsLeft)
-            Row(Modifier.clearAndSetSemantics { contentDescription = attempts }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (g.mode != Mode.EXAM) Row(Modifier.clearAndSetSemantics { contentDescription = attempts }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (i in 1..Game.ATTEMPTS) Box(
                     Modifier.size(12.dp).then(if (i <= g.attemptsLeft) Modifier.background(p.primary, CircleShape) else Modifier).border(1.5.dp, p.primary, CircleShape),
                 )
@@ -305,7 +309,7 @@ private fun ConstraintCard(g: GameState, i: Int, vm: AppViewModel, short: Boolea
             contentAlignment = Alignment.Center,
         ) {
             MetricIcon(c.metric, 26.dp)
-            Box(Modifier.align(Alignment.BottomEnd).padding(1.dp).size(14.dp).background(p.primary, CircleShape), contentAlignment = Alignment.Center) {
+            if (!(g.mode == Mode.EXAM && g.playing)) Box(Modifier.align(Alignment.BottomEnd).padding(1.dp).size(14.dp).background(p.primary, CircleShape), contentAlignment = Alignment.Center) {
                 // Dimensione legata al cerchio, non al testo del telefono.
                 val mark = with(LocalDensity.current) { 10.dp.toSp() }
                 Text("?", color = p.onStrong, fontSize = mark, lineHeight = mark, style = MaterialTheme.typography.labelMedium)
@@ -436,6 +440,7 @@ private fun Bottom(state: UiState, g: GameState, vm: AppViewModel, onOffer: (Off
     else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         MessageRow(state, g, vm, onOffer)
         Actions(g, vm)
+        state.exam?.takeIf { g.mode == Mode.EXAM && g.playing }?.let { ExamBar(it, vm) }
     }
 }
 
@@ -452,7 +457,9 @@ private fun MessageRow(state: UiState, g: GameState, vm: AppViewModel, onOffer: 
             Modifier.weight(1f).testTag("message").semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
         )
-        if (g.playing) {
+        if (g.playing && g.mode == Mode.EXAM) {
+            if (sums) IconTile(AppIcons.Calculator, stringResource(R.string.calc_open), { vm.calculator(true) }, Modifier.testTag("calculator"))
+        } else if (g.playing) {
             if (sums) IconTile(AppIcons.Calculator, stringResource(R.string.calc_open), { vm.calculator(true) }, Modifier.testTag("calculator"))
             if (Game.canProbe(g)) IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
             val left = vm.hintsLeft()
@@ -652,14 +659,17 @@ private fun Actions(g: GameState, vm: AppViewModel) = Row(
     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
     if (!g.playing) {
-        ActionButton(stringResource(R.string.go_on), { vm.showResult(true) }, Modifier.weight(1f), strong = true)
+        if (g.mode == Mode.EXAM) {
+            ActionButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
+            ActionButton(stringResource(R.string.exam_back), vm::leaveGame, Modifier.weight(1f).testTag("exam-back"), strong = true)
+        } else ActionButton(stringResource(R.string.go_on), { vm.showResult(true) }, Modifier.weight(1f), strong = true)
         return@Row
     }
     IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::undo, enabled = g.canUndo)
     IconTile(AppIcons.Redo, stringResource(R.string.redo), vm::redo, enabled = g.canRedo)
     IconTile(AppIcons.Clear, stringResource(R.string.clear), vm::clear, enabled = g.started)
     IconTile(AppIcons.Arrange, stringResource(R.string.arrange), vm::arrange)
-    ActionButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.ready)
+    if (g.mode != Mode.EXAM) ActionButton(stringResource(R.string.verify), vm::verify, Modifier.weight(1f).testTag("verify"), strong = true, enabled = g.ready)
 }
 
 @Composable

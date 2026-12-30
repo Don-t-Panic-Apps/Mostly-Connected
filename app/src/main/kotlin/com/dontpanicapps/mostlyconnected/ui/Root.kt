@@ -1,5 +1,11 @@
 package com.dontpanicapps.mostlyconnected.ui
 
+import androidx.compose.material3.TextButton
+import com.dontpanicapps.mostlyconnected.ui.screens.ExamScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.EditorScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.BuilderScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.PackScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.PacksScreen
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -94,10 +100,36 @@ private fun Screens(state: UiState, vm: AppViewModel) {
             Screen.SettingsPage -> SettingsScreen(state, vm, safe)
             is Screen.Cards -> FlashcardsScreen(screen, state, vm, safe)
             Screen.Study -> StudyScreen(state, vm, safe)
+            Screen.Packs -> PacksScreen(state, vm, safe)
+            is Screen.PackPage -> PackScreen(screen.id, state, vm, safe)
+            Screen.Builder -> BuilderScreen(state, vm, safe)
+            Screen.Editor -> EditorScreen(state, vm, safe)
+            Screen.ExamPage -> ExamScreen(state, vm, safe)
             is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }
         NewsBanner(state, vm, safe)
+        state.notice?.let { n ->
+            val p = LocalPalette.current
+            AppDialog(
+                onDismiss = vm::noticeSeen, title = stringResource(if (n == Notice.REPORT_IN) R.string.notice_ok else R.string.notice_title), modifier = Modifier.testTag("notice"),
+                confirm = { TextButton(vm::noticeSeen) { Text(stringResource(R.string.tut_close), color = p.accent, style = MaterialTheme.typography.labelLarge) } }, dismiss = {},
+            ) {
+                Text(
+                    stringResource(
+                        when (n) {
+                            Notice.BROKEN -> R.string.notice_broken
+                            Notice.NEWER -> R.string.notice_newer
+                            Notice.NOT_FOUND -> R.string.notice_not_found
+                            Notice.NO_CAMERA -> R.string.notice_no_camera
+                            Notice.REPORT_IN -> R.string.notice_report_in
+                            Notice.REPORT_LOST -> R.string.notice_report_lost
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
     }
 }
 

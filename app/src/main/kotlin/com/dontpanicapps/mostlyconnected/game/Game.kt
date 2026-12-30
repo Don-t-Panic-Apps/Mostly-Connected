@@ -14,7 +14,8 @@ import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Puzzle
 import com.dontpanicapps.mostlyconnected.engine.Rule
 
-enum class Mode { CAMPAIGN, SERIES, DAILY, REVIEW }
+/** PACK: un livello di una raccolta. TRIAL: un livello appena creato, provato dal suo autore. */
+enum class Mode { CAMPAIGN, SERIES, DAILY, REVIEW, PACK, TRIAL, EXAM }
 enum class Status { PLAYING, WON, OUT_OF_ATTEMPTS, OUT_OF_TIME }
 
 /** Aiuti in ordine crescente di quanto svelano. */
@@ -81,6 +82,8 @@ data class GameState(
     val future: List<Marks> = emptyList(),
     /** Ipergrafi: l'iperarco su cui si lavora, da 1. */
     val active: Int = 1,
+    /** La raccolta da cui viene il livello; [tag] è la posizione. */
+    val pack: String = "",
     /** I punti in palio in un livello della serie. */
     val worth: Int = 0,
     /** Nella sfida del giorno, l'ultimo istante contato (ms): il tempo passato fuori dalla partita si aggiunge al rientro. */
@@ -150,6 +153,9 @@ object Game {
     fun daily(level: Level, date: Int, now: Long = 0) =
         new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date, seenAt = now)
     fun review(level: Level) = new(Mode.REVIEW, level)
+    fun pack(pack: Pack, index: Int) = new(Mode.PACK, pack.levels[index]).copy(tag = index, pack = pack.id)
+    fun trial(level: Level) = new(Mode.TRIAL, level)
+    fun exam(level: Level) = new(Mode.EXAM, level)
 
     fun toggle(s: GameState, a: Int, b: Int): Pair<GameState, Move> {
         if (!s.playing || a == b || s.play != Play.BUILD) return s to Move.NONE

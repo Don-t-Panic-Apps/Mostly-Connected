@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.game
 
+import com.dontpanicapps.mostlyconnected.engine.Algorithm
 import com.dontpanicapps.mostlyconnected.engine.Communities
 import com.dontpanicapps.mostlyconnected.engine.Contagion
 import com.dontpanicapps.mostlyconnected.engine.Cores
@@ -15,6 +16,7 @@ import com.dontpanicapps.mostlyconnected.engine.Temporal
 /** Le modalità del laboratorio. Ognuna si apre quando si conoscono tutti i suoi concetti chiave. */
 enum class LabTool(val needs: Set<Metric>) {
     MEASURES(emptySet()),
+    ALGORITHMS(setOf(Metric.SHORTEST_PATH)),
     MATRICES(setOf(Metric.ADJACENCY, Metric.WALKS, Metric.LAPLACIAN)),
     COMMUNITIES(setOf(Metric.PARTITION, Metric.CONDUCTANCE, Metric.MODULARITY)),
     CONTAGION(setOf(Metric.SPREADING, Metric.THRESHOLD, Metric.RECOVERY, Metric.REINFECTION)),
@@ -58,6 +60,8 @@ data class Bench(
     /** Chi si guasta per primo, e di quanto il limite supera il carico: in sesti. */
     val broken: Int = 1,
     val margin: Int = 3,
+    /** L'algoritmo seguito passo passo; [source] e [step] valgono anche qui. */
+    val algorithm: Algorithm = Algorithm.VISIT,
 ) {
     companion object {
         const val GROUPS = 4
@@ -78,6 +82,7 @@ object Workshop {
         LabTool.CONTAGION -> b.copy(seeds = if (node in b.seeds) b.seeds - node else b.seeds + node, step = 0)
         LabTool.OPINIONS -> b.copy(opinions = opinions(n, b).mapIndexed { i, x -> if (i == node - 1) 3 - x else x })
         LabTool.TIME -> b.copy(source = node)
+        LabTool.ALGORITHMS -> if (b.algorithm.hasSource) b.copy(source = node, step = 0) else b
         LabTool.COLLAPSE -> b.copy(broken = node, step = 0)
         LabTool.SIGNS, LabTool.LAYERS -> b
         LabTool.HYPERGRAPHS -> b.copy(sets = b.sets.mapIndexed { i, s -> if (i != b.active - 1) s else if (node in s) s - node else (s + node).sorted() })

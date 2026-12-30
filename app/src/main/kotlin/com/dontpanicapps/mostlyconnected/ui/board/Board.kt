@@ -284,7 +284,7 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
     }
     val d = model.decor
     val extra = listOfNotNull(
-        d.groups.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_group, letter(it)) },
+        d.groups.getOrNull(i - 1)?.takeIf { it > 0 }?.let { stringResource(R.string.cd_node_group, letter(it)) },
         d.before.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_before, letter(it)) },
         d.opinions.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_opinion, decimal(it)) },
         if (i in d.sources) stringResource(R.string.cd_node_source) else null,
@@ -436,7 +436,7 @@ private class BoardPainter(
         for ((at, k, on) in hubs) badge(letter(k), at, 10.5.dp.toPx(), if (on) p.primary else p.ink, p.onStrong)
         for (i in 1..m.shape.n) {
             val c = geo.at(m.positions, i)
-            m.decor.groups.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(r * 0.85f, r * 0.8f), 9.dp.toPx(), p.ink, p.onStrong) }
+            m.decor.groups.getOrNull(i - 1)?.takeIf { it > 0 }?.let { badge(letter(it), c + Offset(r * 0.85f, r * 0.8f), 9.dp.toPx(), p.ink, p.onStrong) }
             // Sopra un grafo gli insiemi si leggono dalle lettere: a destra, a sinistra, in alto.
             if (m.decor.overGraph) m.decor.sets.indices.filter { i in m.decor.sets[it] }.forEachIndexed { at, k ->
                 val side = listOf(Offset(0.95f, 0.75f), Offset(-0.95f, 0.75f), Offset(0.95f, -0.75f), Offset(-0.95f, -0.75f))[at % 4]
