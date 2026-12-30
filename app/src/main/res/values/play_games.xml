@@ -10,4 +10,6 @@
     <string name="board_id_daily_navigators" translatable="false"></string>
     <string name="board_id_daily_strategists" translatable="false"></string>
     <string name="board_id_daily_masters" translatable="false"></string>
+    <string name="board_id_daily_researchers" translatable="false"></string>
+    <string name="board_id_daily_pioneers" translatable="false"></string>
 </resources>

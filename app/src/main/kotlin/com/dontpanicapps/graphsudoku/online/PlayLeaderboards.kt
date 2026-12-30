@@ -97,6 +97,8 @@ class PlayLeaderboards(private val app: Application) : Leaderboards {
                 Board.DAILY_NAVIGATORS -> R.string.board_id_daily_navigators
                 Board.DAILY_STRATEGISTS -> R.string.board_id_daily_strategists
                 Board.DAILY_MASTERS -> R.string.board_id_daily_masters
+                Board.DAILY_RESEARCHERS -> R.string.board_id_daily_researchers
+                Board.DAILY_PIONEERS -> R.string.board_id_daily_pioneers
             },
         )
 

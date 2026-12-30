@@ -23,6 +23,8 @@ Tutte numeriche, intere, con ordine "più alto è meglio" e protezione dalle man
 | Sfida, Navigatori | `board_id_daily_navigators` | 40 | 100 |
 | Sfida, Strateghi | `board_id_daily_strategists` | 40 | 100 |
 | Sfida, Maestri | `board_id_daily_masters` | 40 | 100 |
+| Sfida, Ricercatori | `board_id_daily_researchers` | 40 | 100 |
+| Sfida, Pionieri | `board_id_daily_pioneers` | 40 | 100 |
 
 Le versioni di oggi, della settimana e di sempre le crea Google.
 
