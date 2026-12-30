@@ -244,7 +244,9 @@ class ShareScreensTest {
     fun `il registro scrive una riga per partita`() {
         val store = MemoryStore(progressAt(5))
         val vm = launch(store = store)
-        vm.win("1-2"); vm.leaveGame()
+        vm.play("1-2"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        vm.state.value.game!!.level.solution.forEach { vm.link(it.u, it.v) }
+        vm.verify(); vm.leaveGame()
         vm.play("1-3"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
         vm.leaveGame()
         assertEquals("Vinta una volta; aperta e chiusa non conta", 1, store.rows.size)
