@@ -371,9 +371,9 @@
     <string name="avatar_match">Rete tra due gruppi</string>
     <string name="avatar_change">Cambia avatar</string>
     <string name="avatar_done">Fatto</string>
-    <string name="profile_choose_name">Scegli il tuo nome</string>
+    <string name="profile_choose_name">Scegli un nome</string>
     <string name="home_boards_about">Punti, sfida del giorno e serie: guarda a che punto sei.</string>
-    <string name="name_propose">Su Play Giochi ti chiami %1$s. Vuoi usare questo nome anche nel tuo profilo?</string>
+    <string name="name_propose">Su Play Giochi ti chiami «%1$s». Vuoi usare questo nome anche nel tuo profilo?</string>
     <string name="name_yes">Sì, usalo</string>
     <string name="name_no">No, grazie</string>
     <string name="avatar_calm">Ed tranquillo</string>
