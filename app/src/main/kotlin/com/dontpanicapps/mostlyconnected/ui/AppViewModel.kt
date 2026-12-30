@@ -199,7 +199,7 @@ class AppViewModel(
     // --- Navigazione ------------------------------------------------------------------------
 
     fun endOpening() = _state.update { it.copy(opening = false) }
-    fun openTab(tab: Tab) { leave(_state.value); _state.update { it.copy(tab = tab, today = today()) } }
+    fun openTab(tab: Tab) { if (tab != _state.value.tab) leave(_state.value); _state.update { it.copy(tab = tab, today = today()) } }
     fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
     fun openSection(s: Section) { leave(_state.value); _state.update { it.copy(section = s) } }
 

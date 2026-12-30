@@ -73,11 +73,12 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 Modifier
                     .fillMaxWidth()
                     .background(p.paper, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
                     .testTag("result"),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Il riepilogo scorre; i pulsanti restano sempre in vista.
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     title(g, outcome), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     color = p.ink, style = MaterialTheme.typography.headlineMedium,
@@ -102,6 +103,7 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                     Text(stringResource(R.string.unlocked, stringResource(a.title)), color = p.ink, style = MaterialTheme.typography.titleMedium)
                 }
                 NewsLines(outcome.news)
+                }
                 Buttons(g, outcome, won, state, vm)
             }
         }

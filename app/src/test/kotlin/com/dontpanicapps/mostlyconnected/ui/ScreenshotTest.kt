@@ -230,7 +230,7 @@ class ScreenshotTest {
         vm.openTab(Tab.LAB); shoot("sblocchi-laboratorio")
         vm.openTab(Tab.NOTEBOOK); shoot("sblocchi-quaderno"); vm.openSection(Section.CARDS); shoot("sblocchi-schede")
         vm.openTab(Tab.HOME)
-        vm.play("1-3"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
+        vm = use(at(0)); vm.play("1-1"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
         vm = use(at(6)); vm.play("1-7"); vm.closeAll()
         for (e in Content.level("1-7")!!.solution) vm.link(e.u, e.v)
         vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
