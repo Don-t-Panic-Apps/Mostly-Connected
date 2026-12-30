@@ -548,7 +548,7 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                     Rule.MEET -> R.string.msg_start_meet
                     else -> R.string.msg_start_contacts
                 }
-                g.level.given.isNotEmpty() -> R.string.msg_start_ring
+                g.play == Play.BUILD && g.level.given.isNotEmpty() -> R.string.msg_start_ring
                 g.play == Play.ATTACK -> if (g.level.cutsEdges) R.string.msg_start_cut else R.string.msg_start_attack
                 g.play == Play.PREDICT -> R.string.msg_start_predict
                 g.level.shape.typeB.isNotEmpty() -> R.string.msg_start_types

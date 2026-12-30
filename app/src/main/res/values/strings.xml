@@ -218,7 +218,7 @@
     <string name="time_taken">Time: %1$s</string>
     <string name="share">Share</string>
     <string name="share_text">Mostly Connected, challenge of %1$s (%4$s): solved in %2$s, checks used %3$d.</string>
-    <string name="unlocked">Achievement: %1$s</string>
+    <string name="unlocked">Award: %1$s</string>
 
     <!-- Osservazioni -->
     <string name="insight_close">{a} is the closest to everyone with only {v} edges: closeness and degree are not the same thing.</string>
@@ -299,9 +299,9 @@
     <string name="lab_pick_node">Tap a node to see its values.</string>
 
     <!-- Quaderno -->
-    <string name="notebook_about">All the measures, how well you master them, and your achievements.</string>
+    <string name="notebook_about">All the measures, how well you master them, and your awards.</string>
     <string name="notebook_metrics">Measures</string>
-    <string name="notebook_awards">Achievements</string>
+    <string name="notebook_awards">Awards</string>
     <string name="mastery_new">To discover</string>
     <string name="mastery_weak">To review</string>
     <string name="mastery_growing">Growing</string>
@@ -419,7 +419,7 @@
     <string name="mine_series">Your record: %1$d</string>
     <string name="mine_daily">Today you scored %1$d points out of 100</string>
     <string name="mine_daily_none">You haven’t solved today’s challenge yet</string>
-    <string name="about_points">Sum of journey, challenges, run and achievements. Week only shows people who played recently.</string>
+    <string name="about_points">Sum of journey, challenges, run and awards. Week only shows people who played recently.</string>
     <string name="about_series">Levels won in a row in the endless run.</string>
     <string name="about_daily">%1$s band: everyone gets the same level. The next challenge arrives at %2$s.</string>
     <string name="boards_soon">Leaderboards will open when the game is published on the Play Store. Meanwhile your points add up, and you will find them all there.</string>
@@ -469,7 +469,7 @@
     <string name="look_cat">Cat</string>
     <string name="look_robot">Robot</string>
     <string name="look_crown">Crown</string>
-    <string name="look_locked">%1$d achievements</string>
+    <string name="look_locked">%1$d awards</string>
     <string name="set_board">Board background</string>
     <string name="board_plain">Plain</string>
     <string name="board_dots">Dots</string>
@@ -478,7 +478,7 @@
     <string name="board_locked">%1$d stars</string>
     <string name="set_unlock">Unlock everything (test version)</string>
     <string name="set_reset">Reset progress</string>
-    <string name="set_reset_confirm">Tap again to delete stars and achievements</string>
+    <string name="set_reset_confirm">Tap again to delete stars and awards</string>
     <string name="set_privacy">The app works offline and collects no data. Your progress stays on this device and in the Android backup, if it is on.</string>
     <string name="set_version">Version %1$s</string>
     <string name="set_font_licence">Figtree typeface, SIL Open Font License 1.1</string>

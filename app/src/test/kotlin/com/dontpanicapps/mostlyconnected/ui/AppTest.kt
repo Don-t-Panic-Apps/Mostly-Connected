@@ -527,6 +527,19 @@ class AppTest {
     }
 
     @Test
+    fun `ogni gioco parte con il suo invito`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        for ((id, text) in listOf("8-10" to "Per ogni previsione tocca due nodi non ancora collegati.", "7-1" to null, "12-6" to null)) {
+            vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle()
+            val ring = "Parti da questo anello: togli un arco e rimettilo altrove."
+            if (text != null) rule.onNodeWithText(text).assertIsDisplayed()
+            if (vm.state.value.game!!.play != com.dontpanicapps.mostlyconnected.engine.Play.BUILD) rule.onNodeWithText(ring).assertDoesNotExist()
+            vm.leaveGame()
+        }
+    }
+
+    @Test
     fun `una matrice si riempie e si legge con i tocchi`() {
         val vm = launch()
         vm.unlockAll(true)

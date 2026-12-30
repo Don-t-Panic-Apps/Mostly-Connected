@@ -187,11 +187,11 @@
     <string name="c_sep">{a} and {b} in different components</string>
     <string name="s_sep">{a} and {b} separate</string>
     <string name="c_dist">Shortest path between {a} and {b}: {arcs}</string>
-    <string name="s_dist">Shortest: {v} between {a} and {b}</string>
+    <string name="s_dist">Shortest {a}–{b}: {v}</string>
     <string name="c_path">There is a path between {a} and {b} of {arcs}</string>
     <string name="s_path">Path of {v} between {a} and {b}</string>
     <string name="c_nsp">Different shortest paths between {a} and {b}: {v}</string>
-    <string name="s_nsp">{v} shortest between {a} and {b}</string>
+    <string name="s_nsp">{a}–{b}: {v} shortest</string>
     <string name="c_ecc">Eccentricity of {a} = {v}</string>
     <string name="s_ecc">Eccentricity {a}: {v}</string>
     <string name="c_diam">Diameter = {v}</string>
@@ -233,9 +233,9 @@
     <string name="c_dinmax">{a} has the highest in-degree centrality</string>
     <string name="s_dinmax">{a} max in-degree</string>
     <string name="c_ddist">Shortest path from {a} to {b}: {arcs}</string>
-    <string name="s_ddist">Shortest: {v} from {a} to {b}</string>
+    <string name="s_ddist">Shortest {a} → {b}: {v}</string>
     <string name="c_dpath">There is a path from {a} to {b} of {arcs}</string>
-    <string name="s_dpath">Path of {v} from {a} to {b}</string>
+    <string name="s_dpath">Path {a} → {b} of {v}</string>
     <string name="c_nor">{b} can’t be reached from {a}</string>
     <string name="s_nor">Never {a} to {b}</string>
     <string name="c_wcc">Weakly connected components: {v}</string>
