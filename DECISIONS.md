@@ -48,7 +48,17 @@
 - **Bloccato non è vaccinato.** Un nodo bloccato non adotta mai ma conta tra i vicini di chi deve decidere: rende la soglia più difficile da superare. Un vaccinato è semplicemente fuori dal contagio.
 - **Le modalità del laboratorio si aprono con i concetti chiave.** Quella chiusa dice in quale mondo si apre, senza nominare misure ancora sconosciute.
 - **Katz a due passi,** con α = 1/2: metà del grado più un quarto dei gradi dei vicini, un conto che si fa a mente. La versione completa somma passeggiate di ogni lunghezza e chiede di risolvere un sistema. La scheda dice che è una semplificazione.
-- **Rimasti fuori:** centralità di autovettore, che non si calcola a mano, legge di potenza, R0, Infomap e i pregiudizi nelle opinioni.
+- **Rimasta fuori:** la centralità di autovettore, che non si calcola a mano.
+
+### Ventotto mondi
+
+- **Dove entrano i mondi nuovi.** Ognuno segue le idee che usa. Amici e nemici dopo i legami deboli; Nuclei e crolli dopo gli attacchi; Motivi dopo le frecce; Colori e flussi dopo i bipartiti, che sono le reti a due colori; Vista da vicino dopo i modelli di rete; Folle e piattaforme dopo le opinioni; Reti a strati prima degli ipergrafi; Facce e buchi alla fine.
+- **Schede senza gioco.** Quindici argomenti (legge di potenza, R0, Infomap, LFR…) hanno solo la scheda: in una rete da dieci nodi non si vedono, o richiedono molte simulazioni. Si aprono con la misura a cui sono più vicini.
+- **Guasti a cascata semplificati.** Il carico di chi cade si divide in parti uguali tra i vicini in piedi. Nel modello di Motter e Lai dipende dai cammini minimi e va ricalcolato a ogni passo: a mano non è fattibile. La scheda lo dice.
+- **Q-voter, gregge, bias algoritmico e rete che si adatta sono deterministici,** come contagi e opinioni. Dove il modello estrae a caso, qui decide una regola fissa o il giocatore. Ogni scheda dichiara la differenza.
+- **Navigazione golosa sull'anello,** con pareggi risolti dal numero più basso: una sola strada possibile, quindi una risposta verificabile.
+- **Buchi:** si contano solo quelli tra archi e triangoli (β₁), con coefficienti modulo 2.
+- **Configuration model senza archi doppi né self-loop:** la tavola non li disegna. La scheda dice che il modello originale li ammette.
 
 ## Punti e classifiche
 
@@ -84,7 +94,15 @@ Tre direzioni valutate a parole, senza bozzetti:
 
 - **Ciò che è chiuso non si vede.** Mondi, schede e modalità del laboratorio compaiono quando si aprono. Nel viaggio resta una sola pagina in più, senza titolo, che dice quanti livelli mancano al prossimo mondo.
 - **Ogni sblocco si annuncia una volta:** nel risultato se arriva da una partita, altrimenti con un avviso dall'alto che non copre mai una lezione. Un punto resta dove si trova la novità finché non la si guarda.
-- **Nessun simbolo senza spiegazione.** Sotto ogni formula c'è il significato di ogni lettera e di ogni segno. Le formule delle prime schede non usano più la matrice di adiacenza, che arriva nel mondo 11.
+- **Nessun simbolo senza spiegazione.** Sotto ogni formula c'è il significato di ogni lettera e di ogni segno. Le formule delle prime schede non usano più la matrice di adiacenza, che arriva nel mondo 15.
+
+## Quiz e ripasso
+
+- **FSRS-6 con i 21 parametri predefiniti,** ricordo desiderato 90%. `StudyTest` confronta 120 storie di ripassi con la libreria ufficiale in Python.
+- **Granularità a giorni.** I passi in minuti dell'originale non hanno senso in un gioco che si apre una volta al giorno. Una scheda sbagliata torna in fondo alla stessa sessione. Le date non hanno la variazione casuale opzionale.
+- **Dieci schede nuove al giorno,** nell'ordine del percorso, dopo quelle in scadenza. Chi vuole può continuare.
+- **Nel quiz sbagliare vale "Non la so".** Se la risposta è giusta il giocatore dice quanto è stato facile, perché a scelta multipla si può indovinare.
+- **Risposte sbagliate credibili:** vengono dalle schede già aperte più vicine nel percorso. Si chiedono solo simboli con un nome, non somme e segni di insieme.
 
 ## Aiuti
 

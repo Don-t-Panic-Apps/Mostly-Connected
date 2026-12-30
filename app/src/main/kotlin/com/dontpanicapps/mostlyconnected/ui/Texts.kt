@@ -166,7 +166,7 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
     Reading.AlreadyLinked -> stringResource(R.string.r_already_linked)
     is Reading.Pair -> pairName(r.edge) + ": " + readingText(c, r.score)
     Reading.Missing -> stringResource(R.string.r_missing)
-    is Reading.Failing -> pluralStringResource(
+    is Reading.Failing -> if (r.count == 0) stringResource(R.string.r_yes) else pluralStringResource(
         when (c.type) {
             ConstraintType.STRONG_CLOSURE -> R.plurals.r_violations
             ConstraintType.PROPER, ConstraintType.SETTLED -> R.plurals.r_conflicts

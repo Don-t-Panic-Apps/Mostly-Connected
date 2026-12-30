@@ -1062,7 +1062,7 @@
     <string name="tut_fbl_title">Feedback loop</string>
     <string name="tut_fbl_text">Three nodes passing the signal around in a ring: a → b → c → a. Whoever sends something sees it come back. It has as many arrows as the feed-forward loop, but turning one around changes everything.</string>
     <string name="tut_fbl_live">Feedback loops</string>
-    <string name="tut_fbl_goal">Close the circle with one arrow</string>
+    <string name="tut_fbl_goal">Close the loop with one arrow</string>
     <string name="tut_fbl_formula">a → b, b → c and c → a</string>
     <string name="tut_fbl_mistake">Mixing it up with the feed-forward loop: here each node has one arrow in and one out.</string>
     <string name="tut_fbl_tip">Follow the arrows: if you are back at the start after three steps, you have found it.</string>
