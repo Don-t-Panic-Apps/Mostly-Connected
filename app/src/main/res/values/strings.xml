@@ -957,7 +957,7 @@
     <string name="notice_broken">The code is incomplete or damaged. Ask for it again.</string>
     <string name="notice_newer">It was made with a newer version. Update the app and try again.</string>
     <string name="notice_not_found">There is no Mostly Connected collection here. Check that you copied the whole link, or that the QR code is clearly visible.</string>
-    <string name="notice_no_camera">The camera is not available, or you closed the scanner. You can open the QR code from an image or paste the link.</string>
+    <string name="notice_no_camera">Without camera permission I can’t scan. You can open the QR code from an image or paste the link.</string>
     <string name="notice_report_in">I added it to your collection.</string>
     <string name="notice_report_lost">This result belongs to a collection that is not on this phone, or that you deleted.</string>
     <string name="exam_title">Mock exam</string>
@@ -1038,6 +1038,7 @@
     <string name="ach_step_by_step_d">Follow an algorithm to its last step</string>
     <string name="ach_honours">Top marks</string>
     <string name="ach_honours_d">Get everything right in a full mock exam</string>
+    <string name="packs_prompt">Point at the collection QR code</string>
     <plurals name="study_count">
         <item quantity="one">%d card reviewed.</item>
         <item quantity="other">%d cards reviewed.</item>

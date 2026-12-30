@@ -952,7 +952,7 @@
     <string name="notice_broken">Il codice è incompleto o rovinato. Fattelo rimandare.</string>
     <string name="notice_newer">È stato creato con una versione più recente. Aggiorna l’app e riprova.</string>
     <string name="notice_not_found">Qui non c’è una raccolta di Mostly Connected. Controlla di aver copiato tutto il link, o che il QR si veda bene.</string>
-    <string name="notice_no_camera">La fotocamera non è disponibile, o hai chiuso l’inquadratura. Puoi aprire il QR da un’immagine o incollare il link.</string>
+    <string name="notice_no_camera">Senza il permesso per la fotocamera non posso inquadrare. Puoi aprire il QR da un’immagine o incollare il link.</string>
     <string name="notice_report_in">L’ho aggiunto alla tua raccolta.</string>
     <string name="notice_report_lost">Questo risultato è di una raccolta che non è su questo telefono, o che hai eliminato.</string>
     <string name="exam_title">Prova d’esame</string>
@@ -1033,6 +1033,7 @@
     <string name="ach_step_by_step_d">Segui un algoritmo fino all’ultimo passo</string>
     <string name="ach_honours">Trenta e lode</string>
     <string name="ach_honours_d">Risolvi tutta una prova d’esame intera</string>
+    <string name="packs_prompt">Inquadra il QR della raccolta</string>
     <plurals name="study_count">
         <item quantity="one">%d scheda ripassata.</item>
         <item quantity="other">%d schede ripassate.</item>

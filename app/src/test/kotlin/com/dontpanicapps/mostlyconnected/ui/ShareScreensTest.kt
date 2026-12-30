@@ -282,6 +282,6 @@ class ShareScreensTest {
     @Test
     fun `i permessi sono quelli dichiarati`() {
         val asked = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().map { it.removePrefix("android.permission.") }.filter { !it.startsWith(app.packageName) }.toSet()
-        assertEquals(setOf("VIBRATE", "POST_NOTIFICATIONS", "WAKE_LOCK", "ACCESS_NETWORK_STATE", "RECEIVE_BOOT_COMPLETED", "FOREGROUND_SERVICE"), asked)
+        assertEquals(setOf("VIBRATE", "CAMERA", "POST_NOTIFICATIONS", "WAKE_LOCK", "ACCESS_NETWORK_STATE", "RECEIVE_BOOT_COMPLETED", "FOREGROUND_SERVICE"), asked)
     }
 }

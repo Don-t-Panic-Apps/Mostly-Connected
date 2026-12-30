@@ -108,6 +108,26 @@ Tre direzioni valutate a parole, senza bozzetti:
 - **Nel quiz sbagliare vale "Non la so".** Se la risposta è giusta il giocatore dice quanto è stato facile, perché a scelta multipla si può indovinare.
 - **Risposte sbagliate credibili:** vengono dalle schede già aperte più vicine nel percorso. Si chiedono solo simboli con un nome, non somme e segni di insieme.
 
+## Raccolte e livelli condivisi
+
+- **Una sola app per tutti.** Una raccolta è un compito per un docente e una sfida per un amico. Il risultato si manda solo se chi l'ha creata lo chiede, e lo invia chi gioca.
+- **Senza server.** La raccolta intera sta nel link o nel QR, con una somma di controllo. I risultati si possono contraffare studiando l'app: lo si dice a chi li riceve.
+- **Il QR si manda come immagine,** su fondo bianco e con moduli interi, perché resti leggibile dopo la compressione delle chat. Un test lo rimpicciolisce, lo comprime e lo rilegge.
+- **Fotocamera dentro l'app** con una libreria libera, invece di quella di Google: quest'ultima non chiede permessi, ma invia statistiche d'uso e avrebbe smentito la pagina sulla privacy.
+- **Le regole di un livello creato si scelgono, non si scrivono:** l'app propone solo quelle vere per la rete disegnata. Così ogni livello è risolvibile per costruzione. Avvisa se è banale, ma lascia decidere.
+- **Provare un proprio livello non dà punti né padronanza.** Giocare una raccolta non fa avanzare il viaggio.
+- **Le lezioni mancanti si mostrano prima del livello,** come nel viaggio.
+
+## Prova d'esame e algoritmi
+
+- **Il voto conta le regole rispettate,** con esercizi di peso uguale. La lode solo per la prova intera senza errori.
+- **Durante la prova niente schede:** sarebbero un aiuto. Uscendo il tempo si ferma: non c'è classifica da proteggere.
+- **Passo passo sei algoritmi,** quelli in cui l'ordine delle mosse spiega il risultato. PageRank mostra le iterazioni, ma chi è in testa si decide sul valore esatto.
+
+## Dati di gioco
+
+- **Registro locale:** livello, esito, tempo, verifiche e aiuti. Niente nomi, date o identificativi. Fuori dal backup, cancellato con i progressi, esportato solo a mano.
+
 ## Aiuti
 
 - **Quota di suggerimenti:** 3 al giorno per mondo, 3 per tutti gli altri modi insieme (`Progress.HINTS_A_DAY`). Si rinnovano ogni giorno, così nessuno resta bloccato. Conta ogni richiesta, anche quelle senza costo in stelle; "tutto a posto" non conta. Lezioni, sonda e soluzione dopo una sconfitta restano libere.

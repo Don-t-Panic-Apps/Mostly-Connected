@@ -1,6 +1,7 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
 import android.content.ClipboardManager
+import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,7 +66,6 @@ import com.dontpanicapps.mostlyconnected.ui.IconTile
 import com.dontpanicapps.mostlyconnected.ui.MetricIcon
 import com.dontpanicapps.mostlyconnected.ui.Notice
 import com.dontpanicapps.mostlyconnected.ui.Qr
-import com.dontpanicapps.mostlyconnected.ui.Scanner
 import com.dontpanicapps.mostlyconnected.ui.Sharing
 import com.dontpanicapps.mostlyconnected.ui.Sheet
 import com.dontpanicapps.mostlyconnected.ui.UiState
@@ -76,6 +76,9 @@ import com.dontpanicapps.mostlyconnected.ui.GraphText
 import com.dontpanicapps.mostlyconnected.ui.clock
 import com.dontpanicapps.mostlyconnected.ui.texts
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
+import com.google.zxing.client.android.Intents
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 
 @Composable
 private fun packTitle(k: Pack) = k.title.ifBlank { stringResource(R.string.pack_untitled) }
@@ -108,13 +111,20 @@ fun PacksScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
     val context = LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) vm.receive { Qr.read(context, uri) } }
+    val scan = rememberLauncherForActivityResult(ScanContract()) { r ->
+        r.contents?.let(vm::receive) ?: if (r.originalIntent?.hasExtra(Intents.Scan.MISSING_CAMERA_PERMISSION) == true) vm.notice(Notice.NO_CAMERA) else Unit
+    }
+    val prompt = stringResource(R.string.packs_prompt)
+    val camera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     Page(padding, stringResource(R.string.packs_title), stringResource(R.string.packs_about), onBack = { vm.back() }) {
         ActionButton(stringResource(R.string.packs_new), vm::openBuilder, Modifier.fillMaxWidth().testTag("pack-new"), strong = true)
         Sheet {
             Heading(stringResource(R.string.packs_open))
             Body(stringResource(R.string.packs_open_about))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionButton(stringResource(R.string.packs_scan), { Scanner.start(context, vm::receive) { vm.notice(Notice.NO_CAMERA) } }, Modifier.testTag("pack-scan"))
+                if (camera) ActionButton(stringResource(R.string.packs_scan), {
+                    scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setOrientationLocked(false).setPrompt(prompt))
+                }, Modifier.testTag("pack-scan"))
                 ActionButton(stringResource(R.string.packs_image), { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, Modifier.testTag("pack-image"))
                 ActionButton(stringResource(R.string.packs_paste), {
                     val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()

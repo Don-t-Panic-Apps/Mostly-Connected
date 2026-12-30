@@ -96,7 +96,7 @@ dependencies {
     implementation(libs.core.splashscreen)
     implementation(libs.play.games)
     implementation(libs.zxing)
-    implementation(libs.code.scanner)
+    implementation(libs.scanner)
     implementation(libs.work)
 
     debugImplementation(libs.compose.ui.test.manifest)

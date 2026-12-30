@@ -16,9 +16,6 @@ import android.text.TextUtils
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.dontpanicapps.mostlyconnected.R
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
@@ -119,13 +116,4 @@ object Sharing {
         }
         context.startActivity(Intent.createChooser(intent, null))
     }
-}
-
-/** La fotocamera è quella di Google Play Services: l'app non chiede il permesso di usarla. */
-object Scanner {
-    fun start(context: Context, onText: (String) -> Unit, onFail: () -> Unit) = runCatching {
-        val scanner = GmsBarcodeScanning.getClient(context, GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build())
-        scanner.startScan().addOnSuccessListener { it.rawValue?.let(onText) ?: onFail() }.addOnFailureListener { onFail() }
-        Unit
-    }.getOrElse { onFail() }
 }

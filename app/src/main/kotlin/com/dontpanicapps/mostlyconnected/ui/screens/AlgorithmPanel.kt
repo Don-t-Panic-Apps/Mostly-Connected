@@ -1,11 +1,15 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,8 +79,9 @@ internal val StepNote.text: Int
         StepNote.LABEL_END -> R.string.step_label_end
     }
 
-internal fun decorOf(s: Step) = Decor(groups = s.groups, chosen = s.active, sources = s.reached - s.active, removed = s.removed - s.active, cut = s.cut)
-internal fun evidenceOf(s: Step) = Evidence(edges = s.lit.toList(), nodeValues = s.values, edgeValues = s.traffic)
+/** Pieno il nodo di turno, cerchiati quelli in attesa. Se nessuno è di turno, pieni quelli che restano. */
+internal fun decorOf(s: Step) = Decor(groups = s.groups, chosen = s.active.ifEmpty { s.reached }, removed = s.removed - s.active, cut = s.cut)
+internal fun evidenceOf(s: Step) = Evidence(nodes = if (s.active.isEmpty()) emptyList() else (s.reached - s.active).toList(), edges = s.lit.toList(), nodeValues = s.values, edgeValues = s.traffic)
 
 /** Scelta dell'algoritmo e comandi: indietro, avanti, oppure da solo. */
 @Composable
@@ -93,6 +98,13 @@ internal fun AlgorithmPanel(steps: List<Step>, state: UiState, vm: AppViewModel)
         vm.algorithmStep(at + 1, steps.lastIndex)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (a in Algorithm.entries) if (a.metric in state.progress.pool) {
+                val into = remember { BringIntoViewRequester() }
+                if (b.algorithm == a) LaunchedEffect(a) { into.bringIntoView() }
+                Choice(stringResource(a.title), b.algorithm == a, Modifier.bringIntoViewRequester(into).testTag("alg-$a")) { vm.pickAlgorithm(a) }
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             IconTile(AppIcons.Undo, stringResource(R.string.alg_restart), { playing = false; vm.algorithmStep(0, steps.lastIndex) }, enabled = at > 0)
             IconTile(AppIcons.Back, stringResource(R.string.lab_step_less), { playing = false; vm.algorithmStep(at - 1, steps.lastIndex) }, Modifier.testTag("step-back"), enabled = at > 0)
@@ -105,9 +117,6 @@ internal fun AlgorithmPanel(steps: List<Step>, state: UiState, vm: AppViewModel)
             Modifier.heightIn(min = 66.dp).padding(horizontal = 8.dp).testTag("step-text").semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyLarge,
         )
-        Choices {
-            for (a in Algorithm.entries) if (a.metric in state.progress.pool) Choice(stringResource(a.title), b.algorithm == a, Modifier.testTag("alg-$a")) { vm.pickAlgorithm(a) }
-        }
         if (b.algorithm.hasSource) Note(R.string.alg_source_hint)
     }
 }
