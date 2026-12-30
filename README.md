@@ -1,17 +1,37 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/immagini/testata-dark.svg">
+  <img src="docs/immagini/testata-light.svg" width="100%" alt="Mostly Connected. A mostly harmless journey through Network Science. Ed, un nodo arancione con un asciugamano, sta al centro di una M fatta di nodi.">
+</picture>
+
 # Mostly Connected
 
-*A mostly harmless journey through Network Science.*
-
-Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del livello. Ogni partita insegna una metrica della network science usandola.
+Un gioco per Android per imparare la network science giocando: costruisci reti che rispettano le regole, trova comunità, ferma contagi, leggi matrici. Ogni partita insegna una misura usandola.
 
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
-<p>
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Ed">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="200" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="200" alt="Il mondo Centralità">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="200" alt="Traccia: un percorso che visita ogni nodo una volta sola">
+**20 mondi · 200 livelli · 93 misure · 10 modi di giocare.** Senza rete, senza account, senza raccogliere dati.
+
+<p align="center">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-11-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-14-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-16-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
 </p>
+
+## Il viaggio
+
+| Tappa | Mondi |
+|---|---|
+| **Le basi** | Basi · Cammini · Cicli e percorsi · Struttura |
+| **Chi conta, chi si lega, cosa regge** | Centralità · Affinità e legami · Resilienza · Previsioni |
+| **Altre forme di rete** | Diretti · Bipartiti · Reti e matrici · Modelli di rete |
+| **Gruppi** | Comunità · Algoritmi di comunità |
+| **Cosa succede sulle reti** | Contagi · Soglie variabili · Opinioni |
+| **Oltre la rete statica** | Reti nel tempo · Comunità nel tempo · Ipergrafi |
 
 ## Cosa contiene
 
@@ -25,8 +45,6 @@ Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
 - **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
-
-Funziona senza rete, senza account e senza raccogliere dati.
 
 ## Compilare
 
@@ -48,6 +66,7 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 | `content/` | Livelli e schede in JSON, con il loro lettore |
 | `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
 | `site/` | Sito web e versione giocabile nel browser |
+| `docs/` | Guida alle classifiche e immagini del README |
 
 I tre flussi di GitHub Actions sono indipendenti:
 
