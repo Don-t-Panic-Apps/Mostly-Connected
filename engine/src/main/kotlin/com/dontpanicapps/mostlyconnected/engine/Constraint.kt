@@ -1,29 +1,42 @@
 package com.dontpanicapps.mostlyconnected.engine
 
 /** Metriche insegnate dal gioco: ognuna ha una scheda interattiva. L'ordine è quello della campagna. */
-enum class Metric(val key: String, val world: Int) {
+enum class Metric(val key: String, val world: Int, /** Solo una scheda da leggere, senza lezione né livelli: si apre insieme alla misura che la precede. */ val note: Boolean = false) {
     EDGES("edges", 1), DEGREE("deg", 1), AVERAGE_DEGREE("kavg", 1), DENSITY("dens", 1),
     SHORTEST_PATH("dist", 2), PATH("path", 2), COMPONENTS("comps", 2), SHORTEST_COUNT("nsp", 2), ECCENTRICITY("ecc", 2), DIAMETER("diam", 2),
     CYCLE("cyc", 3), TREE("tree", 3), EULER("euler", 3), HAMILTON("ham", 3),
     TRIANGLES("tri", 4), CLUSTERING("cc", 4), BRIDGE("bridge", 4), ARTICULATION("cut", 4),
     DEGREE_CENTRALITY("cdeg", 5), CLOSENESS("clo", 5), BETWEENNESS("bet", 5), EDGE_BETWEENNESS("ebet", 5), HARMONIC("har", 5),
-    HOMOPHILY("hom", 6), TIE_STRENGTH("tie", 6), CLOSURE("closure", 6), STRONG_TIES("stc", 6), ASSORTATIVITY("assort", 6),
-    EDGE_FAULTS("econn", 7), NODE_FAULTS("nconn", 7), ATTACK("giant", 7),
-    COMMON_NEIGHBOURS("cn", 8), JACCARD("jac", 8), PREFERENTIAL("pa", 8), ADAMIC_ADAR("aa", 8),
-    DIRECTED("dir", 9), DIRECTED_PATH("dpath", 9), STRONG_COMPONENTS("scc", 9), RECIPROCITY("rec", 9), ACYCLIC("dag", 9), PAGERANK("pr", 9),
-    BIPARTITE("bip", 10), FOUR_CYCLES("sq", 10), PROJECTION("proj", 10),
-    ADJACENCY("adj", 11), MATRIX_READING("mread", 11), BLOCK_FORM("blk", 11), WALKS("a2", 11), KATZ("katz", 11), LAPLACIAN("lap", 11), SPECTRAL("spec", 11),
-    RANDOM_GRAPH("er", 12), DEGREE_DISTRIBUTION("pk", 12), AVERAGE_DISTANCE("apl", 12), SMALL_WORLD("ws", 12), ATTACHMENT("ba", 12),
-    PARTITION("cden", 13), CONDUCTANCE("cond", 13), MODULARITY("mod", 13),
-    GIRVAN_NEWMAN("gn", 14), K_CLIQUE("kcl", 14), LABEL_PROPAGATION("lpa", 14), PING_PONG("pp", 14), LOUVAIN("lou", 14), MUTUAL_INFORMATION("nmi", 14),
-    SPREADING("si", 15), IMMUNITY("vax", 15), THRESHOLD("thr", 15), BLOCKING("clu", 15), RECOVERY("sir", 15), REINFECTION("sis", 15),
-    THRESHOLD_NODE("tnode", 16), THRESHOLD_PARITY("tpar", 16), THRESHOLD_TIME("ttime", 16), BLOCKED("tblk", 16), COORDINATION("pay", 16),
-    VOTER("vot", 17), MAJORITY("maj", 17), BOUNDED_CONFIDENCE("def", 17), SZNAJD("szn", 17),
-    TIMED_PATH("tpath", 18), BEST_TIMED("tbest", 18), INFLUENCE("treach", 18), TEMPORAL_DEGREE("tdeg", 18),
-    MATCHING("cj", 19), EVENTS("ev", 19), SMOOTHNESS("smo", 19),
-    HYPEREDGE("hyp", 20), INCIDENCE("inc", 20), HYPER_OVERLAP("hs", 20), LINE_GRAPH("line", 20), CLIQUE_PROJECTION("hproj", 20), HYPER_DISTANCE("hd", 20), SIMPLICIAL("hsc", 20);
+    HOMOPHILY("hom", 6), CONFORMITY("conf", 6, true), TIE_STRENGTH("tie", 6), WEIGHTED("wei", 6, true), CLOSURE("closure", 6), STRONG_TIES("stc", 6), ASSORTATIVITY("assort", 6), NEIGHBOUR_DEGREE("knn", 6, true),
+    SPAN("span", 7), BALANCE("bal", 7), FACTIONS("fac", 7), FRUSTRATION("fru", 7),
+    EDGE_FAULTS("econn", 8), NODE_FAULTS("nconn", 8), ATTACK("giant", 8),
+    K_CORE("kcore", 9), CORENESS("corn", 9), OVERLOAD("load", 9),
+    COMMON_NEIGHBOURS("cn", 10), JACCARD("jac", 10), PREFERENTIAL("pa", 10), ADAMIC_ADAR("aa", 10),
+    DIRECTED("dir", 11), DIRECTED_PATH("dpath", 11), STRONG_COMPONENTS("scc", 11), RECIPROCITY("rec", 11), ACYCLIC("dag", 11), PAGERANK("pr", 11),
+    TRIAD("mot", 12), FEED_FORWARD("ffl", 12), FEEDBACK("fbl", 12), SIGNIFICANCE("zsc", 12, true),
+    BIPARTITE("bip", 13), FOUR_CYCLES("sq", 13), PROJECTION("proj", 13),
+    COLOURING("col", 14), CHROMATIC("chi", 14), PAIRING("nu", 14), FLOW("flow", 14), MIN_CUT("mcut", 14),
+    ADJACENCY("adj", 15), MULTIGRAPH("mult", 15, true), MATRIX_READING("mread", 15), BLOCK_FORM("blk", 15), WALKS("a2", 15), KATZ("katz", 15), LAPLACIAN("lap", 15), SPECTRAL("spec", 15),
+    RANDOM_GRAPH("er", 16), GIANT_TRANSITION("gc", 16, true), DEGREE_DISTRIBUTION("pk", 16), POWER_LAW("pow", 16, true), AVERAGE_DISTANCE("apl", 16), SMALL_WORLD("ws", 16), ATTACHMENT("ba", 16), COPYING("copy", 16, true), TRIAD_FORMATION("hk", 16, true),
+    CONFIGURATION("cfg", 17), GREEDY("nav", 17), EGO("ego", 17),
+    PARTITION("cden", 18), CONDUCTANCE("cond", 18), MODULARITY("mod", 18),
+    GIRVAN_NEWMAN("gn", 19), K_CLIQUE("kcl", 19), LABEL_PROPAGATION("lpa", 19), PING_PONG("pp", 19), DEMON("demon", 19, true), LOUVAIN("lou", 19), INFOMAP("imap", 19, true), MUTUAL_INFORMATION("nmi", 19), LFR("lfr", 19, true),
+    SPREADING("si", 20), IMMUNITY("vax", 20), THRESHOLD("thr", 20), BLOCKING("clu", 20), RECOVERY("sir", 20), REPRODUCTION("r0", 20, true), REINFECTION("sis", 20),
+    THRESHOLD_NODE("tnode", 21), THRESHOLD_PARITY("tpar", 21), THRESHOLD_TIME("ttime", 21), BLOCKED("tblk", 21), COORDINATION("pay", 21),
+    VOTER("vot", 22), MAJORITY("maj", 22), BOUNDED_CONFIDENCE("def", 22), SZNAJD("szn", 22),
+    Q_VOTER("qv", 23), HERDING("herd", 23), FEED("feed", 23), COEVOLVING("coe", 23),
+    TIMED_PATH("tpath", 24), BEST_TIMED("tbest", 24), INFLUENCE("treach", 24), TEMPORAL_DEGREE("tdeg", 24), SHUFFLING("shuf", 24, true), ACTIVITY("act", 24, true),
+    MATCHING("cj", 25), EVENTS("ev", 25), SMOOTHNESS("smo", 25),
+    MULTIPLEX("mux", 26), LAYER_PATH("lpath", 26), MUTUAL("mcc", 26),
+    HYPEREDGE("hyp", 27), INCIDENCE("inc", 27), HYPER_OVERLAP("hs", 27), LINE_GRAPH("line", 27), CLIQUE_PROJECTION("hproj", 27), HYPER_DISTANCE("hd", 27), SIMPLICIAL("hsc", 27),
+    COMPLEX("cpx", 28), FACES("fvec", 28), HOLES("hole", 28);
+
+    /** Per le schede da leggere: la misura con cui si aprono. */
+    val opener: Metric get() = if (note) entries.last { it.ordinal < ordinal && !it.note } else this
 
     companion object {
+        /** Le misure che si giocano. */
+        val PLAYED by lazy { entries.filter { !it.note } }
         private val byKey = entries.associateBy { it.key }
         fun of(key: String) = byKey[key] ?: error("Metrica sconosciuta: $key")
     }
@@ -62,6 +75,17 @@ enum class Rule {
     JOIN,
     /** Due vicini d'accordo convincono tutti quelli intorno. */
     PERSUADE,
+    /** Un nodo cambia idea se almeno q vicini la pensano tutti al contrario. */
+    QUORUM,
+    /** Un nodo incontra solo il vicino che la pensa in modo più simile. */
+    FEED,
+    /** Si convince un vicino, oppure ci si lega a chi la pensa uguale lasciando chi non è d'accordo. */
+    REWIRE,
+    /** Si spinge un'unità lungo un arco. */
+    PUSH;
+
+    /** Basta indicare un nodo. */
+    val single get() = this == FOLLOW || this == RELABEL || this == QUORUM || this == FEED
 }
 
 /** Tipi di vincolo. [key] è il nome usato nei file dei livelli. */
@@ -263,16 +287,80 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
 
     CONSENSUS_SZNAJD("o_szn", Metric.SZNAJD, Play.ORDER),
     /** I nodi con più contatti tra gli istanti a e b. */
-    WINDOW_DEGREE("s_tdeg", Metric.TEMPORAL_DEGREE, Play.SELECT);
+    WINDOW_DEGREE("s_tdeg", Metric.TEMPORAL_DEGREE, Play.SELECT),
+
+    /** Distanza tra a e b togliendo l'arco che li unisce. */
+    SPAN("span", Metric.SPAN),
+    /** Si scelgono gli archi a cui cambiare segno. */
+    BALANCE("s_bal", Metric.BALANCE, Play.SELECT),
+    NEGATIVES("s_neg", Metric.BALANCE, Play.SELECT),
+    TENSE_TRIANGLES("s_unb", Metric.BALANCE, Play.SELECT),
+    /** Due fazioni con al più [Constraint.v] legami fuori posto. */
+    FACTIONS("fac", Metric.FACTIONS, Play.COLOUR),
+    FLIPS("s_fru", Metric.FRUSTRATION, Play.SELECT),
+
+    /** Il p-core ha v nodi. */
+    CORE_SIZE("ksize", Metric.K_CORE),
+    CORE_NODES("s_core", Metric.K_CORE, Play.SELECT),
+    CORENESS("cor1", Metric.CORENESS),
+    DEGENERACY("kmax", Metric.CORENESS),
+    FALLEN("s_fall", Metric.OVERLOAD, Play.SELECT),
+    FALL_MAX("s_save", Metric.OVERLOAD, Play.SELECT),
+    FALL_MIN("s_hit", Metric.OVERLOAD, Play.SELECT),
+
+    MOTIF_CHAIN("mch", Metric.TRIAD),
+    MOTIF_OUT("mout", Metric.TRIAD),
+    MOTIF_IN("mjoin", Metric.TRIAD),
+    FEED_FORWARD("ffl", Metric.FEED_FORWARD),
+    FIND_FORWARD("s_ffl", Metric.FEED_FORWARD, Play.SELECT),
+    FEEDBACK("fbl", Metric.FEEDBACK),
+    FIND_BACK("s_fbl", Metric.FEEDBACK, Play.SELECT),
+
+    PROPER("col", Metric.COLOURING, Play.COLOUR),
+    COLOURS_MAX("ncol", Metric.COLOURING, Play.COLOUR),
+    CHROMATIC("chi", Metric.CHROMATIC),
+    PAIRING_SIZE("nu", Metric.PAIRING),
+    PAIRING("s_mat", Metric.PAIRING, Play.SELECT),
+    FLOW("o_flow", Metric.FLOW, Play.ORDER),
+    MIN_CUT("s_cut", Metric.MIN_CUT, Play.SELECT),
+
+    /** I gradi di tutti i nodi, scritti nelle cifre in base otto di [Constraint.v]. */
+    DEGREE_SEQUENCE("cfg", Metric.CONFIGURATION),
+    GREEDY_STEPS("nav", Metric.GREEDY),
+    GREEDY_ROUTE("t_nav", Metric.GREEDY, Play.TRACE),
+    EGO_EDGES("egoe", Metric.EGO),
+    EGO_CIRCLES("egog", Metric.EGO),
+    EGO_NET("s_ego", Metric.EGO, Play.SELECT),
+
+    /** Tutti sull'opinione v, con gruppi di p vicini. */
+    CONSENSUS_Q("o_qv", Metric.Q_VOTER, Play.ORDER),
+    HERD("s_herd", Metric.HERDING, Play.SELECT),
+    HERD_SEEDS("s_sway", Metric.HERDING, Play.SELECT),
+    FEED_SPREAD("o_feed", Metric.FEED, Play.ORDER),
+    /** Nessun arco unisce più opinioni diverse. */
+    SETTLED("o_coe", Metric.COEVOLVING, Play.ORDER),
+    SETTLED_PARTS("o_cop", Metric.COEVOLVING, Play.ORDER),
+
+    /** Si sceglie quali archi mettere nello strato B. */
+    LAYERS_CONNECTED("s_lcon", Metric.MULTIPLEX, Play.SELECT),
+    LAYER_DEGREE("s_ldeg", Metric.MULTIPLEX, Play.SELECT),
+    LAYER_ROUTE("t_lay", Metric.LAYER_PATH, Play.TRACE),
+    LAYER_CHANGES("t_chg", Metric.LAYER_PATH, Play.TRACE),
+    MUTUAL_PART("s_mut", Metric.MUTUAL, Play.SELECT),
+
+    COMPLEX("h_cpx", Metric.COMPLEX, Play.HYPER),
+    /** Facce da p nodi. */
+    FACE_COUNT("h_fac", Metric.FACES, Play.HYPER),
+    HOLES("h_hol", Metric.HOLES, Play.HYPER);
 
     /** I vincoli in cui a e b non indicano nodi. */
     val plainNumbers: Boolean get() = this in setOf(REWIRED_MAX, PARITY_PREDICT, PARITY_SEEDS, TIME_PREDICT, TIME_SEEDS, WINDOW_DEGREE)
 
     /** Si sceglie un insieme di nodi che è già determinato: la sonda darebbe la risposta. */
     val isPrediction: Boolean
-        get() = this in setOf(INFLUENCE_SET, INFECTED_SIR, INFECTED_SIS, NODE_PREDICT, PARITY_PREDICT, TIME_PREDICT, BLOCKED_PREDICT, PAYOFF_PREDICT, WINDOW_DEGREE)
+        get() = this in setOf(INFLUENCE_SET, INFECTED_SIR, INFECTED_SIS, NODE_PREDICT, PARITY_PREDICT, TIME_PREDICT, BLOCKED_PREDICT, PAYOFF_PREDICT, WINDOW_DEGREE, CORE_NODES, FALLEN, HERD, MUTUAL_PART)
 
-    val isThreshold: Boolean get() = metric.world == 16
+    val isThreshold: Boolean get() = metric.world == Metric.THRESHOLD_NODE.world
 
     val rule: Rule?
         get() = when (this) {
@@ -284,12 +372,16 @@ enum class ConstraintType(val key: String, val metric: Metric, val play: Play = 
             LABELS_LEFT -> Rule.RELABEL
             LOUVAIN -> Rule.JOIN
             CONSENSUS_SZNAJD -> Rule.PERSUADE
+            CONSENSUS_Q -> Rule.QUORUM
+            FEED_SPREAD -> Rule.FEED
+            SETTLED, SETTLED_PARTS -> Rule.REWIRE
+            FLOW -> Rule.PUSH
             else -> null
         }
 
     /** I vincoli in cui a e b sono gruppi o iperarchi, che si indicano con una lettera. */
-    val lettersA: Boolean get() = this == MATCH || this == HYPER_SIZE || lettersB
-    val lettersB: Boolean get() = this == MATCH || this == HYPER_SHARED || this == HYPER_DISTANCE
+    val lettersA: Boolean get() = this == MATCH || this == HYPER_SIZE || this == HYPER_SHARED || this == HYPER_DISTANCE
+    val lettersB: Boolean get() = this == MATCH || this == LAYER_DEGREE || this == HYPER_SHARED || this == HYPER_DISTANCE
 
     /** Punteggio di previsione a cui si riferisce il vincolo. */
     val score: Metrics.Score?
@@ -382,6 +474,17 @@ data class Setting(
     val matrix: List<List<Int>> = emptyList(),
     /** Gli iperarchi, quando sono dati. */
     val sets: List<List<Int>> = emptyList(),
+    /** Gli archi ostili, nelle reti con segno. */
+    val signs: List<Edge> = emptyList(),
+    /** Archi che non si possono toccare. */
+    val fixed: List<Edge> = emptyList(),
+    /** La capacità di ogni arco. */
+    val weights: Map<Edge, Int> = emptyMap(),
+    /** Lo strato di ogni arco: 1, 2, oppure 3 per entrambi. */
+    val layers: Map<Edge, Int> = emptyMap(),
+    /** Carico iniziale e limite di ogni nodo. */
+    val loads: List<Int> = emptyList(),
+    val limits: List<Int> = emptyList(),
 )
 
 /** Un livello. [solution] e [answer] dimostrano solo che è risolvibile: non servono mai a giudicare il giocatore. */

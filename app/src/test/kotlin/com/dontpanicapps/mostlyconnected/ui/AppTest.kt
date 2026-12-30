@@ -323,18 +323,18 @@ class AppTest {
     @Test
     fun `attacco e previsioni si giocano toccando i nodi`() {
         val vm = launch(MemoryStore(progressAt(Content.levels.size)))
-        vm.play("7-6")
+        vm.play("8-6")
         rule.waitForIdle()
         rule.onNodeWithTag("verify").assertIsNotEnabled()
         tap(4)
         rule.onNodeWithTag("verify").performClick()
         assertEquals(Status.WON, vm.state.value.game?.status)
-        vm.play("7-8")
+        vm.play("8-8")
         rule.waitForIdle()
-        link(Content.level("7-8")!!.answer.edges)
+        link(Content.level("8-8")!!.answer.edges)
         rule.onNodeWithTag("verify").performClick()
         assertEquals(Status.WON, vm.state.value.game?.status)
-        vm.play("8-4")
+        vm.play("10-4")
         rule.waitForIdle()
         tap(3); tap(5)
         rule.onNodeWithTag("verify").assertIsNotEnabled()
@@ -493,11 +493,11 @@ class AppTest {
         val vm = launch()
         vm.unlockAll(true)
         fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle() }
-        open("13-1")
+        open("18-1")
         rule.onNodeWithTag("node-3").performClick()
         rule.waitForIdle()
         assertEquals(2, vm.state.value.game!!.marks.colours[2])
-        vm.leaveGame(); open("20-1")
+        vm.leaveGame(); open("27-1")
         rule.onNodeWithTag("set-2").performClick()
         rule.onNodeWithTag("node-1").performClick()
         rule.waitForIdle()
@@ -611,7 +611,7 @@ class AppTest {
     fun `ogni gioco parte con il suo invito`() {
         val vm = launch()
         vm.unlockAll(true)
-        for ((id, text) in listOf("8-10" to "Per ogni previsione tocca due nodi non ancora collegati.", "7-1" to null, "12-6" to null)) {
+        for ((id, text) in listOf("10-10" to "Per ogni previsione tocca due nodi non ancora collegati.", "8-1" to null, "16-6" to null)) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle()
             val ring = "Parti da questo anello: togli un arco e rimettilo altrove."
             if (text != null) rule.onNodeWithText(text).assertIsDisplayed()
@@ -625,11 +625,11 @@ class AppTest {
         val vm = launch()
         vm.unlockAll(true)
         fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle() }
-        open("11-1")
+        open("15-1")
         rule.onNodeWithTag("cell-0-1").performClick()
         rule.waitForIdle()
         assertEquals(1, vm.state.value.game!!.marks.cells[1])
-        vm.leaveGame(); open("11-3")
+        vm.leaveGame(); open("15-3")
         rule.onNodeWithTag("answer-0").performClick()
         rule.waitForIdle()
         assertEquals(mapOf(0 to 0), vm.state.value.game!!.marks.answers)

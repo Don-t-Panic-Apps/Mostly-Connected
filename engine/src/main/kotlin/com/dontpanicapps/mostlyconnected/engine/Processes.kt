@@ -87,9 +87,11 @@ object Opinions {
     /** Le opinioni dopo le mosse, con l'indice del nodo. */
     fun after(level: Level, moves: List<Edge>): DoubleArray {
         val x = DoubleArray(level.shape.n + 1) { if (it == 0) 0.0 else level.setting.opinions.getOrElse(it - 1) { 0 }.toDouble() }
+        if (level.rule == Rule.REWIRE) return rewired(level, moves).first
         for (m in moves) when (level.rule) {
             Rule.SPEAK -> x[m.v] = x[m.u]
-            Rule.FOLLOW -> x[m.u] = 3 - x[m.u]
+            Rule.FOLLOW, Rule.QUORUM -> x[m.u] = 3 - x[m.u]
+            Rule.FEED -> closest(Graph(level.shape, level.given), x, m.u, level.setting.confidence)?.let { j -> ((x[m.u] + x[j]) / 2).let { x[m.u] = it; x[j] = it } }
             Rule.MEET -> ((x[m.u] + x[m.v]) / 2).let { x[m.u] = it; x[m.v] = it }
             Rule.RELABEL -> x[m.u] = Communities.relabel(Graph(level.shape, level.given), x.drop(1).map { it.toInt() }, m.u).toDouble()
             Rule.JOIN -> x[m.u] = x[m.v]
@@ -98,6 +100,26 @@ object Opinions {
         }
         return x
     }
+
+    /** Il vicino con l'opinione diversa ma più simile, purché disti meno di [limit]; a pari merito il numero più basso. */
+    fun closest(g: Graph, x: DoubleArray, i: Int, limit: Int): Int? =
+        g.adj[i].bits().filter { abs(x[it] - x[i]).let { d -> d > Checker.EPS && d < limit } }.minByOrNull { abs(x[it] - x[i]) }
+
+    /** Opinioni e legami dopo le mosse, quando ci si può anche legare a qualcun altro. */
+    fun rewired(level: Level, moves: List<Edge>): Pair<DoubleArray, Graph> {
+        val x = DoubleArray(level.shape.n + 1) { if (it == 0) 0.0 else level.setting.opinions[it - 1].toDouble() }
+        val g = Graph(level.shape, level.given)
+        for (m in moves) if (g.has(m.u, m.v)) x[m.v] = x[m.u] else {
+            rival(g, x, m.u)?.let { g.flip(m.u, it) }
+            g.flip(m.u, m.v)
+        }
+        return x to g
+    }
+
+    /** Il vicino in disaccordo da lasciare: quello con il numero più basso. */
+    fun rival(g: Graph, x: DoubleArray, i: Int): Int? = g.adj[i].bits().firstOrNull { x[it] != x[i] }
+
+    fun discordant(level: Level, moves: List<Edge>): List<Edge> = rewired(level, moves).let { (x, g) -> g.edges().filter { x[it.u] != x[it.v] } }
 
     /** Vero se più di metà dei vicini la pensa in modo diverso: in parità si resta della propria idea. */
     fun outvoted(g: Graph, x: DoubleArray, i: Int): Boolean {
@@ -123,6 +145,17 @@ object Opinions {
                 x[m.u] != x[m.v] -> Puzzle.Refusal.DISAGREE
                 (g.adj[m.u] or g.adj[m.v]).bits().all { x[it] == x[m.u] } -> Puzzle.Refusal.NO_EFFECT
                 else -> null
+            }
+            Rule.QUORUM -> if (g.adj[m.u].bits().count { x[it] != x[m.u] } >= level.constraints.first { it.type == ConstraintType.CONSENSUS_Q }.p) null else Puzzle.Refusal.NO_QUORUM
+            Rule.FEED -> if (closest(g, x, m.u, level.setting.confidence) != null) null else if (g.adj[m.u].bits().all { x[it] == x[m.u] }) Puzzle.Refusal.NO_EFFECT else Puzzle.Refusal.TOO_FAR
+            Rule.REWIRE -> rewired(level, moves).second.let { now ->
+                when {
+                    m.u == m.v -> Puzzle.Refusal.NO_EDGE
+                    now.has(m.u, m.v) -> if (x[m.u] == x[m.v]) Puzzle.Refusal.NO_EFFECT else null
+                    x[m.u] != x[m.v] -> Puzzle.Refusal.DISAGREE
+                    rival(now, x, m.u) == null -> Puzzle.Refusal.NO_EFFECT
+                    else -> null
+                }
             }
             Rule.FOLLOW -> if (outvoted(g, x, m.u)) null else Puzzle.Refusal.NO_EFFECT
             Rule.SPEAK -> when {

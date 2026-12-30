@@ -148,10 +148,10 @@ class ScreenshotTest {
         val vm = launch()
         vm.unlockAll(true)
         vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("giochi-traccia")
-        vm.play("7-7"); vm.closeAll(); vm.tapNode(3); vm.tapNode(6); vm.verify(); shoot("giochi-attacco-errore")
-        vm.play("7-10"); vm.closeAll(); listOf(1, 8, 9).forEach(vm::tapNode); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("giochi-attacco-vinto")
-        vm.play("7-8"); vm.closeAll(); vm.link(3, 7); shoot("giochi-taglio")
-        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); shoot("giochi-previsioni")
+        vm.play("8-7"); vm.closeAll(); vm.tapNode(3); vm.tapNode(6); vm.verify(); shoot("giochi-attacco-errore")
+        vm.play("8-10"); vm.closeAll(); listOf(1, 8, 9).forEach(vm::tapNode); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("giochi-attacco-vinto")
+        vm.play("8-8"); vm.closeAll(); vm.link(3, 7); shoot("giochi-taglio")
+        vm.play("10-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); shoot("giochi-previsioni")
         vm.link(2, 7); vm.verify(); shoot("giochi-previsioni-verifica")
         vm.play("6-1"); vm.closeAll(); vm.link(1, 2); vm.tapNode(3); shoot("giochi-omofilia")
     }
@@ -187,7 +187,7 @@ class ScreenshotTest {
     fun mondiAvanzati() {
         val vm = launch()
         vm.unlockAll(true)
-        for (id in listOf("6-7", "11-1", "11-2", "11-3", "11-4", "11-5", "11-6", "11-7", "11-8", "11-10", "12-6", "13-6", "14-1", "14-3", "14-5", "14-6", "14-7", "14-8", "15-8", "16-1", "16-4", "16-7", "17-2", "17-7", "18-6", "18-9", "19-4", "20-3", "20-5", "20-6")) {
+        for (id in listOf("6-7", "15-1", "15-2", "15-3", "15-4", "15-5", "15-6", "15-7", "15-8", "15-10", "16-6", "18-6", "19-1", "19-3", "19-5", "19-6", "19-7", "19-8", "20-8", "21-1", "21-4", "21-7", "22-2", "22-7", "24-6", "24-9", "25-4", "27-3", "27-5", "27-6")) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
             shoot("mondo-$id-inizio")
             vm.answer(Content.level(id)!!); vm.probe(); shoot("mondo-$id-gioco")
@@ -207,7 +207,7 @@ class ScreenshotTest {
         shoot("en-home"); vm.openTab(Tab.JOURNEY); shoot("en-viaggio"); vm.openTab(Tab.NOTEBOOK); shoot("en-quaderno")
         vm.openSettings(); shoot("en-impostazioni"); vm.back(); vm.openProfile(); shoot("en-profilo"); vm.back()
         vm.unlockAll(true)
-        for (id in listOf("5-10", "8-10", "10-10", "11-4", "13-10", "14-5", "16-4", "17-7", "18-6", "20-6")) {
+        for (id in listOf("5-10", "10-10", "13-10", "15-4", "18-10", "19-5", "21-4", "22-7", "24-6", "27-6")) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
             shoot("en-$id"); vm.leaveGame()
         }
@@ -237,7 +237,7 @@ class ScreenshotTest {
     fun calcolatriceGrande() {
         val vm = launch(Settings(theme = ThemeMode.DARK))
         vm.unlockAll(true)
-        vm.play("13-10"); vm.closeAll(); vm.calculatorExplained(true); shoot("grande-calcolatrice")
+        vm.play("18-10"); vm.closeAll(); vm.calculatorExplained(true); shoot("grande-calcolatrice")
         vm.calculator(false); shoot("grande-calcolatrice-chiusa")
     }
 
@@ -276,8 +276,8 @@ class ScreenshotTest {
         vm.openCard(Metric.BETWEENNESS, CardOrigin.NOTEBOOK); vm.cardLink(4, 6); shoot("en-sito-lezione"); vm.closeCard()
         vm.unlockAll(true)
         vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("en-sito-traccia")
-        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
-        for ((id, name) in listOf("11-3" to "lettura", "14-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
+        vm.play("10-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
+        for ((id, name) in listOf("15-3" to "lettura", "19-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
         vm.leaveGame(); vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
         vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; shoot("en-sito-laboratorio")
     }
@@ -366,8 +366,8 @@ class ScreenshotTest {
     fun tipi() {
         val vm = launch()
         vm.unlockAll(true)
-        vm.build("9-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
-        vm.build("10-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
+        vm.build("11-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
+        vm.build("13-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
         vm.settings { it.copy(look = NodeLook.FACE, board = BoardStyle.DOTS) }
         vm.build("2-5", 2); vm.link(1, 2); repeat(3) { vm.verify() }; shoot("tipi-sconfitta")
         vm.labShape(GraphKind.DIRECTED, 6); vm.leaveGame(); vm.openTab(Tab.LAB); shoot("tipi-laboratorio-diretto")

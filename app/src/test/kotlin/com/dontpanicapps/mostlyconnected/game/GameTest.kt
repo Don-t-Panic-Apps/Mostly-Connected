@@ -92,7 +92,7 @@ class GameTest {
 
     @Test
     fun `un arco nello stesso insieme viene rifiutato senza costi`() {
-        val s = Game.campaign(level("10-3"))
+        val s = Game.campaign(level("13-3"))
         val (after, move) = Game.toggle(s, 1, 2)
         assertEquals(Move.SAME_SIDE, move)
         assertEquals(s, after)
@@ -152,7 +152,7 @@ class GameTest {
 
     @Test
     fun `gli aiuti portano alla soluzione`() {
-        for (id in listOf("1-6", "2-9", "3-9", "4-8", "5-4", "6-9", "7-5", "8-9", "9-6", "10-6")) {
+        for (id in listOf("1-6", "2-9", "3-9", "4-8", "5-4", "6-9", "8-5", "10-9", "11-6", "13-6")) {
             var s = Game.campaign(level(id))
             assertTrue(Coach.nextHint(s) is Hint.Focus)
             assertTrue(Coach.nextHint(s.copy(hintsUsed = 1)) is Hint.Tip)
@@ -170,7 +170,7 @@ class GameTest {
 
     @Test
     fun `la partita salvata si riprende identica`() {
-        for (id in listOf("1-4", "9-9", "10-10", "6-9")) {
+        for (id in listOf("1-4", "11-9", "13-10", "6-9")) {
             var s = Game.verify(Game.probe(Game.campaign(level(id)).link(level(id).solution[0], level(id).solution[1])))
             s = Game.tick(Game.move(Game.undo(s), 2, Point(0.25f, 0.75f)), 12.5)
             assertEquals(s, Codec.game(Codec.encode(s)))
@@ -262,11 +262,11 @@ class GameTest {
 
     @Test
     fun `attacco - budget, nodi protetti e archi`() {
-        val s = Game.campaign(level("7-6"))
+        val s = Game.campaign(level("8-6"))
         val one = Game.touch(s, 1).first
         assertEquals(Puzzle.Refusal.NO_MOVES_LEFT, Game.touch(one, 2).third)
         assertEquals(emptyList<Int>(), Game.touch(one, 1).first.marks.nodes)
-        val cut = Game.campaign(level("7-8"))
+        val cut = Game.campaign(level("8-8"))
         assertEquals(Puzzle.Refusal.NO_EDGE, Game.pair(cut, 1, 2).third)
         assertEquals(1, Game.pair(cut, 1, 3).first.used)
         assertEquals(cut, Game.touch(cut, 4).first)
@@ -274,7 +274,7 @@ class GameTest {
 
     @Test
     fun `previsioni - la risposta va alla domanda scelta e poi si passa alla successiva`() {
-        val s = Game.campaign(level("8-7"))
+        val s = Game.campaign(level("10-7"))
         assertEquals(0, s.selected)
         val given = s.level.given.first()
         assertEquals(Puzzle.Refusal.ALREADY_LINKED, Game.pair(s, given.u, given.v).third)
@@ -351,9 +351,9 @@ class GameTest {
     fun `traguardi nuovi`() {
         fun win(id: String, p: Progress = Progress()) = Scoring.record(p, Game.verify(Game.campaign(level(id)).solve())).second.unlocked
         assertTrue(Achievement.ONE_STROKE in win("3-5"))
-        assertTrue(Achievement.WEAK_SPOT in win("7-6"))
-        assertFalse(Achievement.ORACLE in win("8-4"))
-        assertTrue(Achievement.ORACLE in win("8-7"))
+        assertTrue(Achievement.WEAK_SPOT in win("8-6"))
+        assertFalse(Achievement.ORACLE in win("10-4"))
+        assertTrue(Achievement.ORACLE in win("10-7"))
         assertTrue(Achievement.BOSS in win("3-10"))
         assertTrue(Achievement.HALFWAY in win("1-1", Progress(stars = Content.levels.drop(1).take(Content.levels.size / 2 - 1).associate { it.id to 1 })))
         assertTrue(Achievement.JOURNEY in win("1-1", Progress(stars = Content.levels.drop(1).associate { it.id to 1 })))

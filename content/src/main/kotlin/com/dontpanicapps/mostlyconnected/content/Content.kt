@@ -128,6 +128,8 @@ object Content {
             times = l.edgesOrEmpty("given").zip(l.ints("times")).toMap(), before = l.ints("before"), groups = l.int("groups", 0),
             opinions = l.ints("opinions"), confidence = l.int("confidence", 0), sources = l.ints("sources"),
             thresholds = l.ints("thresholds"), blocked = l.ints("blocked"), matrix = l.rows("matrix"), sets = l.rows("sets"),
+            signs = l.edgesOrEmpty("signs"), fixed = l.edgesOrEmpty("fixed"), weights = l.edgesOrEmpty("given").zip(l.ints("weights")).toMap(),
+            layers = l.edgesOrEmpty("given").zip(l.ints("layers")).toMap(), loads = l.ints("loads"), limits = l.ints("limits"),
         ),
     )
 

@@ -501,6 +501,9 @@ object Metrics {
         }
     }
 
+    /** Quanto distano a e b senza l'arco che li unisce: almeno 3 se è un ponte locale, infinito se è un ponte. */
+    fun span(g: Graph, a: Int, b: Int): Int = distances(Graph(g.shape, g.edges() - g.shape.edge(a, b)), a)[b]
+
     // --- Previsione di legami ---------------------------------------------------------------
 
     enum class Score { COMMON_NEIGHBOURS, JACCARD, PREFERENTIAL, ADAMIC_ADAR }
