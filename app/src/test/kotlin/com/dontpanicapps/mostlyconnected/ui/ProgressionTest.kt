@@ -44,7 +44,9 @@ class ProgressionTest {
         "label propagation" to Metric.LABEL_PROPAGATION, "louvain" to Metric.LOUVAIN, "informazione mutua" to Metric.MUTUAL_INFORMATION, "immun" to Metric.RECOVERY, "line graph" to Metric.LINE_GRAPH,
         "comunit" to Metric.PARTITION, "conduttanz" to Metric.CONDUCTANCE, "modularit" to Metric.MODULARITY, "contagi" to Metric.SPREADING,
         "vaccin" to Metric.IMMUNITY, "influenz" to Metric.INFLUENCE, "iperarc" to Metric.HYPEREDGE, "ipergraf" to Metric.HYPEREDGE, "clique" to Metric.K_CLIQUE,
-        "simplicial" to Metric.SIMPLICIAL,
+        "simplicial" to Metric.SIMPLICIAL, "simpliciali" to Metric.COMPLEX, "nemic" to Metric.BALANCE, "fazion" to Metric.FACTIONS, "k-core" to Metric.K_CORE, "numero di nucleo" to Metric.CORENESS,
+        "feed-forward" to Metric.FEED_FORWARD, "cromatic" to Metric.CHROMATIC, "accoppiament" to Metric.PAIRING, "flusso" to Metric.FLOW, "rete personale" to Metric.EGO,
+        "multiplex" to Metric.MULTIPLEX, "strat[oi]\\b" to Metric.MULTIPLEX, "component\\w mutu" to Metric.MUTUAL,
     )
 
     private val english = mapOf(
@@ -61,6 +63,9 @@ class ProgressionTest {
         "mutual information" to Metric.MUTUAL_INFORMATION, "immun" to Metric.RECOVERY, "line graph" to Metric.LINE_GRAPH, "communit" to Metric.PARTITION,
         "conductance" to Metric.CONDUCTANCE, "modularity" to Metric.MODULARITY, "contagion" to Metric.SPREADING, "vaccin" to Metric.IMMUNITY,
         "influence" to Metric.INFLUENCE, "hyperedge" to Metric.HYPEREDGE, "hypergraph" to Metric.HYPEREDGE, "clique" to Metric.K_CLIQUE, "simplicial" to Metric.SIMPLICIAL,
+        "simplicial complex" to Metric.COMPLEX, "enem" to Metric.BALANCE, "faction" to Metric.FACTIONS, "k-core" to Metric.K_CORE, "core number" to Metric.CORENESS,
+        "feed-forward" to Metric.FEED_FORWARD, "chromatic" to Metric.CHROMATIC, "maximum matching" to Metric.PAIRING, "flow" to Metric.FLOW, "ego network" to Metric.EGO,
+        "multiplex" to Metric.MULTIPLEX, "layers?\\b" to Metric.MULTIPLEX, "mutual component" to Metric.MUTUAL,
     )
 
     private fun violations(text: String, known: Set<Metric>) =
@@ -68,7 +73,7 @@ class ProgressionTest {
 
     @Test
     fun `le schede parlano solo di misure gia incontrate`() = each { context ->
-        assertEquals(Metric.entries.toSet(), order.toSet())
+        assertEquals(Metric.PLAYED.toSet(), order.toSet())
         for ((i, m) in order.withIndex()) {
             val known = order.take(i + 1).toSet()
             val t = m.texts

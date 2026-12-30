@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -49,6 +50,7 @@ class ScreenshotTest {
     val rule = createComposeRule()
 
     private val rich = progressAt(43).copy(
+        calculatorSeen = false,
         mastery = mapOf(
             Metric.DEGREE to Mastery(8, 0.95), Metric.DENSITY to Mastery(4, 0.7), Metric.PATH to Mastery(3, 0.3), Metric.SHORTEST_PATH to Mastery(6, 0.9),
         ),
@@ -63,9 +65,10 @@ class ScreenshotTest {
         return vm
     }
 
-    private fun shoot(name: String) {
+    private fun shoot(name: String, dialog: Boolean = false) {
         rule.waitForIdle()
-        rule.onRoot().captureRoboImage("build/schermate/$name.png")
+        // Un dialogo è una finestra a parte: si fotografa da sola.
+        (if (dialog) rule.onNode(androidx.compose.ui.test.isDialog()) else rule.onRoot()).captureRoboImage("build/schermate/$name.png")
     }
 
     private fun AppViewModel.build(id: String, count: Int = Int.MAX_VALUE) {
@@ -145,10 +148,10 @@ class ScreenshotTest {
         val vm = launch()
         vm.unlockAll(true)
         vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("giochi-traccia")
-        vm.play("7-7"); vm.closeAll(); vm.tapNode(3); vm.tapNode(6); vm.verify(); shoot("giochi-attacco-errore")
-        vm.play("7-10"); vm.closeAll(); listOf(1, 8, 9).forEach(vm::tapNode); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("giochi-attacco-vinto")
-        vm.play("7-8"); vm.closeAll(); vm.link(3, 7); shoot("giochi-taglio")
-        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); shoot("giochi-previsioni")
+        vm.play("8-7"); vm.closeAll(); vm.tapNode(3); vm.tapNode(6); vm.verify(); shoot("giochi-attacco-errore")
+        vm.play("8-10"); vm.closeAll(); listOf(1, 8, 9).forEach(vm::tapNode); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("giochi-attacco-vinto")
+        vm.play("8-8"); vm.closeAll(); vm.link(3, 7); shoot("giochi-taglio")
+        vm.play("10-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); shoot("giochi-previsioni")
         vm.link(2, 7); vm.verify(); shoot("giochi-previsioni-verifica")
         vm.play("6-1"); vm.closeAll(); vm.link(1, 2); vm.tapNode(3); shoot("giochi-omofilia")
     }
@@ -158,7 +161,7 @@ class ScreenshotTest {
     @Test
     fun schedeNuove() {
         val vm = launch()
-        for (m in Metric.entries.filter { it.world in listOf(3, 6, 7, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
+        for (m in Metric.PLAYED.filter { it.world in listOf(3, 6, 8) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("nuova-${m.key}") }
     }
 
     @Test
@@ -184,7 +187,7 @@ class ScreenshotTest {
     fun mondiAvanzati() {
         val vm = launch()
         vm.unlockAll(true)
-        for (id in listOf("6-7", "11-1", "11-2", "11-3", "11-4", "11-5", "11-6", "11-7", "11-8", "11-10", "12-6", "13-6", "14-1", "14-3", "14-5", "14-6", "14-7", "14-8", "15-8", "16-1", "16-4", "16-7", "17-2", "17-7", "18-6", "18-9", "19-4", "20-3", "20-5", "20-6")) {
+        for (id in listOf("6-7", "15-1", "15-2", "15-3", "15-4", "15-5", "15-6", "15-7", "15-8", "15-10", "16-6", "18-6", "19-1", "19-3", "19-5", "19-6", "19-7", "19-8", "20-8", "21-1", "21-4", "21-7", "22-2", "22-7", "24-6", "24-9", "25-4", "27-3", "27-5", "27-6")) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
             shoot("mondo-$id-inizio")
             vm.answer(Content.level(id)!!); vm.probe(); shoot("mondo-$id-gioco")
@@ -204,7 +207,7 @@ class ScreenshotTest {
         shoot("en-home"); vm.openTab(Tab.JOURNEY); shoot("en-viaggio"); vm.openTab(Tab.NOTEBOOK); shoot("en-quaderno")
         vm.openSettings(); shoot("en-impostazioni"); vm.back(); vm.openProfile(); shoot("en-profilo"); vm.back()
         vm.unlockAll(true)
-        for (id in listOf("5-10", "8-10", "10-10", "11-4", "13-10", "14-5", "16-4", "17-7", "18-6", "20-6")) {
+        for (id in listOf("5-10", "10-10", "13-10", "15-4", "18-10", "19-5", "21-4", "22-7", "24-6", "27-6")) {
             vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
             shoot("en-$id"); vm.leaveGame()
         }
@@ -213,7 +216,55 @@ class ScreenshotTest {
         vm.browseCards(Metric.THRESHOLD_TIME); rule.waitForIdle()
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
-        for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+        for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION, com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS, com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE, com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS)) { vm.labTool(t); shoot("en-lab-$t") }
+        vm.play("9-5"); vm.closeAll(); vm.tick(0.25); shoot("en-calcolatrice", dialog = true); vm.calculatorExplained(false); vm.leaveGame()
+        for (id in listOf("7-1", "9-5", "12-5", "14-5", "17-1", "23-7", "26-1", "28-4")) { vm.play(id); vm.closeAll(); shoot("en-tema-$id"); vm.leaveGame() }
+    }
+
+    /** Calcolatrice e quota di suggerimenti, anche in inglese e su uno schermo più alto. */
+    @Test
+    fun calcolatrice() {
+        val vm = launch()
+        vm.play("5-4"); vm.closeAll(); vm.leaveGame(); vm.unlockAll(true)
+        vm.play("1-7"); vm.closeAll(); vm.tick(0.25); shoot("calcolatrice-spiegazione", dialog = true)
+        vm.calculatorExplained(true)
+        for (e in Content.level("1-7")!!.solution.take(5)) vm.link(e.u, e.v)
+        vm.press('2'); vm.insert(5); vm.press('÷'); vm.insert(6); shoot("calcolatrice")
+        vm.calculator(false); shoot("calcolatrice-chiusa")
+        rule.onNodeWithTag("hint").performClick(); shoot("suggerimenti-restanti", dialog = true)
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun calcolatriceGrande() {
+        val vm = launch(Settings(theme = ThemeMode.DARK))
+        vm.unlockAll(true)
+        vm.play("18-10"); vm.closeAll(); vm.calculatorExplained(true); shoot("grande-calcolatrice")
+        vm.calculator(false); shoot("grande-calcolatrice-chiusa")
+    }
+
+    /** Contenuti chiusi, avvisi e formule spiegate. */
+    @Test
+    fun sblocchi() {
+        fun at(n: Int, dark: Boolean = false) = AppViewModel(MemoryStore(progressAt(n).copy(seen = Content.levels.take(n).flatMap { it.metrics }.toSet(), settings = Settings(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val current = mutableStateOf(at(2))
+        rule.setContent { key(current.value) { Root(current.value) } }
+        fun use(v: AppViewModel): AppViewModel { current.value = v; rule.waitForIdle(); return v }
+        var vm = use(current.value)
+        vm.openTab(Tab.JOURNEY); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Mondo successivo").performClick(); shoot("sblocchi-prossimo-mondo")
+        vm.openTab(Tab.LAB); shoot("sblocchi-laboratorio")
+        vm.openTab(Tab.NOTEBOOK); shoot("sblocchi-quaderno"); vm.openSection(Section.CARDS); shoot("sblocchi-schede")
+        vm.openTab(Tab.HOME)
+        vm = use(at(0)); vm.play("1-1"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
+        vm = use(at(6)); vm.play("1-7"); vm.closeAll()
+        for (e in Content.level("1-7")!!.solution) vm.link(e.u, e.v)
+        vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
+        vm.leaveGame(); vm.openTab(Tab.HOME); shoot("sblocchi-punti")
+        vm = use(at(279, dark = true))
+        for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.PATH, Metric.HYPER_DISTANCE, Metric.SPECTRAL)) {
+            vm.browseCards(m); rule.waitForIdle(); rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}"); vm.back(); rule.waitForIdle()
+        }
     }
 
     /** Le stesse schermate del sito, per la versione in inglese. */
@@ -227,8 +278,8 @@ class ScreenshotTest {
         vm.openCard(Metric.BETWEENNESS, CardOrigin.NOTEBOOK); vm.cardLink(4, 6); shoot("en-sito-lezione"); vm.closeCard()
         vm.unlockAll(true)
         vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("en-sito-traccia")
-        vm.play("8-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
-        for ((id, name) in listOf("11-3" to "lettura", "14-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
+        vm.play("10-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
+        for ((id, name) in listOf("15-3" to "lettura", "19-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
         vm.leaveGame(); vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
         vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; shoot("en-sito-laboratorio")
     }
@@ -243,13 +294,68 @@ class ScreenshotTest {
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES) vm.labSplit(com.dontpanicapps.mostlyconnected.game.Splitter.BEST)
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION) vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.HYPERGRAPHS) vm.labBench { it.copy(sets = listOf(listOf(1, 2, 3), listOf(3, 4), listOf(4, 5, 6), emptyList())) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS) vm.labBench { it.copy(hostile = vm.state.value.lab.edges.take(2).toSet()) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS) vm.labBench { it.copy(second = vm.state.value.lab.edges.takeLast(1).toSet(), both = vm.state.value.lab.edges.take(4).toSet()) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE) vm.labBench { it.copy(step = 1, margin = 2) }
             shoot("lab-$t")
         }
     }
 
+    /** I mondi aggiunti per ultimi: ogni gioco all'inizio e risolto, in italiano. */
+    @Test
+    fun temiNuovi() {
+        val vm = launch()
+        vm.unlockAll(true); vm.calculatorExplained(false)
+        for (id in listOf("7-1", "7-3", "7-5", "7-8", "9-1", "9-3", "9-5", "9-7", "9-9", "12-1", "12-5", "12-8", "14-1", "14-3", "14-5", "14-7", "14-9", "17-1", "17-4", "17-6", "17-8", "23-1", "23-3", "23-5", "23-7", "23-9", "26-1", "26-4", "26-7", "28-1", "28-4", "28-8")) {
+            vm.play(id); vm.closeAll(); shoot("tema-$id-inizio")
+            val l = Content.level(id)!!
+            vm.answer(l); if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) vm.state.value.game!!.edges.toSet().let { now -> for (e in (now - l.solution.toSet()) + (l.solution.toSet() - now)) vm.link(e.u, e.v) }
+            vm.probe(); shoot("tema-$id-gioco"); vm.leaveGame()
+        }
+        for (m in Metric.PLAYED.filter { it.world in listOf(7, 9, 12, 14, 17, 23, 26, 28) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("tema-lezione-${m.key}"); vm.closeCard() }
+    }
+
+    /** Tutte le schede aggiunte, davanti e dietro, metà con il tema scuro e metà in inglese. */
+    @Test
+    fun schedeNuoveRetro() = backs(Settings(theme = ThemeMode.DARK), "retro", 0)
+
+    @Test
+    fun schedeNuoveRetroInglese() = backs(Settings(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "back", 1)
+
+    private fun backs(settings: Settings, name: String, half: Int) {
+        val vm = launch(settings)
+        vm.unlockAll(true)
+        for (m in Metric.entries.filter { it.note || it.world in listOf(7, 9, 12, 14, 17, 23, 26, 28) }.filterIndexed { i, _ -> i % 2 == half }) {
+            vm.browseCards(m); rule.waitForIdle()
+            rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("$name-${m.key}"); vm.back(); rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun ripasso() = study(Settings(), "ripasso")
+
+    @Test
+    fun ripassoInglese() = study(Settings(theme = ThemeMode.DARK, language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "en-ripasso")
+
+    private fun study(settings: Settings, name: String) {
+        val vm = launch(settings)
+        rule.onNodeWithTag("study").performScrollTo(); shoot("$name-home")
+        vm.study()
+        for (i in 0..7) {
+            shoot("$name-domanda-$i")
+            val q = vm.state.value.study.question!!
+            vm.answerQuiz(if (i % 3 == 1) (q.right + 1) % q.size else q.right)
+            if (i < 3) { rule.onNodeWithTag("explanation").performScrollTo(); shoot("$name-risposta-$i") }
+            vm.grade(if (i % 3 == 1) com.dontpanicapps.mostlyconnected.game.Grade.AGAIN else com.dontpanicapps.mostlyconnected.game.Grade.GOOD)
+        }
+        vm.studyMode(false); shoot("$name-girare"); vm.showAnswer(); shoot("$name-girata")
+        while (vm.state.value.study.queue.isNotEmpty()) { vm.showAnswer(); vm.grade(com.dontpanicapps.mostlyconnected.game.Grade.EASY) }
+        shoot("$name-fine")
+    }
+
     @Test
     fun mappaAvanzata() {
-        val vm = AppViewModel(MemoryStore(progressAt(195)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val vm = AppViewModel(MemoryStore(progressAt(265)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
         vm.openTab(Tab.JOURNEY); shoot("mappa-ipergrafi")
     }
@@ -317,8 +423,8 @@ class ScreenshotTest {
     fun tipi() {
         val vm = launch()
         vm.unlockAll(true)
-        vm.build("9-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
-        vm.build("10-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
+        vm.build("11-10", 9); vm.probe(); vm.select(0); shoot("tipi-diretto")
+        vm.build("13-7"); vm.probe(); vm.select(0); shoot("tipi-bipartito")
         vm.settings { it.copy(look = NodeLook.FACE, board = BoardStyle.DOTS) }
         vm.build("2-5", 2); vm.link(1, 2); repeat(3) { vm.verify() }; shoot("tipi-sconfitta")
         vm.labShape(GraphKind.DIRECTED, 6); vm.leaveGame(); vm.openTab(Tab.LAB); shoot("tipi-laboratorio-diretto")

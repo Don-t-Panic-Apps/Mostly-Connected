@@ -9,16 +9,16 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
-**20 mondi · 200 livelli · 94 misure · 10 modi di giocare · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
+**28 mondi · 280 livelli · 122 misure · 137 schede · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
 
 <p align="center">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-11-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-14-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-16-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-15-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-19-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-21-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
 </p>
 
@@ -27,25 +27,28 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 | Tappa | Mondi |
 |---|---|
 | **Le basi** | Basi · Cammini · Cicli e percorsi · Struttura |
-| **Chi conta, chi si lega, cosa regge** | Centralità · Affinità e legami · Resilienza · Previsioni |
-| **Altre forme di rete** | Diretti · Bipartiti · Reti e matrici · Modelli di rete |
+| **Chi conta, chi si lega, cosa regge** | Centralità · Affinità e legami · Amici e nemici · Resilienza · Nuclei e crolli · Previsioni |
+| **Altre forme di rete** | Diretti · Motivi · Bipartiti · Colori e flussi · Reti e matrici · Modelli di rete · Vista da vicino |
 | **Gruppi** | Comunità · Algoritmi di comunità |
-| **Cosa succede sulle reti** | Contagi · Soglie variabili · Opinioni |
-| **Oltre la rete statica** | Reti nel tempo · Comunità nel tempo · Ipergrafi |
+| **Cosa succede sulle reti** | Contagi · Soglie variabili · Opinioni · Folle e piattaforme |
+| **Oltre la rete statica** | Reti nel tempo · Comunità nel tempo · Reti a strati · Ipergrafi · Facce e buchi |
 
 ## Cosa contiene
 
 - **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
-- **Viaggio:** 200 livelli in 20 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
+- **Viaggio:** 280 livelli in 28 mondi, da cosa è un arco ai complessi simpliciali, uno per pagina, ciascuno con una forma che ne racconta il tema.
 - **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
-- **94 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **122 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`. Ogni simbolo delle formule è spiegato nella scheda.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
-- **Laboratorio:** tavola libera in sette modalità: misure, matrici, comunità, contagi, opinioni, tempo e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
+- **Laboratorio:** tavola libera in dieci modalità: misure, matrici, comunità, contagi, opinioni, tempo, amici e nemici, guasti, strati e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
-- **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
+- **137 schede:** disegno, definizione formale, formula con ogni simbolo spiegato, parole semplici ed esempio verificato dal motore. Si raccolgono giocando; 15 approfondimenti si aggiungono insieme alla misura che li introduce.
+- **Quiz delle schede:** risposte multiple o schede da girare, dieci nuove al giorno. Quando ripresentarle lo decide [FSRS-6](https://github.com/open-spaced-repetition/py-fsrs), un modello della memoria.
+- **Calcolatrice:** compare nei livelli che chiedono un conto, con la formula in vista e risultati in frazioni. Si spiega la prima volta.
+- **Suggerimenti:** 3 al giorno per ogni mondo, e 3 per sfida, serie e ripasso insieme.
 - **Due lingue:** italiano e inglese. Si segue quella del telefono, e l’inglese se non è tradotta; nelle impostazioni si può scegliere.
-- **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
+- **Quaderno:** glossario, padronanza per metrica e 36 traguardi.
 
 ## Compilare
 
@@ -88,6 +91,8 @@ Modificare questo README non avvia nulla.
 Le schede sono in `content/src/main/resources/cards.json`: definizione, formula, parole semplici, esempio e disegno. L'esempio dichiara cosa afferma, in `checks` o con un livello già risolto, e un test lo verifica.
 
 Le parole in inglese stanno in `cards_en.json`; la formula compare solo se contiene parole o decimali.
+
+Ogni formula ha una `legend`: un significato per ogni simbolo. `ContentTest` si ferma se una lettera o un segno resta senza spiegazione.
 
 ## Testi e lingue
 

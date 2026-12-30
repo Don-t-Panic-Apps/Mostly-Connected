@@ -19,8 +19,8 @@ import org.junit.Test
 
 class ContentTest {
     @Test
-    fun `venti mondi da dieci livelli con identificativi ordinati`() {
-        assertEquals((1..20).toList(), Content.worlds.map { it.id })
+    fun `ventotto mondi da dieci livelli con identificativi ordinati`() {
+        assertEquals((1..28).toList(), Content.worlds.map { it.id })
         for (w in Content.worlds) assertEquals((1..10).map { "${w.id}-$it" }, w.levels.map { it.id })
     }
 
@@ -31,12 +31,12 @@ class ContentTest {
 
     @Test
     fun `ogni metrica usata ha una scheda e compare nel suo mondo`() {
-        assertEquals(Metric.entries.toSet(), Content.tutorials.keys)
+        assertEquals(Metric.PLAYED.toSet(), Content.tutorials.keys)
         for (w in Content.worlds) for (l in w.levels) for (m in l.metrics) {
             assertNotNull("${l.id} $m", Content.tutorials[m])
             assertTrue("${l.id} usa $m troppo presto", m.world <= w.id)
         }
-        assertEquals("Ogni metrica compare in campagna", Metric.entries.toSet(), Content.levels.flatMap { it.metrics }.toSet())
+        assertEquals("Ogni metrica compare in campagna", Metric.PLAYED.toSet(), Content.levels.flatMap { it.metrics }.toSet())
     }
 
     @Test
@@ -101,7 +101,7 @@ class ContentTest {
 
     @Test
     fun `dal secondo mondo nessun livello e banale, tranne quelli di esordio`() {
-        val allowed = setOf("2-4", "7-1", "11-2") // l'anello è proprio la scoperta richiesta; una matrice dice già tutto
+        val allowed = setOf("2-4", "8-1", "15-2") // l'anello è proprio la scoperta richiesta; una matrice dice già tutto
         for (l in Content.levels) if (l.play == Play.BUILD && Content.worldOf(l.id) > 1 && l.id !in allowed) assertFalse(l.id, Generator.isTrivial(l))
     }
 
@@ -117,6 +117,8 @@ class ContentTest {
             Metric.CYCLE to listOf(1 to 4), Metric.TREE to listOf(1 to 2, 1 to 6), Metric.EULER to listOf(1 to 2), Metric.ASSORTATIVITY to listOf(2 to 3, 2 to 4, 3 to 4),
             Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5), Metric.KATZ to listOf(1 to 3), Metric.HARMONIC to listOf(1 to 4), Metric.PAGERANK to listOf(2 to 1),
             Metric.RANDOM_GRAPH to listOf(1 to 3, 1 to 4), Metric.AVERAGE_DISTANCE to listOf(1 to 4), Metric.SMALL_WORLD to listOf(1 to 5), Metric.ATTACHMENT to listOf(1 to 3, 1 to 4, 2 to 3, 3 to 4),
+            Metric.SPAN to listOf(1 to 4, 1 to 5), Metric.CORENESS to listOf(1 to 3), Metric.TRIAD to listOf(1 to 4), Metric.FEED_FORWARD to listOf(1 to 3), Metric.FEEDBACK to listOf(3 to 1),
+            Metric.CHROMATIC to listOf(1 to 3), Metric.CONFIGURATION to listOf(1 to 4, 2 to 3, 4 to 5), Metric.EGO to listOf(4 to 5),
         )
         for ((m, pairs) in moves) {
             val t = Content.tutorials.getValue(m)
@@ -144,6 +146,29 @@ class ContentTest {
             assertTrue(c.metric.name, Formula.parse(c.formula).parts.isNotEmpty())
             assertTrue(c.metric.name, c.layers.isNotEmpty() && c.layers.all { it.path.startsWith("M") })
             assertTrue("${c.metric}: testo lungo", c.definition.length < 420 && c.simple.length < 170 && c.example.length < 170)
+        }
+    }
+
+    /** Le lettere usate da una formula, a qualunque profondità. */
+    private fun letters(f: Formula?): Set<String> = when (f) {
+        null -> emptySet()
+        is Formula.Text -> if (f.italic) setOf(f.text) else emptySet()
+        is Formula.Line -> f.parts.flatMap { letters(it) }.toSet()
+        is Formula.Fraction -> letters(f.top) + letters(f.bottom)
+        is Formula.Sum -> letters(f.below) + letters(f.above)
+        is Formula.Script -> letters(f.base) + letters(f.below) + letters(f.above)
+    }
+
+    /** Chi legge non deve mai trovare un simbolo che nessuno gli ha spiegato. */
+    @Test
+    fun `ogni lettera e ogni segno delle formule e spiegato`() {
+        val signs = listOf("∑" to "\\sum", "∈" to "∈", "∩" to "∩", "∪" to "∪", "∖" to "∖", "∅" to "∅", "⊆" to "⊆", "⟺" to "⟺", "⇒" to "⇒", "⟹" to "⟹", "←" to "←", "≫" to "≫", "∼" to "∼", "∞" to "∞", "argmax" to "argmax", "|" to "|", "⟨" to "⟨", "×" to " × ", "∀" to "∀", "≠" to "≠", "∝" to "∝", "≃" to "≃", "≅" to "≅", "∉" to "∉")
+        for (language in listOf("it", "en")) for (c in Content.flashcards(language).values) {
+            val keys = c.legend.map { it.first }
+            val known = keys.flatMap { letters(Formula.parse(it)) }.toSet()
+            assertEquals("${c.metric} $language: lettere senza spiegazione", emptySet<String>(), letters(Formula.parse(c.formula)) - known)
+            for ((sign, source) in signs) if (source in c.formula && !(sign == "×" && "\\frac" in c.formula)) assertTrue("${c.metric} $language: manca $sign", keys.any { sign in it })
+            assertTrue("${c.metric} $language", c.legend.isNotEmpty() && c.legend.all { it.second.isNotBlank() && it.second.length < 90 })
         }
     }
 

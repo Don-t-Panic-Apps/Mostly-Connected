@@ -41,7 +41,7 @@ class GeneratorTest {
         val print = GraphKind.entries.joinToString("|") { k ->
             Generator.generate(20270101, 5, all, k).let { l -> l.constraints.joinToString(",") { "${it.type.key}:${it.a}:${it.b}:${it.v}:${it.p}/${it.q}" } + "#" + l.maxEdges }
         }
-        assertEquals(6, Generator.VERSION)
+        assertEquals(7, Generator.VERSION)
         assertEquals(FINGERPRINT, print)
     }
 
@@ -63,7 +63,7 @@ class GeneratorTest {
 
     @Test
     fun `il ripasso contiene la metrica richiesta`() {
-        for (m in Metric.entries - Metric.BIPARTITE - Metric.SMALL_WORLD - Scenarios.METRICS.toSet()) for (seed in 1..8) {
+        for (m in Metric.PLAYED - Metric.BIPARTITE - Metric.SMALL_WORLD - Scenarios.METRICS.toSet()) for (seed in 1..8) {
             val l = Generator.generate(seed, 2, all, Generator.kindFor(m), focus = m)
             assertTrue("$m seme $seed", l.constraints.any { it.metric == m })
         }
@@ -77,6 +77,6 @@ class GeneratorTest {
 
     private companion object {
         const val FINGERPRINT =
-            "comps:0:0:1:0/1,cc:2:0:0:1/3,cut:2:0:0:0/1,pamax:5:7:0:0/1,aamax:5:7:0:0/1#13|dout:2:0:3:0/1,nor:7:8:0:0/1,scc:0:0:5:0/1,prmax:1:0:0:0/1#15|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
+            "deg:8:0:1:0/1,giant:7:0:6:0/1,jacmax:3:4:0:0/1,apl:0:0:0:25/14#13|dpath:7:2:3:0/1,nor:4:6:0:0/1,dag:0:0:0:0/1,mjoin:0:0:1:0/1#8|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
 }
 }

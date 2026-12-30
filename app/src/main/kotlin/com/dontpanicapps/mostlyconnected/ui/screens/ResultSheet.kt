@@ -53,6 +53,7 @@ import com.dontpanicapps.mostlyconnected.ui.GraphText
 import com.dontpanicapps.mostlyconnected.ui.Mood
 import com.dontpanicapps.mostlyconnected.ui.StarIcon
 import com.dontpanicapps.mostlyconnected.ui.UiState
+import com.dontpanicapps.mostlyconnected.ui.NewsLines
 import com.dontpanicapps.mostlyconnected.ui.clock
 import com.dontpanicapps.mostlyconnected.ui.decimal
 import com.dontpanicapps.mostlyconnected.ui.fill
@@ -72,11 +73,12 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 Modifier
                     .fillMaxWidth()
                     .background(p.paper, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
                     .testTag("result"),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Il riepilogo scorre; i pulsanti restano sempre in vista.
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     title(g, outcome), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     color = p.ink, style = MaterialTheme.typography.headlineMedium,
@@ -99,6 +101,8 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 for (a in outcome.unlocked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StarIcon(true, 24.dp)
                     Text(stringResource(R.string.unlocked, stringResource(a.title)), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                }
+                NewsLines(outcome.news)
                 }
                 Buttons(g, outcome, won, state, vm)
             }
@@ -229,6 +233,13 @@ val Achievement.title: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10
         Achievement.COMEBACK -> R.string.ach_comeback
         Achievement.ALL_CARDS -> R.string.ach_all_cards
+        Achievement.DIPLOMAT -> R.string.ach_diplomat
+        Achievement.ENGINEER -> R.string.ach_engineer
+        Achievement.NATURALIST -> R.string.ach_naturalist
+        Achievement.CARTOGRAPHER -> R.string.ach_cartographer
+        Achievement.TOPOLOGIST -> R.string.ach_topologist
+        Achievement.STUDIOUS -> R.string.ach_studious
+        Achievement.LONG_MEMORY -> R.string.ach_long_memory
     }
 
 val Achievement.about: Int
@@ -262,4 +273,11 @@ val Achievement.about: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10_d
         Achievement.COMEBACK -> R.string.ach_comeback_d
         Achievement.ALL_CARDS -> R.string.ach_all_cards_d
+        Achievement.DIPLOMAT -> R.string.ach_diplomat_d
+        Achievement.ENGINEER -> R.string.ach_engineer_d
+        Achievement.NATURALIST -> R.string.ach_naturalist_d
+        Achievement.CARTOGRAPHER -> R.string.ach_cartographer_d
+        Achievement.TOPOLOGIST -> R.string.ach_topologist_d
+        Achievement.STUDIOUS -> R.string.ach_studious_d
+        Achievement.LONG_MEMORY -> R.string.ach_long_memory_d
     }

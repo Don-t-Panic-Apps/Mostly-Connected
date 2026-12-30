@@ -79,7 +79,7 @@ object Checker {
             ConstraintType.AVERAGE_DISTANCE_MAX -> maxOf(0.0, x - c.p.toDouble() / c.q)
             ConstraintType.AVERAGE_CLUSTERING_MIN -> maxOf(0.0, c.p.toDouble() / c.q - x)
             ConstraintType.REWIRED_MAX -> maxOf(0.0, x - c.v)
-            ConstraintType.FROM_MATRIX -> x
+            ConstraintType.FROM_MATRIX, ConstraintType.DEGREE_SEQUENCE -> x
             ConstraintType.BETWEENNESS_ZERO -> x
             else -> if (c.type.isRanking || c.type.isPairMax) x else abs(x - c.v)
         }
@@ -161,8 +161,23 @@ object Checker {
             val own = Metrics.score(g, c.type.score!!, c.a, c.b)
             if (g.has(c.a, c.b)) 2.0 else Metrics.scores(g, c.type.score!!).values.max() - own + (if (own == 0.0) 1 else 0)
         }
+        ConstraintType.SPAN -> if (!g.has(c.a, c.b)) -1.0 else num(Metrics.span(g, c.a, c.b))
+        ConstraintType.CORE_SIZE -> num(Cores.core(g, c.p).size)
+        ConstraintType.CORENESS -> num(Cores.numbers(g)[c.a])
+        ConstraintType.DEGENERACY -> num(Cores.numbers(g).max())
+        ConstraintType.MOTIF_CHAIN, ConstraintType.MOTIF_OUT, ConstraintType.MOTIF_IN, ConstraintType.FEED_FORWARD, ConstraintType.FEEDBACK -> num(Motifs.count(g, c.type))
+        ConstraintType.CHROMATIC -> num(Matchings.chromatic(g))
+        ConstraintType.PAIRING_SIZE -> num(Matchings.pairing(g).size)
+        ConstraintType.DEGREE_SEQUENCE -> (1..g.n).sumOf { abs(Metrics.degree(g, it) - digit(c.v, it)) }.toDouble()
+        ConstraintType.GREEDY_STEPS -> Local.greedy(g, c.a, c.b)?.let { it.size - 1.0 } ?: Double.POSITIVE_INFINITY
+        ConstraintType.EGO_EDGES -> num(Local.egoEdges(g, c.a).size)
+        ConstraintType.EGO_CIRCLES -> num(Local.circles(g, c.a).size)
         else -> error("${c.type} si valuta con Puzzle")
     }
+
+    /** Il grado chiesto al nodo [i] da una sequenza scritta in base otto. */
+    fun digit(sequence: Int, i: Int) = sequence ushr 3 * (i - 1) and 7
+    fun sequence(degrees: List<Int>) = degrees.foldIndexed(0) { i, x, k -> x or (k shl 3 * i) }
 
     /** I nodi con cui si confronta: la componente, oppure tutta la rete per le centralità definite anche se non è connessa. */
     private fun component(g: Graph, c: Constraint) = when (c.type) {
@@ -218,6 +233,8 @@ object Checker {
             ConstraintType.AVERAGE_DEGREE -> ratio(2 * g.edgeCount, g.n)
             ConstraintType.DENSITY, ConstraintType.EXPECTED_EDGES -> ratio(g.edgeCount, Metrics.possibleEdges(g))
             ConstraintType.FROM_MATRIX -> Reading.Failing(value(g, c).toInt())
+            ConstraintType.DEGREE_SEQUENCE -> Reading.Failing((1..g.n).count { Metrics.degree(g, it) != digit(c.v, it) })
+            ConstraintType.SPAN -> if (!g.has(c.a, c.b)) Reading.MissingEdge else count(value(g, c))
             ConstraintType.DEGREE_SHARE -> ratio((1..g.n).count { Metrics.degree(g, it) == c.v }, g.n)
             ConstraintType.AVERAGE_DISTANCE ->
                 Metrics.totalDistance(g).let { if (it == INFINITE) Reading.Infinite else ratio(it, Metrics.possibleEdges(g)) }
@@ -352,6 +369,17 @@ object Checker {
             ConstraintType.ROBUST -> (1..g.n).minBy { Metrics.giantWithout(g, it) }.let { w -> Evidence(listOf(w), groups = Metrics.components(g, w).map { it.bits() }) }
             ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX ->
                 Evidence(ab, pairValues = topPairs(g, c.type.score!!, Edge(minOf(c.a, c.b), maxOf(c.a, c.b))))
+            ConstraintType.SPAN -> if (!g.has(c.a, c.b)) Evidence(ab) else walk(g.shape, ab, Metrics.shortestPath(Graph(g.shape, g.edges() - g.shape.edge(c.a, c.b)), c.a, c.b))
+            ConstraintType.CORE_SIZE -> Evidence(Cores.core(g, c.p), nodeValues = Cores.numbers(g).let { x -> (1..g.n).associateWith { x[it].toDouble() } })
+            ConstraintType.CORENESS, ConstraintType.DEGENERACY -> Cores.numbers(g).let { x -> Evidence(if (c.a > 0) ab else (1..g.n).filter { x[it] == x.max() }, nodeValues = (1..g.n).associateWith { x[it].toDouble() }) }
+            ConstraintType.MOTIF_CHAIN, ConstraintType.MOTIF_OUT, ConstraintType.MOTIF_IN, ConstraintType.FEED_FORWARD, ConstraintType.FEEDBACK ->
+                Motifs.all(g, c.type).flatten().toSet().let { t -> Evidence(t.sorted(), Motifs.all(g, c.type).flatMap { m -> g.edges().filter { it.u in m && it.v in m } }.distinct()) }
+            ConstraintType.CHROMATIC -> Matchings.colouring(g, Matchings.chromatic(g))!!.let { k -> Evidence(groups = k.distinct().map { x -> (1..g.n).filter { k[it - 1] == x } }) }
+            ConstraintType.PAIRING_SIZE -> Evidence(edges = Matchings.pairing(g))
+            ConstraintType.DEGREE_SEQUENCE -> Evidence((1..g.n).filter { Metrics.degree(g, it) != digit(c.v, it) })
+            ConstraintType.GREEDY_STEPS -> walk(g.shape, ab, Local.greedy(g, c.a, c.b))
+            ConstraintType.EGO_EDGES -> Evidence(ab, Local.egoEdges(g, c.a))
+            ConstraintType.EGO_CIRCLES -> Evidence(ab, groups = Local.circles(g, c.a))
             else -> {
                 val x = nodeCentrality(g, c.type) ?: return Evidence(ab)
                 Evidence(ab, nodeValues = component(g, c).bits().associateWith { x[it] })

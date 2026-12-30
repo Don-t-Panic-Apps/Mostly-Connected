@@ -37,6 +37,8 @@ data class Flashcard(
     val metric: Metric,
     val definition: String,
     val formula: String,
+    /** Ogni simbolo della formula, con il suo significato: nessuno resta senza spiegazione. */
+    val legend: List<Pair<String, String>>,
     val simple: String,
     val example: String,
     val shape: Shape,
@@ -62,7 +64,7 @@ object Content {
         flashcards.mapValues { (metric, card) ->
             val w = words.getValue(metric)
             card.copy(
-                definition = w.text("definition"), simple = w.text("simple"), example = w.text("example"),
+                definition = w.text("definition"), legend = w.legend(), simple = w.text("simple"), example = w.text("example"),
                 // Le formule cambiano solo se contengono parole o decimali.
                 formula = if ("formula" in w.jsonObject) w.text("formula") else card.formula,
             )
@@ -92,7 +94,7 @@ object Content {
 
     fun parseFlashcards(text: String): List<Flashcard> = Json.parseToJsonElement(text).jsonArray.map { c ->
         Flashcard(
-            Metric.of(c.text("metric")), c.text("definition"), c.text("formula"), c.text("simple"), c.text("example"),
+            Metric.of(c.text("metric")), c.text("definition"), c.text("formula"), c.legend(), c.text("simple"), c.text("example"),
             c.shape(), c.edges("edges", c.shape()), c.jsonObject.getValue("checks").jsonArray.map(::parseConstraint), c.text("ground").single(),
             c.jsonObject.getValue("layers").jsonArray.map { l ->
                 Layer(l.jsonArray[0].jsonPrimitive.content.single(), l.jsonArray[1].jsonPrimitive.content, l.jsonArray.getOrNull(2)?.jsonPrimitive?.float ?: 0f)
@@ -126,6 +128,8 @@ object Content {
             times = l.edgesOrEmpty("given").zip(l.ints("times")).toMap(), before = l.ints("before"), groups = l.int("groups", 0),
             opinions = l.ints("opinions"), confidence = l.int("confidence", 0), sources = l.ints("sources"),
             thresholds = l.ints("thresholds"), blocked = l.ints("blocked"), matrix = l.rows("matrix"), sets = l.rows("sets"),
+            signs = l.edgesOrEmpty("signs"), fixed = l.edgesOrEmpty("fixed"), weights = l.edgesOrEmpty("given").zip(l.ints("weights")).toMap(),
+            layers = l.edgesOrEmpty("given").zip(l.ints("layers")).toMap(), loads = l.ints("loads"), limits = l.ints("limits"),
         ),
     )
 
@@ -137,6 +141,7 @@ object Content {
         ConstraintType.of(c.text("t")), c.int("a", 0), c.int("b", 0), c.int("v", 0), c.int("p", 0), c.int("q", 1),
     )
 
+    private fun JsonElement.legend() = jsonObject.getValue("legend").jsonArray.map { it.jsonArray.let { (s, t) -> s.jsonPrimitive.content to t.jsonPrimitive.content } }
     private fun JsonElement.text(key: String) = jsonObject.getValue(key).jsonPrimitive.content
     private fun JsonElement.int(key: String, default: Int? = null) =
         jsonObject[key]?.jsonPrimitive?.int ?: requireNotNull(default) { "Manca $key" }

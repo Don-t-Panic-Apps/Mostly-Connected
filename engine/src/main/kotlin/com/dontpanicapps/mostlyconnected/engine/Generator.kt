@@ -6,7 +6,7 @@ package com.dontpanicapps.mostlyconnected.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 6
+    const val VERSION = 7
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3
@@ -28,12 +28,15 @@ object Generator {
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL,
         ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.KATZ, ConstraintType.KATZ_MAX,
         ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT,
+        ConstraintType.SPAN, ConstraintType.CORE_SIZE, ConstraintType.CORENESS, ConstraintType.DEGENERACY, ConstraintType.CHROMATIC, ConstraintType.PAIRING_SIZE,
+        ConstraintType.DEGREE_SEQUENCE, ConstraintType.EGO_EDGES, ConstraintType.EGO_CIRCLES,
     )
     private val DIRECTED = listOf(
         ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.IN_DEGREE_MAX, ConstraintType.DENSITY,
         ConstraintType.DIRECTED_SHORTEST_PATH, ConstraintType.DIRECTED_PATH, ConstraintType.UNREACHABLE,
         ConstraintType.WEAK_COMPONENTS, ConstraintType.STRONG_COMPONENTS, ConstraintType.SAME_STRONG,
         ConstraintType.RECIPROCITY, ConstraintType.ACYCLIC, ConstraintType.PAGERANK_MAX,
+        ConstraintType.MOTIF_CHAIN, ConstraintType.MOTIF_OUT, ConstraintType.MOTIF_IN, ConstraintType.FEED_FORWARD, ConstraintType.FEEDBACK,
     )
     private val BIPARTITE = listOf(
         ConstraintType.DEGREE, ConstraintType.DENSITY, ConstraintType.COMPONENTS, ConstraintType.SHORTEST_PATH,
@@ -49,7 +52,7 @@ object Generator {
 
     /** Il tipo di grafo adatto a ripassare una metrica. */
     fun kindFor(metric: Metric) = when (metric.world) {
-        Metric.DIRECTED.world -> GraphKind.DIRECTED
+        Metric.DIRECTED.world, Metric.TRIAD.world -> GraphKind.DIRECTED
         Metric.BIPARTITE.world -> GraphKind.BIPARTITE
         else -> GraphKind.UNDIRECTED
     }
@@ -147,6 +150,8 @@ object Generator {
             if (type == ConstraintType.AVERAGE_DEGREE && focus != Metric.AVERAGE_DEGREE && rng.chance(0.6)) continue
             if (type == ConstraintType.EDGES && (out.any { it.type == ConstraintType.DENSITY } || (focus != Metric.EDGES && rng.chance(0.6)))) continue
             if (type == ConstraintType.DENSITY && (out.any { it.type == ConstraintType.EDGES } || (focus != Metric.DENSITY && rng.chance(0.6)))) continue
+            // La sequenza dei gradi dice già quanti archi ci sono e il grado di ognuno.
+            if (type in FROM_DEGREES && out.any { it.type == ConstraintType.DEGREE_SEQUENCE } || type == ConstraintType.DEGREE_SEQUENCE && out.any { it.type in FROM_DEGREES }) continue
             val c = candidate(type, g, rng) ?: continue
             if (out.any { it.type == c.type && it.a == c.a && it.b == c.b }) continue
             out.add(c)
@@ -155,6 +160,7 @@ object Generator {
     }
 
     private val SIZES = setOf(ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE, ConstraintType.EXPECTED_EDGES)
+    private val FROM_DEGREES = SIZES + setOf(ConstraintType.DEGREE, ConstraintType.DEGREE_SHARE, ConstraintType.ATTACHMENT, ConstraintType.PREFERENTIAL, ConstraintType.PREFERENTIAL_MAX, ConstraintType.DEGREE_MAX, ConstraintType.DEGREE_MIN, ConstraintType.EULER_PATH, ConstraintType.EULER_CYCLE, ConstraintType.ASSORTATIVE, ConstraintType.DISASSORTATIVE)
     private val REPEATABLE = setOf(
         ConstraintType.DEGREE, ConstraintType.SHORTEST_PATH, ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE,
     )
@@ -165,7 +171,7 @@ object Generator {
         var a = 1 + rng.int(n)
         var b = 1 + rng.int(n - 1)
         if (b >= a) b++
-        if (type.metric == Metric.EDGE_BETWEENNESS || type == ConstraintType.IS_BRIDGE || type == ConstraintType.OVERLAP || type == ConstraintType.IS_LOCAL_BRIDGE) {
+        if (type.metric == Metric.EDGE_BETWEENNESS || type == ConstraintType.IS_BRIDGE || type == ConstraintType.OVERLAP || type == ConstraintType.IS_LOCAL_BRIDGE || type == ConstraintType.SPAN) {
             val e = rng.pick(g.edges().ifEmpty { return null })
             a = e.u; b = e.v
         }
@@ -199,6 +205,17 @@ object Generator {
                 val lengths = (3..5).filter { it < n && Metrics.simplePath(g, a, b, it) != null }
                 if (lengths.isEmpty()) null else pair().copy(v = rng.pick(lengths))
             }
+            // Un ponte locale vero, che ha un'altra strada ma lunga.
+            ConstraintType.SPAN -> whole().takeIf { it in 3 until INFINITE }?.let { pair().copy(v = it) }
+            ConstraintType.CORE_SIZE -> (if (rng.chance(0.6)) 2 else 3).let { k -> Cores.core(g, k).size.takeIf { it > 0 }?.let { Constraint(type, v = it, p = k) } }
+            ConstraintType.CORENESS -> whole().takeIf { it > 1 && Metrics.degree(g, a) > it }?.let { Constraint(type, a, v = it) }
+            ConstraintType.DEGENERACY -> whole().takeIf { it > 1 }?.let { Constraint(type, v = it) }
+            ConstraintType.CHROMATIC -> whole().takeIf { it > 2 }?.let { Constraint(type, v = it) }
+            ConstraintType.PAIRING_SIZE -> whole().takeIf { it > 1 }?.let { Constraint(type, v = it) }
+            ConstraintType.DEGREE_SEQUENCE -> (1..n).map { Metrics.degree(g, it) }.takeIf { it.max() < 8 && it.distinct().size > 2 }?.let { Constraint(type, v = Checker.sequence(it)) }
+            ConstraintType.EGO_EDGES -> whole().takeIf { it > Metrics.degree(g, a) }?.let { Constraint(type, a, v = it) }
+            ConstraintType.EGO_CIRCLES -> whole().takeIf { it > 1 && Local.egoEdges(g, a).size > Metrics.degree(g, a) }?.let { Constraint(type, a, v = it) }
+            ConstraintType.MOTIF_CHAIN, ConstraintType.MOTIF_OUT, ConstraintType.MOTIF_IN, ConstraintType.FEED_FORWARD, ConstraintType.FEEDBACK -> whole().takeIf { it > 0 }?.let { Constraint(type, v = it) }
             ConstraintType.SHORTEST_COUNT -> whole().takeIf { it >= 2 }?.let { pair().copy(v = it) }
             ConstraintType.IS_ARTICULATION, ConstraintType.CLOSENESS_ONE ->
                 Constraint(type, a).takeIf { Checker.isSatisfied(g, it) }

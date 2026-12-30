@@ -5,8 +5,9 @@ import kotlin.math.abs
 /** Regole dei giochi in cui il grafo è dato: percorrere, attaccare, prevedere. Gli altri sono in [Arena]. */
 object Puzzle {
     /** Perché una mossa non è ammessa. */
-    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED, TOO_EARLY, HAS_SPOKEN, NO_EFFECT, TOO_FAR, DISAGREE }
+    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED, TOO_EARLY, HAS_SPOKEN, NO_EFFECT, TOO_FAR, DISAGREE, FIXED, NO_QUORUM }
 
+    private val ENDS = setOf(ConstraintType.TRACE_FROM, ConstraintType.TRACE_TO, ConstraintType.GREEDY_ROUTE, ConstraintType.LAYER_ROUTE)
     private fun visitsOnce(level: Level) = level.constraints.none { it.type == ConstraintType.TRACE_EVERY_EDGE }
     private fun closes(level: Level) = level.constraints.any { it.type == ConstraintType.TRACE_CLOSED || it.type == ConstraintType.TRACE_CYCLE }
 
@@ -70,6 +71,11 @@ object Puzzle {
             ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS ->
                 if (steps == 0 || !validTrail(level, trail)) Check(c, false, Reading.Missing)
                 else Temporal.cost(level.setting.times, trailEdges(level, trail), c.type).let { Check(c, it <= c.v, Reading.Count(it)) }
+            ConstraintType.GREEDY_ROUTE -> Check(c, trail.isNotEmpty() && trail == Local.greedy(Graph(level.shape, level.given), c.a, c.b), if (trail.lastOrNull() == c.b && trail.first() == c.a) Reading.YesNo(trail == Local.greedy(Graph(level.shape, level.given), c.a, c.b)) else Reading.Missing)
+            ConstraintType.LAYER_ROUTE -> Layers.cost(level.setting.layers, trailEdges(level, trail)).let { x ->
+                if (x == null || steps == 0 || trail.first() != c.a || trail.last() != c.b || !validTrail(level, trail)) Check(c, false, Reading.Missing) else Check(c, x.first <= c.v, Reading.Count(x.first))
+            }
+            ConstraintType.LAYER_CHANGES -> Layers.cost(level.setting.layers, trailEdges(level, trail)).let { x -> if (x == null || steps == 0) Check(c, false, Reading.Missing) else Check(c, x.second <= c.v, Reading.Count(x.second)) }
             ConstraintType.TRACE_FROM -> yes(trail.firstOrNull() == c.a)
             ConstraintType.TRACE_TO -> yes(steps > 0 && trail.last() == c.a)
             ConstraintType.ATTACK_GIANT -> Metrics.giant(remaining(level, marks), removedMask(marks)).let { Check(c, it <= c.v, Reading.Count(it)) }
@@ -91,7 +97,7 @@ object Puzzle {
         return when (level.play) {
             Play.TRACE -> {
                 val edges = trailEdges(level, marks.trail)
-                val focus = c?.takeIf { it.type == ConstraintType.TRACE_FROM || it.type == ConstraintType.TRACE_TO }?.nodes.orEmpty()
+                val focus = c?.takeIf { it.type in ENDS }?.nodes.orEmpty()
                 val odd = if (explain && c?.type == ConstraintType.TRACE_EVERY_EDGE) Metrics.oddNodes(Graph(level.shape, level.given)) else emptyList()
                 val missed = if (explain && c?.type == ConstraintType.TRACE_EVERY_NODE) (1..level.shape.n).filter { it !in marks.trail } else emptyList()
                 Evidence(focus + odd + missed, edges, steps = edges.withIndex().associate { (i, e) -> e to i + 1 })
@@ -120,11 +126,11 @@ object Puzzle {
         fun complete(t: List<Int>) = when (goal.type) {
             ConstraintType.TRACE_EVERY_EDGE -> t.size - 1 == level.given.size
             ConstraintType.TRACE_CYCLE -> t.size - 1 == goal.v
-            ConstraintType.TIMED, ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS -> t.size > 1
+            ConstraintType.TIMED, ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS, ConstraintType.GREEDY_ROUTE, ConstraintType.LAYER_ROUTE, ConstraintType.LAYER_CHANGES -> t.size > 1
             else -> t.size >= level.shape.n
         }
         val near = (1..level.shape.n).associateWith { v -> level.given.filter { it.touches(v) }.map { if (it.u == v) it.v else it.u } }
-        val start = level.constraints.firstOrNull { it.type == ConstraintType.TRACE_FROM }?.a
+        val start = level.constraints.firstOrNull { it.type == ConstraintType.TRACE_FROM || it.type == ConstraintType.GREEDY_ROUTE || it.type == ConstraintType.LAYER_ROUTE }?.a
         fun go(t: List<Int>): List<Int>? {
             if (complete(t) && isSolved(level, Marks(trail = t))) return t
             val next = if (t.isEmpty()) start?.let { listOf(it) } ?: near.keys.toList() else near.getValue(t.last())

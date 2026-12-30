@@ -230,6 +230,7 @@ fun Board(
                 val painter = BoardPainter(this, model, geometry, palette, measurer, locale)
                 painter.background()
                 painter.sets()
+                painter.faces()
                 painter.projection()
                 painter.suggestion()
                 painter.predictions()
@@ -254,6 +255,9 @@ fun Board(
                 painter.badges()
                 painter.values()
                 painter.times()
+                painter.flows()
+                painter.signs()
+                painter.labels()
                 if (model.decor.times.isEmpty()) painter.steps()
             }
             // Un elemento per nodo, invisibile, per TalkBack e per i test: i gesti restano alla tavola.
@@ -289,6 +293,10 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
         d.values[i]?.let { stringResource(R.string.cd_node_value, decimal(it)) },
         if (i in d.spent) stringResource(R.string.cd_node_spent) else null,
         d.sets.indices.filter { i in d.sets[it] }.takeIf { it.isNotEmpty() }?.let { s -> stringResource(R.string.cd_node_sets, s.joinToString(", ") { letter(it + 1) }) },
+        d.labels[i]?.let { stringResource(R.string.cd_node_label, it) },
+        near.filter { d.signs[it] == true }.takeIf { it.isNotEmpty() }?.let { l -> stringResource(R.string.cd_node_enemies, l.joinToString(", ") { "${if (it.u == i) it.v else it.u}" }) },
+        near.filter { (d.layers[it] ?: 0) >= 2 }.takeIf { it.isNotEmpty() }?.let { l -> stringResource(R.string.cd_node_layer, l.joinToString(", ") { "${if (it.u == i) it.v else it.u}" }) },
+        near.mapNotNull { e -> d.flows[e]?.let { t -> stringResource(R.string.cd_edge_flow, if (e.u == i) e.v else e.u, t) } }.takeIf { it.isNotEmpty() }?.joinToString(", "),
         near.mapNotNull { e -> d.times[e]?.let { t -> stringResource(R.string.cd_edge_time, if (e.u == i) e.v else e.u, t) } }.takeIf { it.isNotEmpty() }?.joinToString(", "),
     )
     val linked = near.map { if (it.u == i) it.v else it.u }.distinct().sorted()
@@ -519,9 +527,62 @@ private class BoardPainter(
         }
     }
 
+    /** Facce riempite: il poligono dei loro nodi, sopra lo sfondo e sotto gli archi. */
+    fun faces() = with(scope) {
+        if (!m.decor.faces) return@with
+        m.decor.sets.forEachIndexed { k, set ->
+            if (set.size < 3) return@forEachIndexed
+            val at = set.map { geo.at(m.positions, it) }
+            val mid = at.fold(Offset.Zero) { a, b -> a + b } / at.size.toFloat()
+            // In ordine attorno al centro, altrimenti il contorno si incrocia.
+            val round = at.sortedBy { atan2(it.y - mid.y, it.x - mid.x) }
+            drawPath(Path().apply { round.forEachIndexed { i, q -> if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }, p.set(k).copy(alpha = if (m.decor.active == k + 1) 0.6f else 0.34f))
+        }
+    }
+
+    /** Il segno di ogni legame. Quelli già decisi hanno il fondo scuro. */
+    fun signs() = with(scope) {
+        val size = 9.5.dp.toPx()
+        val busy = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
+        for ((e, hostile) in m.decor.signs) {
+            val at = clear(e, busy, size)
+            busy += at
+            val firm = e in m.decor.fixed
+            badge(if (hostile) "−" else "+", at, size, if (firm) p.ink else p.paper, if (firm) p.onStrong else if (hostile) p.accent else p.ink, border = !firm)
+        }
+    }
+
+    /** Capacità e unità spinte. */
+    fun flows() = with(scope) {
+        val busy = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
+        for ((e, text) in m.decor.flows) clear(e, busy, 13.dp.toPx()).let { busy += it; tag(text, it) }
+    }
+
+    /** Scritte sotto i nodi: carico e limite, mezzi archi rimasti. Se c'è già un valore stanno di lato. */
+    fun labels() = with(scope) {
+        for ((i, text) in m.decor.labels) {
+            val c = geo.at(m.positions, i)
+            val taken = i in m.evidence.nodeValues
+            tag(text, Offset(c.x, if ((c.y + r * 2.4f < size.height) != taken) c.y + r * 1.6f else c.y - r * 1.6f))
+        }
+    }
+
     fun edge(e: Edge, bend: Float) = with(scope) {
         val on = e in lit
         val firm = e in m.decor.strong
+        // Nemici e strato B si riconoscono dal tratteggio, non solo dal colore.
+        val hostile = m.decor.signs[e] == true
+        val layer = m.decor.layers[e] ?: 0
+        if (!m.gone(e) && !m.shape.directed && (hostile || layer >= 2)) {
+            val q = geo.curve(m, e, bend)
+            val hue = if (on || hostile) p.accent else p.primary
+            val dash = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 7.dp.toPx()))
+            if (layer != 3) return@with drawLine(hue, q.a, q.b, (if (on) 6.dp else 4.dp).toPx(), StrokeCap.Butt, dash)
+            // In entrambi gli strati: una linea piena e una tratteggiata, affiancate.
+            val side = (q.b - q.a).let { Offset(-it.y, it.x) / max(1f, it.getDistance()) } * 3.5.dp.toPx()
+            drawLine(if (on) p.accent else p.faded(0.8f), q.a + side, q.b + side, 3.dp.toPx())
+            return@with drawLine(hue, q.a - side, q.b - side, 4.dp.toPx(), StrokeCap.Butt, dash)
+        }
         val color = if (on) p.accent else if (firm) p.primary else p.faded(if (m.decor.strong.isEmpty()) 0.8f else 0.5f)
         val w = (if (firm) 8.dp else if (on) 5.5.dp else 3.dp).toPx()
         val c = geo.curve(m, e, bend)

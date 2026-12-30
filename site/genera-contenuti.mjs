@@ -8,7 +8,7 @@ const head = '/* Generato da genera-contenuti.mjs: non modificare a mano. */\n';
 const shape = o => ({ n: o.nodes, ...(o.directed && { dir: true }), ...(o.sideA && { side: o.sideA }) });
 
 // Nel browser ci sono i sei mondi in cui si costruisce soltanto.
-const WEB = [1, 2, 4, 5, 9, 10];
+const WEB = [1, 2, 4, 5, 11, 13];
 const world = Object.fromEntries([...text('../engine/src/main/kotlin/com/dontpanicapps/mostlyconnected/engine/Constraint.kt').matchAll(/[A-Z_]+\("(\w+)", (\d+)\)/g)].map(m => [m[1], WEB.indexOf(+m[2])]));
 const swap = (s, from, to) => { if (!(from instanceof RegExp ? from.test(s) : s.includes(from))) throw Error(`Testo cambiato: ${from}`); return s.replace(from, to); };
 

@@ -76,6 +76,14 @@ class LanguageTest {
     }
 
     @Test
+    fun `anche i dialoghi seguono la lingua scelta`() {
+        val vm = launch()
+        vm.settings { it.copy(language = Language.ENGLISH) }
+        vm.unlockAll(true); vm.play("1-5"); while (vm.state.value.screen == Screen.Card) vm.closeCard(); vm.tick(0.25); rule.waitForIdle()
+        rule.onNodeWithText("This one takes some maths").assertIsDisplayed()
+    }
+
+    @Test
     fun `ogni testo esiste nelle due lingue con gli stessi segnaposto`() {
         val app: Context = ApplicationProvider.getApplicationContext()
         fun inLanguage(tag: String) = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }).resources

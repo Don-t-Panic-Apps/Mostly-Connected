@@ -15,6 +15,8 @@ object Scenarios {
         Metric.THRESHOLD_NODE, Metric.THRESHOLD_PARITY, Metric.THRESHOLD_TIME, Metric.BLOCKED, Metric.COORDINATION, Metric.SZNAJD, Metric.TEMPORAL_DEGREE,
         Metric.INCIDENCE, Metric.LINE_GRAPH,
         Metric.HYPEREDGE, Metric.HYPER_OVERLAP, Metric.CLIQUE_PROJECTION, Metric.HYPER_DISTANCE, Metric.SIMPLICIAL,
+        Metric.BALANCE, Metric.FACTIONS, Metric.FRUSTRATION, Metric.K_CORE, Metric.OVERLOAD, Metric.FEED_FORWARD, Metric.FEEDBACK, Metric.COLOURING, Metric.PAIRING, Metric.FLOW, Metric.MIN_CUT,
+        Metric.GREEDY, Metric.EGO, Metric.Q_VOTER, Metric.HERDING, Metric.FEED, Metric.COEVOLVING, Metric.MULTIPLEX, Metric.LAYER_PATH, Metric.MUTUAL, Metric.COMPLEX, Metric.FACES, Metric.HOLES,
     )
 
     private const val ATTEMPTS = 3000
@@ -64,19 +66,40 @@ object Scenarios {
         Metric.SZNAJD -> sznajd(id, maxOf(7, n), rng)
         Metric.TEMPORAL_DEGREE -> window(id, n, rng)
         Metric.INCIDENCE, Metric.LINE_GRAPH -> hyperMatrix(metric, id, rng, tier)
+        Metric.BALANCE -> Recipes.balance(id, n, rng, variant ?: rng.int(2))
+        Metric.FACTIONS -> Recipes.factions(id, n, rng, if (variant != null) variant == 1 else tier > 2 && rng.chance(0.5))
+        Metric.FRUSTRATION -> Recipes.flips(id, n, rng, if (tier < 3) 1 else 2)
+        Metric.K_CORE -> Recipes.core(id, maxOf(8, n), rng, if (tier < 3) 2 else 3)
+        Metric.OVERLOAD -> Recipes.overload(id, maxOf(7, n), rng, variant ?: rng.int(3))
+        Metric.FEED_FORWARD -> Recipes.find(id, n, rng, ConstraintType.FIND_FORWARD)
+        Metric.FEEDBACK -> Recipes.find(id, n, rng, ConstraintType.FIND_BACK)
+        Metric.COLOURING -> Recipes.colouring(id, n, rng, if (variant != null) variant + 2 else if (tier < 2) 2 + rng.int(2) else 3)
+        Metric.PAIRING -> Recipes.pairing(id, maxOf(7, n), rng)
+        Metric.FLOW -> Recipes.pipes(id, if (tier < 3) 6 else 7, rng, cut = false)
+        Metric.MIN_CUT -> Recipes.pipes(id, if (tier < 3) 6 else 7, rng, cut = true)
+        Metric.GREEDY -> Recipes.navigate(id, if (tier < 3) 10 else 12, rng, build = (variant ?: if (Metric.SMALL_WORLD in known) rng.int(2) else 0) == 1)
+        Metric.EGO -> Recipes.ego(id, maxOf(7, n), rng)
+        Metric.Q_VOTER -> Recipes.quorum(id, maxOf(7, n), rng, 2)
+        Metric.HERDING -> Recipes.herd(id, if (tier < 3) 7 else 8, rng, seeds = (variant ?: rng.int(2)) == 1)
+        Metric.FEED -> Recipes.feed(id, minOf(n, 6), rng)
+        Metric.COEVOLVING -> Recipes.coevolve(id, minOf(n, 7), rng, if (variant != null) variant + 1 else 1 + rng.int(2))
+        Metric.MULTIPLEX -> Recipes.multiplex(id, if (tier < 3) 5 else 6, rng)
+        Metric.LAYER_PATH -> Recipes.layered(id, maxOf(7, n), rng, few = (variant ?: rng.int(2)) == 1)
+        Metric.MUTUAL -> Recipes.mutual(id, maxOf(7, n), rng)
+        Metric.COMPLEX, Metric.FACES, Metric.HOLES -> Recipes.complex(metric, id, minOf(n, 7), rng, tier, variant ?: if (tier < 2) 0 else rng.int(if (Metric.HOLES in known) 3 else 2))
         else -> hyper(metric, id, rng, tier, known)
     }
 
     // --- Grafi di partenza ------------------------------------------------------------------
 
-    private fun <T> shuffled(l: List<T>, rng: Prng): List<T> {
+    internal fun <T> shuffled(l: List<T>, rng: Prng): List<T> {
         val x = l.toMutableList()
         for (i in x.indices.reversed()) { val j = rng.int(i + 1); val t = x[i]; x[i] = x[j]; x[j] = t }
         return x
     }
 
     /** Un albero casuale con qualche arco in più. */
-    private fun sparse(n: Int, rng: Prng, extra: Int, reach: Int = 3): Graph {
+    internal fun sparse(n: Int, rng: Prng, extra: Int, reach: Int = 3): Graph {
         val order = shuffled((1..n).toList(), rng)
         val g = Graph(Shape(n))
         // Ogni nodo si lega a uno degli ultimi entrati: la rete si allunga invece di diventare una stella.
@@ -86,7 +109,7 @@ object Scenarios {
     }
 
     /** Gruppi fitti uniti da pochi archi, con la divisione di partenza. */
-    private fun planted(n: Int, k: Int, rng: Prng): Pair<Graph, List<Int>> {
+    internal fun planted(n: Int, k: Int, rng: Prng): Pair<Graph, List<Int>> {
         val order = shuffled((1..n).toList(), rng)
         val group = IntArray(n) { 0 }
         order.forEachIndexed { i, v -> group[v - 1] = if (i < 2 * k) i % k + 1 else 1 + rng.int(k) }
@@ -97,7 +120,7 @@ object Scenarios {
         return g to group.toList()
     }
 
-    private fun connected(g: Graph) = Metrics.components(g).size == 1
+    internal fun connected(g: Graph) = Metrics.components(g).size == 1
 
     // --- Ricette ----------------------------------------------------------------------------
 
@@ -162,7 +185,7 @@ object Scenarios {
     }
 
     /** Le scelte di [k] nodi che danno il risultato migliore, secondo [score]. */
-    private fun bestPicks(n: Int, k: Int, banned: List<Int>, score: (List<Int>) -> Int): Pair<Int, List<List<Int>>> {
+    internal fun bestPicks(n: Int, k: Int, banned: List<Int>, score: (List<Int>) -> Int): Pair<Int, List<List<Int>>> {
         var best = Int.MAX_VALUE
         var at = emptyList<List<Int>>()
         Metrics.subsets(n, k) { s ->
@@ -219,7 +242,7 @@ object Scenarios {
 
     // --- Matrici ----------------------------------------------------------------------------
 
-    private fun randomArcs(n: Int, rng: Prng, arcs: Int): Graph = Graph(Shape(n, directed = true)).also { g -> while (g.edgeCount < arcs) rng.pick(g.shape.allowedEdges).let { if (!g.has(it)) g.flip(it) } }
+    internal fun randomArcs(n: Int, rng: Prng, arcs: Int): Graph = Graph(Shape(n, directed = true)).also { g -> while (g.edgeCount < arcs) rng.pick(g.shape.allowedEdges).let { if (!g.has(it)) g.flip(it) } }
 
     private fun adjacency(id: String, rng: Prng, tier: Int, form: Int): Level? {
         val n = if (tier < 2) 4 else 5
@@ -457,8 +480,8 @@ object Scenarios {
     }
 
     /** Quante partite giocate a caso, su cento, arrivano in fondo. */
-    private fun luck(level: Level, rng: Prng): Int {
-        val all = if (level.rule == Rule.FOLLOW || level.rule == Rule.RELABEL) (1..level.shape.n).map { Edge(it, it) } else level.given.flatMap { listOf(it, Edge(it.v, it.u)) }
+    internal fun luck(level: Level, rng: Prng): Int {
+        val all = if (level.rule?.single == true) (1..level.shape.n).map { Edge(it, it) } else level.given.flatMap { listOf(it, Edge(it.v, it.u)) }
         return (1..100).count {
             var moves = emptyList<Edge>()
             while (moves.size < level.maxEdges) moves = moves + (shuffled(all, rng).firstOrNull { Arena.refuseMove(level, moves, it) == null } ?: break)

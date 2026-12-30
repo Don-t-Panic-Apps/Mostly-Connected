@@ -92,7 +92,7 @@ class GameTest {
 
     @Test
     fun `un arco nello stesso insieme viene rifiutato senza costi`() {
-        val s = Game.campaign(level("10-3"))
+        val s = Game.campaign(level("13-3"))
         val (after, move) = Game.toggle(s, 1, 2)
         assertEquals(Move.SAME_SIDE, move)
         assertEquals(s, after)
@@ -152,7 +152,7 @@ class GameTest {
 
     @Test
     fun `gli aiuti portano alla soluzione`() {
-        for (id in listOf("1-6", "2-9", "3-9", "4-8", "5-4", "6-9", "7-5", "8-9", "9-6", "10-6")) {
+        for (id in listOf("1-6", "2-9", "3-9", "4-8", "5-4", "6-9", "8-5", "10-9", "11-6", "13-6")) {
             var s = Game.campaign(level(id))
             assertTrue(Coach.nextHint(s) is Hint.Focus)
             assertTrue(Coach.nextHint(s.copy(hintsUsed = 1)) is Hint.Tip)
@@ -170,7 +170,7 @@ class GameTest {
 
     @Test
     fun `la partita salvata si riprende identica`() {
-        for (id in listOf("1-4", "9-9", "10-10", "6-9")) {
+        for (id in listOf("1-4", "11-9", "13-10", "6-9")) {
             var s = Game.verify(Game.probe(Game.campaign(level(id)).link(level(id).solution[0], level(id).solution[1])))
             s = Game.tick(Game.move(Game.undo(s), 2, Point(0.25f, 0.75f)), 12.5)
             assertEquals(s, Codec.game(Codec.encode(s)))
@@ -190,7 +190,7 @@ class GameTest {
         assertEquals(p, Codec.progress(Codec.encode(p)))
         assertEquals(Progress(), Codec.progress(null))
         // Dalla versione 4: i mondi dopo il decimo hanno cambiato posto.
-        assertEquals(mapOf("10-1" to 1, "13-1" to 3, "15-2" to 2, "20-10" to 1), Codec.progress("""{"version":4,"stars":{"10-1":1,"11-1":3,"13-2":2,"17-10":1}}""").stars)
+        assertEquals(mapOf("13-1" to 1, "18-1" to 3, "20-2" to 2, "27-10" to 1), Codec.progress("""{"version":4,"stars":{"10-1":1,"11-1":3,"13-2":2,"17-10":1}}""").stars)
         assertEquals(mapOf("1-1" to 2), Codec.progress("""{"version":99,"stars":{"1-1":2},"seen":["futura"],"nuovo":{}}""").stars)
     }
 
@@ -262,11 +262,11 @@ class GameTest {
 
     @Test
     fun `attacco - budget, nodi protetti e archi`() {
-        val s = Game.campaign(level("7-6"))
+        val s = Game.campaign(level("8-6"))
         val one = Game.touch(s, 1).first
         assertEquals(Puzzle.Refusal.NO_MOVES_LEFT, Game.touch(one, 2).third)
         assertEquals(emptyList<Int>(), Game.touch(one, 1).first.marks.nodes)
-        val cut = Game.campaign(level("7-8"))
+        val cut = Game.campaign(level("8-8"))
         assertEquals(Puzzle.Refusal.NO_EDGE, Game.pair(cut, 1, 2).third)
         assertEquals(1, Game.pair(cut, 1, 3).first.used)
         assertEquals(cut, Game.touch(cut, 4).first)
@@ -274,7 +274,7 @@ class GameTest {
 
     @Test
     fun `previsioni - la risposta va alla domanda scelta e poi si passa alla successiva`() {
-        val s = Game.campaign(level("8-7"))
+        val s = Game.campaign(level("10-7"))
         assertEquals(0, s.selected)
         val given = s.level.given.first()
         assertEquals(Puzzle.Refusal.ALREADY_LINKED, Game.pair(s, given.u, given.v).third)
@@ -321,19 +321,19 @@ class GameTest {
     fun `i progressi della versione precedente passano ai mondi rinumerati`() {
         val old = """{"version":1,"stars":{"1-1":3,"2-10":2,"3-1":1,"4-10":3,"5-3":2,"6-10":1},"achievements":["EXAM","TREE"],"seen":["tri"]}"""
         val p = Codec.progress(old)
-        assertEquals(mapOf("1-1" to 3, "2-10" to 2, "4-1" to 1, "5-10" to 3, "9-3" to 2, "10-10" to 1), p.stars)
+        assertEquals(mapOf("1-1" to 3, "2-10" to 2, "4-1" to 1, "5-10" to 3, "11-3" to 2, "13-10" to 1), p.stars)
         assertEquals("Un traguardo rimosso si ignora", setOf(Achievement.TREE), p.achievements)
         assertEquals("La conversione avviene una volta sola", p, Codec.progress(Codec.encode(p)))
-        assertTrue("I mondi già iniziati restano aperti", p.isWorldOpen(4) && p.isWorldOpen(5) && p.isWorldOpen(9))
+        assertTrue("I mondi già iniziati restano aperti", p.isWorldOpen(4) && p.isWorldOpen(5) && p.isWorldOpen(11))
     }
 
     @Test
     fun `sfida del giorno e serie usano anche i giochi nuovi`() {
         val all = Metric.entries.toSet()
-        val days = (1..12).flatMap { m -> (1..28).map { 20270000 + 100 * m + it } }.map { Challenges.dailyLevel(it, 17) }
+        val days = (1..12).flatMap { m -> (1..28).map { 20270000 + 100 * m + it } }.map { Challenges.dailyLevel(it, 22) }
         assertEquals(Play.entries.toSet(), days.map { it.play }.toSet())
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 2).let { l -> l.play == Play.BUILD && l.metrics.all { it.world <= 2 } } })
-        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 7).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 7 } } })
+        assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 9).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 9 } } })
         val series = (1..300).map { Challenges.seriesLevel(6, all, it * 991) }
         assertEquals(Play.entries.toSet(), series.map { it.play }.toSet())
         assertTrue((1..40).all { Challenges.seriesLevel(0, all, it).play == Play.BUILD })
@@ -341,7 +341,7 @@ class GameTest {
 
     @Test
     fun `il ripasso propone sempre la misura richiesta`() {
-        for (m in Metric.entries) for (seed in 1..12) {
+        for (m in Metric.PLAYED) for (seed in 1..12) {
             val pool = Metric.entries.filter { it.world <= m.world }.toSet()
             assertTrue("$m $seed", m in Challenges.reviewLevel(m, pool, seed * 7919).metrics)
         }
@@ -351,9 +351,9 @@ class GameTest {
     fun `traguardi nuovi`() {
         fun win(id: String, p: Progress = Progress()) = Scoring.record(p, Game.verify(Game.campaign(level(id)).solve())).second.unlocked
         assertTrue(Achievement.ONE_STROKE in win("3-5"))
-        assertTrue(Achievement.WEAK_SPOT in win("7-6"))
-        assertFalse(Achievement.ORACLE in win("8-4"))
-        assertTrue(Achievement.ORACLE in win("8-7"))
+        assertTrue(Achievement.WEAK_SPOT in win("8-6"))
+        assertFalse(Achievement.ORACLE in win("10-4"))
+        assertTrue(Achievement.ORACLE in win("10-7"))
         assertTrue(Achievement.BOSS in win("3-10"))
         assertTrue(Achievement.HALFWAY in win("1-1", Progress(stars = Content.levels.drop(1).take(Content.levels.size / 2 - 1).associate { it.id to 1 })))
         assertTrue(Achievement.JOURNEY in win("1-1", Progress(stars = Content.levels.drop(1).associate { it.id to 1 })))
@@ -431,7 +431,7 @@ class GameTest {
 
     @Test
     fun `fasce della sfida e nome del profilo`() {
-        assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 8, 8, 10), (0..10).map { DailyBand.of(it).world })
+        assertEquals(listOf(1, 1, 2, 2, 2, 5, 5, 5, 5, 5, 10, 10, 10, 13), (0..13).map { DailyBand.of(it).world })
         assertEquals("Ada Lovelace", Profile.clean("  Ada \n Lovelace"))
         assertEquals(20, Profile.clean("x".repeat(50)).length)
     }

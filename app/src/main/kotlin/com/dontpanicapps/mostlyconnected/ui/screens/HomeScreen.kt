@@ -24,6 +24,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
 import com.dontpanicapps.mostlyconnected.game.Progress
+import com.dontpanicapps.mostlyconnected.game.Unlock
+import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
@@ -52,13 +56,11 @@ import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 import com.dontpanicapps.mostlyconnected.ui.theme.FaceInk
 
 @StringRes
-fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10,
-    R.string.world_11, R.string.world_12, R.string.world_13, R.string.world_14, R.string.world_15, R.string.world_16, R.string.world_17, R.string.world_18, R.string.world_19, R.string.world_20)[world - 1]
+fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10, R.string.world_11, R.string.world_12, R.string.world_13, R.string.world_14, R.string.world_15, R.string.world_16, R.string.world_17, R.string.world_18, R.string.world_19, R.string.world_20, R.string.world_21, R.string.world_22, R.string.world_23, R.string.world_24, R.string.world_25, R.string.world_26, R.string.world_27, R.string.world_28)[world - 1]
 
 @StringRes
 fun worldAbout(world: Int) = listOf(
-    R.string.world_1_about, R.string.world_2_about, R.string.world_3_about, R.string.world_4_about, R.string.world_5_about, R.string.world_6_about, R.string.world_7_about, R.string.world_8_about, R.string.world_9_about, R.string.world_10_about,
-    R.string.world_11_about, R.string.world_12_about, R.string.world_13_about, R.string.world_14_about, R.string.world_15_about, R.string.world_16_about, R.string.world_17_about, R.string.world_18_about, R.string.world_19_about, R.string.world_20_about,
+    R.string.world_1_about, R.string.world_2_about, R.string.world_3_about, R.string.world_4_about, R.string.world_5_about, R.string.world_6_about, R.string.world_7_about, R.string.world_8_about, R.string.world_9_about, R.string.world_10_about, R.string.world_11_about, R.string.world_12_about, R.string.world_13_about, R.string.world_14_about, R.string.world_15_about, R.string.world_16_about, R.string.world_17_about, R.string.world_18_about, R.string.world_19_about, R.string.world_20_about, R.string.world_21_about, R.string.world_22_about, R.string.world_23_about, R.string.world_24_about, R.string.world_25_about, R.string.world_26_about, R.string.world_27_about, R.string.world_28_about,
 )[world - 1]
 
 /** Pagina iniziale: una cosa principale da fare, poi gli altri modi di giocare, ognuno spiegato in una riga. */
@@ -73,7 +75,10 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProfileCard(progress, Modifier.weight(1f), vm::openProfile)
-                IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
+                Box {
+                    IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
+                    if (progress.hasFresh(Unlock.STYLE)) Dot(Modifier.align(Alignment.TopEnd).testTag("dot-settings"))
+                }
             }
             JourneyCard(state, vm)
             Text(stringResource(R.string.home_modes), Modifier.padding(top = 8.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)
@@ -100,6 +105,15 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 },
                 open = progress.seriesOpen && !state.busy, tag = "series", onClick = vm::playSeries,
             )
+            // Il ripasso delle schede compare con la prima scheda.
+            if (progress.pool.isNotEmpty()) {
+                val waiting = remember(progress, state.today) { vm.studyWaiting() }
+                ModeCard(
+                    AppIcons.Book, stringResource(R.string.study_title), stringResource(R.string.study_home),
+                    status = if (waiting == 0) stringResource(R.string.study_none_today) else pluralStringResource(R.plurals.study_waiting, waiting, waiting),
+                    open = true, fresh = waiting > 0, tag = "study", onClick = { vm.study() },
+                )
+            }
             val weak = progress.toReview
             ModeCard(
                 AppIcons.Target, stringResource(R.string.review_title),

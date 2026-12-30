@@ -5,21 +5,21 @@
     <string name="tut_edges_text">A graph is made of nodes and of edges that connect them. Drag from one node to another to stretch an elastic, or tap them one after the other. Tap an elastic to remove it. Hold a node to move it: the graph doesn’t change. Every level has an edge budget you can’t exceed.</string>
     <string name="tut_edges_live">Edges</string>
     <string name="tut_edges_goal">Get to 3 edges</string>
-    <string name="tut_edges_formula">m = number of edges</string>
+    <string name="tut_edges_formula">edges = pairs of connected nodes</string>
     <string name="tut_edges_mistake">Moving the nodes doesn’t change the graph: only the connections count.</string>
     <string name="tut_edges_tip">Count the edges left in your budget before adding more.</string>
     <string name="tut_deg_title">Degree</string>
     <string name="tut_deg_text">The degree of a node is the number of edges that touch it. Every edge counts for two nodes, so the sum of all degrees is always twice the number of edges.</string>
     <string name="tut_deg_live">Degree of {1}</string>
     <string name="tut_deg_goal">Bring {1} to degree 4</string>
-    <string name="tut_deg_formula">degree(v) = number of neighbours of v</string>
+    <string name="tut_deg_formula">degree of a node = how many neighbours it has</string>
     <string name="tut_deg_mistake">The sum of the degrees is always even: you can’t have just one node of odd degree.</string>
     <string name="tut_deg_tip">Start from the node with the highest degree: it has the least freedom.</string>
     <string name="tut_dens_title">Density</string>
     <string name="tut_dens_text">Density is the fraction of edges present out of all the possible ones. With 5 nodes there are 10 possible edges, with 6 there are 15.</string>
     <string name="tut_dens_live">Density</string>
     <string name="tut_dens_goal">Get to 1/2, that is 5 edges out of 10</string>
-    <string name="tut_dens_formula">m / [n(n−1)/2]</string>
+    <string name="tut_dens_formula">edges present / possible edges; with n nodes the possible ones are n(n−1)/2</string>
     <string name="tut_dens_mistake">Counting every pair of nodes twice: 1 with 2 and 2 with 1 are the same edge.</string>
     <string name="tut_dens_tip">Turn density into a number of edges: multiply it by the possible edges.</string>
     <string name="tut_comps_title">Components</string>
@@ -33,7 +33,7 @@
     <string name="tut_dist_text">A path is a string of edges leading from one node to another. The shortest path is the one with the fewest edges, and its length is the distance. If the rule says 2, no shorter way may exist.</string>
     <string name="tut_dist_live">Shortest path between {1} and {2}</string>
     <string name="tut_dist_goal">Bring it to 2</string>
-    <string name="tut_dist_formula">d(u,v) = edges of the shortest path</string>
+    <string name="tut_dist_formula">distance = edges of the shortest path</string>
     <string name="tut_dist_mistake">Creating a path of the right length while leaving a shortcut open.</string>
     <string name="tut_dist_tip">Build the path you need, then check that no edge creates a shortcut.</string>
     <string name="tut_path_title">Any path</string>
@@ -47,21 +47,21 @@
     <string name="tut_nsp_text">Two nodes can have several shortest paths between them, all of the same length. Here you count how many there are. A few nodes in between are enough to get plenty.</string>
     <string name="tut_nsp_live">Shortest paths between {1} and {2}</string>
     <string name="tut_nsp_goal">Create 3 different ones</string>
-    <string name="tut_nsp_formula">σ(u,v) = number of paths of length d(u,v)</string>
+    <string name="tut_nsp_formula">how many paths are exactly as long as the distance</string>
     <string name="tut_nsp_mistake">Adding a shorter way: it wipes out the count of all the others.</string>
     <string name="tut_nsp_tip">Add parallel ways of the same length, going through different nodes.</string>
     <string name="tut_ecc_title">Eccentricity</string>
     <string name="tut_ecc_text">The eccentricity of a node is its distance from the node farthest from it. Low means central, high means peripheral. If the graph is not connected, here we take it as infinite.</string>
     <string name="tut_ecc_live">Eccentricity of {1}</string>
     <string name="tut_ecc_goal">Bring it to 3</string>
-    <string name="tut_ecc_formula">ecc(v) = maximum of d(v,u)</string>
+    <string name="tut_ecc_formula">distance from the farthest node</string>
     <string name="tut_ecc_mistake">A single far node is enough to raise it, even if all the others are close.</string>
     <string name="tut_ecc_tip">Find the farthest node: it alone decides the value.</string>
     <string name="tut_diam_title">Diameter</string>
     <string name="tut_diam_text">The diameter is the distance between the two farthest nodes of the graph, that is the highest eccentricity. If the graph is not connected, here we take it as infinite.</string>
     <string name="tut_diam_live">Diameter</string>
     <string name="tut_diam_goal">Bring it to 3</string>
-    <string name="tut_diam_formula">diam = maximum of ecc(v)</string>
+    <string name="tut_diam_formula">the largest of the eccentricities</string>
     <string name="tut_diam_mistake">It is not the longest possible path: it is the longest among the shortest paths.</string>
     <string name="tut_diam_tip">To lower it connect the outskirts, to raise it stretch a chain.</string>
     <string name="tut_tri_title">Triangles</string>
@@ -103,21 +103,21 @@
     <string name="tut_clo_text">How close a node is to all the others in its component: the number of other nodes divided by the sum of the distances. It is 1 if it touches them all. You don’t need many edges: being in the middle is enough.</string>
     <string name="tut_clo_live">Closeness of {2}</string>
     <string name="tut_clo_goal">Make that of {2} the highest</string>
-    <string name="tut_clo_formula">(k−1) / sum of the distances</string>
+    <string name="tut_clo_formula">(k−1) / sum of the distances, with k nodes in the component</string>
     <string name="tut_clo_mistake">Confusing it with degree: a node with 2 edges can be the closest to everyone.</string>
     <string name="tut_clo_tip">Put the node between the largest groups: what counts is the sum of the distances.</string>
     <string name="tut_bet_title">Betweenness</string>
     <string name="tut_bet_text">How often a node lies on the shortest paths between the other nodes of its component. If there is more than one shortest path, the credit is shared. It is 0 if nobody needs to pass through it.</string>
     <string name="tut_bet_live">Betweenness of {4}</string>
     <string name="tut_bet_goal">Make that of {4} the highest: try {6} and {7}</string>
-    <string name="tut_bet_formula">sum of σ(s,t|v) / σ(s,t), normalized</string>
+    <string name="tut_bet_formula">share of shortest paths going through the node, averaged over all pairs</string>
     <string name="tut_bet_mistake">Thinking that it takes many edges: a node in the middle may have just 2.</string>
     <string name="tut_bet_tip">Make everyone pass through it: remove the alternative ways around it.</string>
     <string name="tut_ebet_title">Edge betweenness</string>
     <string name="tut_ebet_text">The same idea, but for edges: how many shortest paths of the component go through that edge. Edges joining two groups have high values, those inside a dense group low ones.</string>
     <string name="tut_ebet_live">Edge {4}–{5}</string>
     <string name="tut_ebet_goal">Make it the highest: give {5} some company</string>
-    <string name="tut_ebet_formula">pairs served by the edge / [k(k−1)/2]</string>
+    <string name="tut_ebet_formula">share of the pairs of the component served by the edge</string>
     <string name="tut_ebet_mistake">Forgetting that what counts is how many nodes are on each side.</string>
     <string name="tut_ebet_tip">For a bridge the value is the product of the nodes on the two sides: balance them.</string>
     <string name="tut_dir_title">Directed graphs</string>
@@ -270,7 +270,7 @@
     <string name="tut_tree_text">A tree holds all the nodes together without forming cycles. With n nodes it always has n−1 edges: one less and it splits, one more and a cycle appears. Nodes with a single edge are called leaves.</string>
     <string name="tut_tree_live">Is it a tree?</string>
     <string name="tut_tree_goal">Remove the cycle and join {6}</string>
-    <string name="tut_tree_formula">connected and without cycles: n−1 edges</string>
+    <string name="tut_tree_formula">connected and without cycles: with n nodes, n−1 edges</string>
     <string name="tut_tree_mistake">Thinking that n−1 edges are enough: if there is a cycle, some node is left out.</string>
     <string name="tut_tree_tip">Start from the leaves you need: every branching adds one.</string>
     <string name="tut_euler_title">Euler path</string>
@@ -512,14 +512,14 @@
     <string name="tut_er_text">The simplest model: each pair of nodes connects with probability p, as if rolling a die. On average the edges are p times the number of pairs. It is the yardstick for telling whether a real network has anything special.</string>
     <string name="tut_er_live">Edges out of possible pairs</string>
     <string name="tut_er_goal">Place the edges expected with p = 1/2</string>
-    <string name="tut_er_formula">p × nodes × (nodes − 1) / 2</string>
+    <string name="tut_er_formula">expected edges = p × pairs of nodes, with p the probability of connecting</string>
     <string name="tut_er_mistake">Believing that p is the exact share of edges: in a random network it is only the average.</string>
     <string name="tut_er_tip">Count the pairs, then multiply by p.</string>
     <string name="tut_pk_title">Degree distribution</string>
-    <string name="tut_pk_text">P(k) is the fraction of nodes that have degree k. It says much more than the average: a network where everyone has degree 2 and one with a big hub can have the same average and be completely different.</string>
+    <string name="tut_pk_text">P(k) is the fraction of nodes that have degree k. It says much more than the average: a network where everyone has degree 2 and one with a node linked to all the others, a hub, can have the same average and be completely different.</string>
     <string name="tut_pk_live">P(1): nodes with a single edge</string>
     <string name="tut_pk_goal">Raise P(1) to 4/5: create a hub</string>
-    <string name="tut_pk_formula">nodes with degree k / nodes</string>
+    <string name="tut_pk_formula">P(k) = nodes with degree k / all nodes</string>
     <string name="tut_pk_mistake">Confusing it with the average degree: two networks with the same average can have opposite distributions.</string>
     <string name="tut_pk_tip">Turn the fractions into numbers of nodes, then check that the sum of the degrees is even.</string>
     <string name="tut_apl_title">Average distance</string>
@@ -537,7 +537,7 @@
     <string name="tut_ws_mistake">Moving too many edges: the routes stay short but the triangles disappear.</string>
     <string name="tut_ws_tip">The best shortcuts join opposite points of the ring.</string>
     <string name="tut_ba_title">Barabási and Albert</string>
-    <string name="tut_ba_text">Networks grow: a new node arrives and chooses whom to tie to. In the Barabási and Albert model the probability of being chosen is proportional to degree: those with many edges get more. This is how hubs are born.</string>
+    <string name="tut_ba_text">Networks grow: a new node arrives and chooses whom to tie to. In the Barabási and Albert model the probability of being chosen is proportional to degree: those with many edges get more. This is how hubs are born, the nodes with a great many edges.</string>
     <string name="tut_ba_live">Probability that {1} is chosen</string>
     <string name="tut_ba_goal">Bring it to 1/2</string>
     <string name="tut_ba_formula">degree of the node / sum of all the degrees</string>
@@ -561,14 +561,14 @@
     <string name="tut_thr_text">For a piece of news one friend is enough; to change a habit it takes more. Here a node adopts the novelty only if at least a share q of its neighbours has. Those with few neighbours are easier to persuade.</string>
     <string name="tut_thr_live">Persuaded nodes</string>
     <string name="tut_thr_goal">With threshold 1/2, choose a node that persuades everyone</string>
-    <string name="tut_thr_formula">adopts if persuaded neighbours / neighbours ≥ q</string>
+    <string name="tut_thr_formula">adopts if persuaded neighbours / neighbours ≥ q, the threshold</string>
     <string name="tut_thr_mistake">Just starting from the centre: those with many neighbours can remain in the minority.</string>
     <string name="tut_thr_tip">Follow the cascade one step at a time: who passes the threshold first?</string>
     <string name="tut_clu_title">Groups that resist</string>
-    <string name="tut_clu_text">A cascade stops when it meets a close-knit group: if everyone has more than a share 1 − q of their neighbours inside the group, there is never enough pressure from outside. Tap the nodes of the group that resists.</string>
+    <string name="tut_clu_text">A cascade stops when it meets a close-knit group: with threshold q, if everyone has more than a share 1 − q of their neighbours inside the group, there is never enough pressure from outside. Tap the nodes of the group that resists.</string>
     <string name="tut_clu_live">Nodes that resist</string>
     <string name="tut_clu_goal">The novelty starts from {1} with threshold 1/2: choose the 3 that will never give in</string>
-    <string name="tut_clu_formula">neighbours in the group / neighbours &gt; 1 − q, for every node of the group</string>
+    <string name="tut_clu_formula">neighbours in the group / neighbours &gt; 1 − q, with q the threshold, for every node of the group</string>
     <string name="tut_clu_mistake">Putting in the group someone with half their neighbours outside: with q = 1/2 they give in.</string>
     <string name="tut_clu_tip">Start from a triangle far from the novelty and check the nodes on the boundary.</string>
     <string name="tut_vot_title">Voter model</string>
@@ -589,7 +589,7 @@
     <string name="tut_def_text">An opinion can be a number, from 0 to 100. Two neighbours listen to each other only if their views are similar enough: then they meet halfway. If the distance is too large, they don’t talk. Tap an edge to make its two nodes discuss.</string>
     <string name="tut_def_live">Gap between opinions</string>
     <string name="tut_def_goal">They talk if the distance is less than 32: reduce the gap to 15</string>
-    <string name="tut_def_formula">if the distance is less than ε, both move to the average</string>
+    <string name="tut_def_formula">if the distance is below the limit, both move to the average</string>
     <string name="tut_def_mistake">Bringing the moderates together right away: the extremes are left isolated.</string>
     <string name="tut_def_tip">Use those in the middle to bring one extreme closer, then the other.</string>
     <string name="tut_tpath_title">Paths in time</string>
@@ -659,7 +659,7 @@
     <string name="tut_hd_text">You move from one hyperedge to another if they share at least s nodes. The s-distance is the minimum number of moves. As s grows only the sturdy ties are left, and distances grow.</string>
     <string name="tut_hd_live">Distance between A and C, with s = 1</string>
     <string name="tut_hd_goal">Put B in the middle and bring it to 2</string>
-    <string name="tut_hd_formula">moves between hyperedges with at least s nodes in common</string>
+    <string name="tut_hd_formula">moves between hyperedges with at least s nodes in common, with s set by the level</string>
     <string name="tut_hd_mistake">Counting the nodes crossed: you count the moves between hyperedges.</string>
     <string name="tut_hd_tip">To pull two hyperedges apart, remove the nodes they share and leave a go-between.</string>
     <string name="tut_hsc_title">Simplicial closure</string>
@@ -743,12 +743,12 @@
     <string name="tut_lou_text">At first each node is a group of its own. Then, one at a time, nodes join a neighbour’s group, but only if modularity grows. It is fast because it only looks at neighbours. Drag a node onto a neighbour to make it join that group.</string>
     <string name="tut_lou_live">Modularity</string>
     <string name="tut_lou_goal">Bring modularity to 0.35 in 4 moves</string>
-    <string name="tut_lou_formula">join the neighbouring group if Q increases</string>
+    <string name="tut_lou_formula">join the neighbouring group if modularity increases</string>
     <string name="tut_lou_mistake">Merging groups right away across an edge that acts as a bridge.</string>
     <string name="tut_lou_tip">Begin with the triangles: that is where the gain is highest.</string>
     <string name="tut_nmi_title">Comparing divisions</string>
     <string name="tut_nmi_text">You found some communities and you know the true ones: how similar are they? Normalized mutual information is 1 if they are the same division, whatever the groups are called, and 0 if one says nothing about the other. The small letter is the true division.</string>
-    <string name="tut_nmi_live">NMI</string>
+    <string name="tut_nmi_live">NMI, normalized mutual information</string>
     <string name="tut_nmi_goal">Make it drop to 0, still with 2 groups</string>
     <string name="tut_nmi_formula">1 = same division, 0 = independent divisions</string>
     <string name="tut_nmi_mistake">Swapping all the names to lower it: it stays 1, because the groups are the same.</string>
@@ -799,7 +799,7 @@
     <string name="tut_pay_text">Where does the threshold come from? If you and a neighbour use the same thing you both gain: a for the novelty A, b for the habit B. If you use different things, nothing. A pays off when enough neighbours use it: the threshold is b / (a + b).</string>
     <string name="tut_pay_live">Correct nodes</string>
     <string name="tut_pay_goal">A is worth 3, B is worth 1. Who adopts in 2 steps besides {1}?</string>
-    <string name="tut_pay_formula">threshold = b / (a + b)</string>
+    <string name="tut_pay_formula">threshold = b / (a + b), with a the gain from the novelty and b the one from the habit</string>
     <string name="tut_pay_mistake">Putting a in the numerator: the more the novelty is worth, the lower the threshold.</string>
     <string name="tut_pay_tip">Compute the threshold, then proceed as in an ordinary cascade.</string>
     <string name="tut_szn_title">Sznajd model</string>
@@ -842,10 +842,10 @@
     <string name="s_mod">Modularity ≥ {d}</string>
     <string name="c_o_gn">Split the network into {v} parts, always cutting the edge with the highest betweenness</string>
     <string name="s_o_gn">{v} parts, one cut at a time</string>
-    <string name="c_er">The edges are those expected with p = {r}</string>
-    <string name="s_er">Expected edges, p = {r}</string>
+    <string name="c_er">The edges are those expected if each pair connects with probability {r}</string>
+    <string name="s_er">Edges expected with probability {r}</string>
     <string name="c_pk">The share of nodes with degree {v} is {r}</string>
-    <string name="s_pk">P({v}) = {r}</string>
+    <string name="s_pk">Nodes of degree {v}: {r}</string>
     <string name="c_apl">The average distance is {r}</string>
     <string name="s_apl">Average distance = {r}</string>
     <string name="c_aplmax">The average distance is at most {d}</string>
@@ -855,7 +855,7 @@
     <string name="c_rew">At most {arcs} of the ring may be missing</string>
     <string name="s_rew">Edges moved ≤ {v}</string>
     <string name="c_ba">A new node chooses {a} with probability {r}</string>
-    <string name="s_ba">Π of {a} = {r}</string>
+    <string name="s_ba">Probability of {a} = {r}</string>
     <string name="c_s_si">The contagion reaches everyone in {v} steps at most</string>
     <string name="s_s_si">Everyone in {v} steps</string>
     <string name="c_s_vax">In the end there are at most {v} infected</string>
@@ -909,7 +909,7 @@
     <string name="c_h_proj">The clique projection has {arcs}</string>
     <string name="s_h_proj">Projection: {arcs}</string>
     <string name="c_h_dist">The distance between {A} and {B}, with at least {p} nodes in common at every step, is {v}</string>
-    <string name="s_h_dist">Distance {A}–{B} = {v}, s = {p}</string>
+    <string name="s_h_dist">{A}–{B} in {v} steps, {p} shared</string>
     <string name="c_h_open">There are {v} open triangles</string>
     <string name="s_h_open">Open triangles = {v}</string>
     <string name="c_h_full">There are {v} triples that meet all together</string>
@@ -922,8 +922,8 @@
     <string name="s_m_blk">One block per component</string>
     <string name="c_m_sq">Write A²: the walks of two steps between each pair</string>
     <string name="s_m_sq">A²: walks of 2 steps</string>
-    <string name="c_m_lap">Write the Laplacian, L = D − A</string>
-    <string name="s_m_lap">Laplacian, D − A</string>
+    <string name="c_m_lap">Write the Laplacian: degrees on the diagonal, −1 for each edge</string>
+    <string name="s_m_lap">Laplacian</string>
     <string name="c_m_inc">Write the incidence matrix: nodes on the rows, hyperedges on the columns</string>
     <string name="s_m_inc">Incidence matrix</string>
     <string name="c_m_line">Mark which hyperedges have at least one node in common</string>
@@ -966,7 +966,7 @@
     <string name="s_lpasync">All together, step {v}</string>
     <string name="c_o_lou">Bring modularity to at least {d} by moving one node at a time</string>
     <string name="s_o_lou">Modularity ≥ {d}</string>
-    <string name="c_nmi">The mutual information with the starting groups is {d}</string>
+    <string name="c_nmi">The normalized mutual information (NMI) with the starting groups is {d}</string>
     <string name="s_nmi">NMI with the starting groups = {d}</string>
     <string name="c_s_sir">If the infection lasts {p} steps and then you are immune, who is infected at step {v}?</string>
     <string name="s_s_sir">Infected at step {v}, lasting {p}</string>
@@ -996,4 +996,324 @@
     <string name="s_o_szn">All {V}, in pairs</string>
     <string name="c_s_tdeg">Between times {x} and {y}, who has the most contacts?</string>
     <string name="s_s_tdeg">Most contacts between {x} and {y}?</string>
+    <string name="tut_span_title">Span of a local bridge</string>
+    <string name="tut_span_text">A local bridge joins two nodes with no common neighbours. Its span is the distance between the two ends if you remove the edge: it tells how much longer the route gets when that tie is gone. If no route is left, the edge is a true bridge.</string>
+    <string name="tut_span_live">Span of {1}–{2}</string>
+    <string name="tut_span_goal">Bring the span of {1}–{2} to 4</string>
+    <string name="tut_span_formula">distance between the two ends without that edge</string>
+    <string name="tut_span_mistake">Counting the edge itself: the span is the route left when it is gone.</string>
+    <string name="tut_span_tip">Draw a ring through the edge: with k edges in all, the span is k − 1.</string>
+    <string name="tut_bal_title">Structural balance</string>
+    <string name="tut_bal_text">Here ties have a sign: friends (+) or enemies (−). A triangle is balanced if it has zero or two enemy ties: a friend of a friend is a friend, an enemy of an enemy is a friend. Tap an edge to change its sign. Those on a dark background are already decided.</string>
+    <string name="tut_bal_live">Balanced?</string>
+    <string name="tut_bal_goal">Change one sign to balance the network</string>
+    <string name="tut_bal_formula">a cycle is balanced if its signs multiplied together give +</string>
+    <string name="tut_bal_mistake">Thinking that only friends will do: two enemy ties in a triangle are fine too.</string>
+    <string name="tut_bal_tip">Look at a triangle with two signs already decided: the third is forced.</string>
+    <string name="tut_fac_title">Two factions</string>
+    <string name="tut_fac_text">If a signed network is balanced, it splits into two factions: friends inside, enemies across. The converse holds too. Tap a node to move it to the other faction, until no tie is out of place.</string>
+    <string name="tut_fac_live">Ties out of place</string>
+    <string name="tut_fac_goal">Split the network into two factions with no tie out of place</string>
+    <string name="tut_fac_formula">balanced ⟺ friends in the same faction, enemies in different ones</string>
+    <string name="tut_fac_mistake">Putting two enemies in the same faction because they share many friends.</string>
+    <string name="tut_fac_tip">Start from one node: its friends stay with it, its enemies go to the other side. Then carry on from them.</string>
+    <string name="tut_fru_title">Frustration</string>
+    <string name="tut_fru_text">Hardly any real network is perfectly balanced. Frustration is the smallest number of signs to change to get there: the higher it is, the tenser the network. An edge in many tense triangles is the first suspect.</string>
+    <string name="tut_fru_live">Balanced?</string>
+    <string name="tut_fru_goal">Reach balance by changing just one sign</string>
+    <string name="tut_fru_formula">frustration = smallest number of signs to change to get balance</string>
+    <string name="tut_fru_mistake">Fixing one triangle at a time: a change can spoil the one next to it.</string>
+    <string name="tut_fru_tip">Look for the edge that belongs to most tense triangles: changing it fixes them all at once.</string>
+    <string name="tut_kcore_title">k-core</string>
+    <string name="tut_kcore_text">The k-core is what is left after repeatedly removing the nodes with fewer than k neighbours, until everyone has at least k among the survivors. Whoever falls costs the others a neighbour, and may drag them down. Tap the nodes that stay.</string>
+    <string name="tut_kcore_live">Nodes of the 2-core</string>
+    <string name="tut_kcore_goal">Tap the nodes that stay in the 2-core</string>
+    <string name="tut_kcore_formula">remove the nodes with fewer than k neighbours, and repeat as needed</string>
+    <string name="tut_kcore_mistake">Looking only at the starting degree: even a node with many edges can fall after its neighbours.</string>
+    <string name="tut_kcore_tip">Start from nodes with fewer than k edges, delete them in your mind and count again.</string>
+    <string name="tut_corn_title">Core number</string>
+    <string name="tut_corn_text">The core number of a node is the highest k it withstands: it is in the k-core but not in the next one. A node can have many edges and a low number, if its neighbours are fragile. The highest value in the network is called degeneracy.</string>
+    <string name="tut_corn_live">Core number of {1}</string>
+    <string name="tut_corn_goal">Bring the core number of {1} to 2</string>
+    <string name="tut_corn_formula">the largest k for which the node is in the k-core</string>
+    <string name="tut_corn_mistake">Mixing it up with degree: a star has a high-degree centre with core number 1.</string>
+    <string name="tut_corn_tip">To have number k a node must be in a group where everyone has at least k neighbours inside the group.</string>
+    <string name="tut_load_title">Cascading failures</string>
+    <string name="tut_load_text">Each node carries a load and has a limit. When it fails, it splits its load equally among the neighbours still standing. Whoever exceeds the limit fails at the next step. Next to each node you read load and limit. Tap those that fail, besides the first one.</string>
+    <string name="tut_load_live">Nodes that fail</string>
+    <string name="tut_load_goal">{1} breaks down: tap those that fail after it</string>
+    <string name="tut_load_formula">new load = load + load of the failed neighbour / its standing neighbours</string>
+    <string name="tut_load_mistake">Stopping at the first wave: those failing at the second step pass on a load that has already grown.</string>
+    <string name="tut_load_tip">Go one step at a time, and write down the new loads before deciding who fails.</string>
+    <string name="tut_mot_title">Triads: chain, fan-out, fan-in</string>
+    <string name="tut_mot_text">Three nodes joined by two arrows can form three patterns: a chain (a → b → c), a fan-out (b ← a → c) or a fan-in (a → c ← b). They count only if the other two ends do not touch.</string>
+    <string name="tut_mot_live">Fan-outs</string>
+    <string name="tut_mot_goal">Create a fan-out from {1}</string>
+    <string name="tut_mot_formula">count the triads with those two arrows and no other</string>
+    <string name="tut_mot_mistake">Counting triads with a third arrow too: they are a different pattern.</string>
+    <string name="tut_mot_tip">Pick the middle node and look at its arrows two at a time.</string>
+    <string name="tut_ffl_title">Feed-forward loop</string>
+    <string name="tut_ffl_text">A node controls another in two ways: directly and through a go-between. It is the pattern a → b, b → c, a → c. In gene and neuron networks it shows up far more often than expected.</string>
+    <string name="tut_ffl_live">Feed-forward loops</string>
+    <string name="tut_ffl_goal">Add the arrow that completes the motif</string>
+    <string name="tut_ffl_formula">a → b, b → c and also a → c</string>
+    <string name="tut_ffl_mistake">Pointing the third arrow the other way: you get a loop, which is another motif.</string>
+    <string name="tut_ffl_tip">Look for a chain of two arrows, then check whether there is a shortcut in the same direction.</string>
+    <string name="tut_fbl_title">Feedback loop</string>
+    <string name="tut_fbl_text">Three nodes passing the signal around in a ring: a → b → c → a. Whoever sends something sees it come back. It has as many arrows as the feed-forward loop, but turning one around changes everything.</string>
+    <string name="tut_fbl_live">Feedback loops</string>
+    <string name="tut_fbl_goal">Close the loop with one arrow</string>
+    <string name="tut_fbl_formula">a → b, b → c and c → a</string>
+    <string name="tut_fbl_mistake">Mixing it up with the feed-forward loop: here each node has one arrow in and one out.</string>
+    <string name="tut_fbl_tip">Follow the arrows: if you are back at the start after three steps, you have found it.</string>
+    <string name="tut_col_title">Colouring</string>
+    <string name="tut_col_text">Give each node a colour so that two connected nodes never share one. Colours have a letter. This is how timetables without clashes are made: whoever is connected cannot be in the same slot.</string>
+    <string name="tut_col_live">Valid colouring?</string>
+    <string name="tut_col_goal">Tap the nodes until no edge joins two equal colours</string>
+    <string name="tut_col_formula">two connected nodes always have different colours</string>
+    <string name="tut_col_mistake">Using a new colour at the first obstacle: often rearranging those you have is enough.</string>
+    <string name="tut_col_tip">Start from the triangles: their three nodes need three different colours. The rest follows.</string>
+    <string name="tut_chi_title">Chromatic number</string>
+    <string name="tut_chi_text">It is the smallest number of colours that is enough for the network. It is 2 if the network splits into two halves with no inner edges. An odd cycle needs 3, four nodes all connected to each other need 4.</string>
+    <string name="tut_chi_live">Chromatic number</string>
+    <string name="tut_chi_goal">Make it so that 3 colours are needed</string>
+    <string name="tut_chi_formula">the smallest number of colours for a valid colouring</string>
+    <string name="tut_chi_mistake">Believing it depends on how many edges there are: what counts is where they are.</string>
+    <string name="tut_chi_tip">To need 3 colours an odd cycle is enough, for instance a triangle.</string>
+    <string name="tut_nu_title">Matching</string>
+    <string name="tut_nu_text">A matching is a set of edges with no nodes in common: each node is in one pair at most. The maximum one makes as many pairs as possible. It is used to assign tasks, shifts, organs for transplant.</string>
+    <string name="tut_nu_live">Pairs made</string>
+    <string name="tut_nu_goal">Choose 3 edges that do not touch</string>
+    <string name="tut_nu_formula">how many chosen edges, if none share a node</string>
+    <string name="tut_nu_mistake">Taking the middle edge at once: it may leave the nodes at the sides alone.</string>
+    <string name="tut_nu_tip">Start from nodes with a single edge: they have no choice.</string>
+    <string name="tut_flow_title">Maximum flow</string>
+    <string name="tut_flow_text">Edges are pipes and the number is their capacity. Tap an edge to push one unit: you read how many pass out of how many can. At every middle node as much must leave as enters. Tap a full pipe to empty it.</string>
+    <string name="tut_flow_live">Units reaching {4}</string>
+    <string name="tut_flow_goal">Bring 3 units from {1} to {4}</string>
+    <string name="tut_flow_formula">units arriving, if at every stop as much leaves as enters</string>
+    <string name="tut_flow_mistake">Filling the pipes at the start without checking that there is room further on.</string>
+    <string name="tut_flow_tip">Think of one whole route at a time, from start to end, and push one unit along all of it.</string>
+    <string name="tut_mcut_title">Minimum cut</string>
+    <string name="tut_mcut_text">Which pipes to close to isolate the destination, spending as little capacity as possible? The theorem says that the cheapest cut is worth exactly as much as the maximum flow: it is the bottleneck. Tap the edges to cut.</string>
+    <string name="tut_mcut_live">Capacity cut</string>
+    <string name="tut_mcut_goal">Isolate {4} from {1} cutting at most 3 of capacity</string>
+    <string name="tut_mcut_formula">minimum cut = maximum flow</string>
+    <string name="tut_mcut_mistake">Cutting everything near the start: sometimes the narrow point is further on.</string>
+    <string name="tut_mcut_tip">Look for a row of edges that every route must cross, and add up their capacities.</string>
+    <string name="tut_cfg_title">Configuration model</string>
+    <string name="tut_cfg_text">Each node gets a number of half-edges, equal to the degree it must have. Then half-edges are joined in pairs. The same degrees give very different networks: it helps to tell what depends on degrees and what does not. The number next to a node says how many half-edges it has left.</string>
+    <string name="tut_cfg_live">Degrees still wrong</string>
+    <string name="tut_cfg_goal">Give each node the required degree</string>
+    <string name="tut_cfg_formula">the sum of the required degrees is twice the edges</string>
+    <string name="tut_cfg_mistake">Connecting low-degree nodes to each other at once: the big ones are left without partners.</string>
+    <string name="tut_cfg_tip">Start from the node with most half-edges and join it to the most demanded ones. Then repeat.</string>
+    <string name="tut_nav_title">Greedy navigation</string>
+    <string name="tut_nav_text">Nobody sees the map: everyone knows only their neighbours and the seats on the ring. At each step you go to the neighbour closest to the target, counting seats; on ties the lowest number wins. That is how Milgram’s letters arrived in a few steps.</string>
+    <string name="tut_nav_live">Greedy route?</string>
+    <string name="tut_nav_goal">Go from {1} to {5} choosing each time the neighbour closest to the target</string>
+    <string name="tut_nav_formula">next step = the neighbour with fewest seats to the target</string>
+    <string name="tut_nav_mistake">Looking for the shortest route over the whole network: here you cannot, you only see neighbours.</string>
+    <string name="tut_nav_tip">At each node compare the neighbours and count the seats on the ring, the shorter way round.</string>
+    <string name="tut_ego_title">Ego network</string>
+    <string name="tut_ego_text">The ego network of a node contains the node, its neighbours and all the edges among them. Remove the main character and the neighbours split into circles: family, colleagues, old friends.</string>
+    <string name="tut_ego_live">Circles of {1}</string>
+    <string name="tut_ego_goal">Reduce the circles of {1} to 2</string>
+    <string name="tut_ego_formula">circles = groups of connected neighbours, without the main character</string>
+    <string name="tut_ego_mistake">Counting the neighbours’ ties with outsiders too: they are not part of the ego network.</string>
+    <string name="tut_ego_tip">Cover the main character with a finger and count the groups left among its neighbours.</string>
+    <string name="tut_qv_title">Q-voter</string>
+    <string name="tut_qv_text">One person is not enough to change your mind: it takes q, all agreeing with each other. Tap a node: it switches opinion if at least 2 neighbours think the opposite. In the original version the q neighbours are picked at random.</string>
+    <string name="tut_qv_live">Nodes with opinion A</string>
+    <string name="tut_qv_goal">Bring everyone to opinion A</string>
+    <string name="tut_qv_formula">switches if at least q neighbours hold the other opinion</string>
+    <string name="tut_qv_mistake">Starting from someone with a single convinced neighbour: not enough, someone else must be convinced first.</string>
+    <string name="tut_qv_tip">Look for someone who already has 2 neighbours on the right side: each change helps another.</string>
+    <string name="tut_herd_title">Herding</string>
+    <string name="tut_herd_text">People decide in line, in number order. Each has an impression of their own, the letter on the node, and sees the choices of the neighbours who came before. If one choice leads by at least 2 votes they follow it, even against their own impression. Tap those who end up choosing B.</string>
+    <string name="tut_herd_live">Who chooses B</string>
+    <string name="tut_herd_goal">Tap those who end up choosing B</string>
+    <string name="tut_herd_formula">votes for A − votes for B: with a lead of 2 or more you follow the group</string>
+    <string name="tut_herd_mistake">Looking at impressions instead of choices: those who come later only see what others chose.</string>
+    <string name="tut_herd_tip">Go in order: 1 decides alone, then 2, and so on. Write each choice before moving to the next.</string>
+    <string name="tut_feed_title">Algorithmic bias</string>
+    <string name="tut_feed_text">The platform only shows you people who think almost like you. Tap a node: it meets the neighbour with the most similar opinion, if the distance is below the limit, and the two meet halfway. Those far apart never talk. In the original model similar people are just more likely.</string>
+    <string name="tut_feed_live">Distance between the extreme opinions</string>
+    <string name="tut_feed_goal">Bring the distance between the extremes to 45 or less</string>
+    <string name="tut_feed_formula">you meet the most similar neighbour, and both move to the average</string>
+    <string name="tut_feed_mistake">Thinking you can choose whom to meet: the platform decides.</string>
+    <string name="tut_feed_tip">Move those at the extremes first, and check who their most similar neighbour is at that moment.</string>
+    <string name="tut_coe_title">Adaptive network</string>
+    <string name="tut_coe_text">Those who disagree have two ways out. Drag from a node to a neighbour to convince them. Or drag to an unconnected node with the same view: you tie to it and drop the disagreeing neighbour with the lowest number. The network settles when no tie joins different views.</string>
+    <string name="tut_coe_live">Ties in disagreement</string>
+    <string name="tut_coe_goal">Settle the network with a single move</string>
+    <string name="tut_coe_formula">end: no edge joins two different opinions</string>
+    <string name="tut_coe_mistake">Always cutting: the network settles, but splits into two worlds that do not talk.</string>
+    <string name="tut_coe_tip">Count each node’s ties in disagreement: it pays to move whoever has most.</string>
+    <string name="tut_mux_title">Multiplex networks</string>
+    <string name="tut_mux_text">The same nodes, but ties of different kinds: colleagues and relatives, trains and planes. Each kind is a layer. Tap an edge to move it from layer A to layer B, dashed. Here each layer, on its own, must connect everyone.</string>
+    <string name="tut_mux_live">Does each layer connect everyone?</string>
+    <string name="tut_mux_goal">Split the edges so that each layer connects everyone</string>
+    <string name="tut_mux_formula">degree of a node in the layer = edges of that kind touching it</string>
+    <string name="tut_mux_mistake">Looking at the whole network: connected overall does not mean connected in every layer.</string>
+    <string name="tut_mux_tip">With n nodes each layer needs at least n − 1 edges. Check nodes with few edges: they need one per layer.</string>
+    <string name="tut_lpath_title">Paths across layers</string>
+    <string name="tut_lpath_text">In a multilayer network you can change layer, but it costs one step, like leaving the train to take the bus. The length is edges travelled plus changes. Solid edges belong to layer A, dashed ones to B.</string>
+    <string name="tut_lpath_live">Edges plus changes</string>
+    <string name="tut_lpath_goal">Go from {1} to {7} with a length of 4</string>
+    <string name="tut_lpath_formula">length = edges travelled + layer changes</string>
+    <string name="tut_lpath_mistake">Choosing the route with fewest edges without counting the changes.</string>
+    <string name="tut_lpath_tip">Follow a single layer as long as you can, and work out what a change would cost.</string>
+    <string name="tut_mcc_title">Mutual component</string>
+    <string name="tut_mcc_text">A node works only if it is connected in all layers, like a hospital that needs both power and data. The mutual component is the largest group in which everyone reaches everyone in each layer, going only through nodes of the group. Tap its members.</string>
+    <string name="tut_mcc_live">Mutual component</string>
+    <string name="tut_mcc_goal">Tap the nodes of the mutual component</string>
+    <string name="tut_mcc_formula">same group connected in A and in B, without leaving it</string>
+    <string name="tut_mcc_mistake">Going through a node outside the group: if it does not work, that route is not there.</string>
+    <string name="tut_mcc_tip">Split the nodes by layer A, then split each piece by B, and repeat until nothing changes.</string>
+    <string name="tut_cpx_title">Simplicial complex</string>
+    <string name="tut_cpx_text">Three people who know each other in pairs are not necessarily a trio. In a simplicial complex a group can be filled in, but only if all its parts are already there: for a triangle its three sides, for a 4-node face its four triangles. Pick a letter and tap the nodes of the face.</string>
+    <string name="tut_cpx_live">Are all the parts there?</string>
+    <string name="tut_cpx_goal">Fill in the triangle whose sides are all there</string>
+    <string name="tut_cpx_formula">if a face is there, all its parts are there too</string>
+    <string name="tut_cpx_mistake">Filling in a face with a missing side: three nodes are not enough, you need the three edges.</string>
+    <string name="tut_cpx_tip">Look for the triangles already drawn by the edges: only those can be filled in.</string>
+    <string name="tut_fvec_title">Faces</string>
+    <string name="tut_fvec_text">Faces are counted by size: how many nodes, edges, filled triangles, 4-node blocks. This list sums up the shape of the complex. A 4-node block brings along its four triangles.</string>
+    <string name="tut_fvec_live">Faces with 3 nodes</string>
+    <string name="tut_fvec_goal">Fill in 2 faces with 3 nodes</string>
+    <string name="tut_fvec_formula">how many faces of each size</string>
+    <string name="tut_fvec_mistake">Counting empty triangles: three edges in a ring without filling are not a face.</string>
+    <string name="tut_fvec_tip">Use one letter per face, and do not repeat the same group of nodes.</string>
+    <string name="tut_hole_title">Holes</string>
+    <string name="tut_hole_text">A loop of edges that no face fills is a hole: the group that would hold everyone together is missing. Filling in a triangle closes a hole, but only if that loop was not already covered by other faces.</string>
+    <string name="tut_hole_live">Holes</string>
+    <string name="tut_hole_goal">Leave just one hole</string>
+    <string name="tut_hole_formula">independent loops of edges that no face fills</string>
+    <string name="tut_hole_mistake">Counting every loop: the big one around two adjacent holes is not a third hole.</string>
+    <string name="tut_hole_tip">Count the edges beyond those of a tree: they are the starting holes. Each filled triangle removes one.</string>
+    <string name="tut_wei_title">Weighted networks</string>
+    <string name="tut_wei_formula">strength = sum of the weights of the node’s edges</string>
+    <string name="tut_knn_title">Degree correlation</string>
+    <string name="tut_knn_formula">average degree of the neighbours, for each degree</string>
+    <string name="tut_conf_title">Local homophily: Conformity</string>
+    <string name="tut_conf_formula">similarity to others at each distance, weighted</string>
+    <string name="tut_zsc_title">When a pattern is a motif</string>
+    <string name="tut_zsc_formula">(count − average in random networks) / deviation</string>
+    <string name="tut_mult_title">Multigraphs and self-loops</string>
+    <string name="tut_mult_formula">cells count the edges, the diagonal the self-loops</string>
+    <string name="tut_gc_title">Birth of the giant component</string>
+    <string name="tut_gc_formula">the giant component is born when the average degree exceeds 1</string>
+    <string name="tut_pow_title">Power law</string>
+    <string name="tut_pow_formula">share of nodes of degree k = constant / k to the power γ</string>
+    <string name="tut_copy_title">Copying model</string>
+    <string name="tut_copy_formula">those with more edges are copied more often</string>
+    <string name="tut_hk_title">Holme and Kim model</string>
+    <string name="tut_hk_formula">hubs as in Barabási and Albert, but many more triangles</string>
+    <string name="tut_demon_title">DEMON: communities from below</string>
+    <string name="tut_demon_formula">communities seen by each node, then merged</string>
+    <string name="tut_imap_title">Infomap</string>
+    <string name="tut_imap_formula">the split that describes a random walk with fewest symbols</string>
+    <string name="tut_lfr_title">LFR benchmark</string>
+    <string name="tut_lfr_formula">external edges = μ × degree</string>
+    <string name="tut_r0_title">Reproduction number</string>
+    <string name="tut_r0_formula">infections per unit of time / recoveries per unit of time</string>
+    <string name="tut_shuf_title">Shuffling time</string>
+    <string name="tut_shuf_formula">the same contacts, with times swapped at random</string>
+    <string name="tut_act_title">Activity-driven model</string>
+    <string name="tut_act_formula">average degree at one instant = 2 × contacts × average activity</string>
+    <string name="c_span">{a}–{b} has span {v}: without that edge they are {v} apart</string>
+    <string name="s_span">Span {a}–{b}: {v}</string>
+    <string name="c_s_bal">The network is balanced: every cycle has an even number of enemy ties</string>
+    <string name="s_s_bal">Balanced</string>
+    <string name="c_s_neg">There are {v} enemy ties</string>
+    <string name="s_s_neg">Enemy ties: {v}</string>
+    <string name="c_s_unb">There are {v} unbalanced triangles</string>
+    <string name="s_s_unb">Tense triangles: {v}</string>
+    <string name="c_fac">Two factions with at most {v} ties out of place</string>
+    <string name="s_fac">Out of place ≤ {v}</string>
+    <string name="c_s_fru">The network is balanced, changing at most {v} signs</string>
+    <string name="s_s_fru">Balance, ≤ {v} changes</string>
+    <string name="c_ksize">The {p}-core has {v} nodes</string>
+    <string name="s_ksize">{p}-core nodes: {v}</string>
+    <string name="c_s_core">Tap all and only the nodes of the {p}-core</string>
+    <string name="s_s_core">{p}-core nodes</string>
+    <string name="c_cor1">{a} has core number {v}</string>
+    <string name="s_cor1">Core of {a}: {v}</string>
+    <string name="c_kmax">The highest core number is {v}</string>
+    <string name="s_kmax">Highest core: {v}</string>
+    <string name="c_s_fall">Tap all and only the nodes that fail after the initial breakdown</string>
+    <string name="s_s_fall">Who fails next</string>
+    <string name="c_s_save">Reinforce one node: at most {v} fail, including the first</string>
+    <string name="s_s_save">Failures ≤ {v}</string>
+    <string name="c_s_hit">Choose the breakdown that makes at least {v} fail</string>
+    <string name="s_s_hit">Failures ≥ {v}</string>
+    <string name="c_mch">There are {v} chains of two arrows, without the third</string>
+    <string name="s_mch">Chains: {v}</string>
+    <string name="c_mout">There are {v} fan-outs, without the third arrow</string>
+    <string name="s_mout">Fan-outs: {v}</string>
+    <string name="c_mjoin">There are {v} fan-ins, without the third arrow</string>
+    <string name="s_mjoin">Fan-ins: {v}</string>
+    <string name="c_ffl">There are {v} feed-forward loops</string>
+    <string name="s_ffl">Feed-forward: {v}</string>
+    <string name="c_s_ffl">Tap the three nodes of a feed-forward loop</string>
+    <string name="s_s_ffl">Find the feed-forward</string>
+    <string name="c_fbl">There are {v} feedback loops of three nodes</string>
+    <string name="s_fbl">Feedback: {v}</string>
+    <string name="c_s_fbl">Tap the three nodes of a feedback loop</string>
+    <string name="s_s_fbl">Find the feedback</string>
+    <string name="c_col">No edge joins two nodes of the same colour</string>
+    <string name="s_col">Valid colouring</string>
+    <string name="c_ncol">Use at most {v} colours</string>
+    <string name="s_ncol">Colours ≤ {v}</string>
+    <string name="c_chi">The chromatic number is {v}</string>
+    <string name="s_chi">Chromatic no.: {v}</string>
+    <string name="c_nu">The maximum matching has {v} edges</string>
+    <string name="s_nu">Most pairs: {v}</string>
+    <string name="c_s_mat">Choose at least {v} edges sharing no node</string>
+    <string name="s_s_mat">Pairs ≥ {v}</string>
+    <string name="c_o_flow">Bring at least {v} units from {a} to {b}</string>
+    <string name="s_o_flow">Flow {a}→{b} ≥ {v}</string>
+    <string name="c_s_cut">Isolate {b} from {a} cutting at most {v} of capacity</string>
+    <string name="s_s_cut">Cut {a}→{b} ≤ {v}</string>
+    <string name="c_cfg">Every node has used all its half-edges</string>
+    <string name="s_cfg">Half-edges used up</string>
+    <string name="c_nav">The greedy route from {a} to {b} takes {v} steps</string>
+    <string name="s_nav">Greedy {a}–{b}: {v}</string>
+    <string name="c_t_nav">Follow the greedy route from {a} to {b}</string>
+    <string name="s_t_nav">Greedy {a} to {b}</string>
+    <string name="c_egoe">The ego network of {a} has {v} edges</string>
+    <string name="s_egoe">Ego of {a}: {v} edges</string>
+    <string name="c_egog">The neighbours of {a} form {v} circles</string>
+    <string name="s_egog">Circles of {a}: {v}</string>
+    <string name="c_s_ego">Tap all and only the edges of the ego network of {a}</string>
+    <string name="s_s_ego">Ego network of {a}</string>
+    <string name="c_o_qv">Bring everyone to opinion {V}, with {p} neighbours at a time</string>
+    <string name="s_o_qv">All {V}, q = {p}</string>
+    <string name="c_s_herd">Tap all and only those who choose B</string>
+    <string name="s_s_herd">Who chooses B</string>
+    <string name="c_s_sway">Convince someone: at least {v} choose A</string>
+    <string name="s_s_sway">Choosing A ≥ {v}</string>
+    <string name="c_o_feed">At most {v} points are left between the extreme opinions</string>
+    <string name="s_o_feed">Distance ≤ {v}</string>
+    <string name="c_o_coe">No tie joins different opinions</string>
+    <string name="s_o_coe">No disagreement</string>
+    <string name="c_o_cop">In the end the network is in {v} pieces</string>
+    <string name="s_o_cop">Pieces: {v}</string>
+    <string name="c_s_lcon">Each layer, on its own, connects everyone</string>
+    <string name="s_s_lcon">Layers connected</string>
+    <string name="c_s_ldeg">{a} has {v} edges in layer {B}</string>
+    <string name="s_s_ldeg">{a} in layer {B}: {v}</string>
+    <string name="c_t_lay">From {a} to {b}, edges plus changes at most {v}</string>
+    <string name="s_t_lay">{a}–{b}: length ≤ {v}</string>
+    <string name="c_t_chg">Change layer at most {v} times</string>
+    <string name="s_t_chg">Changes ≤ {v}</string>
+    <string name="c_s_mut">Tap all and only the nodes of the mutual component</string>
+    <string name="s_s_mut">Mutual component</string>
+    <string name="c_h_cpx">Every face has all its parts</string>
+    <string name="s_h_cpx">Valid complex</string>
+    <string name="c_h_fac">There are {v} faces with {p} nodes</string>
+    <string name="s_h_fac">{p}-node faces: {v}</string>
+    <string name="c_h_hol">{v} holes are left</string>
+    <string name="s_h_hol">Holes: {v}</string>
 </resources>

@@ -23,20 +23,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
+import com.dontpanicapps.mostlyconnected.engine.Metrics
+import com.dontpanicapps.mostlyconnected.engine.Layers
+import com.dontpanicapps.mostlyconnected.engine.Signed
 import com.dontpanicapps.mostlyconnected.engine.Communities
 import com.dontpanicapps.mostlyconnected.engine.Evidence
 import com.dontpanicapps.mostlyconnected.engine.Graph
@@ -52,6 +49,7 @@ import com.dontpanicapps.mostlyconnected.game.Decor
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.MatrixView
 import com.dontpanicapps.mostlyconnected.game.Splitter
+import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.game.Spread
 import com.dontpanicapps.mostlyconnected.game.Workshop
 import com.dontpanicapps.mostlyconnected.game.letter
@@ -65,7 +63,7 @@ import com.dontpanicapps.mostlyconnected.ui.decimal
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 
 @get:StringRes
-private val LabTool.title: Int
+val LabTool.title: Int
     get() = when (this) {
         LabTool.MEASURES -> R.string.tool_measures
         LabTool.MATRICES -> R.string.tool_matrices
@@ -73,28 +71,27 @@ private val LabTool.title: Int
         LabTool.CONTAGION -> R.string.tool_contagion
         LabTool.OPINIONS -> R.string.tool_opinions
         LabTool.TIME -> R.string.tool_time
+        LabTool.SIGNS -> R.string.tool_signs
+        LabTool.COLLAPSE -> R.string.tool_collapse
+        LabTool.LAYERS -> R.string.tool_layers
         LabTool.HYPERGRAPHS -> R.string.tool_hypergraphs
     }
 
-/** Le modalità del laboratorio. Quelle chiuse dicono dove si aprono, senza nominare le misure che mancano. */
+/** Le modalità del laboratorio già aperte. Le altre non compaiono: si annunciano quando arrivano. */
 @Composable
 fun ToolRow(state: UiState, vm: AppViewModel) {
-    val p = LocalPalette.current
-    var asked by rememberSaveable { mutableStateOf<LabTool?>(null) }
+    val open = LabTool.entries.filter { it.isOpen(state.progress) }
+    if (open.size == 1) return Note(R.string.tools_later)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (t in LabTool.entries) {
-            val open = t.isOpen(state.progress)
-            val name = stringResource(t.title)
+        for (t in open) {
             val into = remember { BringIntoViewRequester() }
             if (state.lab.bench.tool == t) LaunchedEffect(t) { into.bringIntoView() }
-            val closed = stringResource(R.string.cd_tool_locked, name)
-            Choice(name, state.lab.bench.tool == t, Modifier.bringIntoViewRequester(into).testTag("tool-$t").then(if (open) Modifier else Modifier.alpha(0.5f).semantics { contentDescription = closed })) {
-                asked = if (open) null else t
-                vm.labTool(t)
-            }
+            Choice(
+                stringResource(t.title), state.lab.bench.tool == t, Modifier.bringIntoViewRequester(into).testTag("tool-$t"),
+                fresh = Unlock.Tool(t).key in state.progress.fresh && state.lab.bench.tool != t,
+            ) { vm.labTool(t) }
         }
     }
-    asked?.let { t -> Text(stringResource(R.string.tool_locked, stringResource(t.title), stringResource(worldName(t.needs.maxOf { it.world }))), color = p.ink, style = MaterialTheme.typography.bodyMedium) }
 }
 
 @Composable
@@ -127,12 +124,19 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     val sick = remember(g, b.seeds, b.step, b.spread) { Workshop.infected(g, b) }
     val arrivals = remember(n, b.times, b.source) { Workshop.arrivals(n, b) }
     val hyper = b.tool == LabTool.HYPERGRAPHS
+    val camps = remember(g, b.hostile) { Signed.best(n, g.edges(), b.hostile) }
+    val falls = remember(g, b.broken, b.margin) { Workshop.falls(g, b) }
+    val layers = remember(g, b.second, b.both) { Workshop.layers(lab.edges, b) }
+    val mutual = remember(g, b.second, b.both) { Layers.mutual(n, layers).first().takeIf { it.size > 1 }.orEmpty() }
     val decor = when (b.tool) {
         LabTool.MEASURES, LabTool.MATRICES -> Decor()
         LabTool.COMMUNITIES -> Decor(groups = Workshop.groups(n, b))
         LabTool.CONTAGION -> Decor(chosen = sick.first - b.seeds, sources = sick.first.intersect(b.seeds), removed = sick.second)
         LabTool.OPINIONS -> Decor(groups = Workshop.opinions(n, b))
         LabTool.TIME -> Decor(times = b.times, sources = setOf(b.source), chosen = arrivals.keys)
+        LabTool.SIGNS -> Decor(signs = lab.edges.associateWith { it in b.hostile }, groups = camps.second)
+        LabTool.COLLAPSE -> Decor(sources = setOf(b.broken), removed = falls.filterValues { it <= b.step }.keys - b.broken, labels = Workshop.loads(g).zip(Workshop.limits(g, b)).withIndex().associate { (i, x) -> i + 1 to "${x.first}/${x.second}" })
+        LabTool.LAYERS -> Decor(layers = layers, chosen = mutual.toSet())
         LabTool.HYPERGRAPHS -> Decor(sets = b.sets, active = b.active)
     }.copy(oneTap = hyper)
     if (hyper) {
@@ -141,7 +145,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     }
     // Con il dito si trascina sempre un arco; con i tocchi bisogna scegliere cosa fare.
     if (!hyper && b.tool != LabTool.MATRICES) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((draw, name) in listOf(false to R.string.lab_act, true to R.string.lab_draw))
+        for ((draw, name) in listOf(false to (if (b.tool.onEdges) R.string.lab_act_edges else R.string.lab_act), true to R.string.lab_draw))
             Choice(stringResource(name), b.drawing == draw, Modifier.weight(1f).testTag("lab-draw-$draw")) { vm.labBench { it.copy(drawing = draw) } }
     }
     Board(
@@ -214,6 +218,29 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
                 Line(stringResource(R.string.lab_last), arrivals.values.maxOrNull()?.toString() ?: "–")
                 Choices { Choice(stringResource(R.string.lab_times), false, onClick = vm::labTimes) }
                 Note(R.string.lab_time_hint)
+            }
+            LabTool.SIGNS -> {
+                Line(stringResource(R.string.lab_enemies), "${b.hostile.size}")
+                Line(stringResource(R.string.lab_tense), "${Signed.tense(g, b.hostile).size}")
+                Line(stringResource(R.string.lab_frustration), "${camps.first}")
+                Note(R.string.lab_sign_hint)
+            }
+            LabTool.COLLAPSE -> {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconTile(AppIcons.Minus, stringResource(R.string.lab_step_less), { vm.labBench { it.copy(step = it.step - 1) } }, enabled = b.step > 0)
+                    Text(stringResource(R.string.lab_step, b.step), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                    IconTile(AppIcons.Plus, stringResource(R.string.lab_step_more), { vm.labBench { it.copy(step = it.step + 1) } }, enabled = b.step < (falls.values.maxOrNull() ?: 0))
+                }
+                Line(stringResource(R.string.lab_fallen), "${falls.count { it.value <= b.step }}")
+                Line(stringResource(R.string.lab_fallen_end), "${falls.size}")
+                Text(stringResource(R.string.lab_margin), Modifier.padding(horizontal = 8.dp), color = p.ink, style = MaterialTheme.typography.labelLarge)
+                Choices { for ((k, name) in listOf(2 to "1/3", 3 to "1/2", 6 to "1")) Choice(name, b.margin == k) { vm.labBench { it.copy(margin = k, step = 0) } } }
+                Note(R.string.lab_collapse_hint)
+            }
+            LabTool.LAYERS -> {
+                for (k in 1..2) Line(stringResource(R.string.lab_layer_pieces, letter(k)), "${Metrics.components(Layers.layer(n, layers, k)).size}")
+                Line(stringResource(R.string.lab_mutual), "${mutual.size}")
+                Note(R.string.lab_layer_hint)
             }
             LabTool.HYPERGRAPHS -> {
                 Line(stringResource(R.string.lab_top_degree), "${(1..n).maxOf { Hypergraph.degree(b.sets, it) }}")
