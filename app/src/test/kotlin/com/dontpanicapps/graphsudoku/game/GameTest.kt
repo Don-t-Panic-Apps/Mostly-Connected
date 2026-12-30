@@ -2,12 +2,14 @@ package com.dontpanicapps.graphsudoku.game
 
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.data.Codec
+import com.dontpanicapps.graphsudoku.engine.Arena
+import com.dontpanicapps.graphsudoku.engine.Puzzle
+import com.dontpanicapps.graphsudoku.engine.Scenarios
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Generator
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
-import com.dontpanicapps.graphsudoku.engine.Puzzle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -18,10 +20,43 @@ class GameTest {
     private fun level(id: String) = checkNotNull(Content.level(id))
     private fun GameState.link(vararg e: Edge) = e.fold(this) { s, x -> Game.toggle(s, x.u, x.v).first }
     private fun GameState.solve(): GameState = when (play) {
-        Play.BUILD -> link(*level.solution.toTypedArray())
+        Play.BUILD -> link(*(level.given - level.solution.toSet() + (level.solution - level.given.toSet())).toTypedArray())
         Play.TRACE -> level.answer.trail.fold(this) { s, n -> Game.touch(s, n).also { assertEquals("${level.id} $n", Move.DONE, it.second) }.first }
         Play.ATTACK -> level.answer.edges.fold(level.answer.nodes.fold(this) { s, n -> Game.touch(s, n).first }) { s, e -> Game.pair(s, e.u, e.v).first }
         Play.PREDICT -> level.answer.pairs.entries.fold(this) { s, (i, e) -> Game.pair(s.copy(selected = i), e.u, e.v).first }
+        Play.COLOUR -> {
+            val goal = level.answer.colours
+            var s = this
+            for (i in goal.indices) repeat(level.setting.groups) { if (Arena.colours(level, s.marks)[i] != goal[i]) s = Game.touch(s, i + 1).first }
+            s
+        }
+        Play.SELECT -> level.answer.edges.fold(level.answer.nodes.fold(this) { s, n -> Game.touch(s, n).first }) { s, e -> Game.pair(s, e.u, e.v).first }
+        Play.ORDER -> level.answer.moves.fold(this) { s, m -> (if (m.u == m.v) Game.touch(s, m.u) else Game.pair(s, m.u, m.v)).also { assertEquals("${level.id} $m", Move.DONE, it.second) }.first }
+        Play.HYPER -> level.answer.sets.foldIndexed(this) { i, s, set -> set.fold(Game.activate(s, i + 1)) { t, n -> Game.touch(t, n).first } }
+    }
+
+    @Test
+    fun `le ricette danno livelli che si vincono, e gli aiuti portano alla fine`() {
+        for (m in Scenarios.METRICS) for (seed in 1..3) {
+            val l = Scenarios.make(m, seed, tier = 2 * seed - 1)
+            assertTrue("${l.id}", m in l.metrics)
+            assertFalse("${l.id} si vince senza giocare", Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
+            assertEquals(l.id, Status.WON, Game.verify(Game.campaign(l.copy(id = "1-1")).solve()).status)
+            var s = Game.campaign(l.copy(id = "1-1")).copy(hintsUsed = 2)
+            for (step in 0..60) {
+                val h = Coach.nextHint(s) ?: break
+                s = when (h) {
+                    is Hint.Paint -> { var t = s; while (Arena.colours(l, t.marks)[h.node - 1] != h.group) t = Game.touch(t, h.node).first; t }
+                    is Hint.Pick -> Game.touch(s, h.node).first
+                    is Hint.PickEdge -> Game.pair(s, h.edge.u, h.edge.v).first
+                    is Hint.Step -> h.move!!.let { if (it.u == it.v) Game.touch(s, it.u) else Game.pair(s, it.u, it.v) }.first
+                    is Hint.Member -> Game.touch(Game.activate(s, h.set), h.node).first
+                    is Hint.Next -> Game.touch(s, h.node!!).first
+                    else -> error("$h")
+                }
+            }
+            assertTrue("${l.id}: gli aiuti non arrivano in fondo", s.evaluate().all { it.ok })
+        }
     }
 
     @Test
@@ -238,6 +273,14 @@ class GameTest {
 
     @Test
     fun `gli aiuti risolvono anche i giochi con il grafo dato`() {
+        fun follow(s: GameState, h: Hint): GameState = when (h) {
+            is Hint.Paint -> generateSequence(s) { Game.touch(it, h.node).first }.first { Arena.colours(it.level, it.marks)[h.node - 1] == h.group }
+            is Hint.Pick -> Game.touch(s, h.node).first
+            is Hint.PickEdge -> Game.pair(s, h.edge.u, h.edge.v).first
+            is Hint.Step -> h.move?.let { if (it.u == it.v) Game.touch(s, it.u) else Game.pair(s, it.u, it.v) }?.first ?: Game.undo(s)
+            is Hint.Member -> Game.touch(s, h.node).first
+            else -> error("$h")
+        }
         for (l in Content.levels.filter { it.play != Play.BUILD }) {
             var s = Game.campaign(l).copy(hintsUsed = 2)
             var moves = 0
@@ -249,7 +292,7 @@ class GameTest {
                     is Hint.Remove -> Game.touch(s, h.node).first
                     is Hint.Cut -> Game.pair(s, h.edge.u, h.edge.v).first
                     is Hint.Guess -> Game.pair(s, h.edge.u, h.edge.v).first
-                    else -> error("$h")
+                    else -> follow(s, h)
                 }
             }
             assertTrue(l.id, Puzzle.isSolved(l, s.marks))
@@ -280,7 +323,7 @@ class GameTest {
     @Test
     fun `sfida del giorno e serie usano anche i giochi nuovi`() {
         val all = Metric.entries.toSet()
-        val days = (20270101..20270131).map { Challenges.dailyLevel(it, 10) }
+        val days = (1..12).flatMap { m -> (1..28).map { 20270000 + 100 * m + it } }.map { Challenges.dailyLevel(it, 17) }
         assertEquals(Play.entries.toSet(), days.map { it.play }.toSet())
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 2).let { l -> l.play == Play.BUILD && l.metrics.all { it.world <= 2 } } })
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 7).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 7 } } })
@@ -305,7 +348,7 @@ class GameTest {
         assertFalse(Achievement.ORACLE in win("8-4"))
         assertTrue(Achievement.ORACLE in win("8-7"))
         assertTrue(Achievement.BOSS in win("3-10"))
-        assertTrue(Achievement.HALFWAY in win("1-1", Progress(stars = Content.levels.drop(1).take(49).associate { it.id to 1 })))
+        assertTrue(Achievement.HALFWAY in win("1-1", Progress(stars = Content.levels.drop(1).take(Content.levels.size / 2 - 1).associate { it.id to 1 })))
         assertTrue(Achievement.JOURNEY in win("1-1", Progress(stars = Content.levels.drop(1).associate { it.id to 1 })))
         assertTrue(Achievement.COMEBACK in win("1-1", Progress(mastery = mapOf(Metric.EDGES to Mastery(3, 0.4)))))
         val week = (1..6).associate { 20270100 + it to DailyResult(60, 1, true) }

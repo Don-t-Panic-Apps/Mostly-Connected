@@ -216,7 +216,7 @@ class AppTest {
 
     @Test
     fun `il ripasso parte per ogni metrica`() {
-        val vm = launch(MemoryStore(progressAt(100)))
+        val vm = launch(MemoryStore(progressAt(Content.levels.size)))
         for (m in Metric.entries) {
             vm.playReview(m)
             rule.waitForIdle()
@@ -272,7 +272,7 @@ class AppTest {
 
     @Test
     fun `gli archi iniziali di una scheda si tolgono e non si duplicano`() {
-        val vm = launch(MemoryStore(progressAt(100)))
+        val vm = launch(MemoryStore(progressAt(Content.levels.size)))
         for (t in Content.tutorials.values) for (e in t.edges) {
             vm.openCard(t.metric, CardOrigin.NOTEBOOK)
             if (t.shape.directed) vm.cardLink(e.u, e.v) else vm.cardLink(e.v, e.u)
@@ -300,7 +300,7 @@ class AppTest {
 
     @Test
     fun `traccia - un solo trascinamento percorre piu nodi`() {
-        val vm = launch(MemoryStore(progressAt(100)))
+        val vm = launch(MemoryStore(progressAt(Content.levels.size)))
         vm.play("3-8")
         rule.waitForIdle()
         rule.onNodeWithTag("node-3").performTouchInput {
@@ -319,7 +319,7 @@ class AppTest {
 
     @Test
     fun `attacco e previsioni si giocano toccando i nodi`() {
-        val vm = launch(MemoryStore(progressAt(100)))
+        val vm = launch(MemoryStore(progressAt(Content.levels.size)))
         vm.play("7-6")
         rule.waitForIdle()
         rule.onNodeWithTag("verify").assertIsNotEnabled()
@@ -471,4 +471,62 @@ class AppTest {
         assertEquals("Finito il ripasso si torna al quaderno", Screen.Tabs, vm.state.value.screen)
         assertTrue(vm.state.value.progress.known.isEmpty())
     }
+
+    @Test
+    fun `tutti i livelli dei mondi avanzati si vincono toccando la tavola`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        for (l in Content.levels.filter { it.play in com.dontpanicapps.graphsudoku.engine.Arena.PLAYS || it.setting.times.isNotEmpty() }) {
+            vm.play(l.id)
+            vm.answer(l)
+            vm.verify()
+            assertEquals(l.id, Status.WON, vm.state.value.game?.status)
+            vm.leaveGame()
+        }
+    }
+
+    @Test
+    fun `gruppi e iperarchi si cambiano con un tocco`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        vm.play("11-1")
+        rule.waitForIdle()
+        rule.onNodeWithTag("node-3").performClick()
+        rule.waitForIdle()
+        assertEquals(2, vm.state.value.game!!.marks.colours[2])
+        vm.leaveGame(); vm.play("17-1")
+        rule.waitForIdle()
+        rule.onNodeWithTag("set-2").performClick()
+        rule.onNodeWithTag("node-1").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(emptyList(), listOf(1), emptyList()), vm.state.value.game!!.marks.sets)
+    }
+
+    @Test
+    fun `le lezioni con il grafo dato si completano con le regole del gioco`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        for (t in Content.tutorials.values.filter { it.level != null }) {
+            vm.openCard(t.metric, CardOrigin.NOTEBOOK)
+            val a = t.level!!.answer
+            for (n in a.trail + a.nodes) vm.cardTap(n)
+            for (e in a.edges) vm.cardLink(e.u, e.v)
+            for (m in a.moves) if (m.u == m.v) vm.cardTap(m.u) else vm.cardLink(m.u, m.v)
+            a.colours.forEachIndexed { i, k -> while (com.dontpanicapps.graphsudoku.engine.Arena.colours(t.level!!, vm.state.value.card!!.game!!.marks)[i] != k) vm.cardTap(i + 1) }
+            a.sets.forEachIndexed { i, set -> vm.cardSet(i + 1); for (n in set) vm.cardTap(n) }
+            val g = vm.state.value.card!!.game!!
+            assertTrue("${t.metric}", com.dontpanicapps.graphsudoku.engine.Puzzle.isSolved(g.level, g.marks))
+            vm.closeCard()
+        }
+    }
+}
+
+/** Gioca la soluzione di un livello con il grafo dato, come farebbe il giocatore. */
+internal fun AppViewModel.answer(l: com.dontpanicapps.graphsudoku.engine.Level) {
+    val a = l.answer
+    for (n in a.trail + a.nodes) tapNode(n)
+    for (e in a.edges) link(e.u, e.v)
+    for (m in a.moves) if (m.u == m.v) tapNode(m.u) else link(m.u, m.v)
+    a.colours.forEachIndexed { i, k -> while (com.dontpanicapps.graphsudoku.engine.Arena.colours(l, state.value.game!!.marks)[i] != k) tapNode(i + 1) }
+    a.sets.forEachIndexed { i, set -> activate(i + 1); for (n in set) tapNode(n) }
 }

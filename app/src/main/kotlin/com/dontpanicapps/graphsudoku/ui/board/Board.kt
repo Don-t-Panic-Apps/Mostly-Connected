@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -59,8 +61,10 @@ import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Evidence
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.game.BoardStyle
+import com.dontpanicapps.graphsudoku.game.Decor
 import com.dontpanicapps.graphsudoku.game.NodeLook
 import com.dontpanicapps.graphsudoku.game.Point
+import com.dontpanicapps.graphsudoku.game.letter
 import com.dontpanicapps.graphsudoku.ui.decimal
 import com.dontpanicapps.graphsudoku.ui.theme.AppFont
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
@@ -90,12 +94,13 @@ data class BoardModel(
     val enabled: Boolean = true,
     val look: NodeLook = NodeLook.PLAIN,
     val style: BoardStyle = BoardStyle.PLAIN,
-    /** Nodi e archi tolti da un attacco: restano visibili, ma spenti. */
-    val removed: Set<Int> = emptySet(),
-    val cut: Set<Edge> = emptySet(),
+    val decor: Decor = Decor(),
     /** Percorsi: trascinando si attraversano i nodi uno dopo l'altro. */
     val sweep: Boolean = false,
 ) {
+    /** Nodi e archi tolti restano visibili, ma spenti. */
+    val removed get() = decor.removed
+    val cut get() = decor.cut
     fun gone(e: Edge) = e in cut || removed.any { e.touches(it) }
 }
 
@@ -203,7 +208,7 @@ fun Board(
                     }
                     if (!change.pressed) break
                     if (drag == Drag.NONE && (change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                        drag = if (node != 0) Drag.BAND else Drag.IGNORE
+                        drag = if (node != 0 && (current.sweep || !current.decor.oneTap)) Drag.BAND else Drag.IGNORE
                         // Il percorso riparte dal nodo sotto il dito, se non è già l'ultimo.
                         if (current.sweep && node != 0 && node != current.picked) tap(node)
                     }
@@ -224,6 +229,7 @@ fun Board(
             Canvas(Modifier.fillMaxSize()) {
                 val painter = BoardPainter(this, model, geometry, palette, measurer, locale)
                 painter.background()
+                painter.sets()
                 painter.projection()
                 painter.suggestion()
                 painter.predictions()
@@ -245,8 +251,10 @@ fun Board(
                     }
                     painter.node(i, lift, gaze, blink = blinking == i, lifted = drag == Drag.MOVE && from == i)
                 }
+                painter.badges()
                 painter.values()
-                painter.steps()
+                painter.times()
+                if (model.decor.times.isEmpty()) painter.steps()
             }
             // Un elemento per nodo, invisibile, per TalkBack e per i test: i gesti restano alla tavola.
             for (i in 1..model.shape.n) NodeSemantics(model, i, geometry, density.density, onTap, onLink)
@@ -270,6 +278,16 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
         model.shape.typeB.isNotEmpty() -> stringResource(R.string.cd_node_type_a)
         else -> null
     }
+    val d = model.decor
+    val extra = listOfNotNull(
+        d.groups.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_group, letter(it)) },
+        d.before.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_before, letter(it)) },
+        d.opinions.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_opinion, decimal(it)) },
+        if (i in d.sources) stringResource(R.string.cd_node_source) else null,
+        if (i in d.chosen) stringResource(R.string.cd_node_chosen) else null,
+        d.sets.indices.filter { i in d.sets[it] }.takeIf { it.isNotEmpty() }?.let { s -> stringResource(R.string.cd_node_sets, s.joinToString(", ") { letter(it + 1) }) },
+        near.mapNotNull { e -> d.times[e]?.let { t -> stringResource(R.string.cd_edge_time, if (e.u == i) e.v else e.u, t) } }.takeIf { it.isNotEmpty() }?.joinToString(", "),
+    )
     val linked = near.map { if (it.u == i) it.v else it.u }.distinct().sorted()
     val to = if (linked.isEmpty()) null else stringResource(R.string.cd_node_neighbours, linked.joinToString(", "))
     val action = if (model.picked == 0 || model.picked == i) stringResource(R.string.cd_node_select) else stringResource(if (model.sweep) R.string.cd_node_step else R.string.cd_node_link, model.picked)
@@ -281,7 +299,7 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
             .size(48.dp)
             .testTag("node-$i")
             .semantics {
-                contentDescription = listOfNotNull(base, kind, side, to).joinToString(", ")
+                contentDescription = (listOfNotNull(base, kind, side, to) + extra).joinToString(", ")
                 role = Role.Button
                 selected = model.picked == i
                 if (model.enabled) onClick(action) {
@@ -376,6 +394,74 @@ private class BoardPainter(
         }
     }
 
+    /**
+     * Gli iperarchi: una macchia che collega i nodi a un centro con la sua lettera. Un contorno attorno ai nodi
+     * racchiuderebbe anche chi non ne fa parte.
+     */
+    fun sets() = with(scope) {
+        val taken = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
+        m.decor.sets.forEachIndexed { k, set ->
+            if (set.isEmpty()) return@forEachIndexed
+            val at = set.map { geo.at(m.positions, it) }
+            val mid = at.fold(Offset.Zero) { a, b -> a + b } / at.size.toFloat()
+            val reach = min(size.width, size.height) * 0.16f
+            val hub = (listOf(mid) + (0 until 8).flatMap { a -> listOf(0.5f, 1f).map { q -> mid + Offset(cos(a * PI.toFloat() / 4), sin(a * PI.toFloat() / 4)) * (reach * q) } })
+                .map { Offset(it.x.coerceIn(r, size.width - r), it.y.coerceIn(r, size.height - r)) }
+                .maxBy { q -> min(taken.minOf { (it - q).getDistance() }, 2.4f * r) - (q - mid).getDistance() * 0.15f }
+            taken += hub
+            val on = m.decor.active == k + 1
+            val hue = p.set(k)
+            val blob = Path().apply { for (q in at) { moveTo(hub.x, hub.y); lineTo(q.x, q.y) } }
+            drawPath(blob, hue.copy(alpha = if (on) 0.62f else 0.34f), style = Stroke(r * (if (on) 1.5f else 1.1f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            hubs += Triple(hub, k + 1, on)
+        }
+    }
+
+    private val hubs = mutableListOf<Triple<Offset, Int, Boolean>>()
+
+    /** Lettere di gruppi e iperarchi. */
+    fun badges() = with(scope) {
+        for ((at, k, on) in hubs) badge(letter(k), at, 10.5.dp.toPx(), if (on) p.primary else p.ink, p.onStrong)
+        for (i in 1..m.shape.n) {
+            val c = geo.at(m.positions, i)
+            m.decor.groups.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(r * 0.85f, r * 0.8f), 9.dp.toPx(), p.ink, p.onStrong) }
+            m.decor.before.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(-r * 0.9f, -r * 0.8f), 7.5.dp.toPx(), p.ground, p.ink, border = true) }
+        }
+    }
+
+    private fun badge(text: String, at: Offset, size: Float, fill: Color, ink: Color, border: Boolean = false) = with(scope) {
+        drawCircle(fill, size, at)
+        if (border) drawCircle(ink, size, at, style = Stroke(1.dp.toPx())) else drawCircle(p.ground, size, at, style = Stroke(1.5.dp.toPx()))
+        val t = measurer.measure(text, TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = (size * 1.3f).toSp(), color = ink))
+        drawText(t, topLeft = Offset(at.x - t.size.width / 2f, at.y - t.size.height / 2f))
+    }
+
+    /** Quando è attivo ogni arco. L'etichetta è chiara: quella scura indica i passi. */
+    fun times() = with(scope) {
+        val busy = (1..m.shape.n).map { geo.at(m.positions, it) }.toMutableList()
+        val size = 10.5.dp.toPx()
+        for ((e, k) in m.decor.times) {
+            val at = clear(e, busy, size)
+            busy += at
+            val on = e in lit
+            drawCircle(if (on) p.accent else p.paper, size, at)
+            drawCircle(if (on) p.accent else p.ink, size, at, style = Stroke(1.3.dp.toPx()))
+            val t = measurer.measure("$k", TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = 13.dp.toSp(), color = if (on) p.onStrong else p.ink))
+            drawText(t, topLeft = Offset(at.x - t.size.width / 2f, at.y - t.size.height / 2f))
+        }
+    }
+
+    /** Il punto di un arco dove un'etichetta copre meno. */
+    private fun clear(e: Edge, busy: List<Offset>, size: Float): Offset {
+        val c = geo.curve(m, e, 0f)
+        val others = m.edges.filter { it != e }.map { o -> geo.curve(m, o, 0f) }
+        return listOf(0.5f, 0.42f, 0.58f, 0.35f, 0.65f, 0.28f, 0.72f).map { c.point(it) }.maxBy { q ->
+            val nodes = busy.minOf { (it - q).getDistance() }
+            val lines = others.minOfOrNull { o -> (1..19).minOf { (o.point(it / 20f) - q).getDistance() } } ?: Float.MAX_VALUE
+            min(nodes, 3 * size) + min(lines, 1.6f * size)
+        }
+    }
+
     /** Un arco evidenziato che ancora non c'è, come quello proposto da un aiuto: tratteggiato. */
     fun suggestion() = with(scope) {
         for (e in m.evidence.edges) if (e !in m.edges) {
@@ -406,13 +492,7 @@ private class BoardPainter(
         val size = 9.5.dp.toPx()
         for ((e, k) in m.evidence.steps.entries.sortedBy { it.value }) {
             if (e !in m.edges) continue
-            val c = geo.curve(m, e, 0f)
-            val others = m.edges.filter { it != e }.map { o -> geo.curve(m, o, 0f) }
-            val at = listOf(0.5f, 0.42f, 0.58f, 0.35f, 0.65f).map { c.point(it) }.maxBy { q ->
-                val nodes = busy.minOf { (it - q).getDistance() }
-                val lines = others.minOfOrNull { o -> (1..19).minOf { (o.point(it / 20f) - q).getDistance() } } ?: Float.MAX_VALUE
-                min(nodes, 3 * size) + min(lines, 1.6f * size)
-            }
+            val at = clear(e, busy, size)
             busy += at
             drawCircle(p.accent, size, at)
             drawCircle(p.ground, size, at, style = Stroke(1.5.dp.toPx()))
@@ -423,12 +503,13 @@ private class BoardPainter(
 
     fun edge(e: Edge, bend: Float) = with(scope) {
         val on = e in lit
-        val color = if (on) p.accent else p.faded(0.8f)
-        val w = (if (on) 5.5.dp else 3.dp).toPx()
+        val firm = e in m.decor.strong
+        val color = if (on) p.accent else if (firm) p.primary else p.faded(if (m.decor.strong.isEmpty()) 0.8f else 0.5f)
+        val w = (if (firm) 8.dp else if (on) 5.5.dp else 3.dp).toPx()
         val c = geo.curve(m, e, bend)
         if (m.gone(e)) {
             drawLine(p.faded(0.3f), c.a, c.b, 2.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 7.dp.toPx())))
-            if (e in m.cut) cross(c.point(0.5f), 7.dp.toPx())
+            if (e in m.cut && e !in m.evidence.steps) cross(c.point(0.5f), 7.dp.toPx())
             return@with
         }
         if (!m.shape.directed) {
@@ -470,7 +551,17 @@ private class BoardPainter(
         val c = home + Offset(0f, lift - if (lifted) r * 0.25f else 0f)
         val square = m.shape.sideA.isNotEmpty() && i !in m.shape.sideA
         val group = m.evidence.groups.indexOfFirst { i in it }
-        val fill = if (group >= 0) p.group(group) else if (i in m.shape.typeB) p.group(1) else p.paper
+        val d = m.decor
+        val full = i in d.sources || i in d.chosen
+        val fill = when {
+            i in d.sources -> p.accent
+            i in d.chosen -> p.primary
+            group >= 0 -> p.group(group)
+            d.groups.isNotEmpty() -> p.group(d.groups[i - 1])
+            d.opinions.isNotEmpty() -> lerp(p.group(1), p.group(2), (d.opinions[i - 1] / 100).toFloat().coerceIn(0f, 1f))
+            i in m.shape.typeB -> p.group(1)
+            else -> p.paper
+        }
         val hot = i in litNodes
         fun body(at: Offset, color: Color, grow: Float = 0f, stroke: Stroke? = null) {
             val q = r * 0.92f + grow
@@ -490,7 +581,7 @@ private class BoardPainter(
         body(c, if (hot) p.accent else p.ink, stroke = Stroke((if (hot) 3.5.dp else 1.8.dp).toPx()))
         // Il secondo tipo si riconosce anche senza colore: ha un doppio anello.
         if (i in m.shape.typeB) body(c, if (hot) p.accent else p.ink, -5.dp.toPx(), Stroke(1.5.dp.toPx()))
-        face(i, c, gaze, blink)
+        if (full) number(i, c, r * 0.95f, p.onStrong) else face(i, c, gaze, blink)
     }
 
     private fun ears(c: Offset) = with(scope) {
@@ -529,8 +620,8 @@ private class BoardPainter(
         }
     }
 
-    private fun number(i: Int, at: Offset, size: Float) = with(scope) {
-        val label = measurer.measure("$i", TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = size.toSp(), color = p.ink))
+    private fun number(i: Int, at: Offset, size: Float, color: Color = p.ink) = with(scope) {
+        val label = measurer.measure("$i", TextStyle(fontFamily = AppFont, fontWeight = FontWeight.SemiBold, fontSize = size.toSp(), color = color))
         drawText(label, topLeft = Offset(at.x - label.size.width / 2f, at.y - label.size.height / 2f))
     }
 
@@ -554,7 +645,8 @@ private class BoardPainter(
 
     /** Valori delle centralità accanto a nodi e archi. */
     fun values() = with(scope) {
-        for ((i, x) in m.evidence.nodeValues) {
+        val shown = m.decor.opinions.withIndex().associate { (i, x) -> i + 1 to x } + m.evidence.nodeValues
+        for ((i, x) in shown) {
             val c = geo.at(m.positions, i)
             val below = c.y + r * 2.4f < size.height
             tag(decimal(x, locale), Offset(c.x, if (below) c.y + r * 1.75f else c.y - r * 1.75f))

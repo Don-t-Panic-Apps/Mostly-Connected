@@ -2,6 +2,7 @@ package com.dontpanicapps.graphsudoku.engine
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -31,7 +32,7 @@ class GoldenMetricsTest {
             }
         }
         assertTrue(covered.isNotEmpty())
-        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + "prmax")
+        assertEquals(ConstraintType.entries.filter { it.play == Play.BUILD }.map { it.key }.toSet(), covered + newMeasures() + setOf("prmax", "er", "pk", "apl", "aplmax", "ccmin", "rew", "ba"))
     }
 
     private fun cases(name: String) = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/$name")).readText()).jsonArray.map { it.jsonObject }
@@ -49,6 +50,45 @@ class GoldenMetricsTest {
                 val c = Constraint(ConstraintType.of(if (key.startsWith("cyc")) "cyc" else key), 1, 2, v = key.removePrefix("cyc").toIntOrNull() ?: 3)
                 assertEquals("$key su ${g.edges()}", expected.jsonPrimitive.double, Checker.value(g, c), 1e-9)
             }
+        }
+    }
+
+    private fun JsonObject.ints(key: String) = getValue(key).jsonArray.map { it.jsonPrimitive.int }
+    private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double
+
+    /** Gruppi, modelli, contagi, tempo e ipergrafi: valori calcolati in Python, con networkx dove esiste. */
+    @Test
+    fun `le misure dei mondi avanzati coincidono con i valori di riferimento`() {
+        val all = cases("golden_worlds.json")
+        assertTrue(all.size > 250)
+        for (o in all) {
+            val n = o.ints("colours").size
+            val edges = o.getValue("edges").jsonArray.map { e -> Edge(e.jsonArray[0].jsonPrimitive.int, e.jsonArray[1].jsonPrimitive.int) }
+            val g = Graph(Shape(n), edges)
+            val colours = o.ints("colours")
+            assertEquals(o.num("modularity"), Communities.modularity(g, colours), 1e-9)
+            val groups = Communities.groups(g, colours)
+            o.getValue("conductance").jsonArray.forEachIndexed { i, x -> assertEquals(x.jsonPrimitive.double, Communities.conductance(groups[i]).let { it.p.toDouble() / it.q }, 1e-9) }
+            fun value(t: ConstraintType, a: Int = 0, v: Int = 0) = Checker.value(g, Constraint(t, a, v = v))
+            assertEquals(o.num("apl"), value(ConstraintType.AVERAGE_DISTANCE).let { if (it.isInfinite()) -1.0 else it }, 1e-9)
+            assertEquals(o.num("acc"), value(ConstraintType.AVERAGE_CLUSTERING_MIN), 1e-9)
+            assertEquals(o.num("pk2"), value(ConstraintType.DEGREE_SHARE, v = 2), 1e-9)
+            assertEquals(o.num("ba1"), value(ConstraintType.ATTACHMENT, a = 1), 1e-9)
+            assertEquals(o.getValue("busiest").jsonArray.map { it.jsonArray.map { x -> x.jsonPrimitive.int } }, Communities.busiest(g).map { listOf(it.u, it.v) }.sortedWith(compareBy({ it[0] }, { it[1] })))
+            val times = edges.zip(o.ints("times")).toMap()
+            val timed = o.getValue("timed").jsonObject
+            assertEquals(timed.keys.map { it.toInt() }.sorted(), Temporal.reached(n, times, 1))
+            for ((b, best) in timed) {
+                val paths = Temporal.paths(times, 1, b.toInt()).map { p -> p.zipWithNext { x, y -> g.shape.edge(x, y) } }
+                assertEquals(best.jsonArray.map { it.jsonPrimitive.int }, listOf(ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS).map { t -> paths.minOf { Temporal.cost(times, it, t) } })
+            }
+            val (p, q) = o.ints("quota")
+            assertEquals(o.ints("cascade"), Contagion.threshold(g, listOf(1), p, q).let { t -> (1..n).filter { t[it] != INFINITE } })
+            val sets = o.getValue("sets").jsonArray.map { it.jsonArray.map { x -> x.jsonPrimitive.int } }
+            for (s in 1..2) assertEquals(o.num("d$s").toInt(), Hypergraph.distance(sets, 1, 2, s).let { if (it == INFINITE) -1 else it })
+            assertEquals(o.num("projection").toInt(), Hypergraph.projection(sets).size)
+            assertEquals(o.num("open").toInt(), Hypergraph.triples(sets, closed = false).size)
+            assertEquals(o.num("closed").toInt(), Hypergraph.triples(sets, closed = true).size)
         }
     }
 

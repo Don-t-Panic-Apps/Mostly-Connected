@@ -1,0 +1,56 @@
+package com.dontpanicapps.graphsudoku.game
+
+import com.dontpanicapps.graphsudoku.engine.Arena
+import com.dontpanicapps.graphsudoku.engine.ConstraintType
+import com.dontpanicapps.graphsudoku.engine.Edge
+import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Marks
+import com.dontpanicapps.graphsudoku.engine.Opinions
+import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Rule
+
+/** Ciò che un gioco aggiunge al disegno del grafo. Tutto si riconosce anche senza colori: lettere, numeri, spessori. */
+data class Decor(
+    /** Il gruppo o l'opinione di ogni nodo, da 1: tinta e lettera. */
+    val groups: List<Int> = emptyList(),
+    /** Il gruppo all'istante precedente: una lettera più piccola. */
+    val before: List<Int> = emptyList(),
+    /** Opinioni da 0 a 100. */
+    val opinions: List<Double> = emptyList(),
+    val times: Map<Edge, Int> = emptyMap(),
+    val chosen: Set<Int> = emptySet(),
+    /** Da chi parte il contagio, o la notizia. */
+    val sources: Set<Int> = emptySet(),
+    val strong: Set<Edge> = emptySet(),
+    val sets: List<List<Int>> = emptyList(),
+    val active: Int = 0,
+    /** Basta toccare un nodo: trascinare non serve. */
+    val oneTap: Boolean = false,
+    val removed: Set<Int> = emptySet(),
+    val cut: Set<Edge> = emptySet(),
+) {
+    companion object {
+        fun of(level: Level, marks: Marks, active: Int = 0): Decor {
+            val s = level.setting
+            val vaccine = level.constraints.any { it.type == ConstraintType.CONTAIN }
+            val asked = level.constraints.filter { it.type == ConstraintType.INFLUENCE_SET }.map { it.a }
+            val base = Decor(times = s.times, sources = s.sources.toSet() + asked, oneTap = Game.oneTap(level))
+            return when (level.play) {
+                Play.BUILD, Play.PREDICT, Play.TRACE -> base
+                Play.ATTACK -> base.copy(removed = marks.nodes.toSet(), cut = marks.edges.toSet())
+                Play.COLOUR -> base.copy(groups = Arena.colours(level, marks), before = s.before)
+                Play.SELECT -> if (vaccine) base.copy(removed = marks.nodes.toSet()) else base.copy(chosen = marks.nodes.toSet(), strong = marks.edges.toSet())
+                Play.HYPER -> base.copy(sets = Arena.sets(level, marks), active = active)
+                Play.ORDER -> when (level.rule) {
+                    Rule.CUT -> base.copy(cut = marks.moves.toSet())
+                    Rule.SPEAK, Rule.FOLLOW -> base.copy(groups = Opinions.after(level, marks.moves).drop(1).map { it.toInt() })
+                    Rule.MEET -> base.copy(opinions = Opinions.after(level, marks.moves).drop(1))
+                    else -> base
+                }
+            }
+        }
+    }
+}
+
+/** A, B, C… per gruppi, opinioni e iperarchi. */
+fun letter(i: Int) = ('A' + (i - 1)).toString()

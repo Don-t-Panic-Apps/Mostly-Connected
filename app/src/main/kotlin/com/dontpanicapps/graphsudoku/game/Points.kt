@@ -22,7 +22,7 @@ data class Profile(val name: String = "", val avatar: Avatar = Avatar.CALM) {
  * si possono confrontare. [world] è il mondo di partenza: la sfida usa solo le misure fino a lì.
  */
 enum class DailyBand(val world: Int) {
-    BEGINNERS(1), EXPLORERS(2), NAVIGATORS(5), STRATEGISTS(8), MASTERS(10);
+    BEGINNERS(1), EXPLORERS(2), NAVIGATORS(5), STRATEGISTS(8), MASTERS(10), RESEARCHERS(13), PIONEERS(17);
 
     companion object {
         fun of(knownWorlds: Int) = entries.last { it == BEGINNERS || it.world <= knownWorlds }

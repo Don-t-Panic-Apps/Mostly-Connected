@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -61,7 +63,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Arena
 import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.ConstraintType
+import com.dontpanicapps.graphsudoku.engine.Level
+import com.dontpanicapps.graphsudoku.engine.Marks
+import com.dontpanicapps.graphsudoku.engine.Rule
+import com.dontpanicapps.graphsudoku.game.Decor
+import com.dontpanicapps.graphsudoku.game.letter
 import com.dontpanicapps.graphsudoku.engine.Evidence
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
@@ -200,7 +209,7 @@ private fun Budget(g: GameState) {
     val used = g.used
     val max = g.total
     // Nei percorsi e nelle previsioni riempire la barra è l'obiettivo, non il limite.
-    val full = used >= max && (g.play == Play.BUILD || g.play == Play.ATTACK)
+    val full = used >= max && (g.play == Play.BUILD || g.play == Play.ATTACK || g.play == Play.HYPER)
     val fraction by animateFloatAsState(used / max.toFloat(), label = "budget")
     val color by animateColorAsState(if (full) p.accent else p.primary, label = "budgetColor")
     val label = stringResource(R.string.cd_budget_used, used, max)
@@ -212,6 +221,16 @@ private fun Budget(g: GameState) {
                     Play.TRACE -> stringResource(if (g.countsNodes) R.string.budget_trace_nodes else R.string.budget_trace_edges)
                     Play.ATTACK -> pluralStringResource(if (g.level.cutsEdges) R.plurals.budget_attack_edges else R.plurals.budget_attack_nodes, max, max)
                     Play.PREDICT -> stringResource(R.string.budget_predict)
+                    Play.COLOUR -> stringResource(R.string.budget_colour)
+                    Play.SELECT -> stringResource(if (g.level.cutsEdges) R.string.budget_strong else R.string.budget_select, max)
+                    Play.HYPER -> stringResource(R.string.budget_hyper, g.level.shape.n, max)
+                    Play.ORDER -> when (g.level.rule) {
+                        Rule.CUT -> stringResource(R.string.budget_gn, max)
+                        Rule.SPEAK -> stringResource(R.string.budget_speak, max)
+                        Rule.FOLLOW -> stringResource(R.string.budget_follow, max)
+                        Rule.MEET -> stringResource(R.string.budget_meet, max, g.level.setting.confidence)
+                        else -> stringResource(R.string.budget_contacts)
+                    }
                 },
                 Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
@@ -323,6 +342,11 @@ private fun evidenceFor(g: GameState): Evidence {
         is Hint.Remove -> return shown.copy(nodes = listOf(h.node))
         is Hint.Cut -> return shown.copy(edges = listOf(h.edge))
         is Hint.Guess -> return Evidence(listOf(h.edge.u, h.edge.v), listOf(h.edge))
+        is Hint.Paint -> return shown.copy(nodes = listOf(h.node))
+        is Hint.Pick -> return shown.copy(nodes = listOf(h.node))
+        is Hint.PickEdge -> return shown.copy(edges = listOf(h.edge))
+        is Hint.Member -> return shown.copy(nodes = listOf(h.node))
+        is Hint.Step -> h.move?.let { return shown.copy(nodes = listOf(it.u, it.v).distinct(), edges = if (it.u == it.v) emptyList() else listOf(g.level.shape.edge(it.u, it.v))) }
         else -> Unit
     }
     if (g.play != Play.BUILD) return shown
@@ -334,14 +358,49 @@ private fun evidenceFor(g: GameState): Evidence {
 private fun GameBoard(state: UiState, g: GameState, vm: AppViewModel, modifier: Modifier) {
     val solved = g.checks?.all { it.ok } == true && !g.playing
     val evidence = remember(g.edges, g.marks, g.selected, g.checks, g.probe, g.hint) { evidenceFor(g) }
+    if (g.play == Play.HYPER) Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SetChips(g.level, g.marks, g.active, vm::activate)
+        PlayBoard(state, g, vm, evidence, solved, Modifier.weight(1f).fillMaxWidth())
+    } else PlayBoard(state, g, vm, evidence, solved, modifier)
+}
+
+@Composable
+private fun PlayBoard(state: UiState, g: GameState, vm: AppViewModel, evidence: Evidence, solved: Boolean, modifier: Modifier) {
+    val decor = remember(g.level, g.marks, g.active) { Decor.of(g.level, g.marks, g.active) }
     Board(
         BoardModel(
             g.level.shape, g.edges, g.positions, if (g.play == Play.TRACE) g.marks.trail.lastOrNull() ?: 0 else state.picked, evidence, happy = solved, enabled = g.playing,
             look = state.progress.settings.look, style = state.progress.settings.board,
-            removed = g.marks.nodes.toSet(), cut = g.marks.edges.toSet(), sweep = g.play == Play.TRACE,
+            decor = decor, sweep = g.play == Play.TRACE,
         ),
         onTap = vm::tapNode, onLink = vm::link, onMove = vm::moveNode, modifier = modifier,
     )
+}
+
+/** Gli iperarchi, ognuno con la sua lettera e quanti nodi contiene. Si lavora su quello scelto. */
+@Composable
+internal fun SetChips(level: Level, marks: Marks, active: Int, onPick: (Int) -> Unit) {
+    val p = LocalPalette.current
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Arena.sets(level, marks).forEachIndexed { i, set ->
+            val on = active == i + 1
+            val shape = RoundedCornerShape(12.dp)
+            val label = pluralStringResource(R.plurals.cd_set, set.size, letter(i + 1), set.size)
+            Row(
+                Modifier
+                    .weight(1f).heightIn(min = 44.dp).clip(shape).background(if (on) p.primary else p.paper)
+                    .border(1.dp, if (on) p.primary else p.line, shape)
+                    .testTag("set-${i + 1}")
+                    .selectable(on, role = Role.RadioButton) { onPick(i + 1) }
+                    .semantics(mergeDescendants = true) { contentDescription = label },
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(12.dp).background(p.set(i), CircleShape))
+                Text(letter(i + 1), Modifier.clearAndSetSemantics { }, color = if (on) p.onStrong else p.ink, style = MaterialTheme.typography.titleMedium)
+                Text("${set.size}", Modifier.clearAndSetSemantics { }, color = if (on) p.onStrong else p.faded(0.7f), style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
 }
 
 @Composable
@@ -355,7 +414,7 @@ private fun MessageRow(state: UiState, g: GameState, onOffer: (Offer) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
         )
         if (g.playing) {
-            if (g.play == Play.BUILD || g.play == Play.ATTACK) IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
+            if (Game.canProbe(g)) IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
             IconTile(AppIcons.Hint, stringResource(R.string.hint), { onOffer(Offer.HINT) })
         }
     }
@@ -389,6 +448,10 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
                 Puzzle.Refusal.NO_MOVES_LEFT -> R.string.no_moves_left
                 Puzzle.Refusal.PROTECTED -> R.string.no_protected
                 Puzzle.Refusal.ALREADY_LINKED -> R.string.no_already_linked
+                Puzzle.Refusal.TOO_EARLY -> R.string.no_too_early
+                Puzzle.Refusal.HAS_SPOKEN -> R.string.no_has_spoken
+                Puzzle.Refusal.NO_EFFECT -> R.string.no_effect
+                Puzzle.Refusal.TOO_FAR -> R.string.no_too_far
             },
         )
         Message.AllGood -> stringResource(R.string.hint_none)
@@ -407,10 +470,46 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
             is Hint.Remove -> return fill(stringResource(if (h.node in g.marks.nodes) R.string.hint_restore_node else R.string.hint_remove_node), h.node)
             is Hint.Cut -> return fill(stringResource(if (h.edge in g.marks.edges) R.string.hint_restore_edge else R.string.hint_cut), h.edge.u, h.edge.v)
             is Hint.Guess -> return fill(stringResource(R.string.hint_guess), h.edge.u, h.edge.v)
+            is Hint.Paint -> return fill(stringResource(R.string.hint_paint), h.node, h.group)
+            is Hint.Pick -> return fill(stringResource(if (h.add) R.string.hint_pick else R.string.hint_unpick), h.node)
+            is Hint.PickEdge -> return fill(stringResource(if (h.add) R.string.hint_strong else R.string.hint_weak), h.edge.u, h.edge.v)
+            is Hint.Member -> return fill(stringResource(if (h.add) R.string.hint_member else R.string.hint_leave), h.node, h.set)
+            is Hint.Step -> {
+                val e = h.move ?: return AnnotatedString(stringResource(R.string.hint_dead_end))
+                return fill(
+                    stringResource(
+                        when (g.level.rule) {
+                            Rule.CUT -> R.string.hint_cut
+                            Rule.SPEAK -> R.string.hint_speak
+                            Rule.FOLLOW -> R.string.hint_follow
+                            Rule.MEET -> R.string.hint_meet
+                            else -> R.string.hint_contact
+                        },
+                    ),
+                    e.u, e.v,
+                )
+            }
         }
         Message.Start -> if (c == null || g.play != Play.BUILD) stringResource(
             when {
-                g.play == Play.TRACE -> R.string.msg_start_trace
+                g.play == Play.TRACE -> if (g.level.setting.times.isEmpty()) R.string.msg_start_trace else R.string.msg_start_timed
+                g.play == Play.COLOUR -> if (g.level.setting.before.isEmpty()) R.string.msg_start_colour else R.string.msg_start_before
+                g.play == Play.HYPER -> R.string.msg_start_hyper
+                g.play == Play.SELECT -> when {
+                    g.level.cutsEdges -> R.string.msg_start_strong
+                    g.level.setting.times.isNotEmpty() -> R.string.msg_start_reach
+                    g.level.constraints.any { it.type == ConstraintType.CONTAIN } -> R.string.msg_start_vaccine
+                    g.level.setting.sources.isNotEmpty() -> R.string.msg_start_resist
+                    else -> R.string.msg_start_seeds
+                }
+                g.play == Play.ORDER -> when (g.level.rule) {
+                    Rule.CUT -> R.string.msg_start_gn
+                    Rule.SPEAK -> R.string.msg_start_speak
+                    Rule.FOLLOW -> R.string.msg_start_follow
+                    Rule.MEET -> R.string.msg_start_meet
+                    else -> R.string.msg_start_contacts
+                }
+                g.level.given.isNotEmpty() -> R.string.msg_start_ring
                 g.play == Play.ATTACK -> if (g.level.cutsEdges) R.string.msg_start_cut else R.string.msg_start_attack
                 g.play == Play.PREDICT -> R.string.msg_start_predict
                 g.level.shape.typeB.isNotEmpty() -> R.string.msg_start_types
@@ -426,13 +525,16 @@ private fun messageText(state: UiState, g: GameState): AnnotatedString {
         stringResource(
             when {
                 g.play == Play.PREDICT -> R.string.msg_picked_pair
-                g.play == Play.ATTACK -> R.string.msg_picked_cut
+                g.play == Play.ATTACK || g.play == Play.SELECT -> R.string.msg_picked_cut
+                g.level.rule == Rule.SPEAK -> R.string.msg_picked_speak
+                g.play == Play.ORDER -> R.string.msg_picked_cut
                 g.level.shape.directed -> R.string.msg_picked_directed
                 else -> R.string.msg_picked
             },
         ),
         state.picked,
     )
+    if (c == null && g.play == Play.ORDER && g.playing && g.started) return AnnotatedString(stringResource(R.string.msg_order_back))
     if (c == null) return AnnotatedString(if (g.play == Play.TRACE && g.playing && g.started) stringResource(R.string.msg_trace_back) else "")
     // Il vincolo scelto per esteso, con il valore attuale se è noto.
     val live = check ?: if (g.probe) g.evaluate()[g.selected] else null

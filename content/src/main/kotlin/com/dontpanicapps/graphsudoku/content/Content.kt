@@ -7,6 +7,7 @@ import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Marks
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Setting
 import com.dontpanicapps.graphsudoku.engine.Shape
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -21,7 +22,11 @@ import kotlinx.serialization.json.jsonPrimitive
 data class World(val id: Int, val levels: List<Level>)
 
 /** Scheda interattiva: grafo di partenza e obiettivo. I testi stanno nelle risorse dell'app. */
-data class Tutorial(val metric: Metric, val shape: Shape, val edges: List<Edge>, val goal: Constraint)
+data class Tutorial(
+    val metric: Metric, val shape: Shape, val edges: List<Edge>, val goal: Constraint,
+    /** Per i giochi con il grafo dato: un livello in miniatura, che si gioca con le stesse regole. */
+    val level: Level? = null,
+)
 
 /** Contenuti della campagna, letti dai file JSON nelle risorse del modulo. */
 /** Una forma del disegno di una scheda, su una tela di 160 × 100. Con [stroke] è una linea, altrimenti è piena. */
@@ -40,6 +45,8 @@ data class Flashcard(
     val checks: List<Constraint>,
     val ground: Char,
     val layers: List<Layer>,
+    /** Per i giochi con il grafo dato: l'esempio è un livello già risolto. */
+    val level: Level? = null,
 )
 
 object Content {
@@ -65,7 +72,7 @@ object Content {
     }
 
     fun parseTutorials(text: String): List<Tutorial> = Json.parseToJsonElement(text).jsonArray.map { t ->
-        Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges", t.shape()), parseConstraint(t.jsonObject.getValue("goal")))
+        Tutorial(Metric.of(t.text("metric")), t.shape(), t.edges("edges", t.shape()), parseConstraint(t.jsonObject.getValue("goal")), t.jsonObject["level"]?.let(::parseLevel))
     }
 
     fun parseFlashcards(text: String): List<Flashcard> = Json.parseToJsonElement(text).jsonArray.map { c ->
@@ -75,6 +82,7 @@ object Content {
             c.jsonObject.getValue("layers").jsonArray.map { l ->
                 Layer(l.jsonArray[0].jsonPrimitive.content.single(), l.jsonArray[1].jsonPrimitive.content, l.jsonArray.getOrNull(2)?.jsonPrimitive?.float ?: 0f)
             },
+            c.jsonObject["level"]?.let(::parseLevel),
         )
     }
 
@@ -90,10 +98,18 @@ object Content {
             Marks(
                 trail = a.ints("trail"), nodes = a.ints("nodes"), edges = if ("edges" in a.jsonObject) a.edges("edges", l.shape()) else emptyList(),
                 pairs = if ("pairs" in a.jsonObject) a.edges("pairs", l.shape()).withIndex().associate { it.index to it.value } else emptyMap(),
+                colours = a.ints("colours"),
+                // Non normalizzati: il primo nodo è chi parla.
+                moves = a.jsonObject["moves"]?.jsonArray?.map { it.jsonArray.let { (u, v) -> Edge(u.jsonPrimitive.int, v.jsonPrimitive.int) } }.orEmpty(),
+                sets = a.jsonObject["sets"]?.jsonArray?.map { s -> s.jsonArray.map { it.jsonPrimitive.int } }.orEmpty(),
             )
         } ?: Marks(),
         cutsEdges = l.jsonObject["cutsEdges"]?.jsonPrimitive?.boolean ?: false,
         layout = l.jsonObject["layout"]?.jsonArray?.map { it.jsonArray.let { (x, y) -> x.jsonPrimitive.float to y.jsonPrimitive.float } }.orEmpty(),
+        setting = Setting(
+            times = l.edgesOrEmpty("given").zip(l.ints("times")).toMap(), before = l.ints("before"), groups = l.int("groups", 0),
+            opinions = l.ints("opinions"), confidence = l.int("confidence", 0), sources = l.ints("sources"),
+        ),
     )
 
     private fun JsonElement.ints(key: String) = jsonObject[key]?.jsonArray?.map { it.jsonPrimitive.int }.orEmpty()

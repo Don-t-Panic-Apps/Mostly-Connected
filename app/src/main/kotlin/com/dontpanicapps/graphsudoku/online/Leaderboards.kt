@@ -8,7 +8,8 @@ import com.dontpanicapps.graphsudoku.game.Progress
 enum class Board(val band: DailyBand? = null) {
     POINTS, SERIES,
     DAILY_BEGINNERS(DailyBand.BEGINNERS), DAILY_EXPLORERS(DailyBand.EXPLORERS), DAILY_NAVIGATORS(DailyBand.NAVIGATORS),
-    DAILY_STRATEGISTS(DailyBand.STRATEGISTS), DAILY_MASTERS(DailyBand.MASTERS);
+    DAILY_STRATEGISTS(DailyBand.STRATEGISTS), DAILY_MASTERS(DailyBand.MASTERS),
+    DAILY_RESEARCHERS(DailyBand.RESEARCHERS), DAILY_PIONEERS(DailyBand.PIONEERS);
 
     companion object {
         fun of(band: DailyBand) = entries.first { it.band == band }

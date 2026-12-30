@@ -197,6 +197,9 @@ object Metrics {
         }
     }
 
+    /** Quanti cammini minimi passano da ogni arco, senza normalizzare: si può confrontare anche tra componenti. */
+    fun edgeTraffic(g: Graph): Map<Edge, Double> = brandes(g).second.let { raw -> g.edges().associateWith { raw[it.u][it.v] } }
+
     fun inDegreeCentrality(g: Graph): DoubleArray {
         val r = g.reversed()
         return perNode(g.undirected()) { i, k -> if (k > 1) degree(r, i) / (k - 1.0) else 0.0 }
@@ -508,4 +511,18 @@ object Metrics {
     /** Punteggio di tutte le coppie non collegate. */
     fun scores(g: Graph, s: Score): Map<Edge, Double> =
         g.shape.allowedEdges.filterNot { g.has(it) }.associateWith { score(g, s, it.u, it.v) }
+
+    /** Somma delle distanze tra tutte le coppie, oppure [INFINITE] se il grafo non è connesso. */
+    fun totalDistance(g: Graph): Int {
+        var sum = 0
+        for (u in 1..g.n) {
+            val d = distances(g, u)
+            for (v in (if (g.directed) 1 else u + 1)..g.n) if (d[v] == INFINITE) return INFINITE else sum += d[v]
+        }
+        return sum
+    }
+
+    /** L'anello di partenza di Watts e Strogatz: ogni nodo legato ai [k] più vicini, metà per lato. */
+    fun ring(n: Int, k: Int): List<Edge> =
+        (1..n).flatMap { i -> (1..k / 2).map { s -> val j = (i + s - 1) % n + 1; Edge(minOf(i, j), maxOf(i, j)) } }.distinct()
 }

@@ -62,6 +62,8 @@ import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Evidence
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.engine.Metric
+import com.dontpanicapps.graphsudoku.engine.Puzzle
+import com.dontpanicapps.graphsudoku.game.Decor
 import com.dontpanicapps.graphsudoku.game.Layout
 import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.AppIcons
@@ -187,7 +189,7 @@ private fun Front(card: Flashcard) {
 @Composable
 private fun Back(card: Flashcard, onFlip: () -> Unit) {
     val p = LocalPalette.current
-    val evidence = remember(card) { card.checks.firstOrNull()?.let { Checker.evidence(Graph(card.shape, card.edges), it) } ?: Evidence() }
+    val evidence = remember(card) { card.level?.let { l -> Puzzle.evidence(l, l.answer, l.constraints.lastIndex, explain = true) } ?: card.checks.firstOrNull()?.let { Checker.evidence(Graph(card.shape, card.edges), it) } ?: Evidence() }
     val positions = remember(card) { Layout.arrange(card.shape, card.edges) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(card.metric.texts.title), color = p.ink, style = MaterialTheme.typography.headlineMedium)
@@ -197,7 +199,7 @@ private fun Back(card: Flashcard, onFlip: () -> Unit) {
         Label(R.string.cards_example)
         // La tavola dell'esempio si guarda soltanto: i tocchi girano la scheda.
         Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp)).background(p.ground).clearAndSetSemantics { contentDescription = card.example }) {
-            Board(BoardModel(card.shape, card.edges, positions, 0, evidence), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
+            Board(BoardModel(card.shape, card.edges, positions, 0, evidence, decor = card.level?.let { Decor.of(it, it.answer) } ?: Decor()), { }, { _, _ -> }, { _, _ -> }, Modifier.fillMaxSize())
             Box(Modifier.matchParentSize().clickable(interactionSource = null, indication = null, onClick = onFlip))
         }
         Text(card.example, color = p.ink, style = MaterialTheme.typography.bodyLarge)

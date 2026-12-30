@@ -78,6 +78,8 @@ val DailyBand.title: Int
         DailyBand.NAVIGATORS -> R.string.band_navigators
         DailyBand.STRATEGISTS -> R.string.band_strategists
         DailyBand.MASTERS -> R.string.band_masters
+        DailyBand.RESEARCHERS -> R.string.band_researchers
+        DailyBand.PIONEERS -> R.string.band_pioneers
     }
 
 /** Numeri con il separatore delle migliaia della lingua dei testi. */

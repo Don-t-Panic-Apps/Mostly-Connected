@@ -1,6 +1,10 @@
 package com.dontpanicapps.graphsudoku.game
 
 import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.Communities
+import com.dontpanicapps.graphsudoku.engine.Contagion
+import com.dontpanicapps.graphsudoku.engine.Evidence
+import com.dontpanicapps.graphsudoku.engine.INFINITE
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Graph
@@ -25,6 +29,7 @@ object Lab {
             ConstraintType.EDGE_CONNECTIVITY, ConstraintType.NODE_CONNECTIVITY, ConstraintType.ROBUST,
             ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX,
             ConstraintType.IS_BIPARTITE,
+            ConstraintType.MODULARITY, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_CLUSTERING_MIN,
         ),
         GraphKind.DIRECTED to listOf(
             ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.STRONG_COMPONENTS, ConstraintType.WEAK_COMPONENTS,
@@ -39,6 +44,7 @@ object Lab {
         GraphKind.UNDIRECTED to listOf(
             ConstraintType.DEGREE, ConstraintType.ECCENTRICITY, ConstraintType.CLUSTERING, ConstraintType.DEGREE_MAX,
             ConstraintType.CLOSENESS_MAX, ConstraintType.BETWEENNESS_MAX, ConstraintType.HARMONIC_MAX, ConstraintType.GIANT_WITHOUT,
+            ConstraintType.ATTACHMENT, ConstraintType.SPREAD_TIME,
         ),
         GraphKind.DIRECTED to listOf(ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.PAGERANK_MAX),
         GraphKind.BIPARTITE to listOf(
@@ -53,7 +59,19 @@ object Lab {
         return local + Global.getValue(kind).filter { it != ConstraintType.HOMOPHILIC || g.shape.typeB.isNotEmpty() }.map { global(g, it) }
     }
 
-    private fun plain(g: Graph, c: Constraint) = LabItem(c, Checker.reading(g, c))
+    private fun plain(g: Graph, c: Constraint) = when (c.type) {
+        // Quanti passi impiega un contagio che parte dal nodo scelto.
+        ConstraintType.SPREAD_TIME -> LabItem(c, Contagion.simple(g, listOf(c.a)).drop(1).max().let { if (it == INFINITE) Reading.Infinite else Reading.Count(it) })
+        // La divisione migliore in al più tre gruppi.
+        ConstraintType.MODULARITY -> LabItem(c, if (g.edgeCount == 0) null else Reading.Decimal(Communities.best(g, 3).first))
+        else -> LabItem(c, Checker.reading(g, c))
+    }
+
+    fun evidence(g: Graph, c: Constraint): Evidence = when (c.type) {
+        ConstraintType.SPREAD_TIME -> Contagion.simple(g, listOf(c.a)).let { t -> Evidence(c.nodes, nodeValues = (1..g.n).filter { t[it] != INFINITE }.associateWith { t[it].toDouble() }) }
+        ConstraintType.MODULARITY -> Communities.best(g, 3).second.let { k -> Evidence(groups = k.distinct().map { x -> (1..g.n).filter { k[it - 1] == x } }) }
+        else -> Checker.evidence(g, c)
+    }
 
     private fun global(g: Graph, t: ConstraintType): LabItem = when {
         // Il ciclo più corto.

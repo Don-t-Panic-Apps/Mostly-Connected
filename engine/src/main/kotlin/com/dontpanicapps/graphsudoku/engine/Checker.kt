@@ -23,6 +23,10 @@ sealed interface Reading {
     /** Coppia indicata dal giocatore, con il suo punteggio e il migliore. */
     data class Pair(val edge: Edge, val score: Ranked) : Reading
     data object Missing : Reading
+    /** Quanti nodi o archi non rispettano la regola del vincolo. */
+    data class Failing(val count: Int) : Reading
+    /** Il primo taglio che non toccava l'arco più attraversato. */
+    data class WrongCut(val index: Int) : Reading
 }
 
 /** Cosa mostrare sulla tavola per spiegare il valore di un vincolo. */
@@ -71,6 +75,10 @@ object Checker {
             ConstraintType.AVERAGE_DEGREE, ConstraintType.DENSITY, ConstraintType.CLUSTERING, ConstraintType.RECIPROCITY, ConstraintType.SAME_TYPE, ConstraintType.OVERLAP,
             ConstraintType.TRANSITIVITY, ConstraintType.JACCARD -> abs(x - c.p.toDouble() / c.q)
             ConstraintType.CLOSENESS_ONE -> abs(x - 1)
+            ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT -> abs(x - c.p.toDouble() / c.q)
+            ConstraintType.AVERAGE_DISTANCE_MAX -> maxOf(0.0, x - c.p.toDouble() / c.q)
+            ConstraintType.AVERAGE_CLUSTERING_MIN -> maxOf(0.0, c.p.toDouble() / c.q - x)
+            ConstraintType.REWIRED_MAX -> maxOf(0.0, x - c.v)
             ConstraintType.BETWEENNESS_ZERO -> x
             else -> if (c.type.isRanking || c.type.isPairMax) x else abs(x - c.v)
         }
@@ -137,6 +145,13 @@ object Checker {
         ConstraintType.NODE_CONNECTIVITY -> num(Metrics.nodeConnectivity(g))
         ConstraintType.GIANT_WITHOUT -> num(Metrics.giantWithout(g, c.a))
         ConstraintType.ROBUST -> num(Metrics.worstLoss(g))
+        ConstraintType.EXPECTED_EDGES -> g.edgeCount.toDouble() / Metrics.possibleEdges(g)
+        ConstraintType.DEGREE_SHARE -> (1..g.n).count { Metrics.degree(g, it) == c.v }.toDouble() / g.n
+        ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX ->
+            Metrics.totalDistance(g).let { if (it == INFINITE) Double.POSITIVE_INFINITY else it.toDouble() / Metrics.possibleEdges(g) }
+        ConstraintType.AVERAGE_CLUSTERING_MIN -> (1..g.n).sumOf { Metrics.clustering(g, it) } / g.n
+        ConstraintType.REWIRED_MAX -> num(Metrics.ring(g.n, c.b).count { !g.has(it) })
+        ConstraintType.ATTACHMENT -> g.edgeCount.let { if (it == 0) 0.0 else Metrics.degree(g, c.a) / (2.0 * it) }
         ConstraintType.COMMON_NEIGHBOURS, ConstraintType.JACCARD, ConstraintType.PREFERENTIAL -> Metrics.score(g, c.type.score!!, c.a, c.b)
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX -> {
             // 2 se la coppia è già collegata, 1 in più se il suo punteggio è zero: sarebbe una previsione vuota.
@@ -197,7 +212,12 @@ object Checker {
         fun count(d: Double) = if (d.isInfinite()) Reading.Infinite else Reading.Count(d.toInt())
         return when (c.type) {
             ConstraintType.AVERAGE_DEGREE -> ratio(2 * g.edgeCount, g.n)
-            ConstraintType.DENSITY -> ratio(g.edgeCount, Metrics.possibleEdges(g))
+            ConstraintType.DENSITY, ConstraintType.EXPECTED_EDGES -> ratio(g.edgeCount, Metrics.possibleEdges(g))
+            ConstraintType.DEGREE_SHARE -> ratio((1..g.n).count { Metrics.degree(g, it) == c.v }, g.n)
+            ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX ->
+                Metrics.totalDistance(g).let { if (it == INFINITE) Reading.Infinite else ratio(it, Metrics.possibleEdges(g)) }
+            ConstraintType.AVERAGE_CLUSTERING_MIN -> Reading.Decimal(value(g, c))
+            ConstraintType.ATTACHMENT -> ratio(Metrics.degree(g, c.a), 2 * g.edgeCount)
             ConstraintType.CLUSTERING -> Metrics.degree(g, c.a).let { d ->
                 if (d < 2) Reading.TooFewNeighbours else ratio(Metrics.neighbourLinks(g, c.a), d * (d - 1) / 2)
             }
@@ -250,6 +270,12 @@ object Checker {
         fun groups(masks: List<Int>) = Evidence(groups = masks.map { it.bits() })
         return when (c.type) {
             ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE -> Evidence(edges = g.edges())
+            ConstraintType.EXPECTED_EDGES -> Evidence(edges = g.edges())
+            ConstraintType.DEGREE_SHARE -> Evidence((1..g.n).filter { Metrics.degree(g, it) == c.v }, nodeValues = (1..g.n).associateWith { Metrics.degree(g, it).toDouble() })
+            ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX -> farthest(g, (1..g.n).toList()) ?: groups(Metrics.components(g))
+            ConstraintType.AVERAGE_CLUSTERING_MIN -> Evidence(nodeValues = (1..g.n).associateWith { Metrics.clustering(g, it) })
+            ConstraintType.REWIRED_MAX -> Metrics.ring(g.n, c.b).toSet().let { ring -> Evidence(edges = g.edges().filter { it !in ring }) }
+            ConstraintType.ATTACHMENT -> Evidence(ab, g.edges().filter { it.touches(c.a) }, nodeValues = (1..g.n).associateWith { Metrics.degree(g, it).toDouble() })
             ConstraintType.DEGREE -> Evidence(ab, g.edges().filter { it.touches(c.a) })
             ConstraintType.OUT_DEGREE -> Evidence(ab, g.edges().filter { it.u == c.a })
             ConstraintType.IN_DEGREE -> Evidence(ab, g.edges().filter { it.v == c.a })

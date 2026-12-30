@@ -34,6 +34,9 @@ class ProgressionTest {
         "articolazione" to Metric.ARTICULATION, "centralit" to Metric.DEGREE_CENTRALITY, "closeness" to Metric.CLOSENESS,
         "betweenness" to Metric.BETWEENNESS, "dirett" to Metric.DIRECTED, "frecc" to Metric.DIRECTED, "reciproc" to Metric.RECIPROCITY,
         "aciclic" to Metric.ACYCLIC, "bipartit" to Metric.BIPARTITE, "tondi" to Metric.BIPARTITE, "proiezion" to Metric.PROJECTION,
+        "comunit" to Metric.PARTITION, "conduttanz" to Metric.CONDUCTANCE, "modularit" to Metric.MODULARITY, "contagi" to Metric.SPREADING,
+        "vaccin" to Metric.IMMUNITY, "influenz" to Metric.INFLUENCE, "iperarc" to Metric.HYPEREDGE, "ipergraf" to Metric.HYPEREDGE, "clique" to Metric.CLIQUE_PROJECTION,
+        "simplicial" to Metric.SIMPLICIAL,
     )
 
     private fun violations(text: String, known: Set<Metric>) =

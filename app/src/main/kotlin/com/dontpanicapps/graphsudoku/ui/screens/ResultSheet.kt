@@ -207,6 +207,8 @@ val Achievement.title: Int
         Achievement.ONE_STROKE -> R.string.ach_one_stroke
         Achievement.WEAK_SPOT -> R.string.ach_weak_spot
         Achievement.ORACLE -> R.string.ach_oracle
+        Achievement.SOCIOLOGIST -> R.string.ach_sociologist
+        Achievement.GOOD_TIMING -> R.string.ach_good_timing
         Achievement.BOSS -> R.string.ach_boss
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world
         Achievement.HALFWAY -> R.string.ach_halfway
@@ -229,6 +231,8 @@ val Achievement.about: Int
         Achievement.ONE_STROKE -> R.string.ach_one_stroke_d
         Achievement.WEAK_SPOT -> R.string.ach_weak_spot_d
         Achievement.ORACLE -> R.string.ach_oracle_d
+        Achievement.SOCIOLOGIST -> R.string.ach_sociologist_d
+        Achievement.GOOD_TIMING -> R.string.ach_good_timing_d
         Achievement.BOSS -> R.string.ach_boss_d
         Achievement.PERFECT_WORLD -> R.string.ach_perfect_world_d
         Achievement.HALFWAY -> R.string.ach_halfway_d

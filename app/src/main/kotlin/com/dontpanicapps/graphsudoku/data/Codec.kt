@@ -7,6 +7,7 @@ import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Marks
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Setting
 import com.dontpanicapps.graphsudoku.engine.Shape
 import com.dontpanicapps.graphsudoku.game.Achievement
 import com.dontpanicapps.graphsudoku.game.Avatar
@@ -40,7 +41,7 @@ import kotlinx.serialization.json.intOrNull
  * un aggiornamento dell'app non deve mai far perdere stelle.
  */
 object Codec {
-    const val VERSION = 3
+    const val VERSION = 4
 
     // --- Progressi --------------------------------------------------------------------------
 
@@ -114,8 +115,13 @@ object Codec {
     private fun migrate(o: JsonObject): JsonObject {
         val version = o.int("version") ?: 1
         val two = if (version < 2) toVersion2(o) else o
-        return if (version < 3) toVersion3(two) else two
+        val three = if (version < 3) toVersion3(two) else two
+        return if (version < 4) toVersion4(three) else three
     }
+
+    /** Versione 4: i legami forti entrano nel sesto mondo. */
+    private fun toVersion4(o: JsonObject) =
+        if (o.list("seen").none { it.string() == "assort" }) o else JsonObject(o + ("seen" to JsonArray(o.list("seen") + text("stc"))))
 
     /** Versione 3: misure nuove dentro mondi già giocati. Chi li conosceva non deve ritrovarli chiusi. */
     private fun toVersion3(o: JsonObject): JsonObject {
@@ -156,13 +162,14 @@ object Codec {
         "marks" to marks(s.marks),
         "past" to JsonArray(s.past.map(::marks)),
         "future" to JsonArray(s.future.map(::marks)),
+        "active" to num(s.active),
     ).toString()
 
     /** Null se non c'è una partita o se non è più leggibile: meglio ricominciare che bloccarsi. */
     fun game(json: String?): GameState? = runCatching {
         val o = parse(json) ?: return null
         // Una partita salvata prima che i livelli cambiassero può non esistere più: si ricomincia dal livello.
-        if ((o.int("version") ?: 1) < 3) return null
+        if ((o.int("version") ?: 1) < 4) return null
         val level = level(o.child("level"))
         val s = GameState(
             mode = Mode.valueOf(o["mode"].string()!!),
@@ -183,6 +190,7 @@ object Codec {
             marks = o["marks"].marks(),
             past = o.list("past").map { it.marks() },
             future = o.list("future").map { it.marks() },
+            active = o.int("active") ?: 1,
         )
         require(s.positions.size == level.shape.n && s.selected < level.constraints.size)
         if (o.bool("checked") == true) s.copy(checks = s.evaluate()) else s
@@ -204,17 +212,25 @@ object Codec {
         "answer" to marks(l.answer),
         "cutsEdges" to JsonPrimitive(l.cutsEdges),
         "layout" to JsonArray(l.layout.map { JsonArray(listOf(num(it.first), num(it.second))) }),
+        "setting" to l.setting.let { s ->
+            obj(
+                "times" to JsonArray(l.given.mapNotNull { s.times[it] }.map { num(it) }), "before" to ints(s.before), "groups" to num(s.groups),
+                "opinions" to ints(s.opinions), "confidence" to num(s.confidence), "sources" to ints(s.sources),
+            )
+        },
     )
 
     private fun marks(m: Marks) = obj(
         "trail" to JsonArray(m.trail.map { num(it) }), "nodes" to JsonArray(m.nodes.map { num(it) }), "edges" to edges(m.edges),
         "pairs" to JsonObject(m.pairs.entries.associate { (i, e) -> "$i" to JsonArray(listOf(num(e.u), num(e.v))) }),
+        "colours" to ints(m.colours), "moves" to edges(m.moves), "sets" to JsonArray(m.sets.map(::ints)),
     )
 
     private fun JsonElement?.marks(): Marks = obj().let { o ->
         Marks(
             o.list("trail").mapNotNull { it.int() }, o.list("nodes").mapNotNull { it.int() }, (o["edges"] ?: JsonArray(emptyList())).edges(),
             o.child("pairs").entries.associate { (i, e) -> i.toInt() to JsonArray(listOf(e)).edges().first() },
+            o.list("colours").mapNotNull { it.int() }, (o["moves"] ?: JsonArray(emptyList())).edges(), o.list("sets").map { s -> (s as JsonArray).mapNotNull { it.int() } },
         )
     }
 
@@ -232,6 +248,12 @@ object Codec {
         answer = o["answer"].marks(),
         cutsEdges = o.bool("cutsEdges") ?: false,
         layout = o.list("layout").map { p -> (p as JsonArray).let { it[0].double()!!.toFloat() to it[1].double()!!.toFloat() } },
+        setting = o.child("setting").let { s ->
+            Setting(
+                o["given"].edges().zip(s.list("times").mapNotNull { it.int() }).toMap(), s.list("before").mapNotNull { it.int() }, s.int("groups") ?: 0,
+                s.list("opinions").mapNotNull { it.int() }, s.int("confidence") ?: 0, s.list("sources").mapNotNull { it.int() },
+            )
+        },
     )
 
     // --- Utilità ----------------------------------------------------------------------------
@@ -240,6 +262,7 @@ object Codec {
     private fun obj(vararg p: Pair<String, JsonElement>) = JsonObject(p.toMap())
     private fun num(x: Number) = JsonPrimitive(x)
     private fun text(s: String) = JsonPrimitive(s)
+    private fun ints(l: List<Int>) = JsonArray(l.map { num(it) })
     private fun edges(l: List<Edge>) = JsonArray(l.map { JsonArray(listOf(num(it.u), num(it.v))) })
     private fun metric(key: String?) = Metric.entries.firstOrNull { it.key == key }
     private inline fun <reified T : Enum<T>> enum(name: String?) = enumValues<T>().firstOrNull { it.name == name }

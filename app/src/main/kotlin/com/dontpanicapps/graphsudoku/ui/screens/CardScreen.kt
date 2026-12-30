@@ -33,6 +33,11 @@ import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
 import com.dontpanicapps.graphsudoku.engine.Checker
+import com.dontpanicapps.graphsudoku.engine.Play
+import com.dontpanicapps.graphsudoku.engine.Puzzle
+import com.dontpanicapps.graphsudoku.game.Decor
+import com.dontpanicapps.graphsudoku.ui.AppIcons
+import com.dontpanicapps.graphsudoku.ui.IconTile
 import com.dontpanicapps.graphsudoku.engine.Graph
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
 import com.dontpanicapps.graphsudoku.ui.CardOrigin
@@ -59,7 +64,14 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
     val text = card.metric.texts
     Box(Modifier.fillMaxSize()) {
         val p = LocalPalette.current
-        val (check, evidence) = remember(card.metric, card.edges) {
+        val game = card.game
+        val decor = remember(card.metric, game) { game?.let { Decor.of(it.level, it.marks, it.active) } ?: Decor() }
+        val (check, evidence) = remember(card.metric, card.edges, game?.marks) {
+            if (game != null) {
+                val i = game.level.constraints.indexOf(t.goal)
+                // Il valore è quello del vincolo spiegato, ma la scheda è finita solo se tornano tutti.
+                return@remember Puzzle.check(game.level, game.marks)[i].copy(ok = Puzzle.isSolved(game.level, game.marks)) to Puzzle.evidence(game.level, game.marks, i, explain = true)
+            }
             val g = Graph(t.shape, card.edges)
             Checker.check(g, t.goal) to Checker.evidence(g, t.goal)
         }
@@ -90,9 +102,14 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                         style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.End,
                     )
                 }
+                if (game != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f)) { if (game.play == Play.HYPER) SetChips(game.level, game.marks, game.active, vm::cardSet) }
+                    IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::cardUndo, enabled = game.canUndo)
+                }
                 Board(
                     BoardModel(
-                        t.shape, card.edges, card.positions, card.picked, evidence, happy = check.ok,
+                        t.shape, card.edges, card.positions, if (game?.play == Play.TRACE) game.marks.trail.lastOrNull() ?: 0 else card.picked, evidence, happy = check.ok,
+                        decor = decor, sweep = game?.play == Play.TRACE,
                         look = state.progress.settings.look, style = state.progress.settings.board,
                     ),
                     onTap = vm::cardTap, onLink = vm::cardLink, onMove = vm::cardMove,

@@ -6,7 +6,7 @@ package com.dontpanicapps.graphsudoku.engine
  */
 object Generator {
     /** Da aumentare a ogni modifica che cambi i livelli prodotti. */
-    const val VERSION = 3
+    const val VERSION = 4
 
     private const val ATTEMPTS = 14
     private const val CANDIDATES = 3
@@ -27,6 +27,7 @@ object Generator {
         ConstraintType.NODE_CONNECTIVITY, ConstraintType.GIANT_WITHOUT, ConstraintType.ROBUST, ConstraintType.COMMON_NEIGHBOURS,
         ConstraintType.COMMON_MAX, ConstraintType.JACCARD, ConstraintType.JACCARD_MAX, ConstraintType.PREFERENTIAL,
         ConstraintType.PREFERENTIAL_MAX, ConstraintType.ADAMIC_MAX, ConstraintType.HARMONIC_MAX,
+        ConstraintType.EXPECTED_EDGES, ConstraintType.DEGREE_SHARE, ConstraintType.AVERAGE_DISTANCE, ConstraintType.ATTACHMENT,
     )
     private val DIRECTED = listOf(
         ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE, ConstraintType.IN_DEGREE_MAX, ConstraintType.DENSITY,
@@ -153,7 +154,7 @@ object Generator {
         return out
     }
 
-    private val SIZES = setOf(ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE)
+    private val SIZES = setOf(ConstraintType.EDGES, ConstraintType.DENSITY, ConstraintType.AVERAGE_DEGREE, ConstraintType.EXPECTED_EDGES)
     private val REPEATABLE = setOf(
         ConstraintType.DEGREE, ConstraintType.SHORTEST_PATH, ConstraintType.IN_DEGREE, ConstraintType.OUT_DEGREE,
     )
@@ -175,6 +176,13 @@ object Generator {
         return when (type) {
             ConstraintType.DENSITY -> Checker.ratio(g.edgeCount, Metrics.possibleEdges(g)).let { Constraint(type, p = it.p, q = it.q) }
             ConstraintType.AVERAGE_DEGREE -> Checker.ratio(2 * g.edgeCount, n).let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.EXPECTED_EDGES -> Checker.ratio(g.edgeCount, Metrics.possibleEdges(g)).takeIf { it.q <= 7 }?.let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.DEGREE_SHARE -> {
+                val k = Metrics.degree(g, a)
+                Checker.ratio((1..n).count { Metrics.degree(g, it) == k }, n).takeIf { it.q > 1 && k > 0 }?.let { Constraint(type, v = k, p = it.p, q = it.q) }
+            }
+            ConstraintType.AVERAGE_DISTANCE -> Metrics.totalDistance(g).takeIf { it != INFINITE }?.let { Checker.ratio(it, Metrics.possibleEdges(g)) }?.let { Constraint(type, p = it.p, q = it.q) }
+            ConstraintType.ATTACHMENT -> Checker.ratio(Metrics.degree(g, a), 2 * g.edgeCount).takeIf { it.p > 0 && it.q <= 12 }?.let { Constraint(type, a, p = it.p, q = it.q) }
             ConstraintType.CLUSTERING -> {
                 val d = Metrics.degree(g, a)
                 if (d < 3) null
@@ -251,7 +259,7 @@ object Generator {
                 Play.TRACE -> trace(g, seed, rng, metrics)
                 Play.ATTACK -> attack(g, seed, rng, tier)
                 Play.PREDICT -> predict(g, seed, metrics)
-                Play.BUILD -> error("I livelli da costruire si generano con generate")
+                else -> error("$play non si genera qui: vedi generate e Scenarios")
             }
             if (level != null) return level
         }

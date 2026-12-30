@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.BuildConfig
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
-import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.Constraint
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Evidence
@@ -132,6 +131,11 @@ private fun labName(c: Constraint): String = stringResource(
         ConstraintType.JACCARD_MAX -> R.string.lab_next_jac
         ConstraintType.PREFERENTIAL_MAX -> R.string.lab_next_pa
         ConstraintType.ADAMIC_MAX -> R.string.lab_next_aa
+        ConstraintType.MODULARITY -> R.string.lab_modularity
+        ConstraintType.DEGREE_SHARE -> R.string.lab_leaves_share
+        ConstraintType.AVERAGE_CLUSTERING_MIN -> R.string.lab_clustering
+        ConstraintType.ATTACHMENT -> R.string.lab_attachment
+        ConstraintType.SPREAD_TIME -> R.string.lab_spread
         else -> c.metric.texts.title
     },
 )
@@ -158,7 +162,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         }
         Board(
             BoardModel(
-                lab.shape, lab.edges, lab.positions, lab.picked, pick?.let { Checker.evidence(graph, it) } ?: Evidence(),
+                lab.shape, lab.edges, lab.positions, lab.picked, pick?.let { Lab.evidence(graph, it) } ?: Evidence(),
                 look = state.progress.settings.look, style = state.progress.settings.board,
             ),
             onTap = vm::labTap, onLink = vm::labLink, onMove = vm::labMove, modifier = Modifier.weight(1f).fillMaxWidth(),

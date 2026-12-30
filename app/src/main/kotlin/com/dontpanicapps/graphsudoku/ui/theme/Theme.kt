@@ -48,6 +48,8 @@ data class Palette(
     val line get() = faded(if (dark) 0.28f else 0.2f)
 
     /** Tinta tenue per distinguere le componenti: la prima è neutra. */
+    /** Il colore pieno di un iperarco, da disegnare in trasparenza. */
+    fun set(i: Int) = GroupHues[1 + i % (GroupHues.size - 1)]
     fun group(i: Int) = if (i % GroupHues.size == 0) paper else lerp(paper, GroupHues[i % GroupHues.size], if (dark) 0.5f else 0.42f)
 }
 

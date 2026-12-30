@@ -35,6 +35,7 @@ import com.dontpanicapps.graphsudoku.engine.ConstraintType
 import com.dontpanicapps.graphsudoku.engine.Edge
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Reading
+import com.dontpanicapps.graphsudoku.game.letter
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import java.text.NumberFormat
 import java.util.Locale
@@ -46,7 +47,7 @@ private val Slot = Regex("\\{(\\w+)\\}")
  * Sostituisce i segnaposto di un testo: `{1}`, `{a}` e `{b}` diventano un nodo disegnato, `{v}`,
  * `{r}` e `{arcs}` un valore in evidenza.
  */
-fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", arcs: String = ""): AnnotatedString =
+fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", arcs: String = "", d: String = "", p: String = ""): AnnotatedString =
     buildAnnotatedString {
         var from = 0
         for (m in Slot.findAll(text)) {
@@ -58,6 +59,12 @@ fun fill(text: String, a: Int = 0, b: Int = 0, v: String = "", r: String = "", a
                 "v" -> strong(v)
                 "r" -> strong(r)
                 "arcs" -> strong(arcs)
+                "d" -> strong(d)
+                "p" -> strong(p)
+                // Gruppi, opinioni e iperarchi si indicano con una lettera.
+                "A" -> strong(letter(a))
+                "B" -> strong(letter(b))
+                "V" -> strong(letter(v.toInt()))
                 else -> node(key.toInt())
             }
         }
@@ -100,7 +107,7 @@ fun constraintText(c: Constraint, short: Boolean = false): AnnotatedString {
     if (c.type == ConstraintType.BRIDGES && c.v == 0) return AnnotatedString(stringResource(R.string.c_no_bridges))
     return fill(
         stringResource(if (short) brief else long), c.a, c.b, "${c.v}", ratio(c.p, c.q),
-        pluralStringResource(R.plurals.arcs, c.v, c.v),
+        pluralStringResource(R.plurals.arcs, c.v, c.v), decimal(c.p.toDouble() / c.q), "${c.p}",
     )
 }
 
@@ -134,7 +141,8 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
     )
     Reading.Infinite -> stringResource(
         when (c.type) {
-            ConstraintType.ECCENTRICITY, ConstraintType.DIAMETER -> R.string.r_disconnected
+            ConstraintType.ECCENTRICITY, ConstraintType.DIAMETER, ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX -> R.string.r_disconnected
+            ConstraintType.HYPER_DISTANCE -> R.string.r_no_walk
             else -> R.string.r_unreachable
         },
     )
@@ -144,6 +152,15 @@ fun readingText(c: Constraint, r: Reading): String = when (r) {
     Reading.AlreadyLinked -> stringResource(R.string.r_already_linked)
     is Reading.Pair -> pairName(r.edge) + ": " + readingText(c, r.score)
     Reading.Missing -> stringResource(R.string.r_missing)
+    is Reading.Failing -> pluralStringResource(
+        when (c.type) {
+            ConstraintType.STRONG_CLOSURE -> R.plurals.r_violations
+            ConstraintType.RESIST -> R.plurals.r_weak
+            else -> R.plurals.r_to_fix
+        },
+        r.count, r.count,
+    )
+    is Reading.WrongCut -> stringResource(R.string.r_wrong_cut, r.index)
     Reading.TooFewNeighbours -> stringResource(R.string.r_few_neighbours)
 }
 

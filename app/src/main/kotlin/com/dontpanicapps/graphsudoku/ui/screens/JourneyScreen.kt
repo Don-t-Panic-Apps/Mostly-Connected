@@ -112,6 +112,20 @@ private val Shapes = listOf(
     WorldShape("28,4 62,2 90,18 94,46 82,74 54,92 22,86 5,60 12,30 48,46", arrows = true),
     // Bipartiti: due colonne, tondi e quadrati.
     WorldShape("16,4 84,4 16,27 84,27 16,50 84,50 16,73 84,73 16,96 84,96", "1-4 3-6 5-8 7-10 2-5 4-7", squares = setOf(2, 4, 6, 8, 10)),
+    // Comunità: tre gruppi fitti e pochi legami tra loro.
+    WorldShape("22,4 6,24 38,26 62,42 94,40 78,62 52,60 22,72 6,92 40,96", "1-3 4-6 5-7 4-7 8-10 5-6"),
+    // Modelli di rete: un anello con due scorciatoie.
+    WorldShape("50,2 82,12 97,36 92,64 72,88 42,96 16,84 4,58 8,30 26,10", "1-10 1-6 3-8"),
+    // Contagi: onde che si allargano da un punto.
+    WorldShape("50,50 34,38 66,36 72,62 40,68 12,54 20,16 62,8 94,26 90,90", "1-3 1-4 1-5 2-7 3-8 4-10"),
+    // Opinioni: due schieramenti che si avvicinano.
+    WorldShape("8,4 92,8 14,26 84,30 26,46 72,50 36,66 62,70 50,84 50,98", "1-3 2-4 3-5 4-6 5-7 6-8"),
+    // Reti nel tempo: una linea che va avanti, senza ritorni.
+    WorldShape("8,4 44,6 84,4 92,28 54,32 14,38 10,64 48,66 88,68 60,94", arrows = true),
+    // Comunità nel tempo: due gruppi che si uniscono e poi si dividono.
+    WorldShape("10,4 32,14 88,4 66,16 50,34 50,54 28,72 10,92 70,72 90,94", "2-5 3-4 6-9 1-2"),
+    // Ipergrafi: insiemi che si sovrappongono.
+    WorldShape("30,4 8,22 34,36 58,20 86,28 74,52 46,58 18,72 40,94 78,88", "1-3 3-4 4-6 3-7 6-7 7-9 6-10 8-9"),
 )
 
 /** Il viaggio: un mondo per pagina. Funziona con qualsiasi numero di mondi. */
@@ -287,9 +301,13 @@ private fun LevelNode(
 @Composable
 private fun levelSummary(l: Level): String = when (l.play) {
     Play.BUILD -> stringResource(R.string.journey_size, l.shape.n, l.maxEdges)
-    Play.TRACE -> stringResource(R.string.journey_trace)
+    Play.TRACE -> stringResource(if (l.setting.times.isEmpty()) R.string.journey_trace else R.string.journey_timed)
     Play.ATTACK -> stringResource(R.string.journey_attack)
     Play.PREDICT -> stringResource(R.string.journey_predict)
+    Play.COLOUR -> stringResource(R.string.journey_colour)
+    Play.SELECT -> stringResource(if (l.cutsEdges) R.string.journey_strong else R.string.journey_select)
+    Play.ORDER -> stringResource(R.string.journey_order)
+    Play.HYPER -> stringResource(R.string.journey_hyper)
 }
 
 /** Cosa aspettarsi dal livello scelto, prima di entrarci. */

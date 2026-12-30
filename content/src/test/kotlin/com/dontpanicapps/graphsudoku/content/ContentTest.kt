@@ -19,8 +19,8 @@ import org.junit.Test
 
 class ContentTest {
     @Test
-    fun `dieci mondi da dieci livelli con identificativi ordinati`() {
-        assertEquals((1..10).toList(), Content.worlds.map { it.id })
+    fun `diciassette mondi da dieci livelli con identificativi ordinati`() {
+        assertEquals((1..17).toList(), Content.worlds.map { it.id })
         for (w in Content.worlds) assertEquals((1..10).map { "${w.id}-$it" }, w.levels.map { it.id })
     }
 
@@ -52,6 +52,12 @@ class ContentTest {
     @Test
     fun `le schede partono irrisolte e si possono risolvere`() {
         for (t in Content.tutorials.values) {
+            t.level?.let { l ->
+                assertFalse(t.metric.name, Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
+                assertTrue(t.metric.name, Puzzle.isSolved(l, l.answer))
+                assertTrue(t.metric.name, t.goal in l.constraints)
+            }
+            if (t.level != null) continue
             assertFalse(t.metric.name, Checker.isSatisfied(Graph(t.shape, t.edges), t.goal))
             val level = com.dontpanicapps.graphsudoku.engine.Level("t", t.shape, t.shape.allowedEdges.size, listOf(t.goal), emptyList())
             assertNotNull(t.metric.name, Solver.solve(level, Prng(1), start = t.edges))
@@ -75,7 +81,7 @@ class ContentTest {
             val e = Checker.evidence(Graph(shape, edges), c)
             assertTrue("$name ${c.type}: ${e.edges - edges.toSet()}", edges.containsAll(e.edges + e.steps.keys + e.edgeValues.keys))
         }
-        for (t in Content.tutorials.values) {
+        for (t in Content.tutorials.values.filter { it.level == null }) {
             check(t.metric.name, t.shape, t.edges, t.goal)
             for (e in t.edges) check(t.metric.name, t.shape, t.edges - e, t.goal)
         }
@@ -88,7 +94,7 @@ class ContentTest {
         assertEquals(Play.entries.toSet() - Play.BUILD, special.map { it.play }.toSet())
         for (l in special) {
             assertFalse(l.id, Puzzle.isSolved(l, com.dontpanicapps.graphsudoku.engine.Marks()))
-            assertTrue(l.id, l.given.isNotEmpty() && l.solution.isEmpty())
+            assertTrue(l.id, (l.given.isNotEmpty() || l.play == Play.HYPER) && l.solution.isEmpty())
             for (i in l.answer.trail.indices) assertEquals(l.id, null, Puzzle.refuseStep(l, l.answer.trail.take(i), l.answer.trail[i]))
         }
     }
@@ -110,6 +116,7 @@ class ContentTest {
         val moves = mapOf(
             Metric.CYCLE to listOf(1 to 4), Metric.TREE to listOf(1 to 2, 1 to 6), Metric.EULER to listOf(1 to 2), Metric.ASSORTATIVITY to listOf(2 to 3, 2 to 4, 3 to 4),
             Metric.CLOSURE to listOf(4 to 5), Metric.EDGE_FAULTS to listOf(1 to 5), Metric.NODE_FAULTS to listOf(1 to 5), Metric.JACCARD to listOf(1 to 5), Metric.ADAMIC_ADAR to listOf(3 to 5), Metric.HARMONIC to listOf(1 to 4), Metric.PAGERANK to listOf(2 to 1),
+            Metric.RANDOM_GRAPH to listOf(1 to 3, 1 to 4), Metric.AVERAGE_DISTANCE to listOf(1 to 4), Metric.SMALL_WORLD to listOf(1 to 5), Metric.ATTACHMENT to listOf(1 to 3, 1 to 4, 2 to 3, 3 to 4),
         )
         for ((m, pairs) in moves) {
             val t = Content.tutorials.getValue(m)
@@ -125,6 +132,7 @@ class ContentTest {
         assertEquals(Metric.entries.toSet(), Content.flashcards.keys)
         for (c in Content.flashcards.values) {
             for (k in c.checks) assertTrue("${c.metric} ${k.type}: ${Checker.reading(Graph(c.shape, c.edges), k)}", Checker.isSatisfied(Graph(c.shape, c.edges), k))
+            c.level?.let { assertTrue("${c.metric}", Puzzle.isSolved(it, it.answer)) }
             assertTrue(c.metric.name, Formula.parse(c.formula).parts.isNotEmpty())
             assertTrue(c.metric.name, c.layers.isNotEmpty() && c.layers.all { it.path.startsWith("M") })
             assertTrue("${c.metric}: testo lungo", c.definition.length < 420 && c.simple.length < 170 && c.example.length < 170)

@@ -1,6 +1,7 @@
 package com.dontpanicapps.graphsudoku.game
 
 import com.dontpanicapps.graphsudoku.content.Content
+import com.dontpanicapps.graphsudoku.engine.Arena
 import com.dontpanicapps.graphsudoku.engine.Check
 import com.dontpanicapps.graphsudoku.engine.Checker
 import com.dontpanicapps.graphsudoku.engine.ConstraintType
@@ -10,6 +11,7 @@ import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Marks
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Puzzle
+import com.dontpanicapps.graphsudoku.engine.Rule
 
 enum class Mode { CAMPAIGN, SERIES, DAILY, REVIEW }
 enum class Status { PLAYING, WON, OUT_OF_ATTEMPTS, OUT_OF_TIME }
@@ -29,6 +31,15 @@ sealed interface Hint {
     data class Cut(val edge: Edge) : Hint
     /** Previsioni: la coppia giusta per il vincolo [index]. */
     data class Guess(val index: Int, val edge: Edge) : Hint
+    /** Gruppi: a quale gruppo assegnare un nodo. */
+    data class Paint(val node: Int, val group: Int) : Hint
+    /** Scelte: un nodo o un arco da scegliere, o da lasciare. */
+    data class Pick(val node: Int, val add: Boolean) : Hint
+    data class PickEdge(val edge: Edge, val add: Boolean) : Hint
+    /** Sequenze: la prossima mossa, oppure null se da qui non si può più finire. */
+    data class Step(val move: Edge?) : Hint
+    /** Ipergrafi: un nodo da mettere in un iperarco, o da togliere. */
+    data class Member(val set: Int, val node: Int, val add: Boolean) : Hint
 
     /** I primi due aiuti orientano e sono gratuiti; gli altri svelano una mossa. */
     val reveals: Boolean get() = this !is Focus && this !is Tip
@@ -62,6 +73,8 @@ data class GameState(
     val marks: Marks = Marks(),
     val past: List<Marks> = emptyList(),
     val future: List<Marks> = emptyList(),
+    /** Ipergrafi: l'iperarco su cui si lavora, da 1. */
+    val active: Int = 1,
 ) {
     val graph: Graph get() = Graph(level.shape, edges)
     val play: Play get() = level.play
@@ -69,8 +82,8 @@ data class GameState(
     val canRedo get() = redo.isNotEmpty() || future.isNotEmpty()
 
     /** Il giocatore ha fatto almeno una mossa; nelle previsioni, ha risposto a tutto. */
-    val started get() = if (play == Play.BUILD) edges.isNotEmpty() else marks != Marks()
-    val ready get() = if (play == Play.PREDICT) marks.pairs.size == total else started
+    val started get() = if (play == Play.BUILD) edges.toSet() != level.given.toSet() else marks != Marks()
+    val ready get() = if (play == Play.PREDICT) marks.pairs.size == total else if (level.usesAll) used == total else if (play == Play.BUILD) edges.isNotEmpty() else started
 
     /** Quanto è stato usato e quanto è disponibile: archi, passi, rimozioni o risposte. */
     val used: Int
@@ -79,11 +92,13 @@ data class GameState(
             Play.TRACE -> if (countsNodes) marks.trail.toSet().size else maxOf(0, marks.trail.size - 1)
             Play.ATTACK -> marks.nodes.size + marks.edges.size
             Play.PREDICT -> marks.pairs.size
+            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER -> Arena.used(level, marks)
         }
     val total: Int
         get() = when {
             play != Play.TRACE -> level.maxEdges
             countsNodes -> level.shape.n
+            level.setting.times.isNotEmpty() -> level.maxEdges
             else -> level.constraints.firstOrNull { it.type == ConstraintType.TRACE_CYCLE }?.v ?: level.given.size
         }
     val countsNodes get() = level.constraints.any { it.type == ConstraintType.TRACE_EVERY_NODE }
@@ -112,7 +127,7 @@ object Game {
         mode, level,
         positions = when {
             level.layout.isNotEmpty() -> level.layout.map { Point(it.first, it.second) }
-            level.play == Play.BUILD -> Layout.initial(level.shape)
+            level.play == Play.BUILD || level.play == Play.HYPER -> Layout.initial(level.shape)
             else -> Layout.arrange(level.shape, level.given)
         },
         edges = level.given,
@@ -152,9 +167,43 @@ object Game {
                 node in m.nodes -> Triple(mark(s, m.copy(nodes = m.nodes - node)), Move.UNDONE, null)
                 else -> Puzzle.refuseRemoval(s.level, m, node)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(nodes = m.nodes + node)), Move.DONE, null)
             }
-            else -> Triple(s, Move.NONE, null)
+            Play.COLOUR -> {
+                // Un tocco passa al gruppo successivo, in cerchio.
+                val now = Arena.colours(s.level, m)
+                Triple(mark(s, m.copy(colours = now.mapIndexed { i, k -> if (i == node - 1) k % s.level.setting.groups + 1 else k })), Move.DONE, null)
+            }
+            Play.SELECT -> when {
+                s.level.cutsEdges -> Triple(s, Move.NONE, null)
+                node in m.nodes -> Triple(mark(s, m.copy(nodes = m.nodes - node)), Move.UNDONE, null)
+                else -> Arena.refusePick(s.level, m, node)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(nodes = m.nodes + node)), Move.DONE, null)
+            }
+            Play.ORDER -> if (s.level.rule == Rule.FOLLOW) step(s, Edge(node, node)) else Triple(s, Move.NONE, null)
+            Play.HYPER -> {
+                val now = Arena.sets(s.level, m)
+                val inside = node in now[s.active - 1]
+                if (!inside && now.sumOf { it.size } >= s.level.maxEdges) Triple(s, Move.REFUSED, Puzzle.Refusal.NO_MOVES_LEFT)
+                else Triple(mark(s, m.copy(sets = now.mapIndexed { i, e -> if (i != s.active - 1) e else if (inside) e - node else (e + node).sorted() })), if (inside) Move.UNDONE else Move.DONE, null)
+            }
+            Play.BUILD, Play.PREDICT -> Triple(s, Move.NONE, null)
         }
     }
+
+    /** Aggiunge una mossa a una sequenza. Ritoccare l'ultimo arco la annulla. */
+    private fun step(s: GameState, move: Edge): Triple<GameState, Move, Puzzle.Refusal?> {
+        val m = s.marks
+        if (s.level.cutsEdges && m.moves.lastOrNull() == move) return Triple(mark(s, m.copy(moves = m.moves.dropLast(1))), Move.UNDONE, null)
+        return Arena.refuseMove(s.level, m.moves, move)?.let { Triple(s, Move.REFUSED, it) } ?: Triple(mark(s, m.copy(moves = m.moves + move)), Move.DONE, null)
+    }
+
+    /** Vero se basta toccare un nodo, senza sceglierne un secondo. */
+    fun oneTap(level: Level) = when (level.play) {
+        Play.TRACE, Play.COLOUR, Play.HYPER -> true
+        Play.ATTACK, Play.SELECT -> !level.cutsEdges
+        Play.ORDER -> level.rule == Rule.FOLLOW
+        Play.BUILD, Play.PREDICT -> false
+    }
+
+    fun activate(s: GameState, set: Int) = s.copy(active = set.coerceIn(1, maxOf(1, s.level.setting.groups)))
 
     /** Una coppia di nodi: taglia un arco, indica una previsione o prosegue il percorso. */
     fun pair(s: GameState, a: Int, b: Int): Triple<GameState, Move, Puzzle.Refusal?> {
@@ -183,7 +232,19 @@ object Game {
                     Triple(next.copy(selected = open ?: i), Move.DONE, null)
                 }
             }
-            Play.BUILD -> Triple(s, Move.NONE, null)
+            Play.SELECT -> when {
+                !s.level.cutsEdges -> Triple(s, Move.NONE, null)
+                e !in s.level.given -> Triple(s, Move.REFUSED, Puzzle.Refusal.NO_EDGE)
+                e in m.edges -> Triple(mark(s, m.copy(edges = m.edges - e)), Move.UNDONE, null)
+                else -> Triple(mark(s, m.copy(edges = m.edges + e)), Move.DONE, null)
+            }
+            Play.ORDER -> when (s.level.rule) {
+                Rule.FOLLOW -> Triple(s, Move.NONE, null)
+                // Il primo nodo è chi parla.
+                Rule.SPEAK -> step(s, Edge(a, b))
+                else -> step(s, e)
+            }
+            Play.BUILD, Play.COLOUR, Play.HYPER -> Triple(s, Move.NONE, null)
         }
     }
 
@@ -193,7 +254,7 @@ object Game {
 
     fun clear(s: GameState) = when {
         !s.playing || !s.started -> s
-        s.play == Play.BUILD -> edit(s, s.edges)
+        s.play == Play.BUILD -> edit(s, s.edges.filter { it !in s.level.given } + s.level.given.filter { it !in s.edges })
         else -> mark(s, Marks())
     }
 
@@ -224,9 +285,12 @@ object Game {
 
     fun select(s: GameState, index: Int) = s.copy(selected = if (index == s.selected && s.play != Play.PREDICT) -1 else index)
 
+    /** La sonda serve dove il valore cambia mentre si gioca e non è già la risposta. */
+    fun canProbe(s: GameState) = s.play != Play.TRACE && s.play != Play.PREDICT && s.level.constraints.none { it.type == ConstraintType.INFLUENCE_SET }
+
     fun probe(s: GameState): GameState {
         // Nei percorsi non serve, nelle previsioni darebbe la risposta.
-        if (!s.playing || s.probe || s.play == Play.TRACE || s.play == Play.PREDICT) return s
+        if (!s.playing || s.probe || !canProbe(s)) return s
         return expire(s.copy(probe = true, elapsed = s.elapsed + if (s.timeLimit != null) PROBE_COST else 0))
     }
 
@@ -237,6 +301,7 @@ object Game {
             hint = hint,
             hintsUsed = minOf(3, s.hintsUsed + 1),
             plan = (hint as? Hint.Move)?.plan ?: s.plan,
+            active = (hint as? Hint.Member)?.set ?: s.active,
             selected = when (hint) {
                 is Hint.Focus -> hint.index
                 is Hint.Tip -> hint.index

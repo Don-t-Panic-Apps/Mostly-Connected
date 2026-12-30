@@ -7,6 +7,7 @@ import com.dontpanicapps.graphsudoku.engine.Level
 import com.dontpanicapps.graphsudoku.engine.Metric
 import com.dontpanicapps.graphsudoku.engine.Play
 import com.dontpanicapps.graphsudoku.engine.Prng
+import com.dontpanicapps.graphsudoku.engine.Scenarios
 
 /** Quanto una metrica è consolidata: media mobile dei risultati, da 0 a 1. */
 data class Mastery(val plays: Int = 0, val score: Double = 0.0) {
@@ -25,7 +26,7 @@ data class Mastery(val plays: Int = 0, val score: Double = 0.0) {
 
 enum class Achievement {
     FIRST_WIN, UNDER_BUDGET, TREE, LAST_CHANCE,
-    ONE_STROKE, WEAK_SPOT, ORACLE,
+    ONE_STROKE, WEAK_SPOT, ORACLE, SOCIOLOGIST, GOOD_TIMING,
     BOSS, PERFECT_WORLD, HALFWAY, JOURNEY,
     DAILY, DAILY_7, SERIES_5, SERIES_10,
     SOLID_10, COMEBACK, ALL_CARDS,
@@ -193,10 +194,12 @@ object Scoring {
             Play.TRACE -> add(Achievement.ONE_STROKE)
             Play.ATTACK -> add(Achievement.WEAK_SPOT)
             Play.PREDICT -> if (s.level.constraints.size >= 3) add(Achievement.ORACLE)
-            Play.BUILD -> Unit
+            Play.COLOUR -> add(Achievement.SOCIOLOGIST)
+            Play.ORDER -> add(Achievement.GOOD_TIMING)
+            Play.BUILD, Play.SELECT, Play.HYPER -> Unit
         }
         if (Content.worlds.any { it.levels.last().id == s.level.id } && p.stars[s.level.id] == 3) add(Achievement.BOSS)
-        if (p.stars.size >= 50) add(Achievement.HALFWAY)
+        if (p.stars.size >= Content.levels.size / 2) add(Achievement.HALFWAY)
         if (p.stars.size == Content.levels.size) add(Achievement.JOURNEY)
         if (p.mastery.values.count { it.stage == Mastery.Stage.SOLID } >= 10) add(Achievement.SOLID_10)
         if (s.level.metrics.any { before.mastery[it]?.stage == Mastery.Stage.WEAK && p.mastery[it]?.stage != Mastery.Stage.WEAK }) add(Achievement.COMEBACK)
@@ -232,21 +235,36 @@ object Challenges {
     fun dailyLevel(date: Int, world: Int): Level {
         val seed = dailySeed(date, world)
         val metrics = dailyMetrics(world)
-        return pickPlay(Prng(date xor 0x2B7), metrics, chance = 0.35)?.let { Generator.special(it, seed, dailyTier(world), metrics) }
+        return special(Prng(date xor 0x2B7), metrics, chance = if (world > 10) 0.6 else 0.35, seed, dailyTier(world))
             ?: Generator.generate(seed, dailyTier(world), metrics, dailyKind(date, world))
     }
 
     /** Il prossimo livello della serie. */
     fun seriesLevel(run: Int, pool: Set<Metric>, seed: Int): Level {
-        val play = if (run < 2) null else pickPlay(Prng(seed xor 0x3C1), pool, chance = 0.3)
-        return play?.let { Generator.special(it, seed, run, pool) } ?: Generator.generate(seed, run, pool, seriesKind(run, pool, seed))
+        return (if (run < 2) null else special(Prng(seed xor 0x3C1), pool, chance = 0.4, seed, run)) ?: Generator.generate(seed, run, pool, seriesKind(run, pool, seed))
     }
 
-    private fun pickPlay(rng: Prng, metrics: Set<Metric>, chance: Double): Play? =
-        Generator.playsFor(metrics).takeIf { it.isNotEmpty() && rng.chance(chance) }?.let { rng.pick(it) }
+    /** Un livello con il grafo dato, scelto tra i giochi e le ricette che usano solo misure note. */
+    private fun special(rng: Prng, metrics: Set<Metric>, chance: Double, seed: Int, tier: Int): Level? {
+        val plays = Generator.playsFor(metrics)
+        // Una ricetta per mondo alla volta: i mondi con tante misure non devono dominare.
+        val worlds = Scenarios.METRICS.filter { it in metrics && needs(it).all { m -> m in metrics } }.groupBy { it.world }.values.toList()
+        if (plays.size + worlds.size == 0 || !rng.chance(chance)) return null
+        val i = rng.int(plays.size + worlds.size)
+        return if (i < plays.size) Generator.special(plays[i], seed, tier, metrics) else Scenarios.make(rng.pick(worlds[i - plays.size]), seed, minOf(tier, 6), metrics)
+    }
+
+    /** Altre misure che una ricetta nomina. */
+    private fun needs(metric: Metric): List<Metric> = when (metric) {
+        Metric.CONDUCTANCE -> listOf(Metric.PARTITION)
+        Metric.TIMED_PATH, Metric.BEST_TIMED -> listOf(Metric.PATH)
+        Metric.MATCHING, Metric.EVENTS, Metric.SMOOTHNESS -> listOf(Metric.MODULARITY)
+        else -> emptyList()
+    }
 
     /** Un livello per ripassare una misura; se il generatore non ci riesce, uno del viaggio. */
     fun reviewLevel(metric: Metric, pool: Set<Metric>, seed: Int): Level {
+        if (metric in Scenarios.METRICS) return Scenarios.make(metric, seed, 2, pool)
         // "Il grafo è bipartito" non si genera: con gli insiemi già dati sarebbe sempre vero.
         if (metric != Metric.BIPARTITE) for (k in 0 until 4)
             runCatching { Generator.generate(seed + k, 2, pool, Generator.kindFor(metric), focus = metric) }.getOrNull()

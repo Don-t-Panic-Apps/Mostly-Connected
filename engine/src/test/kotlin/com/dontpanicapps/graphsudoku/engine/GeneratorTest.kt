@@ -41,13 +41,13 @@ class GeneratorTest {
         val print = GraphKind.entries.joinToString("|") { k ->
             Generator.generate(20270101, 5, all, k).let { l -> l.constraints.joinToString(",") { "${it.type.key}:${it.a}:${it.b}:${it.v}:${it.p}/${it.q}" } + "#" + l.maxEdges }
         }
-        assertEquals(3, Generator.VERSION)
+        assertEquals(4, Generator.VERSION)
         assertEquals(FINGERPRINT, print)
     }
 
     @Test
     fun `i giochi con il grafo dato si generano risolvibili e non ovvi`() {
-        for (play in Play.entries - Play.BUILD) {
+        for (play in listOf(Play.TRACE, Play.ATTACK, Play.PREDICT)) {
             val t = System.nanoTime()
             for (seed in 1..400) {
                 val l = Generator.special(play, seed * 17, seed % 9, all)
@@ -63,7 +63,7 @@ class GeneratorTest {
 
     @Test
     fun `il ripasso contiene la metrica richiesta`() {
-        for (m in Metric.entries - Metric.BIPARTITE) for (seed in 1..8) {
+        for (m in Metric.entries - Metric.BIPARTITE - Metric.SMALL_WORLD - Scenarios.METRICS.toSet()) for (seed in 1..8) {
             val l = Generator.generate(seed, 2, all, Generator.kindFor(m), focus = m)
             assertTrue("$m seme $seed", l.constraints.any { it.metric == m })
         }
@@ -77,6 +77,6 @@ class GeneratorTest {
 
     private companion object {
         const val FINGERPRINT =
-            "dist:2:3:2:0/1,tri:0:0:3:0/1,cn:5:6:1:0/1,pamax:5:7:0:0/1#13|dout:2:0:3:0/1,nor:7:8:0:0/1,scc:0:0:5:0/1,prmax:1:0:0:0/1#15|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
+            "nsp:1:2:2:0/1,ecc:5:0:3:0/1,diam:0:0:3:0/1,econn:0:0:2:0/1,cnmax:1:5:0:0/1#13|dout:2:0:3:0/1,nor:7:8:0:0/1,scc:0:0:5:0/1,prmax:1:0:0:0/1#15|deg:8:0:3:0/1,comps:0:0:1:0/1,dist:6:7:2:0/1,path:2:3:4:0/1,proj:0:0:5:0/1#8"
 }
 }

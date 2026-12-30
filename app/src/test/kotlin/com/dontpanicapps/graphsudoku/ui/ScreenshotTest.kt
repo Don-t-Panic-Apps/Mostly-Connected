@@ -181,6 +181,29 @@ class ScreenshotTest {
     }
 
     @Test
+    fun mondiAvanzati() {
+        val vm = launch()
+        vm.unlockAll(true)
+        for (id in listOf("6-7", "11-4", "11-6", "11-10", "13-2", "13-4", "13-8", "14-2", "14-5", "15-3", "15-6", "15-7", "16-4", "16-8", "17-4", "17-7", "12-6")) {
+            vm.play(id); shoot("mondo-$id-inizio")
+            vm.answer(Content.level(id)!!); vm.select(0); vm.probe(); shoot("mondo-$id-gioco")
+            vm.leaveGame()
+        }
+        for (m in listOf(Metric.MATCHING, Metric.HYPEREDGE, Metric.BOUNDED_CONFIDENCE, Metric.TIMED_PATH, Metric.THRESHOLD)) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("lezione-${m.key}"); vm.closeCard() }
+        for (m in listOf(Metric.MODULARITY, Metric.SIMPLICIAL, Metric.BOUNDED_CONFIDENCE, Metric.INFLUENCE, Metric.SMALL_WORLD, Metric.MAJORITY, Metric.HYPER_DISTANCE, Metric.IMMUNITY)) {
+            vm.browseCards(m); rule.waitForIdle()
+            rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("scheda-${m.key}-retro"); vm.back(); rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun mappaAvanzata() {
+        val vm = AppViewModel(MemoryStore(progressAt(165)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        rule.setContent { Root(vm) }
+        vm.openTab(Tab.JOURNEY); shoot("mappa-ipergrafi")
+    }
+
+    @Test
     fun schede() {
         val vm = launch()
         vm.openTab(Tab.NOTEBOOK); vm.openSection(Section.CARDS); shoot("schede-scaffale")

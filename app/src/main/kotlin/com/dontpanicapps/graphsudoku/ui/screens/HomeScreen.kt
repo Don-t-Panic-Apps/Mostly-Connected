@@ -52,11 +52,13 @@ import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.FaceInk
 
 @StringRes
-fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10)[world - 1]
+fun worldName(world: Int) = listOf(R.string.world_1, R.string.world_2, R.string.world_3, R.string.world_4, R.string.world_5, R.string.world_6, R.string.world_7, R.string.world_8, R.string.world_9, R.string.world_10,
+    R.string.world_11, R.string.world_12, R.string.world_13, R.string.world_14, R.string.world_15, R.string.world_16, R.string.world_17)[world - 1]
 
 @StringRes
 fun worldAbout(world: Int) = listOf(
     R.string.world_1_about, R.string.world_2_about, R.string.world_3_about, R.string.world_4_about, R.string.world_5_about, R.string.world_6_about, R.string.world_7_about, R.string.world_8_about, R.string.world_9_about, R.string.world_10_about,
+    R.string.world_11_about, R.string.world_12_about, R.string.world_13_about, R.string.world_14_about, R.string.world_15_about, R.string.world_16_about, R.string.world_17_about,
 )[world - 1]
 
 /** Pagina iniziale: una cosa principale da fare, poi gli altri modi di giocare, ognuno spiegato in una riga. */

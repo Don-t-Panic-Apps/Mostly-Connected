@@ -115,6 +115,8 @@ data class CardState(
     val origin: CardOrigin,
     val queue: List<Metric> = emptyList(),
     val picked: Int = 0,
+    /** Nelle schede con il grafo dato: le mosse seguono le regole della partita. */
+    val game: GameState? = null,
 )
 
 data class LabState(
@@ -392,8 +394,7 @@ class AppViewModel(
     fun tapNode(node: Int) {
         val s = _state.value
         val g = s.game?.takeIf { it.playing } ?: return
-        // Nei percorsi e negli attacchi ai nodi basta un tocco.
-        if (g.play == Play.TRACE || (g.play == Play.ATTACK && !g.level.cutsEdges)) return act(Game.touch(g, node))
+        if (Game.oneTap(g.level)) return act(Game.touch(g, node))
         when (s.picked) {
             0 -> { cue(Cue.TAP); _state.update { it.copy(picked = node) } }
             node -> _state.update { it.copy(picked = 0) }
@@ -438,6 +439,7 @@ class AppViewModel(
         game { next }
     }
 
+    fun activate(set: Int) = game { Game.activate(it, set) }
     fun moveNode(node: Int, to: Point) = game { Game.move(it, node, to) }
     fun arrange() = game { Game.arrange(it) }
     fun undo() { dismiss(); game { Game.undo(it) } }
@@ -497,12 +499,14 @@ class AppViewModel(
     fun openCard(metric: Metric, origin: CardOrigin, queue: List<Metric> = emptyList()) {
         val t = Content.tutorials.getValue(metric)
         _state.update {
-            it.copy(screen = Screen.Card, card = CardState(metric, t.edges, Layout.initial(t.shape), origin, queue))
+            val game = t.level?.let(Game::review)
+            it.copy(screen = Screen.Card, card = CardState(metric, t.edges, game?.positions ?: Layout.initial(t.shape), origin, queue, game = game))
         }
     }
 
     fun cardTap(node: Int) {
         val c = _state.value.card ?: return
+        if (c.game != null && Game.oneTap(c.game.level)) return cardAct(c, Game.touch(c.game, node))
         when (c.picked) {
             0 -> _state.update { it.copy(card = c.copy(picked = node)) }
             node -> _state.update { it.copy(card = c.copy(picked = 0)) }
@@ -512,6 +516,7 @@ class AppViewModel(
 
     fun cardLink(a: Int, b: Int) {
         val c = _state.value.card ?: return
+        if (c.game != null) return cardAct(c, Game.pair(c.game, a, b))
         val shape = Content.tutorials.getValue(c.metric).shape
         if (!shape.allows(a, b)) {
             cue(Cue.BLOCKED)
@@ -523,6 +528,14 @@ class AppViewModel(
         cue(if (adding) Cue.LINK else Cue.UNLINK)
         _state.update { it.copy(card = c.copy(edges = if (adding) c.edges + e else c.edges - e, picked = 0)) }
     }
+
+    private fun cardAct(c: CardState, result: Triple<GameState, Move, Puzzle.Refusal?>) {
+        cue(when (result.second) { Move.DONE -> Cue.LINK; Move.UNDONE -> Cue.UNLINK; else -> Cue.BLOCKED })
+        _state.update { it.copy(card = c.copy(game = result.first, picked = 0)) }
+    }
+
+    fun cardUndo() = _state.update { s -> s.copy(card = s.card?.let { it.copy(game = it.game?.let(Game::undo), picked = 0) }) }
+    fun cardSet(set: Int) = _state.update { s -> s.copy(card = s.card?.let { it.copy(game = it.game?.let { g -> Game.activate(g, set) }) }) }
 
     fun cardMove(node: Int, to: Point) = _state.update { s ->
         val c = s.card ?: return@update s

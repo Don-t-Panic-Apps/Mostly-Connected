@@ -2,10 +2,10 @@ package com.dontpanicapps.graphsudoku.engine
 
 import kotlin.math.abs
 
-/** Regole dei giochi in cui il grafo è dato: percorrere, attaccare, prevedere. */
+/** Regole dei giochi in cui il grafo è dato: percorrere, attaccare, prevedere. Gli altri sono in [Arena]. */
 object Puzzle {
     /** Perché una mossa non è ammessa. */
-    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED }
+    enum class Refusal { NO_EDGE, EDGE_USED, NODE_USED, NO_MOVES_LEFT, PROTECTED, ALREADY_LINKED, TOO_EARLY, HAS_SPOKEN, NO_EFFECT, TOO_FAR }
 
     private fun visitsOnce(level: Level) = level.constraints.none { it.type == ConstraintType.TRACE_EVERY_EDGE }
     private fun closes(level: Level) = level.constraints.any { it.type == ConstraintType.TRACE_CLOSED || it.type == ConstraintType.TRACE_CYCLE }
@@ -21,6 +21,7 @@ object Puzzle {
         return when {
             e !in level.given -> Refusal.NO_EDGE
             e in used -> Refusal.EDGE_USED
+            used.isNotEmpty() && level.setting.times.isNotEmpty() && level.setting.times.getValue(e) <= level.setting.times.getValue(used.last()) -> Refusal.TOO_EARLY
             visitsOnce(level) && closed -> Refusal.NODE_USED
             visitsOnce(level) && node in trail && !(closes(level) && node == trail.first() && trail.size > 2) -> Refusal.NODE_USED
             else -> null
@@ -48,13 +49,14 @@ object Puzzle {
 
     fun check(level: Level, marks: Marks): List<Check> = level.constraints.mapIndexed { i, c -> check(level, marks, i, c) }
 
-    fun isSolved(level: Level, marks: Marks) = check(level, marks).all { it.ok } &&
+    fun isSolved(level: Level, marks: Marks) = check(level, marks).all { it.ok } && Arena.withinLimits(level, marks) &&
         (level.play != Play.ATTACK || marks.nodes.size + marks.edges.size <= level.maxEdges)
 
     private fun validTrail(level: Level, trail: List<Int>): Boolean =
         trail.indices.all { i -> refuseStep(level, trail.take(i), trail[i]) == null }
 
     private fun check(level: Level, marks: Marks, index: Int, c: Constraint): Check {
+        if (level.play in Arena.PLAYS) return Arena.check(level, marks, c)
         val trail = marks.trail
         val steps = maxOf(0, trail.size - 1)
         val closed = steps > 1 && trail.first() == trail.last()
@@ -64,6 +66,10 @@ object Puzzle {
             ConstraintType.TRACE_EVERY_NODE -> trail.toSet().size.let { Check(c, it == level.shape.n && validTrail(level, trail), Reading.Count(it)) }
             ConstraintType.TRACE_CYCLE -> Check(c, closed && steps == c.v && validTrail(level, trail), Reading.Count(steps))
             ConstraintType.TRACE_CLOSED -> yes(closed)
+            ConstraintType.TIMED -> yes(steps > 0 && validTrail(level, trail))
+            ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS ->
+                if (steps == 0 || !validTrail(level, trail)) Check(c, false, Reading.Missing)
+                else Temporal.cost(level.setting.times, trailEdges(level, trail), c.type).let { Check(c, it <= c.v, Reading.Count(it)) }
             ConstraintType.TRACE_FROM -> yes(trail.firstOrNull() == c.a)
             ConstraintType.TRACE_TO -> yes(steps > 0 && trail.last() == c.a)
             ConstraintType.ATTACK_GIANT -> Metrics.giant(remaining(level, marks), removedMask(marks)).let { Check(c, it <= c.v, Reading.Count(it)) }
@@ -101,6 +107,7 @@ object Puzzle {
                 Evidence(listOfNotNull(pair?.u, pair?.v), listOfNotNull(pair), pairValues = values)
             }
             Play.BUILD -> Evidence()
+            Play.COLOUR, Play.SELECT, Play.ORDER, Play.HYPER -> Arena.evidence(level, marks, c, explain)
         }
     }
 
@@ -113,6 +120,7 @@ object Puzzle {
         fun complete(t: List<Int>) = when (goal.type) {
             ConstraintType.TRACE_EVERY_EDGE -> t.size - 1 == level.given.size
             ConstraintType.TRACE_CYCLE -> t.size - 1 == goal.v
+            ConstraintType.TIMED, ConstraintType.FOREMOST, ConstraintType.FASTEST, ConstraintType.FEWEST_STEPS -> t.size > 1
             else -> t.size >= level.shape.n
         }
         val near = (1..level.shape.n).associateWith { v -> level.given.filter { it.touches(v) }.map { if (it.u == v) it.v else it.u } }
