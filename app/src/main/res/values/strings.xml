@@ -323,6 +323,7 @@
     <string name="cards_definition">Definition</string>
     <string name="cards_simple">In plain words</string>
     <string name="cards_example">Example</string>
+    <string name="cards_know">I know it</string>
     <string name="cards_open">Open the card</string>
     <string name="cards_empty">Your first card arrives with the first level.</string>
 
