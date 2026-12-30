@@ -716,7 +716,7 @@
     <string name="c_t_short">Usa al massimo {arcs}</string>
     <string name="s_t_short">Al massimo {arcs}</string>
     <string name="c_s_reach">Scegli i {v} nodi che {a} può informare</string>
-    <string name="s_s_reach">Chi può informare {a}? Sono {v}</string>
+    <string name="s_s_reach">{a} informa {v} nodi: quali?</string>
     <string name="c_o_yes">Una notizia di {a} arriva a {b}</string>
     <string name="s_o_yes">{a} informa {b}</string>
     <string name="c_o_no">Una notizia di {a} non arriva mai a {b}</string>

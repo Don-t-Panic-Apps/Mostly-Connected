@@ -533,7 +533,7 @@
     <string name="msg_start_seeds">Tocca i nodi da cui partire.</string>
     <string name="msg_start_timed">Segui gli archi in ordine di tempo, dal numero più piccolo.</string>
     <string name="msg_start_gn">Tocca l’arco più trafficato. Dopo ogni taglio il traffico cambia.</string>
-    <string name="msg_start_speak">Trascina da chi parla a chi ascolta.</string>
+    <string name="msg_start_speak">Trascina da chi parla a chi ascolta. I puntini segnano chi ha già parlato.</string>
     <string name="msg_start_follow">Tocca un nodo in minoranza: seguirà i suoi vicini.</string>
     <string name="msg_start_meet">Tocca un arco: i due nodi si incontrano a metà strada.</string>
     <string name="msg_start_contacts">Tocca gli archi nell’ordine in cui avvengono i contatti.</string>
@@ -590,4 +590,5 @@
         <item quantity="one">Iperarco %1$s, %2$d nodo</item>
         <item quantity="other">Iperarco %1$s, %2$d nodi</item>
     </plurals>
+    <string name="cd_node_spent">ha già parlato</string>
 </resources>

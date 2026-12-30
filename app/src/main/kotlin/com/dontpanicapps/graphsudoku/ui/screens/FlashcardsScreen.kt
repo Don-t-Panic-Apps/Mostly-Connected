@@ -219,11 +219,22 @@ private fun Label(text: Int) = Text(stringResource(text), color = LocalPalette.c
 fun FormulaBox(source: String, spoken: String) {
     val p = LocalPalette.current
     val pieces = remember(source) { split(Formula.parse(source)) }
+    // Le formule lunghe sono più piccole, così si leggono senza scorrere.
+    val size = remember(source) { if (pieces.maxOf { length(it) } > 26) 16.sp else 19.sp }
     FlowRow(
         Modifier.fillMaxWidth().background(p.ground, RoundedCornerShape(14.dp)).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).testTag("formula")
             .clearAndSetSemantics { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
-    ) { for (piece in pieces) MathLine(piece, 19.sp) }
+    ) { for (piece in pieces) MathLine(piece, size) }
+}
+
+/** Quanti caratteri affiancati, circa. */
+private fun length(f: Formula): Int = when (f) {
+    is Formula.Text -> f.text.length
+    is Formula.Line -> f.parts.sumOf { length(it) }
+    is Formula.Fraction -> maxOf(length(f.top), length(f.bottom))
+    is Formula.Script -> length(f.base) + maxOf(f.below?.let { length(it) } ?: 0, f.above?.let { length(it) } ?: 0) / 2
+    is Formula.Sum -> maxOf(2, (f.below?.let { length(it) } ?: 0) / 2)
 }
 
 /** Dove la formula può andare a capo: agli spazi tripli, che separano due affermazioni. */

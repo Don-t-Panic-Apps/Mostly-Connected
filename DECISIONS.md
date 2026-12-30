@@ -14,6 +14,13 @@
 - **Cammino = cammino semplice.** Nessun nodo ripetuto. Nei corsi si chiama anche self-avoiding path; la sequenza con ripetizioni è una passeggiata.
 - **Componenti dopo i cammini.** Si definiscono con i cammini, quindi arrivano nel secondo mondo. Al loro posto, in Basi, c'è il grado medio.
 - **Centralità armonica e PageRank si confrontano su tutta la rete,** le altre dentro la componente: sono definite anche se la rete non è connessa.
+- **Sette mondi in coda al viaggio.** Comunità, modelli, contagi, opinioni, tempo, comunità nel tempo, ipergrafi. Stanno dopo i dieci esistenti: nessun livello cambia numero.
+- **Processi senza caso.** Contagi e opinioni nei modelli originali sono casuali. Nel gioco il contagio è certo e chi parla lo sceglie il giocatore: così ogni livello ha una risposta controllabile. La scheda dichiara il modello originale.
+- **Conduttanza divisa per i gradi del gruppo,** come nelle slide del corso, non per il minimo tra gruppo e resto.
+- **Girvan e Newman usa il traffico grezzo,** non quello normalizzato per componente: dopo il primo distacco si confrontano archi di componenti diverse.
+- **Eventi tra comunità con soglia Jaccard 1/3.** È la più alta, tra le frazioni semplici, che riconosce unione e divisione anche tra gruppi di grandezza diversa. La letteratura usa soglie diverse.
+- **Iperarchi disegnati come raggi da un centro.** Un contorno racchiuderebbe anche nodi che non ne fanno parte.
+- **Due fasce nuove nella sfida del giorno,** Ricercatori e Pionieri: servono due classifiche in più.
 - **Schede in `cards.json`.** Testi in italiano, disegni a forme e formule in un piccolo sottoinsieme di LaTeX. Ogni esempio dichiara cosa afferma e un test lo controlla.
 - **Assortatività: solo il segno.** Il valore esatto è difficile da costruire a mano. Con gradi tutti uguali non è definita.
 - **Forza di un legame:** vicini comuni divisi per tutti i vicini, esclusi i due estremi. Senza vicini comuni l'arco è un ponte locale.

@@ -327,7 +327,7 @@ class GameTest {
         assertEquals(Play.entries.toSet(), days.map { it.play }.toSet())
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 2).let { l -> l.play == Play.BUILD && l.metrics.all { it.world <= 2 } } })
         assertTrue((20270101..20270131).all { d -> Challenges.dailyLevel(d, 7).let { l -> l.play != Play.PREDICT && l.metrics.all { it.world <= 7 } } })
-        val series = (1..120).map { Challenges.seriesLevel(6, all, it * 991) }
+        val series = (1..300).map { Challenges.seriesLevel(6, all, it * 991) }
         assertEquals(Play.entries.toSet(), series.map { it.play }.toSet())
         assertTrue((1..40).all { Challenges.seriesLevel(0, all, it).play == Play.BUILD })
     }

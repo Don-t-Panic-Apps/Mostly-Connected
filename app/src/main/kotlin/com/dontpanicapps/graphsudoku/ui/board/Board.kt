@@ -285,6 +285,7 @@ private fun NodeSemantics(model: BoardModel, i: Int, geo: Geometry, density: Flo
         d.opinions.getOrNull(i - 1)?.let { stringResource(R.string.cd_node_opinion, decimal(it)) },
         if (i in d.sources) stringResource(R.string.cd_node_source) else null,
         if (i in d.chosen) stringResource(R.string.cd_node_chosen) else null,
+        if (i in d.spent) stringResource(R.string.cd_node_spent) else null,
         d.sets.indices.filter { i in d.sets[it] }.takeIf { it.isNotEmpty() }?.let { s -> stringResource(R.string.cd_node_sets, s.joinToString(", ") { letter(it + 1) }) },
         near.mapNotNull { e -> d.times[e]?.let { t -> stringResource(R.string.cd_edge_time, if (e.u == i) e.v else e.u, t) } }.takeIf { it.isNotEmpty() }?.joinToString(", "),
     )
@@ -425,6 +426,7 @@ private class BoardPainter(
         for (i in 1..m.shape.n) {
             val c = geo.at(m.positions, i)
             m.decor.groups.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(r * 0.85f, r * 0.8f), 9.dp.toPx(), p.ink, p.onStrong) }
+            if (i in m.decor.spent) badge("…", c + Offset(-r * 0.9f, -r * 0.8f), 7.5.dp.toPx(), p.ground, p.ink, border = true)
             m.decor.before.getOrNull(i - 1)?.let { badge(letter(it), c + Offset(-r * 0.9f, -r * 0.8f), 7.5.dp.toPx(), p.ground, p.ink, border = true) }
         }
     }

@@ -10,7 +10,7 @@ L'app contiene già tutto il codice per Google Play Giochi, spento. Si accende q
 4. Crea la credenziale Android con il pacchetto e l'impronta SHA-1 della **chiave di firma dell'app**, non quella di caricamento. Per provare anche APK installati a mano serve una seconda credenziale, con pacchetto e impronta di quella versione. L'APK di debug ha il pacchetto `com.dontpanicapps.graphsudoku.debug`.
 5. Aggiungi gli account di chi prova l'app tra i tester.
 
-## 2. Le sette classifiche
+## 2. Le nove classifiche
 
 Tutte numeriche, intere, con ordine "più alto è meglio" e protezione dalle manomissioni attiva. I limiti fanno scartare i punteggi impossibili.
 
@@ -30,7 +30,7 @@ Le versioni di oggi, della settimana e di sempre le crea Google.
 
 ## 3. App
 
-1. Copia in `play_games.xml` l'identificativo del progetto (`play_games_app_id`, solo cifre) e i sette delle classifiche. Non sono segreti.
+1. Copia in `play_games.xml` l'identificativo del progetto (`play_games_app_id`, solo cifre) e i nove delle classifiche. Non sono segreti.
 2. Prova accesso, invio e lettura su un telefono vero, da test interno. Questa parte non è mai stata provata con i server di Google: i test automatici usano un servizio finto.
 3. L'avvio automatico dell'SDK (`PlayGamesInitProvider`) è tolto dal manifesto, così nulla parte prima del consenso. Verifica in particolare che l'accesso funzioni con il solo avvio esplicito, e anche riaprendo l'app.
 

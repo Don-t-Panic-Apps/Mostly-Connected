@@ -41,6 +41,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      # Robolectric scarica da sé le immagini di Android: conservarle evita i rifiuti di Maven Central.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-35
       - name: Test del motore e dei contenuti
         run: ./gradlew :engine:test :content:test
       - name: APK di debug

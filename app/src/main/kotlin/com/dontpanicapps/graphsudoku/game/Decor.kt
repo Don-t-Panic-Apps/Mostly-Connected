@@ -22,6 +22,8 @@ data class Decor(
     /** Da chi parte il contagio, o la notizia. */
     val sources: Set<Int> = emptySet(),
     val strong: Set<Edge> = emptySet(),
+    /** Chi ha già parlato e non può più farlo. */
+    val spent: Set<Int> = emptySet(),
     val sets: List<List<Int>> = emptyList(),
     val active: Int = 0,
     /** Basta toccare un nodo: trascinare non serve. */
@@ -43,7 +45,10 @@ data class Decor(
                 Play.HYPER -> base.copy(sets = Arena.sets(level, marks), active = active)
                 Play.ORDER -> when (level.rule) {
                     Rule.CUT -> base.copy(cut = marks.moves.toSet())
-                    Rule.SPEAK, Rule.FOLLOW -> base.copy(groups = Opinions.after(level, marks.moves).drop(1).map { it.toInt() })
+                    Rule.SPEAK, Rule.FOLLOW -> base.copy(
+                        groups = Opinions.after(level, marks.moves).drop(1).map { it.toInt() },
+                        spent = if (level.rule == Rule.SPEAK) marks.moves.map { it.u }.toSet() else emptySet(),
+                    )
                     Rule.MEET -> base.copy(opinions = Opinions.after(level, marks.moves).drop(1))
                     else -> base
                 }

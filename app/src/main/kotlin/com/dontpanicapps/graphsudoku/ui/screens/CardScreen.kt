@@ -93,7 +93,8 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                     }
                     GraphText(fill(stringResource(text.text)), style = MaterialTheme.typography.bodyLarge)
                 }
-                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.weight(1f).padding(horizontal = 6.dp), itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     GraphText(fill(stringResource(text.live)), style = MaterialTheme.typography.labelLarge)
                     Text(
                         readingText(t.goal, check.reading),
@@ -102,10 +103,9 @@ fun CardScreen(state: UiState, vm: AppViewModel) {
                         style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.End,
                     )
                 }
-                if (game != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.weight(1f)) { if (game.play == Play.HYPER) SetChips(game.level, game.marks, game.active, vm::cardSet) }
-                    IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::cardUndo, enabled = game.canUndo)
+                if (game != null) IconTile(AppIcons.Undo, stringResource(R.string.undo), vm::cardUndo, enabled = game.canUndo)
                 }
+                if (game?.play == Play.HYPER) SetChips(game.level, game.marks, game.active, vm::cardSet)
                 Board(
                     BoardModel(
                         t.shape, card.edges, card.positions, if (game?.play == Play.TRACE) game.marks.trail.lastOrNull() ?: 0 else card.picked, evidence, happy = check.ok,
