@@ -214,8 +214,9 @@ object Checker {
             ConstraintType.AVERAGE_DEGREE -> ratio(2 * g.edgeCount, g.n)
             ConstraintType.DENSITY, ConstraintType.EXPECTED_EDGES -> ratio(g.edgeCount, Metrics.possibleEdges(g))
             ConstraintType.DEGREE_SHARE -> ratio((1..g.n).count { Metrics.degree(g, it) == c.v }, g.n)
-            ConstraintType.AVERAGE_DISTANCE, ConstraintType.AVERAGE_DISTANCE_MAX ->
+            ConstraintType.AVERAGE_DISTANCE ->
                 Metrics.totalDistance(g).let { if (it == INFINITE) Reading.Infinite else ratio(it, Metrics.possibleEdges(g)) }
+            ConstraintType.AVERAGE_DISTANCE_MAX -> value(g, c).let { if (it.isInfinite()) Reading.Infinite else Reading.Decimal(it) }
             ConstraintType.AVERAGE_CLUSTERING_MIN -> Reading.Decimal(value(g, c))
             ConstraintType.ATTACHMENT -> ratio(Metrics.degree(g, c.a), 2 * g.edgeCount)
             ConstraintType.CLUSTERING -> Metrics.degree(g, c.a).let { d ->

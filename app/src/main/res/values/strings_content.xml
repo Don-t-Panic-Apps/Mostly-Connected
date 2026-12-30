@@ -528,7 +528,7 @@
     <string name="tut_ws_title">Piccolo mondo</string>
     <string name="tut_ws_text">Le reti sociali hanno due proprietà che sembrano in contrasto: i tuoi amici si conoscono tra loro, eppure bastano pochi passi per arrivare a chiunque. Watts e Strogatz partono da un anello ordinato e spostano pochi archi: bastano per accorciare tutte le strade.</string>
     <string name="tut_ws_live">Distanza media</string>
-    <string name="tut_ws_goal">Aggiungi una scorciatoia e scendi a 39/28</string>
+    <string name="tut_ws_goal">Aggiungi una scorciatoia e scendi sotto 1,4</string>
     <string name="tut_ws_formula">clustering alto e distanze brevi, insieme</string>
     <string name="tut_ws_mistake">Spostare troppi archi: le strade restano corte ma i triangoli spariscono.</string>
     <string name="tut_ws_tip">Le scorciatoie migliori uniscono punti opposti dell’anello.</string>
@@ -683,8 +683,8 @@
     <string name="s_pk">P({v}) = {r}</string>
     <string name="c_apl">La distanza media è {r}</string>
     <string name="s_apl">Distanza media = {r}</string>
-    <string name="c_aplmax">La distanza media è al massimo {r}</string>
-    <string name="s_aplmax">Distanza media ≤ {r}</string>
+    <string name="c_aplmax">La distanza media è al massimo {d}</string>
+    <string name="s_aplmax">Distanza media ≤ {d}</string>
     <string name="c_ccmin">Il clustering medio è almeno {d}</string>
     <string name="s_ccmin">Clustering medio ≥ {d}</string>
     <string name="c_rew">Al massimo {arcs} dell’anello può mancare</string>
