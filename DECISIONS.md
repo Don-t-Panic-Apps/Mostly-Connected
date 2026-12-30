@@ -88,7 +88,7 @@ Tre direzioni valutate a parole, senza bozzetti:
 
 ## Aiuti
 
-- **Quota di suggerimenti:** 6 al giorno per mondo, 6 per tutti gli altri modi insieme (`Progress.HINTS_A_DAY`). Si rinnovano ogni giorno, così nessuno resta bloccato. Conta ogni richiesta, anche quelle senza costo in stelle; "tutto a posto" non conta. Lezioni, sonda e soluzione dopo una sconfitta restano libere.
+- **Quota di suggerimenti:** 3 al giorno per mondo, 3 per tutti gli altri modi insieme (`Progress.HINTS_A_DAY`). Si rinnovano ogni giorno, così nessuno resta bloccato. Conta ogni richiesta, anche quelle senza costo in stelle; "tutto a posto" non conta. Lezioni, sonda e soluzione dopo una sconfitta restano libere.
 - **Calcolatrice solo dove serve** (`Calculator.helps`): dove basta contare non compare. Lavora con frazioni esatte, prende il posto dei comandi e non della rete, e non costa stelle. Non ha i logaritmi, quindi non compare per Adamic-Adar e per l'informazione mutua.
 
 ## Tecnica

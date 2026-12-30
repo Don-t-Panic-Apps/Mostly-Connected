@@ -142,7 +142,7 @@ data class Progress(
     companion object {
         const val SERIES_METRICS = 4
         /** Suggerimenti al giorno per ogni mondo, e altrettanti per sfida, serie e ripasso insieme. */
-        const val HINTS_A_DAY = 6
+        const val HINTS_A_DAY = 3
     }
 }
 

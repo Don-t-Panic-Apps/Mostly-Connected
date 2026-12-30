@@ -600,11 +600,11 @@ class AppTest {
         vm.play("1-1"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
         repeat(9) { vm.hint(); rule.waitForIdle() }
         assertEquals(0, vm.hintsLeft())
-        assertEquals(6, vm.state.value.progress.hints[1])
+        assertEquals(3, vm.state.value.progress.hints[1])
         rule.onNodeWithTag("hint").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("hints-left").assertDoesNotExist()
         vm.leaveGame(); vm.play("2-1"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
-        assertEquals("Ogni mondo ha i suoi", 6, vm.hintsLeft())
+        assertEquals("Ogni mondo ha i suoi", 3, vm.hintsLeft())
     }
 
     @Test
