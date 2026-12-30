@@ -169,7 +169,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
         IconTile(AppIcons.Dice, stringResource(R.string.lab_random), vm::labRandom, enabled = !hyper)
     }
     Column(
-        Modifier.fillMaxWidth().fillMaxHeight(if (b.tool == LabTool.MATRICES) 0.52f else 0.42f).background(p.paper, RoundedCornerShape(18.dp)).verticalScroll(rememberScrollState()).padding(8.dp),
+        Modifier.fillMaxWidth().fillMaxHeight(when (b.tool) { LabTool.MATRICES -> 0.52f; LabTool.ALGORITHMS -> 0.48f; else -> 0.42f }).background(p.paper, RoundedCornerShape(18.dp)).verticalScroll(rememberScrollState()).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when (b.tool) {
