@@ -222,10 +222,13 @@ fun FormulaBox(source: String, spoken: String) {
     // Le formule lunghe sono più piccole, così si leggono senza scorrere.
     val size = remember(source) { if (pieces.maxOf { length(it) } > 26) 16.sp else 19.sp }
     FlowRow(
-        Modifier.fillMaxWidth().background(p.ground, RoundedCornerShape(14.dp)).horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp).testTag("formula")
+        Modifier.fillMaxWidth().background(p.ground, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp).testTag("formula")
             .clearAndSetSemantics { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
-    ) { for (piece in pieces) MathLine(piece, size) }
+    ) {
+        // Ogni pezzo va a capo da solo; scorre soltanto se non basta la larghezza, con i caratteri molto grandi.
+        for (piece in pieces) Box(Modifier.horizontalScroll(rememberScrollState())) { MathLine(piece, size) }
+    }
 }
 
 /** Quanti caratteri affiancati, circa. */

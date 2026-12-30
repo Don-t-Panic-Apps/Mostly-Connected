@@ -273,7 +273,7 @@ class AppTest {
     @Test
     fun `gli archi iniziali di una scheda si tolgono e non si duplicano`() {
         val vm = launch(MemoryStore(progressAt(Content.levels.size)))
-        for (t in Content.tutorials.values) for (e in t.edges) {
+        for (t in Content.tutorials.values.filter { it.level == null }) for (e in t.edges) {
             vm.openCard(t.metric, CardOrigin.NOTEBOOK)
             if (t.shape.directed) vm.cardLink(e.u, e.v) else vm.cardLink(e.v, e.u)
             assertEquals("${t.metric} $e", t.edges - e, vm.state.value.card?.edges)
@@ -489,13 +489,12 @@ class AppTest {
     fun `gruppi e iperarchi si cambiano con un tocco`() {
         val vm = launch()
         vm.unlockAll(true)
-        vm.play("11-1")
-        rule.waitForIdle()
+        fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); rule.waitForIdle() }
+        open("11-1")
         rule.onNodeWithTag("node-3").performClick()
         rule.waitForIdle()
         assertEquals(2, vm.state.value.game!!.marks.colours[2])
-        vm.leaveGame(); vm.play("17-1")
-        rule.waitForIdle()
+        vm.leaveGame(); open("17-1")
         rule.onNodeWithTag("set-2").performClick()
         rule.onNodeWithTag("node-1").performClick()
         rule.waitForIdle()

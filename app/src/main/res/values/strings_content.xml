@@ -532,7 +532,7 @@
     <string name="tut_ws_formula">clustering alto e distanze brevi, insieme</string>
     <string name="tut_ws_mistake">Spostare troppi archi: le strade restano corte ma i triangoli spariscono.</string>
     <string name="tut_ws_tip">Le scorciatoie migliori uniscono punti opposti dell’anello.</string>
-    <string name="tut_ba_title">Attaccamento preferenziale</string>
+    <string name="tut_ba_title">Barabási e Albert</string>
     <string name="tut_ba_text">Le reti crescono: arriva un nodo nuovo e sceglie a chi legarsi. Nel modello di Barabási e Albert la probabilità di essere scelto è proporzionale al grado: chi ha tanti archi ne riceve altri. Così nascono gli hub.</string>
     <string name="tut_ba_live">Probabilità che {1} venga scelto</string>
     <string name="tut_ba_goal">Portala a 1/2</string>
