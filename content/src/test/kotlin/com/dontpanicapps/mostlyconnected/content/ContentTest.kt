@@ -130,6 +130,14 @@ class ContentTest {
     @Test
     fun `ogni misura ha una scheda, con un esempio vero e una formula leggibile`() {
         assertEquals(Metric.entries.toSet(), Content.flashcards.keys)
+        val digits = Regex("[0-9]+")
+        for ((m, en) in Content.flashcards("en")) {
+            val it = Content.flashcards("it").getValue(m)
+            for ((a, b) in listOf(it.definition to en.definition, it.simple to en.simple, it.example to en.example)) {
+                assertTrue("$m non tradotta", a != b)
+                assertEquals("$m: numeri diversi", digits.findAll(a).map { d -> d.value }.sorted().toList(), digits.findAll(b).map { d -> d.value }.sorted().toList())
+            }
+        }
         for (c in Content.flashcards.values) {
             for (k in c.checks) assertTrue("${c.metric} ${k.type}: ${Checker.reading(Graph(c.shape, c.edges), k)}", Checker.isSatisfied(Graph(c.shape, c.edges), k))
             c.level?.let { assertTrue("${c.metric}", Puzzle.isSolved(it, it.answer)) }

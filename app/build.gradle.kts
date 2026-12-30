@@ -44,6 +44,13 @@ android {
         noCompress += "wav"
     }
 
+    // Tutte le lingue in ogni installazione: la scelta nelle impostazioni deve funzionare senza scaricare nulla.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

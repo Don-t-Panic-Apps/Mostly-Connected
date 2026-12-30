@@ -9,6 +9,7 @@ import com.dontpanicapps.mostlyconnected.engine.Metric
 import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Setting
 import com.dontpanicapps.mostlyconnected.engine.Shape
+import com.dontpanicapps.mostlyconnected.game.Language
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.Avatar
 import com.dontpanicapps.mostlyconnected.game.BoardStyle
@@ -64,7 +65,7 @@ object Codec {
         "settings" to p.settings.let {
             obj(
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
-                "theme" to text(it.theme.name), "look" to text(it.look.name), "board" to text(it.board.name),
+                "theme" to text(it.theme.name), "language" to text(it.language.name), "look" to text(it.look.name), "board" to text(it.board.name),
                 "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online),
             )
         },
@@ -105,6 +106,7 @@ object Codec {
                 haptics = s.bool("haptics") ?: d.haptics,
                 noTimer = s.bool("noTimer") ?: d.noTimer,
                 theme = enum<ThemeMode>(s["theme"].string()) ?: d.theme,
+                language = enum<Language>(s["language"].string()) ?: d.language,
                 look = enum<NodeLook>(s["look"].string()) ?: d.look,
                 board = enum<BoardStyle>(s["board"].string()) ?: d.board,
                 mascot = s.bool("mascot") ?: d.mascot,

@@ -1,6 +1,7 @@
 package com.dontpanicapps.mostlyconnected.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
@@ -12,18 +13,23 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 /** Nessun testo può nominare una misura che il giocatore non ha ancora incontrato. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ProgressionTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val app: Context = ApplicationProvider.getApplicationContext()
+    private fun inLanguage(tag: String) = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) })
+
+    /** Ogni regola vale in tutte e due le lingue. */
+    private fun each(check: (Context) -> Unit) = listOf("it", "en").forEach { check(inLanguage(it)) }
 
     /** Ordine in cui le misure compaiono nella campagna. */
     private val order = Content.levels.flatMap { it.metrics.sorted() }.distinct()
 
     /** Radici di parole tecniche e scheda che le introduce. */
-    private val terms = mapOf(
+    private val italian = mapOf(
         "grado" to Metric.DEGREE, "densit" to Metric.DENSITY, "component" to Metric.COMPONENTS, "conness" to Metric.COMPONENTS,
         "cammin" to Metric.SHORTEST_PATH, "distanz" to Metric.SHORTEST_PATH, "eccentric" to Metric.ECCENTRICITY, "diametr" to Metric.DIAMETER,
         "triangol" to Metric.TRIANGLES, "clustering" to Metric.CLUSTERING, "ponte" to Metric.BRIDGE, "ponti" to Metric.BRIDGE,
@@ -41,11 +47,27 @@ class ProgressionTest {
         "simplicial" to Metric.SIMPLICIAL,
     )
 
+    private val english = mapOf(
+        "degree" to Metric.DEGREE, "densit" to Metric.DENSITY, "component" to Metric.COMPONENTS, "graph is connected" to Metric.COMPONENTS, "disconnected" to Metric.COMPONENTS,
+        "path" to Metric.SHORTEST_PATH, "distance" to Metric.SHORTEST_PATH, "eccentric" to Metric.ECCENTRICITY, "diameter" to Metric.DIAMETER,
+        "triangle" to Metric.TRIANGLES, "clustering" to Metric.CLUSTERING, "bridge" to Metric.BRIDGE, "cycle" to Metric.CYCLE, "tree" to Metric.TREE,
+        "Euler" to Metric.EULER, "Hamilton" to Metric.HAMILTON, "homophil" to Metric.HOMOPHILY, "heterophil" to Metric.HOMOPHILY,
+        "local bridge" to Metric.TIE_STRENGTH, "triadic" to Metric.CLOSURE, "assortativ" to Metric.ASSORTATIVITY, "jaccard" to Metric.JACCARD,
+        "preferential attachment" to Metric.PREFERENTIAL, "adamic" to Metric.ADAMIC_ADAR, "articulation" to Metric.ARTICULATION,
+        "centralit" to Metric.DEGREE_CENTRALITY, "closeness" to Metric.CLOSENESS, "betweenness" to Metric.BETWEENNESS, "directed" to Metric.DIRECTED,
+        "arrow" to Metric.DIRECTED, "reciproc" to Metric.RECIPROCITY, "acyclic" to Metric.ACYCLIC, "bipartite" to Metric.BIPARTITE, "circle" to Metric.BIPARTITE,
+        "projection" to Metric.PROJECTION, "matri" to Metric.ADJACENCY, "self-loop" to Metric.MATRIX_READING, "laplacian" to Metric.LAPLACIAN,
+        "eigenvector" to Metric.SPECTRAL, "eigenvalue" to Metric.LAPLACIAN, "label propagation" to Metric.LABEL_PROPAGATION, "louvain" to Metric.LOUVAIN,
+        "mutual information" to Metric.MUTUAL_INFORMATION, "immun" to Metric.RECOVERY, "line graph" to Metric.LINE_GRAPH, "communit" to Metric.PARTITION,
+        "conductance" to Metric.CONDUCTANCE, "modularity" to Metric.MODULARITY, "contagion" to Metric.SPREADING, "vaccin" to Metric.IMMUNITY,
+        "influence" to Metric.INFLUENCE, "hyperedge" to Metric.HYPEREDGE, "hypergraph" to Metric.HYPEREDGE, "clique" to Metric.K_CLIQUE, "simplicial" to Metric.SIMPLICIAL,
+    )
+
     private fun violations(text: String, known: Set<Metric>) =
-        terms.filter { (word, metric) -> Regex("\\b$word", RegexOption.IGNORE_CASE).containsMatchIn(text) && metric !in known }.keys
+        (italian + english).filter { (word, metric) -> Regex("\\b$word", RegexOption.IGNORE_CASE).containsMatchIn(text) && metric !in known }.keys
 
     @Test
-    fun `le schede parlano solo di misure gia incontrate`() {
+    fun `le schede parlano solo di misure gia incontrate`() = each { context ->
         assertEquals(Metric.entries.toSet(), order.toSet())
         for ((i, m) in order.withIndex()) {
             val known = order.take(i + 1).toSet()
@@ -58,7 +80,7 @@ class ProgressionTest {
     }
 
     @Test
-    fun `i vincoli di ogni livello parlano solo di misure gia incontrate`() {
+    fun `i vincoli di ogni livello parlano solo di misure gia incontrate`() = each { context ->
         val known = mutableSetOf<Metric>()
         for (l in Content.levels) {
             known += l.metrics
@@ -70,7 +92,7 @@ class ProgressionTest {
     }
 
     @Test
-    fun `le osservazioni comuni usano parole del primo mondo`() {
+    fun `le osservazioni comuni usano parole del primo mondo`() = each { context ->
         val known = Metric.entries.filter { it.world == 1 }.toSet()
         for (id in listOf(R.string.insight_tree, R.string.insight_spare, R.string.insight_handshake)) {
             val text = context.getString(id)
@@ -85,7 +107,7 @@ class ProgressionTest {
     }
 
     @Test
-    fun `ogni mondo, traguardo e vincolo ha il suo testo`() {
+    fun `ogni mondo, traguardo e vincolo ha il suo testo`() = each { context ->
         for (w in Content.worlds.indices) assertTrue(context.getString(com.dontpanicapps.mostlyconnected.ui.screens.worldName(w + 1)).isNotBlank())
         assertEquals(Metric.entries.size, Metric.entries.map { context.getString(it.texts.title) }.toSet().size)
         for (t in com.dontpanicapps.mostlyconnected.engine.ConstraintType.entries) assertTrue(context.getString(t.texts.first).isNotBlank())

@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [35], qualifiers = "it-w360dp-h640dp-xhdpi")
 class AppTest {
     @get:Rule
     val rule = createComposeRule()

@@ -63,6 +63,7 @@ import com.dontpanicapps.mostlyconnected.engine.Metric
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.BoardStyle
 import com.dontpanicapps.mostlyconnected.game.Lab
+import com.dontpanicapps.mostlyconnected.game.Language
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.Mastery
 import com.dontpanicapps.mostlyconnected.game.NodeLook
@@ -334,6 +335,11 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Toggle(stringResource(R.string.set_no_timer), stringResource(R.string.set_no_timer_d), s.noTimer) { on -> vm.settings { it.copy(noTimer = on) } }
         }
         Sheet {
+            Heading(stringResource(R.string.set_language))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((language, name) in listOf(Language.SYSTEM to R.string.language_system, Language.ITALIAN to R.string.language_italian, Language.ENGLISH to R.string.language_english))
+                    Choice(stringResource(name), s.language == language, Modifier.weight(1f).testTag("language-$language")) { vm.settings { it.copy(language = language) } }
+            }
             Heading(stringResource(R.string.set_theme))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((mode, name) in listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark))

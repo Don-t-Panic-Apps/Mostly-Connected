@@ -55,6 +55,11 @@ import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 @Composable
 fun Root(vm: AppViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
+    Localized(state.progress.settings.language) { Screens(state, vm) }
+}
+
+@Composable
+private fun Screens(state: UiState, vm: AppViewModel) {
     GraphTheme(state.progress.settings.theme) {
         val dark = LocalPalette.current.dark
         val activity = LocalActivity.current

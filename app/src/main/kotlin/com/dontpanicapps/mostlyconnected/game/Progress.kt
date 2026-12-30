@@ -40,12 +40,16 @@ enum class BoardStyle(val stars: Int) { PLAIN(0), DOTS(15), GRID(45), WAVES(90) 
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** La lingua dei testi. Con [SYSTEM] decide il telefono: se non è italiano, si usa l'inglese. */
+enum class Language(val tag: String?) { SYSTEM(null), ITALIAN("it"), ENGLISH("en") }
+
 data class Settings(
     val sound: Boolean = true,
     val haptics: Boolean = true,
     /** Senza tempo: la terza stella premia chi non usa aiuti. */
     val noTimer: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val language: Language = Language.SYSTEM,
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
     val mascot: Boolean = true,

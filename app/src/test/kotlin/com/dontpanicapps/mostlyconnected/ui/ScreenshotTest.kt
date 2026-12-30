@@ -43,7 +43,7 @@ import java.time.LocalDate
 
 /** Schermate per il controllo visivo: finiscono in app/build/schermate e negli allegati della CI. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [35], qualifiers = "it-w360dp-h640dp-xhdpi")
 class ScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
@@ -197,6 +197,25 @@ class ScreenshotTest {
         }
     }
 
+    /** In inglese: le parole sono più corte o più lunghe, quindi si ricontrollano le pagine più dense. */
+    @Test
+    fun inglese() {
+        val vm = launch(Settings(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH))
+        shoot("en-home"); vm.openTab(Tab.JOURNEY); shoot("en-viaggio"); vm.openTab(Tab.NOTEBOOK); shoot("en-quaderno")
+        vm.openSettings(); shoot("en-impostazioni"); vm.back(); vm.openProfile(); shoot("en-profilo"); vm.back()
+        vm.unlockAll(true)
+        for (id in listOf("5-10", "8-10", "10-10", "11-4", "13-10", "14-5", "16-4", "17-7", "18-6", "20-6")) {
+            vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+            shoot("en-$id"); vm.leaveGame()
+        }
+        vm.build("5-2"); vm.verify(); shoot("en-vittoria"); vm.leaveGame()
+        for (m in listOf(Metric.EDGES, Metric.CLOSURE, Metric.SPECTRAL, Metric.LABEL_PROPAGATION)) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("en-lezione-${m.key}"); vm.closeCard() }
+        vm.browseCards(Metric.THRESHOLD_TIME); rule.waitForIdle()
+        rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
+        vm.openTab(Tab.LAB)
+        for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+    }
+
     @Test
     fun modalitaLaboratorio() {
         val vm = launch()
@@ -289,7 +308,7 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
     fun grande() {
         val vm = launch()
         shoot("grande-home")
@@ -298,7 +317,7 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w1024dp-h768dp-land-mdpi")
+    @Config(qualifiers = "it-w1024dp-h768dp-land-mdpi")
     fun tablet() {
         val vm = launch()
         shoot("tablet-home")

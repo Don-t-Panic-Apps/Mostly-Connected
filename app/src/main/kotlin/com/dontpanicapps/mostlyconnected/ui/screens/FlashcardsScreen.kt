@@ -111,7 +111,7 @@ fun CardShelf(state: UiState, vm: AppViewModel) {
 private fun Thumbnail(m: Metric, open: Boolean, known: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(16.dp)
-    val card = Content.flashcards.getValue(m)
+    val card = Content.flashcards(stringResource(R.string.locale)).getValue(m)
     Column(
         modifier.clip(shape).background(p.paper).border(1.dp, p.line, shape)
             .then(if (open) Modifier.testTag("flash-${m.key}").clickable(role = Role.Button, onClick = onClick) else Modifier),
@@ -142,7 +142,7 @@ fun FlashcardsScreen(screen: Screen.Cards, state: UiState, vm: AppViewModel, pad
                 Text(stringResource(R.string.cards_position, pager.currentPage + 1, screen.deck.size), color = p.faded(0.85f), style = MaterialTheme.typography.labelLarge)
             }
             HorizontalPager(pager, Modifier.weight(1f).testTag("cards"), contentPadding = PaddingValues(horizontal = 16.dp), pageSpacing = 12.dp) { i ->
-                FlipCard(Content.flashcards.getValue(screen.deck[i]), flipped && i == pager.currentPage) { flipped = !flipped }
+                FlipCard(Content.flashcards(stringResource(R.string.locale)).getValue(screen.deck[i]), flipped && i == pager.currentPage) { flipped = !flipped }
             }
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 fun answer(known: Boolean) {

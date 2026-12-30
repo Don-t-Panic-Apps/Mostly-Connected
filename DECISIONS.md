@@ -81,6 +81,8 @@ Tre direzioni valutate a parole, senza bozzetti:
 
 ## Tecnica
 
+- **Lingua scelta nell'app,** senza passare dalle impostazioni di Android: funziona anche prima di Android 13. Il motto resta in inglese in tutte e due le lingue.
+- **Nessuna divisione per lingua nell'app bundle:** altrimenti il Play Store installerebbe solo la lingua del telefono e la scelta nelle impostazioni non troverebbe i testi.
 - **JSON letto e scritto a mano** nel salvataggio, senza plugin: il formato è piccolo, con versione, e tollera campi sconosciuti.
 - **Generatore deterministico:** PRNG proprio, limiti in iterazioni, `StrictMath`. Un test ne fissa l'impronta: se cambia, cambia anche la sfida del giorno.
 - **Nessuna libreria di navigazione né di icone:** poche schermate, icone disegnate per l'app.

@@ -55,8 +55,23 @@ object Content {
 
     val worlds: List<World> by lazy { parseWorlds(resource("/campaign.json")) }
     val tutorials: Map<Metric, Tutorial> by lazy { parseTutorials(resource("/tutorials.json")).associateBy { it.metric } }
-    /** In italiano: per un'altra lingua serve un altro file. */
+    /** In italiano. Disegni, reti ed esempi verificati valgono per tutte le lingue: vedi [flashcards] con la lingua. */
     val flashcards: Map<Metric, Flashcard> by lazy { parseFlashcards(resource("/cards.json")).associateBy { it.metric } }
+    private val english: Map<Metric, Flashcard> by lazy {
+        val words = Json.parseToJsonElement(resource("/cards_en.json")).jsonArray.associateBy { Metric.of(it.text("metric")) }
+        flashcards.mapValues { (metric, card) ->
+            val w = words.getValue(metric)
+            card.copy(
+                definition = w.text("definition"), simple = w.text("simple"), example = w.text("example"),
+                // Le formule cambiano solo se contengono parole o decimali.
+                formula = if ("formula" in w.jsonObject) w.text("formula") else card.formula,
+            )
+        }
+    }
+
+    /** Le schede nella lingua dei testi: "it", altrimenti inglese. */
+    fun flashcards(language: String): Map<Metric, Flashcard> = if (language == "it") flashcards else english
+
     val levels: List<Level> by lazy { worlds.flatMap { it.levels } }
     private val byId by lazy { levels.associateBy { it.id } }
 

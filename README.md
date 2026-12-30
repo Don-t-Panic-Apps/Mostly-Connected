@@ -9,7 +9,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
-**20 mondi · 200 livelli · 93 misure · 10 modi di giocare.** Senza rete, senza account, senza raccogliere dati.
+**20 mondi · 200 livelli · 93 misure · 10 modi di giocare · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
 
 <p align="center">
   <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
@@ -44,6 +44,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
+- **Due lingue:** italiano e inglese. Si segue quella del telefono, e l’inglese se non è tradotta; nelle impostazioni si può scegliere.
 - **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
 
 ## Compilare
@@ -85,6 +86,12 @@ Modificare questo README non avvia nulla.
 ## Aggiungere una scheda
 
 Le schede sono in `content/src/main/resources/cards.json`: definizione, formula, parole semplici, esempio e disegno. L'esempio dichiara cosa afferma, in `checks` o con un livello già risolto, e un test lo verifica.
+
+Le parole in inglese stanno in `cards_en.json`; la formula compare solo se contiene parole o decimali.
+
+## Testi e lingue
+
+`values/` è in inglese, perché Android la usa per tutte le lingue non tradotte. `values-it/` è in italiano. Ogni testo nuovo va in tutte e due: `LanguageTest` controlla che esista e abbia gli stessi segnaposto, `ProgressionTest` applica alle due lingue la regola delle parole non ancora introdotte.
 
 ## Aggiungere un livello
 
