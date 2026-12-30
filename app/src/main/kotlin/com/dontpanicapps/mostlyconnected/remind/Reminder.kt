@@ -64,7 +64,8 @@ object Reminder {
             .setContentText(local.getString(R.string.remind_text))
             .setContentIntent(PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true).build()
-        runCatching { NotificationManagerCompat.from(context).notify(1, note) }
+        // Il permesso si controlla in allowed(); se lo si toglie proprio adesso, il promemoria salta e basta.
+        try { NotificationManagerCompat.from(context).notify(1, note) } catch (_: SecurityException) { }
     }
 
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
