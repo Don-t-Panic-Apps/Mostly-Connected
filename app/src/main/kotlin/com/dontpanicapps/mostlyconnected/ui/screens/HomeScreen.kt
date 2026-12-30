@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
 import com.dontpanicapps.mostlyconnected.game.Progress
+import com.dontpanicapps.mostlyconnected.game.Unlock
+import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
@@ -73,7 +75,10 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProfileCard(progress, Modifier.weight(1f), vm::openProfile)
-                IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
+                Box {
+                    IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
+                    if (progress.hasFresh(Unlock.STYLE)) Dot(Modifier.align(Alignment.TopEnd).testTag("dot-settings"))
+                }
             }
             JourneyCard(state, vm)
             Text(stringResource(R.string.home_modes), Modifier.padding(top = 8.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)

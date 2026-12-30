@@ -5,21 +5,21 @@
     <string name="tut_edges_text">Un grafo è fatto di nodi e di archi che li collegano. Trascina da un nodo all’altro per tendere un elastico, oppure toccali uno dopo l’altro. Tocca un elastico per toglierlo. Tieni premuto un nodo per spostarlo: il grafo non cambia. Ogni livello ha un budget di archi da non superare.</string>
     <string name="tut_edges_live">Archi</string>
     <string name="tut_edges_goal">Arriva a 3 archi</string>
-    <string name="tut_edges_formula">m = numero di archi</string>
+    <string name="tut_edges_formula">archi = coppie di nodi collegati</string>
     <string name="tut_edges_mistake">Spostare i nodi non cambia il grafo: contano solo i collegamenti.</string>
     <string name="tut_edges_tip">Conta gli archi rimasti nel budget prima di aggiungerne altri.</string>
     <string name="tut_deg_title">Grado</string>
     <string name="tut_deg_text">Il grado di un nodo è il numero di archi che lo toccano. Ogni arco conta per due nodi, quindi la somma di tutti i gradi è sempre il doppio degli archi.</string>
     <string name="tut_deg_live">Grado di {1}</string>
     <string name="tut_deg_goal">Porta {1} a grado 4</string>
-    <string name="tut_deg_formula">grado(v) = numero di vicini di v</string>
+    <string name="tut_deg_formula">grado di un nodo = quanti vicini ha</string>
     <string name="tut_deg_mistake">La somma dei gradi è sempre pari: non puoi avere un solo nodo di grado dispari.</string>
     <string name="tut_deg_tip">Parti dal nodo con il grado più alto: ha meno scelte libere.</string>
     <string name="tut_dens_title">Densità</string>
     <string name="tut_dens_text">La densità è la frazione di archi presenti rispetto a tutti quelli possibili. Con 5 nodi gli archi possibili sono 10, con 6 sono 15.</string>
     <string name="tut_dens_live">Densità</string>
     <string name="tut_dens_goal">Arriva a 1/2, cioè 5 archi su 10</string>
-    <string name="tut_dens_formula">m / [n(n−1)/2]</string>
+    <string name="tut_dens_formula">archi presenti / archi possibili; con n nodi i possibili sono n(n−1)/2</string>
     <string name="tut_dens_mistake">Contare ogni coppia di nodi due volte: 1 con 2 e 2 con 1 sono lo stesso arco.</string>
     <string name="tut_dens_tip">Trasforma la densità in un numero di archi: moltiplicala per gli archi possibili.</string>
     <string name="tut_comps_title">Componenti</string>
@@ -33,7 +33,7 @@
     <string name="tut_dist_text">Un cammino è una fila di archi che porta da un nodo a un altro. Il cammino minimo è quello con meno archi, e la sua lunghezza è la distanza. Se il vincolo dice 2, non deve esistere una strada più corta.</string>
     <string name="tut_dist_live">Cammino minimo tra {1} e {2}</string>
     <string name="tut_dist_goal">Portalo a 2</string>
-    <string name="tut_dist_formula">d(u,v) = archi del cammino più corto</string>
+    <string name="tut_dist_formula">distanza = archi del cammino più corto</string>
     <string name="tut_dist_mistake">Creare un cammino della lunghezza giusta e lasciare aperta una scorciatoia.</string>
     <string name="tut_dist_tip">Costruisci il cammino richiesto, poi controlla che nessun arco crei una scorciatoia.</string>
     <string name="tut_path_title">Cammino qualsiasi</string>
@@ -47,21 +47,21 @@
     <string name="tut_nsp_text">Tra due nodi possono esserci più cammini minimi, tutti della stessa lunghezza. Qui conta quanti sono. Bastano pochi nodi intermedi per averne parecchi.</string>
     <string name="tut_nsp_live">Cammini minimi tra {1} e {2}</string>
     <string name="tut_nsp_goal">Creane 3 diversi</string>
-    <string name="tut_nsp_formula">σ(u,v) = numero di cammini di lunghezza d(u,v)</string>
+    <string name="tut_nsp_formula">quanti cammini sono lunghi esattamente quanto la distanza</string>
     <string name="tut_nsp_mistake">Aggiungere una strada più corta: azzera il conteggio di tutte le altre.</string>
     <string name="tut_nsp_tip">Aggiungi strade parallele della stessa lunghezza, passando da nodi diversi.</string>
     <string name="tut_ecc_title">Eccentricità</string>
     <string name="tut_ecc_text">L’eccentricità di un nodo è la distanza dal nodo più lontano da lui. Bassa vuol dire centrale, alta vuol dire periferico. Se il grafo non è connesso, qui la consideriamo infinita.</string>
     <string name="tut_ecc_live">Eccentricità di {1}</string>
     <string name="tut_ecc_goal">Portala a 3</string>
-    <string name="tut_ecc_formula">ecc(v) = massimo di d(v,u)</string>
+    <string name="tut_ecc_formula">distanza dal nodo più lontano</string>
     <string name="tut_ecc_mistake">Basta un solo nodo lontano per alzarla, anche se tutti gli altri sono vicini.</string>
     <string name="tut_ecc_tip">Trova il nodo più lontano: è lui a decidere il valore.</string>
     <string name="tut_diam_title">Diametro</string>
     <string name="tut_diam_text">Il diametro è la distanza tra i due nodi più lontani del grafo, cioè l’eccentricità più alta. Se il grafo non è connesso, qui lo consideriamo infinito.</string>
     <string name="tut_diam_live">Diametro</string>
     <string name="tut_diam_goal">Portalo a 3</string>
-    <string name="tut_diam_formula">diam = massimo di ecc(v)</string>
+    <string name="tut_diam_formula">la più grande delle eccentricità</string>
     <string name="tut_diam_mistake">Non è il cammino più lungo possibile: è il più lungo tra i cammini minimi.</string>
     <string name="tut_diam_tip">Per abbassarlo collega le periferie, per alzarlo allunga una catena.</string>
     <string name="tut_tri_title">Triangoli</string>
@@ -103,21 +103,21 @@
     <string name="tut_clo_text">Quanto un nodo è vicino a tutti gli altri della sua componente: numero degli altri nodi diviso la somma delle distanze. Vale 1 se li tocca tutti. Non serve avere molti archi: basta stare nel mezzo.</string>
     <string name="tut_clo_live">Closeness di {2}</string>
     <string name="tut_clo_goal">Rendi massima quella di {2}</string>
-    <string name="tut_clo_formula">(k−1) / somma delle distanze</string>
+    <string name="tut_clo_formula">(k−1) / somma delle distanze, con k nodi nella componente</string>
     <string name="tut_clo_mistake">Confonderla con il grado: un nodo con 2 archi può essere il più vicino a tutti.</string>
     <string name="tut_clo_tip">Metti il nodo tra i gruppi più popolosi: conta la somma delle distanze.</string>
     <string name="tut_bet_title">Betweenness</string>
     <string name="tut_bet_text">Quante volte un nodo sta sui cammini minimi tra gli altri nodi della sua componente. Se i cammini minimi sono più di uno, il merito si divide. Vale 0 se nessuno ha bisogno di passare di lì.</string>
     <string name="tut_bet_live">Betweenness di {4}</string>
     <string name="tut_bet_goal">Rendi massima quella di {4}: prova con {6} e {7}</string>
-    <string name="tut_bet_formula">somma di σ(s,t|v) / σ(s,t), normalizzata</string>
+    <string name="tut_bet_formula">quota dei cammini minimi che passano dal nodo, in media su tutte le coppie</string>
     <string name="tut_bet_mistake">Pensare che servano molti archi: un nodo di passaggio può averne solo 2.</string>
     <string name="tut_bet_tip">Fai passare tutti di lì: togli le strade alternative che lo aggirano.</string>
     <string name="tut_ebet_title">Betweenness degli archi</string>
     <string name="tut_ebet_text">La stessa idea, ma per gli archi: quanti cammini minimi della componente passano da quell’arco. Gli archi che uniscono due gruppi hanno valori alti, quelli dentro un gruppo fitto valori bassi.</string>
     <string name="tut_ebet_live">Arco {4}–{5}</string>
     <string name="tut_ebet_goal">Rendilo massimo: dai compagnia a {5}</string>
-    <string name="tut_ebet_formula">coppie servite dall’arco / [k(k−1)/2]</string>
+    <string name="tut_ebet_formula">quota delle coppie della componente servite dall’arco</string>
     <string name="tut_ebet_mistake">Dimenticare che conta quanti nodi stanno da una parte e dall’altra.</string>
     <string name="tut_ebet_tip">Per un ponte il valore è il prodotto dei nodi ai due lati: bilanciali.</string>
     <string name="tut_dir_title">Grafi diretti</string>
@@ -270,7 +270,7 @@
     <string name="tut_tree_text">Un albero tiene insieme tutti i nodi senza formare cicli. Con n nodi ha sempre n−1 archi: uno in meno e si spezza, uno in più e si crea un ciclo. I nodi con un solo arco si chiamano foglie.</string>
     <string name="tut_tree_live">È un albero?</string>
     <string name="tut_tree_goal">Togli il ciclo e unisci {6}</string>
-    <string name="tut_tree_formula">connesso e senza cicli: n−1 archi</string>
+    <string name="tut_tree_formula">connesso e senza cicli: con n nodi, n−1 archi</string>
     <string name="tut_tree_mistake">Pensare che n−1 archi bastino: se c’è un ciclo, qualche nodo resta fuori.</string>
     <string name="tut_tree_tip">Parti dalle foglie richieste: ogni ramificazione ne aggiunge una.</string>
     <string name="tut_euler_title">Percorso di Eulero</string>
@@ -512,14 +512,14 @@
     <string name="tut_er_text">Il modello più semplice: ogni coppia di nodi si collega con probabilità p, come lanciando un dado. In media gli archi sono p per il numero di coppie. È il termine di paragone per capire se una rete vera ha qualcosa di speciale.</string>
     <string name="tut_er_live">Archi su coppie possibili</string>
     <string name="tut_er_goal">Metti gli archi attesi con p = 1/2</string>
-    <string name="tut_er_formula">p × nodi × (nodi − 1) / 2</string>
+    <string name="tut_er_formula">archi attesi = p × coppie di nodi, con p probabilità di collegarsi</string>
     <string name="tut_er_mistake">Credere che p sia la quota esatta di archi: in una rete casuale è solo la media.</string>
     <string name="tut_er_tip">Conta le coppie, poi moltiplica per p.</string>
     <string name="tut_pk_title">Distribuzione dei gradi</string>
     <string name="tut_pk_text">P(k) è la frazione di nodi che ha grado k. Dice molto più della media: una rete in cui tutti hanno grado 2 e una con un grande hub possono avere la stessa media ma sono diversissime.</string>
     <string name="tut_pk_live">P(1): nodi con un solo arco</string>
     <string name="tut_pk_goal">Fai salire P(1) a 4/5: crea un hub</string>
-    <string name="tut_pk_formula">nodi con grado k / nodi</string>
+    <string name="tut_pk_formula">P(k) = nodi con grado k / tutti i nodi</string>
     <string name="tut_pk_mistake">Confonderla con il grado medio: due reti con la stessa media possono avere distribuzioni opposte.</string>
     <string name="tut_pk_tip">Trasforma le frazioni in numeri di nodi, poi controlla che la somma dei gradi sia pari.</string>
     <string name="tut_apl_title">Distanza media</string>
@@ -537,7 +537,7 @@
     <string name="tut_ws_mistake">Spostare troppi archi: le strade restano corte ma i triangoli spariscono.</string>
     <string name="tut_ws_tip">Le scorciatoie migliori uniscono punti opposti dell’anello.</string>
     <string name="tut_ba_title">Barabási e Albert</string>
-    <string name="tut_ba_text">Le reti crescono: arriva un nodo nuovo e sceglie a chi legarsi. Nel modello di Barabási e Albert la probabilità di essere scelto è proporzionale al grado: chi ha tanti archi ne riceve altri. Così nascono gli hub.</string>
+    <string name="tut_ba_text">Le reti crescono: arriva un nodo nuovo e sceglie a chi legarsi. Nel modello di Barabási e Albert la probabilità di essere scelto è proporzionale al grado: chi ha tanti archi ne riceve altri. Così nascono gli hub, i nodi con tantissimi archi.</string>
     <string name="tut_ba_live">Probabilità che {1} venga scelto</string>
     <string name="tut_ba_goal">Portala a 1/2</string>
     <string name="tut_ba_formula">grado del nodo / somma di tutti i gradi</string>
@@ -561,14 +561,14 @@
     <string name="tut_thr_text">Per una notizia basta un amico; per cambiare abitudine ne servono di più. Qui un nodo adotta la novità solo se lo ha fatto almeno una quota q dei suoi vicini. Chi ha pochi vicini è più facile da convincere.</string>
     <string name="tut_thr_live">Nodi convinti</string>
     <string name="tut_thr_goal">Con soglia 1/2, scegli un nodo che convinca tutti</string>
-    <string name="tut_thr_formula">adotta se vicini convinti / vicini ≥ q</string>
+    <string name="tut_thr_formula">adotta se vicini convinti / vicini ≥ q, la soglia</string>
     <string name="tut_thr_mistake">Partire dal centro e basta: chi ha molti vicini può restare in minoranza.</string>
     <string name="tut_thr_tip">Segui la cascata un passo alla volta: chi supera la soglia per primo?</string>
     <string name="tut_clu_title">Gruppi che resistono</string>
-    <string name="tut_clu_text">Una cascata si ferma quando incontra un gruppo affiatato: se ognuno ha più di una quota 1 − q dei vicini nel gruppo, dall’esterno non arriva mai abbastanza pressione. Tocca i nodi del gruppo che resiste.</string>
+    <string name="tut_clu_text">Una cascata si ferma quando incontra un gruppo affiatato: con soglia q, se ognuno ha più di una quota 1 − q dei vicini nel gruppo, dall’esterno non arriva mai abbastanza pressione. Tocca i nodi del gruppo che resiste.</string>
     <string name="tut_clu_live">Nodi che resistono</string>
     <string name="tut_clu_goal">La novità parte da {1} con soglia 1/2: scegli i 3 che non cederanno mai</string>
-    <string name="tut_clu_formula">vicini nel gruppo / vicini &gt; 1 − q, per ogni nodo del gruppo</string>
+    <string name="tut_clu_formula">vicini nel gruppo / vicini &gt; 1 − q, con q la soglia, per ogni nodo del gruppo</string>
     <string name="tut_clu_mistake">Mettere nel gruppo chi ha metà dei vicini fuori: con q = 1/2 cede.</string>
     <string name="tut_clu_tip">Parti da un triangolo lontano dalla novità e controlla i nodi al confine.</string>
     <string name="tut_vot_title">Modello dell’elettore</string>
@@ -589,7 +589,7 @@
     <string name="tut_def_text">Un’opinione può essere un numero, da 0 a 100. Due vicini si ascoltano solo se la pensano in modo abbastanza simile: allora si incontrano a metà strada. Se la distanza è troppa, non si parlano. Tocca un arco per far discutere i due nodi.</string>
     <string name="tut_def_live">Scarto tra le opinioni</string>
     <string name="tut_def_goal">Si parla se la distanza è minore di 32: riduci lo scarto a 15</string>
-    <string name="tut_def_formula">se la distanza è minore di ε, entrambi vanno alla media</string>
+    <string name="tut_def_formula">se la distanza è sotto il limite, entrambi vanno alla media</string>
     <string name="tut_def_mistake">Avvicinare subito i moderati tra loro: gli estremi restano isolati.</string>
     <string name="tut_def_tip">Usa chi sta in mezzo per avvicinare un estremo, poi l’altro.</string>
     <string name="tut_tpath_title">Cammini nel tempo</string>
@@ -659,7 +659,7 @@
     <string name="tut_hd_text">Si passa da un iperarco a un altro se condividono almeno s nodi. La s-distanza è il numero minimo di passaggi. Aumentando s restano solo i legami robusti, e le distanze crescono.</string>
     <string name="tut_hd_live">Distanza tra A e C, con s = 1</string>
     <string name="tut_hd_goal">Metti B in mezzo e portala a 2</string>
-    <string name="tut_hd_formula">passaggi tra iperarchi con almeno s nodi in comune</string>
+    <string name="tut_hd_formula">passaggi tra iperarchi con almeno s nodi in comune, con s scelto dal livello</string>
     <string name="tut_hd_mistake">Contare i nodi attraversati: si contano i passaggi tra iperarchi.</string>
     <string name="tut_hd_tip">Per allontanare due iperarchi, togli i nodi che hanno in comune e lascia un intermediario.</string>
     <string name="tut_hsc_title">Chiusura simpliciale</string>
@@ -743,12 +743,12 @@
     <string name="tut_lou_text">All’inizio ogni nodo è un gruppo da solo. Poi, uno alla volta, i nodi entrano nel gruppo di un vicino, ma solo se la modularità cresce. È veloce perché guarda solo i vicini. Trascina un nodo su un vicino per farlo entrare nel suo gruppo.</string>
     <string name="tut_lou_live">Modularità</string>
     <string name="tut_lou_goal">Porta la modularità a 0,35 in 4 mosse</string>
-    <string name="tut_lou_formula">entra nel gruppo vicino se Q aumenta</string>
+    <string name="tut_lou_formula">entra nel gruppo vicino se la modularità aumenta</string>
     <string name="tut_lou_mistake">Unire subito i gruppi attraverso un arco che fa da ponte.</string>
     <string name="tut_lou_tip">Comincia dai triangoli: lì il guadagno è più alto.</string>
     <string name="tut_nmi_title">Confrontare divisioni</string>
     <string name="tut_nmi_text">Hai trovato delle comunità e conosci quelle vere: quanto si somigliano? L’informazione mutua normalizzata vale 1 se sono la stessa divisione, qualunque sia il nome dei gruppi, e 0 se una non dice nulla sull’altra. La lettera piccola è la divisione vera.</string>
-    <string name="tut_nmi_live">NMI</string>
+    <string name="tut_nmi_live">NMI, informazione mutua normalizzata</string>
     <string name="tut_nmi_goal">Falla scendere a 0, sempre con 2 gruppi</string>
     <string name="tut_nmi_formula">1 = stessa divisione, 0 = divisioni indipendenti</string>
     <string name="tut_nmi_mistake">Scambiare tutti i nomi per abbassarla: resta 1, perché i gruppi sono gli stessi.</string>
@@ -799,7 +799,7 @@
     <string name="tut_pay_text">Da dove viene la soglia? Se tu e un vicino usate la stessa cosa guadagnate entrambi: a per la novità A, b per l’abitudine B. Se usate cose diverse, niente. Conviene A quando abbastanza vicini la usano: la soglia è b / (a + b).</string>
     <string name="tut_pay_live">Nodi giusti</string>
     <string name="tut_pay_goal">A vale 3, B vale 1. Chi adotta in 2 passi oltre a {1}?</string>
-    <string name="tut_pay_formula">soglia = b / (a + b)</string>
+    <string name="tut_pay_formula">soglia = b / (a + b), con a il guadagno della novità e b quello dell’abitudine</string>
     <string name="tut_pay_mistake">Mettere a al numeratore: più vale la novità, più la soglia è bassa.</string>
     <string name="tut_pay_tip">Calcola la soglia, poi procedi come in una cascata normale.</string>
     <string name="tut_szn_title">Modello di Sznajd</string>
@@ -842,10 +842,10 @@
     <string name="s_mod">Modularità ≥ {d}</string>
     <string name="c_o_gn">Separa la rete in {v} parti tagliando ogni volta l’arco con più betweenness</string>
     <string name="s_o_gn">{v} parti, un taglio alla volta</string>
-    <string name="c_er">Gli archi sono quelli attesi con p = {r}</string>
-    <string name="s_er">Archi attesi, p = {r}</string>
+    <string name="c_er">Gli archi sono quelli attesi se ogni coppia si collega con probabilità {r}</string>
+    <string name="s_er">Archi attesi con probabilità {r}</string>
     <string name="c_pk">La quota di nodi con grado {v} è {r}</string>
-    <string name="s_pk">P({v}) = {r}</string>
+    <string name="s_pk">Nodi di grado {v}: {r}</string>
     <string name="c_apl">La distanza media è {r}</string>
     <string name="s_apl">Distanza media = {r}</string>
     <string name="c_aplmax">La distanza media è al massimo {d}</string>
@@ -855,7 +855,7 @@
     <string name="c_rew">Al massimo {arcs} dell’anello può mancare</string>
     <string name="s_rew">Archi spostati ≤ {v}</string>
     <string name="c_ba">Un nodo nuovo sceglie {a} con probabilità {r}</string>
-    <string name="s_ba">Π di {a} = {r}</string>
+    <string name="s_ba">Probabilità di {a} = {r}</string>
     <string name="c_s_si">Il contagio arriva a tutti in {v} passi al massimo</string>
     <string name="s_s_si">Tutti in {v} passi</string>
     <string name="c_s_vax">Alla fine gli infetti sono al massimo {v}</string>
@@ -909,7 +909,7 @@
     <string name="c_h_proj">La proiezione a clique ha {arcs}</string>
     <string name="s_h_proj">Proiezione: {arcs}</string>
     <string name="c_h_dist">La distanza tra {A} e {B}, con almeno {p} nodi in comune a ogni passo, è {v}</string>
-    <string name="s_h_dist">Distanza {A}–{B} = {v}, s = {p}</string>
+    <string name="s_h_dist">{A}–{B} a {v} passi, {p} in comune</string>
     <string name="c_h_open">I triangoli aperti sono {v}</string>
     <string name="s_h_open">Triangoli aperti = {v}</string>
     <string name="c_h_full">Le terne che si incontrano insieme sono {v}</string>
@@ -922,8 +922,8 @@
     <string name="s_m_blk">Un blocco per componente</string>
     <string name="c_m_sq">Scrivi A²: le passeggiate di due passi tra ogni coppia</string>
     <string name="s_m_sq">A²: passeggiate di 2 passi</string>
-    <string name="c_m_lap">Scrivi il laplaciano, L = D − A</string>
-    <string name="s_m_lap">Laplaciano, D − A</string>
+    <string name="c_m_lap">Scrivi il laplaciano: gradi sulla diagonale, −1 per ogni arco</string>
+    <string name="s_m_lap">Laplaciano</string>
     <string name="c_m_inc">Scrivi la matrice di incidenza: nodi sulle righe, iperarchi sulle colonne</string>
     <string name="s_m_inc">Matrice di incidenza</string>
     <string name="c_m_line">Segna quali iperarchi hanno almeno un nodo in comune</string>
@@ -966,7 +966,7 @@
     <string name="s_lpasync">Tutti insieme, passo {v}</string>
     <string name="c_o_lou">Porta la modularità almeno a {d} spostando un nodo alla volta</string>
     <string name="s_o_lou">Modularità ≥ {d}</string>
-    <string name="c_nmi">L’informazione mutua con i gruppi di partenza è {d}</string>
+    <string name="c_nmi">L’informazione mutua normalizzata (NMI) con i gruppi di partenza è {d}</string>
     <string name="s_nmi">NMI con i gruppi di partenza = {d}</string>
     <string name="c_s_sir">Se l’infezione dura {p} passi e poi si è immuni, chi è infetto al passo {v}?</string>
     <string name="s_s_sir">Infetti al passo {v}, durata {p}</string>

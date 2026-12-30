@@ -527,6 +527,44 @@ class AppTest {
     }
 
     @Test
+    fun `cio che e chiuso non si vede, e quando si apre si annuncia`() {
+        val vm = launch()
+        vm.openTab(Tab.JOURNEY); rule.waitForIdle()
+        assertEquals(listOf(1), vm.state.value.progress.openWorlds)
+        rule.onNodeWithText("Cammini").assertDoesNotExist()
+        vm.openTab(Tab.LAB); rule.waitForIdle()
+        rule.onNodeWithTag("tool-MATRICES").assertDoesNotExist()
+        vm.openTab(Tab.NOTEBOOK); vm.openSection(Section.CARDS); rule.waitForIdle()
+        rule.onNodeWithTag("flash-edges").assertDoesNotExist()
+        // La prima lezione dà una scheda: l'avviso compare a lezione chiusa e poi sparisce da solo.
+        vm.play("1-1"); rule.waitForIdle()
+        rule.onNodeWithTag("news").assertDoesNotExist()
+        rule.mainClock.autoAdvance = false
+        vm.closeCard(); rule.mainClock.advanceTimeBy(800)
+        rule.onNodeWithText("Nuova scheda: Archi").assertIsDisplayed()
+        rule.mainClock.advanceTimeBy(6000)
+        rule.mainClock.autoAdvance = true; rule.waitForIdle()
+        rule.onNodeWithTag("news").assertDoesNotExist()
+        vm.leaveGame(); vm.openTab(Tab.HOME); rule.waitForIdle()
+        rule.onNodeWithTag("dot-NOTEBOOK", useUnmergedTree = true).assertExists()
+        vm.browseCards(Metric.EDGES); rule.waitForIdle(); vm.back(); rule.waitForIdle()
+        rule.onNodeWithTag("dot-NOTEBOOK", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `il settimo livello apre un mondo e il risultato lo dice`() {
+        val vm = launch()
+        for (i in 1..7) {
+            vm.play("1-$i"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+            vm.answer(Content.level("1-$i")!!); vm.verify(); rule.waitForIdle()
+            if (i == 7) rule.onNodeWithText("Nuovo mondo: Cammini").assertExists()
+            vm.leaveGame()
+        }
+        vm.openTab(Tab.JOURNEY); rule.waitForIdle()
+        rule.onNodeWithText("Cammini").assertIsDisplayed()
+    }
+
+    @Test
     fun `ogni gioco parte con il suo invito`() {
         val vm = launch()
         vm.unlockAll(true)

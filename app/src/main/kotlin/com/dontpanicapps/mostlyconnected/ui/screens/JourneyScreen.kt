@@ -65,6 +65,7 @@ import com.dontpanicapps.mostlyconnected.engine.Level
 import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.game.Point
 import com.dontpanicapps.mostlyconnected.game.Progress
+import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
@@ -138,25 +139,26 @@ private val Shapes = listOf(
 @Composable
 fun JourneyScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     val p = LocalPalette.current
-    val worlds = Content.worlds.size
-    val here = state.progress.current?.let { Content.worldOf(it) } ?: worlds
-    val pager = rememberPagerState(initialPage = here - 1) { worlds + 1 }
+    // Si vedono solo i mondi aperti, più una pagina che dice come aprire il prossimo.
+    val open = state.progress.openWorlds
+    val here = open.lastOrNull { Unlock.World(it).key in state.progress.fresh } ?: state.progress.current?.let { Content.worldOf(it) } ?: open.last()
+    val pager = rememberPagerState(initialPage = open.indexOf(here).coerceAtLeast(0)) { open.size + 1 }
     val scope = rememberCoroutineScope()
-    fun go(page: Int) { scope.launch { pager.animateScrollToPage(page.coerceIn(0, worlds)) } }
+    fun go(page: Int) { scope.launch { pager.animateScrollToPage(page.coerceIn(0, open.size)) } }
 
     Column(Modifier.fillMaxSize().background(p.ground).padding(padding).testTag("journey"), horizontalAlignment = Alignment.CenterHorizontally) {
-        WorldStrip(state.progress, pager.currentPage, ::go)
+        WorldStrip(state.progress, open, pager.currentPage, ::go)
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
-            if (page < worlds) WorldPage(page + 1, state, vm, page == pager.currentPage) else MoreWorlds(state.progress.settings.mascot)
+            if (page < open.size) WorldPage(open[page], state, vm, page == pager.currentPage) else MoreWorlds(state.progress)
         }
     }
 }
 
-/** I mondi come nodi di una catena: quello scelto è più grande, i completati sono pieni. */
+/** I mondi aperti come nodi di una catena: quello scelto è più grande, i completati sono pieni. L'ultimo nodo è quello che verrà. */
 @Composable
-private fun WorldStrip(progress: Progress, page: Int, go: (Int) -> Unit) {
+private fun WorldStrip(progress: Progress, open: List<Int>, page: Int, go: (Int) -> Unit) {
     val p = LocalPalette.current
-    val worlds = Content.worlds.size
+    val worlds = open.size
     val scroll = rememberScrollState()
     val step = with(LocalDensity.current) { 48.dp.toPx() }
     LaunchedEffect(page) { scroll.animateScrollTo(max(0f, (page - 2) * step).roundToInt()) }
@@ -164,9 +166,9 @@ private fun WorldStrip(progress: Progress, page: Int, go: (Int) -> Unit) {
         IconTile(AppIcons.Back, stringResource(R.string.journey_previous), { go(page - 1) }, enabled = page > 0)
         Row(Modifier.weight(1f).horizontalScroll(scroll), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             for (i in 0..worlds) {
-                val open = i < worlds && progress.isWorldOpen(i + 1)
-                val done = i < worlds && Content.worlds[i].levels.all { progress.solved(it.id) }
-                val name = if (i < worlds) stringResource(worldName(i + 1)) else stringResource(R.string.journey_more)
+                val here = i < worlds
+                val done = here && Content.worlds[open[i] - 1].levels.all { progress.solved(it.id) }
+                val name = stringResource(if (here) worldName(open[i]) else if (progress.nextWorld != null) R.string.journey_next_world else R.string.journey_more)
                 val on = i == page
                 Box(
                     Modifier.size(width = 40.dp, height = 48.dp).clickable(role = Role.Tab) { go(i) }
@@ -174,12 +176,12 @@ private fun WorldStrip(progress: Progress, page: Int, go: (Int) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
-                        val line = if (open) p.primary else p.faded(0.25f)
+                        val line = if (here) p.primary else p.faded(0.25f)
                         if (i > 0) drawLine(line, Offset(0f, center.y), center, 2.5.dp.toPx())
-                        if (i < worlds) drawLine(if (i + 1 < worlds && progress.isWorldOpen(i + 2)) p.primary else p.faded(0.25f), center, Offset(size.width, center.y), 2.5.dp.toPx())
+                        if (i < worlds) drawLine(if (i + 1 < worlds) p.primary else p.faded(0.25f), center, Offset(size.width, center.y), 2.5.dp.toPx())
                         val r = (if (on) 12.dp else 7.dp).toPx()
                         drawCircle(if (on) p.sun else if (done) p.primary else p.ground, r, center)
-                        drawCircle(if (open || on) p.primary else p.faded(0.35f), r, center, style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
+                        drawCircle(if (here || on) p.primary else p.faded(0.35f), r, center, style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
                     }
                 }
             }
@@ -337,7 +339,6 @@ private fun LevelPanel(world: Int, index: Int, progress: Progress, vm: AppViewMo
             }
             Text(levelSummary(level), color = p.ink, style = MaterialTheme.typography.bodyMedium)
             when {
-                !progress.isWorldOpen(world) -> Text(stringResource(R.string.world_locked, Content.TO_UNLOCK_NEXT, stringResource(worldName(world - 1))), color = p.ink, style = MaterialTheme.typography.bodyMedium)
                 !open -> Text(stringResource(R.string.journey_locked, index), color = p.ink, style = MaterialTheme.typography.bodyMedium)
                 fresh.isNotEmpty() -> Text(
                     stringResource(R.string.journey_new, fresh.map { stringResource(it.texts.title) }.joinToString(", ")),
@@ -350,14 +351,17 @@ private fun LevelPanel(world: Int, index: Int, progress: Progress, vm: AppViewMo
 }
 
 @Composable
-private fun MoreWorlds(mascot: Boolean) {
+private fun MoreWorlds(progress: Progress) {
     val p = LocalPalette.current
+    val next = progress.nextWorld
     Column(
-        Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxSize().padding(28.dp).testTag("next-world"), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        if (mascot) Ed(Mood.THINK, 170.dp)
-        Text(stringResource(R.string.journey_more), color = p.ink, style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.journey_more_about), Modifier.widthIn(max = 340.dp), color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        if (progress.settings.mascot) Ed(Mood.THINK, 170.dp)
+        Text(stringResource(if (next == null) R.string.journey_more else R.string.journey_next_world), color = p.ink, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            next?.let { (world, left) -> pluralStringResource(R.plurals.journey_next_world_about, left, left, stringResource(worldName(world - 1))) } ?: stringResource(R.string.journey_more_about),
+            Modifier.widthIn(max = 340.dp), color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }

@@ -71,6 +71,7 @@ object Codec {
         },
         "plays" to JsonArray(p.plays.map { text(it.name) }),
         "tools" to JsonArray(p.tools.map { text(it.name) }),
+        "fresh" to JsonArray(p.fresh.map { text(it) }),
         "unlockAll" to JsonPrimitive(p.unlockAll),
     ).toString()
 
@@ -114,6 +115,7 @@ object Codec {
             ),
             plays = o.list("plays").mapNotNull { enum<Play>(it.string()) }.toSet(),
             tools = o.list("tools").mapNotNull { enum<LabTool>(it.string()) }.toSet(),
+            fresh = o.list("fresh").mapNotNull { it.string() }.toSet(),
             unlockAll = o.bool("unlockAll") ?: false,
         )
     }

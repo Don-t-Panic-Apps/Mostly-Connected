@@ -5,21 +5,21 @@
     <string name="tut_edges_text">A graph is made of nodes and of edges that connect them. Drag from one node to another to stretch an elastic, or tap them one after the other. Tap an elastic to remove it. Hold a node to move it: the graph doesn’t change. Every level has an edge budget you can’t exceed.</string>
     <string name="tut_edges_live">Edges</string>
     <string name="tut_edges_goal">Get to 3 edges</string>
-    <string name="tut_edges_formula">m = number of edges</string>
+    <string name="tut_edges_formula">edges = pairs of connected nodes</string>
     <string name="tut_edges_mistake">Moving the nodes doesn’t change the graph: only the connections count.</string>
     <string name="tut_edges_tip">Count the edges left in your budget before adding more.</string>
     <string name="tut_deg_title">Degree</string>
     <string name="tut_deg_text">The degree of a node is the number of edges that touch it. Every edge counts for two nodes, so the sum of all degrees is always twice the number of edges.</string>
     <string name="tut_deg_live">Degree of {1}</string>
     <string name="tut_deg_goal">Bring {1} to degree 4</string>
-    <string name="tut_deg_formula">degree(v) = number of neighbours of v</string>
+    <string name="tut_deg_formula">degree of a node = how many neighbours it has</string>
     <string name="tut_deg_mistake">The sum of the degrees is always even: you can’t have just one node of odd degree.</string>
     <string name="tut_deg_tip">Start from the node with the highest degree: it has the least freedom.</string>
     <string name="tut_dens_title">Density</string>
     <string name="tut_dens_text">Density is the fraction of edges present out of all the possible ones. With 5 nodes there are 10 possible edges, with 6 there are 15.</string>
     <string name="tut_dens_live">Density</string>
     <string name="tut_dens_goal">Get to 1/2, that is 5 edges out of 10</string>
-    <string name="tut_dens_formula">m / [n(n−1)/2]</string>
+    <string name="tut_dens_formula">edges present / possible edges; with n nodes the possible ones are n(n−1)/2</string>
     <string name="tut_dens_mistake">Counting every pair of nodes twice: 1 with 2 and 2 with 1 are the same edge.</string>
     <string name="tut_dens_tip">Turn density into a number of edges: multiply it by the possible edges.</string>
     <string name="tut_comps_title">Components</string>
@@ -33,7 +33,7 @@
     <string name="tut_dist_text">A path is a string of edges leading from one node to another. The shortest path is the one with the fewest edges, and its length is the distance. If the rule says 2, no shorter way may exist.</string>
     <string name="tut_dist_live">Shortest path between {1} and {2}</string>
     <string name="tut_dist_goal">Bring it to 2</string>
-    <string name="tut_dist_formula">d(u,v) = edges of the shortest path</string>
+    <string name="tut_dist_formula">distance = edges of the shortest path</string>
     <string name="tut_dist_mistake">Creating a path of the right length while leaving a shortcut open.</string>
     <string name="tut_dist_tip">Build the path you need, then check that no edge creates a shortcut.</string>
     <string name="tut_path_title">Any path</string>
@@ -47,21 +47,21 @@
     <string name="tut_nsp_text">Two nodes can have several shortest paths between them, all of the same length. Here you count how many there are. A few nodes in between are enough to get plenty.</string>
     <string name="tut_nsp_live">Shortest paths between {1} and {2}</string>
     <string name="tut_nsp_goal">Create 3 different ones</string>
-    <string name="tut_nsp_formula">σ(u,v) = number of paths of length d(u,v)</string>
+    <string name="tut_nsp_formula">how many paths are exactly as long as the distance</string>
     <string name="tut_nsp_mistake">Adding a shorter way: it wipes out the count of all the others.</string>
     <string name="tut_nsp_tip">Add parallel ways of the same length, going through different nodes.</string>
     <string name="tut_ecc_title">Eccentricity</string>
     <string name="tut_ecc_text">The eccentricity of a node is its distance from the node farthest from it. Low means central, high means peripheral. If the graph is not connected, here we take it as infinite.</string>
     <string name="tut_ecc_live">Eccentricity of {1}</string>
     <string name="tut_ecc_goal">Bring it to 3</string>
-    <string name="tut_ecc_formula">ecc(v) = maximum of d(v,u)</string>
+    <string name="tut_ecc_formula">distance from the farthest node</string>
     <string name="tut_ecc_mistake">A single far node is enough to raise it, even if all the others are close.</string>
     <string name="tut_ecc_tip">Find the farthest node: it alone decides the value.</string>
     <string name="tut_diam_title">Diameter</string>
     <string name="tut_diam_text">The diameter is the distance between the two farthest nodes of the graph, that is the highest eccentricity. If the graph is not connected, here we take it as infinite.</string>
     <string name="tut_diam_live">Diameter</string>
     <string name="tut_diam_goal">Bring it to 3</string>
-    <string name="tut_diam_formula">diam = maximum of ecc(v)</string>
+    <string name="tut_diam_formula">the largest of the eccentricities</string>
     <string name="tut_diam_mistake">It is not the longest possible path: it is the longest among the shortest paths.</string>
     <string name="tut_diam_tip">To lower it connect the outskirts, to raise it stretch a chain.</string>
     <string name="tut_tri_title">Triangles</string>
@@ -103,21 +103,21 @@
     <string name="tut_clo_text">How close a node is to all the others in its component: the number of other nodes divided by the sum of the distances. It is 1 if it touches them all. You don’t need many edges: being in the middle is enough.</string>
     <string name="tut_clo_live">Closeness of {2}</string>
     <string name="tut_clo_goal">Make that of {2} the highest</string>
-    <string name="tut_clo_formula">(k−1) / sum of the distances</string>
+    <string name="tut_clo_formula">(k−1) / sum of the distances, with k nodes in the component</string>
     <string name="tut_clo_mistake">Confusing it with degree: a node with 2 edges can be the closest to everyone.</string>
     <string name="tut_clo_tip">Put the node between the largest groups: what counts is the sum of the distances.</string>
     <string name="tut_bet_title">Betweenness</string>
     <string name="tut_bet_text">How often a node lies on the shortest paths between the other nodes of its component. If there is more than one shortest path, the credit is shared. It is 0 if nobody needs to pass through it.</string>
     <string name="tut_bet_live">Betweenness of {4}</string>
     <string name="tut_bet_goal">Make that of {4} the highest: try {6} and {7}</string>
-    <string name="tut_bet_formula">sum of σ(s,t|v) / σ(s,t), normalized</string>
+    <string name="tut_bet_formula">share of shortest paths going through the node, averaged over all pairs</string>
     <string name="tut_bet_mistake">Thinking that it takes many edges: a node in the middle may have just 2.</string>
     <string name="tut_bet_tip">Make everyone pass through it: remove the alternative ways around it.</string>
     <string name="tut_ebet_title">Edge betweenness</string>
     <string name="tut_ebet_text">The same idea, but for edges: how many shortest paths of the component go through that edge. Edges joining two groups have high values, those inside a dense group low ones.</string>
     <string name="tut_ebet_live">Edge {4}–{5}</string>
     <string name="tut_ebet_goal">Make it the highest: give {5} some company</string>
-    <string name="tut_ebet_formula">pairs served by the edge / [k(k−1)/2]</string>
+    <string name="tut_ebet_formula">share of the pairs of the component served by the edge</string>
     <string name="tut_ebet_mistake">Forgetting that what counts is how many nodes are on each side.</string>
     <string name="tut_ebet_tip">For a bridge the value is the product of the nodes on the two sides: balance them.</string>
     <string name="tut_dir_title">Directed graphs</string>
@@ -270,7 +270,7 @@
     <string name="tut_tree_text">A tree holds all the nodes together without forming cycles. With n nodes it always has n−1 edges: one less and it splits, one more and a cycle appears. Nodes with a single edge are called leaves.</string>
     <string name="tut_tree_live">Is it a tree?</string>
     <string name="tut_tree_goal">Remove the cycle and join {6}</string>
-    <string name="tut_tree_formula">connected and without cycles: n−1 edges</string>
+    <string name="tut_tree_formula">connected and without cycles: with n nodes, n−1 edges</string>
     <string name="tut_tree_mistake">Thinking that n−1 edges are enough: if there is a cycle, some node is left out.</string>
     <string name="tut_tree_tip">Start from the leaves you need: every branching adds one.</string>
     <string name="tut_euler_title">Euler path</string>
@@ -512,14 +512,14 @@
     <string name="tut_er_text">The simplest model: each pair of nodes connects with probability p, as if rolling a die. On average the edges are p times the number of pairs. It is the yardstick for telling whether a real network has anything special.</string>
     <string name="tut_er_live">Edges out of possible pairs</string>
     <string name="tut_er_goal">Place the edges expected with p = 1/2</string>
-    <string name="tut_er_formula">p × nodes × (nodes − 1) / 2</string>
+    <string name="tut_er_formula">expected edges = p × pairs of nodes, with p the probability of connecting</string>
     <string name="tut_er_mistake">Believing that p is the exact share of edges: in a random network it is only the average.</string>
     <string name="tut_er_tip">Count the pairs, then multiply by p.</string>
     <string name="tut_pk_title">Degree distribution</string>
     <string name="tut_pk_text">P(k) is the fraction of nodes that have degree k. It says much more than the average: a network where everyone has degree 2 and one with a big hub can have the same average and be completely different.</string>
     <string name="tut_pk_live">P(1): nodes with a single edge</string>
     <string name="tut_pk_goal">Raise P(1) to 4/5: create a hub</string>
-    <string name="tut_pk_formula">nodes with degree k / nodes</string>
+    <string name="tut_pk_formula">P(k) = nodes with degree k / all nodes</string>
     <string name="tut_pk_mistake">Confusing it with the average degree: two networks with the same average can have opposite distributions.</string>
     <string name="tut_pk_tip">Turn the fractions into numbers of nodes, then check that the sum of the degrees is even.</string>
     <string name="tut_apl_title">Average distance</string>
@@ -537,7 +537,7 @@
     <string name="tut_ws_mistake">Moving too many edges: the routes stay short but the triangles disappear.</string>
     <string name="tut_ws_tip">The best shortcuts join opposite points of the ring.</string>
     <string name="tut_ba_title">Barabási and Albert</string>
-    <string name="tut_ba_text">Networks grow: a new node arrives and chooses whom to tie to. In the Barabási and Albert model the probability of being chosen is proportional to degree: those with many edges get more. This is how hubs are born.</string>
+    <string name="tut_ba_text">Networks grow: a new node arrives and chooses whom to tie to. In the Barabási and Albert model the probability of being chosen is proportional to degree: those with many edges get more. This is how hubs are born, the nodes with a great many edges.</string>
     <string name="tut_ba_live">Probability that {1} is chosen</string>
     <string name="tut_ba_goal">Bring it to 1/2</string>
     <string name="tut_ba_formula">degree of the node / sum of all the degrees</string>
@@ -561,14 +561,14 @@
     <string name="tut_thr_text">For a piece of news one friend is enough; to change a habit it takes more. Here a node adopts the novelty only if at least a share q of its neighbours has. Those with few neighbours are easier to persuade.</string>
     <string name="tut_thr_live">Persuaded nodes</string>
     <string name="tut_thr_goal">With threshold 1/2, choose a node that persuades everyone</string>
-    <string name="tut_thr_formula">adopts if persuaded neighbours / neighbours ≥ q</string>
+    <string name="tut_thr_formula">adopts if persuaded neighbours / neighbours ≥ q, the threshold</string>
     <string name="tut_thr_mistake">Just starting from the centre: those with many neighbours can remain in the minority.</string>
     <string name="tut_thr_tip">Follow the cascade one step at a time: who passes the threshold first?</string>
     <string name="tut_clu_title">Groups that resist</string>
-    <string name="tut_clu_text">A cascade stops when it meets a close-knit group: if everyone has more than a share 1 − q of their neighbours inside the group, there is never enough pressure from outside. Tap the nodes of the group that resists.</string>
+    <string name="tut_clu_text">A cascade stops when it meets a close-knit group: with threshold q, if everyone has more than a share 1 − q of their neighbours inside the group, there is never enough pressure from outside. Tap the nodes of the group that resists.</string>
     <string name="tut_clu_live">Nodes that resist</string>
     <string name="tut_clu_goal">The novelty starts from {1} with threshold 1/2: choose the 3 that will never give in</string>
-    <string name="tut_clu_formula">neighbours in the group / neighbours &gt; 1 − q, for every node of the group</string>
+    <string name="tut_clu_formula">neighbours in the group / neighbours &gt; 1 − q, with q the threshold, for every node of the group</string>
     <string name="tut_clu_mistake">Putting in the group someone with half their neighbours outside: with q = 1/2 they give in.</string>
     <string name="tut_clu_tip">Start from a triangle far from the novelty and check the nodes on the boundary.</string>
     <string name="tut_vot_title">Voter model</string>
@@ -589,7 +589,7 @@
     <string name="tut_def_text">An opinion can be a number, from 0 to 100. Two neighbours listen to each other only if their views are similar enough: then they meet halfway. If the distance is too large, they don’t talk. Tap an edge to make its two nodes discuss.</string>
     <string name="tut_def_live">Gap between opinions</string>
     <string name="tut_def_goal">They talk if the distance is less than 32: reduce the gap to 15</string>
-    <string name="tut_def_formula">if the distance is less than ε, both move to the average</string>
+    <string name="tut_def_formula">if the distance is below the limit, both move to the average</string>
     <string name="tut_def_mistake">Bringing the moderates together right away: the extremes are left isolated.</string>
     <string name="tut_def_tip">Use those in the middle to bring one extreme closer, then the other.</string>
     <string name="tut_tpath_title">Paths in time</string>
@@ -659,7 +659,7 @@
     <string name="tut_hd_text">You move from one hyperedge to another if they share at least s nodes. The s-distance is the minimum number of moves. As s grows only the sturdy ties are left, and distances grow.</string>
     <string name="tut_hd_live">Distance between A and C, with s = 1</string>
     <string name="tut_hd_goal">Put B in the middle and bring it to 2</string>
-    <string name="tut_hd_formula">moves between hyperedges with at least s nodes in common</string>
+    <string name="tut_hd_formula">moves between hyperedges with at least s nodes in common, with s set by the level</string>
     <string name="tut_hd_mistake">Counting the nodes crossed: you count the moves between hyperedges.</string>
     <string name="tut_hd_tip">To pull two hyperedges apart, remove the nodes they share and leave a go-between.</string>
     <string name="tut_hsc_title">Simplicial closure</string>
@@ -743,12 +743,12 @@
     <string name="tut_lou_text">At first each node is a group of its own. Then, one at a time, nodes join a neighbour’s group, but only if modularity grows. It is fast because it only looks at neighbours. Drag a node onto a neighbour to make it join that group.</string>
     <string name="tut_lou_live">Modularity</string>
     <string name="tut_lou_goal">Bring modularity to 0.35 in 4 moves</string>
-    <string name="tut_lou_formula">join the neighbouring group if Q increases</string>
+    <string name="tut_lou_formula">join the neighbouring group if modularity increases</string>
     <string name="tut_lou_mistake">Merging groups right away across an edge that acts as a bridge.</string>
     <string name="tut_lou_tip">Begin with the triangles: that is where the gain is highest.</string>
     <string name="tut_nmi_title">Comparing divisions</string>
     <string name="tut_nmi_text">You found some communities and you know the true ones: how similar are they? Normalized mutual information is 1 if they are the same division, whatever the groups are called, and 0 if one says nothing about the other. The small letter is the true division.</string>
-    <string name="tut_nmi_live">NMI</string>
+    <string name="tut_nmi_live">NMI, normalized mutual information</string>
     <string name="tut_nmi_goal">Make it drop to 0, still with 2 groups</string>
     <string name="tut_nmi_formula">1 = same division, 0 = independent divisions</string>
     <string name="tut_nmi_mistake">Swapping all the names to lower it: it stays 1, because the groups are the same.</string>
@@ -799,7 +799,7 @@
     <string name="tut_pay_text">Where does the threshold come from? If you and a neighbour use the same thing you both gain: a for the novelty A, b for the habit B. If you use different things, nothing. A pays off when enough neighbours use it: the threshold is b / (a + b).</string>
     <string name="tut_pay_live">Correct nodes</string>
     <string name="tut_pay_goal">A is worth 3, B is worth 1. Who adopts in 2 steps besides {1}?</string>
-    <string name="tut_pay_formula">threshold = b / (a + b)</string>
+    <string name="tut_pay_formula">threshold = b / (a + b), with a the gain from the novelty and b the one from the habit</string>
     <string name="tut_pay_mistake">Putting a in the numerator: the more the novelty is worth, the lower the threshold.</string>
     <string name="tut_pay_tip">Compute the threshold, then proceed as in an ordinary cascade.</string>
     <string name="tut_szn_title">Sznajd model</string>
@@ -842,10 +842,10 @@
     <string name="s_mod">Modularity ≥ {d}</string>
     <string name="c_o_gn">Split the network into {v} parts, always cutting the edge with the highest betweenness</string>
     <string name="s_o_gn">{v} parts, one cut at a time</string>
-    <string name="c_er">The edges are those expected with p = {r}</string>
-    <string name="s_er">Expected edges, p = {r}</string>
+    <string name="c_er">The edges are those expected if each pair connects with probability {r}</string>
+    <string name="s_er">Edges expected with probability {r}</string>
     <string name="c_pk">The share of nodes with degree {v} is {r}</string>
-    <string name="s_pk">P({v}) = {r}</string>
+    <string name="s_pk">Nodes of degree {v}: {r}</string>
     <string name="c_apl">The average distance is {r}</string>
     <string name="s_apl">Average distance = {r}</string>
     <string name="c_aplmax">The average distance is at most {d}</string>
@@ -855,7 +855,7 @@
     <string name="c_rew">At most {arcs} of the ring may be missing</string>
     <string name="s_rew">Edges moved ≤ {v}</string>
     <string name="c_ba">A new node chooses {a} with probability {r}</string>
-    <string name="s_ba">Π of {a} = {r}</string>
+    <string name="s_ba">Probability of {a} = {r}</string>
     <string name="c_s_si">The contagion reaches everyone in {v} steps at most</string>
     <string name="s_s_si">Everyone in {v} steps</string>
     <string name="c_s_vax">In the end there are at most {v} infected</string>
@@ -909,7 +909,7 @@
     <string name="c_h_proj">The clique projection has {arcs}</string>
     <string name="s_h_proj">Projection: {arcs}</string>
     <string name="c_h_dist">The distance between {A} and {B}, with at least {p} nodes in common at every step, is {v}</string>
-    <string name="s_h_dist">Distance {A}–{B} = {v}, s = {p}</string>
+    <string name="s_h_dist">{A}–{B} in {v} steps, {p} shared</string>
     <string name="c_h_open">There are {v} open triangles</string>
     <string name="s_h_open">Open triangles = {v}</string>
     <string name="c_h_full">There are {v} triples that meet all together</string>
@@ -922,8 +922,8 @@
     <string name="s_m_blk">One block per component</string>
     <string name="c_m_sq">Write A²: the walks of two steps between each pair</string>
     <string name="s_m_sq">A²: walks of 2 steps</string>
-    <string name="c_m_lap">Write the Laplacian, L = D − A</string>
-    <string name="s_m_lap">Laplacian, D − A</string>
+    <string name="c_m_lap">Write the Laplacian: degrees on the diagonal, −1 for each edge</string>
+    <string name="s_m_lap">Laplacian</string>
     <string name="c_m_inc">Write the incidence matrix: nodes on the rows, hyperedges on the columns</string>
     <string name="s_m_inc">Incidence matrix</string>
     <string name="c_m_line">Mark which hyperedges have at least one node in common</string>
@@ -966,7 +966,7 @@
     <string name="s_lpasync">All together, step {v}</string>
     <string name="c_o_lou">Bring modularity to at least {d} by moving one node at a time</string>
     <string name="s_o_lou">Modularity ≥ {d}</string>
-    <string name="c_nmi">The mutual information with the starting groups is {d}</string>
+    <string name="c_nmi">The normalized mutual information (NMI) with the starting groups is {d}</string>
     <string name="s_nmi">NMI with the starting groups = {d}</string>
     <string name="c_s_sir">If the infection lasts {p} steps and then you are immune, who is infected at step {v}?</string>
     <string name="s_s_sir">Infected at step {v}, lasting {p}</string>

@@ -38,7 +38,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
 - **Viaggio:** 200 livelli in 20 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
 - **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
-- **94 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **94 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`. Ogni simbolo delle formule è spiegato nella scheda.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
 - **Laboratorio:** tavola libera in sette modalità: misure, matrici, comunità, contagi, opinioni, tempo e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
@@ -88,6 +88,8 @@ Modificare questo README non avvia nulla.
 Le schede sono in `content/src/main/resources/cards.json`: definizione, formula, parole semplici, esempio e disegno. L'esempio dichiara cosa afferma, in `checks` o con un livello già risolto, e un test lo verifica.
 
 Le parole in inglese stanno in `cards_en.json`; la formula compare solo se contiene parole o decimali.
+
+Ogni formula ha una `legend`: un significato per ogni simbolo. `ContentTest` si ferma se una lettera o un segno resta senza spiegazione.
 
 ## Testi e lingue
 

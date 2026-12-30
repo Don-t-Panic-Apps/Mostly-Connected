@@ -83,6 +83,8 @@ data class Progress(
     val plays: Set<Play> = emptySet(),
     /** Le modalità del laboratorio già provate. */
     val tools: Set<LabTool> = emptySet(),
+    /** Le chiavi degli [Unlock] non ancora visti: accendono un punto dove si trovano. */
+    val fresh: Set<String> = emptySet(),
     /** Solo per le versioni di prova. */
     val unlockAll: Boolean = false,
 ) {
@@ -93,6 +95,15 @@ data class Progress(
     /** Un mondo resta aperto anche se in seguito ne viene inserito uno prima. */
     fun isWorldOpen(world: Int) = unlockAll || world == 1 || Content.worlds[world - 1].levels.any { solved(it.id) } ||
         Content.worlds[world - 2].levels.count { solved(it.id) } >= Content.TO_UNLOCK_NEXT
+
+    val openWorlds: List<Int> get() = Content.worlds.indices.map { it + 1 }.filter { isWorldOpen(it) }
+    /** Il prossimo mondo ancora nascosto, e quanti livelli mancano per aprirlo. */
+    val nextWorld: Pair<Int, Int>?
+        get() = Content.worlds.indices.map { it + 1 }.firstOrNull { !isWorldOpen(it) }
+            ?.let { w -> w to Content.TO_UNLOCK_NEXT - Content.worlds[w - 2].levels.count { l -> solved(l.id) } }
+
+    fun hasFresh(prefix: String) = fresh.any { it.startsWith(prefix) }
+    fun seen(prefix: String) = if (hasFresh(prefix)) copy(fresh = fresh.filterNot { it.startsWith(prefix) }.toSet()) else this
 
     fun isOpen(id: String): Boolean {
         val levels = Content.worlds[Content.worldOf(id) - 1].levels
@@ -135,6 +146,8 @@ data class Outcome(
     val points: Int = 0,
     /** Il nuovo livello del giocatore, se è salito. */
     val levelUp: Int? = null,
+    /** Mondi, modalità e aspetti aperti da questa partita. */
+    val news: List<Unlock> = emptyList(),
 )
 
 object Scoring {
@@ -170,6 +183,7 @@ object Scoring {
             unlocked = Achievement.entries.filter { it in fresh },
             insight = Coach.insight(s),
             points = gained.second - gained.first,
+            news = Unlock.between(p, next).filter { it !is Unlock.Award },
             levelUp = Points.level(gained.second).takeIf { it > Points.level(gained.first) },
         )
     }

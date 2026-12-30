@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dontpanicapps.mostlyconnected.R
+import androidx.compose.foundation.layout.offset
+import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.ui.screens.BoardsScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.CardScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.FlashcardsScreen
@@ -86,13 +88,14 @@ private fun Screens(state: UiState, vm: AppViewModel) {
             is Screen.MetricPage -> MetricScreen(screen.metric, state.progress.pool, vm, safe)
             Screen.Tabs -> Tabs(state, vm)
         }
+        NewsBanner(state, vm, safe)
     }
 }
 
 @Composable
 private fun Tabs(state: UiState, vm: AppViewModel) {
     Scaffold(
-        bottomBar = { NavBar(state.tab, vm::openTab) },
+        bottomBar = { NavBar(state, vm::openTab) },
         contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = LocalPalette.current.ground,
     ) { padding ->
@@ -106,7 +109,7 @@ private fun Tabs(state: UiState, vm: AppViewModel) {
 }
 
 @Composable
-private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
+private fun NavBar(state: UiState, onOpen: (Tab) -> Unit) {
     val p = LocalPalette.current
     val items = listOf(
         Triple(Tab.HOME, AppIcons.Home, R.string.nav_home),
@@ -116,7 +119,8 @@ private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
     )
     Row(Modifier.fillMaxWidth().background(p.paper).navigationBarsPadding().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for ((tab, icon, name) in items) {
-            val on = tab == current
+            val on = tab == state.tab
+            val news = state.progress.hasFresh(when (tab) { Tab.HOME -> Unlock.MODE; Tab.JOURNEY -> Unlock.WORLD; Tab.LAB -> Unlock.TOOL; Tab.NOTEBOOK -> Unlock.CARD })
             val ink = if (on) p.primary else p.faded(0.75f)
             Column(
                 Modifier
@@ -126,7 +130,10 @@ private fun NavBar(current: Tab, onOpen: (Tab) -> Unit) {
                     .padding(vertical = 5.dp, horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                Icon(icon, null, Modifier.size(22.dp), tint = ink)
+                Box {
+                    Icon(icon, null, Modifier.size(22.dp), tint = ink)
+                    if (news && !on) Dot(Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-3).dp).testTag("dot-$tab"))
+                }
                 // Le quattro etichette devono restare intere: qui il testo cresce al massimo di un quarto.
                 val size = with(LocalDensity.current) { (13.dp * fontScale.coerceIn(1f, 1.15f)).toSp() }
                 Text(stringResource(name), color = ink, style = MaterialTheme.typography.labelMedium, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)

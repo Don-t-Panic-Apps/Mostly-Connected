@@ -19,6 +19,7 @@ import com.dontpanicapps.mostlyconnected.engine.Puzzle
 import com.dontpanicapps.mostlyconnected.engine.Shape
 import com.dontpanicapps.mostlyconnected.game.Workshop
 import com.dontpanicapps.mostlyconnected.game.Splitter
+import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.Bench
 import com.dontpanicapps.mostlyconnected.game.Achievement
@@ -150,6 +151,8 @@ data class UiState(
     val picked: Int = 0,
     val message: Message? = null,
     val outcome: Outcome? = null,
+    /** Sblocchi da annunciare fuori dalla schermata del risultato. */
+    val news: List<Unlock> = emptyList(),
     val resultVisible: Boolean = false,
     val busy: Boolean = false,
     val card: CardState? = null,
@@ -196,9 +199,43 @@ class AppViewModel(
     // --- Navigazione ------------------------------------------------------------------------
 
     fun endOpening() = _state.update { it.copy(opening = false) }
-    fun openTab(tab: Tab) = _state.update { it.copy(tab = tab, today = today()) }
+    fun openTab(tab: Tab) { leave(_state.value); _state.update { it.copy(tab = tab, today = today()) } }
     fun openSettings() = _state.update { it.copy(screen = Screen.SettingsPage) }
-    fun openSection(s: Section) = _state.update { it.copy(section = s) }
+    fun openSection(s: Section) { leave(_state.value); _state.update { it.copy(section = s) } }
+
+    /** Uscendo da una pagina, le sue novità sono state viste. */
+    private fun leave(s: UiState) {
+        val prefix = when {
+            s.screen == Screen.SettingsPage -> Unlock.STYLE
+            s.tab == Tab.JOURNEY -> Unlock.WORLD
+            s.tab == Tab.LAB -> Unlock.TOOL
+            s.tab == Tab.HOME -> Unlock.MODE
+            s.section == Section.CARDS -> Unlock.CARD
+            else -> Unlock.AWARD.takeIf { s.section == Section.AWARDS } ?: return
+        }
+        if (s.progress.hasFresh(prefix)) updateProgress { it.seen(prefix) }
+    }
+
+    /** Una scheda sfogliata non è più nuova. */
+    fun cardShown(m: Metric) = Unlock.Card(m).key.let { key -> if (key in _state.value.progress.fresh) updateProgress { it.copy(fresh = it.fresh - key) } }
+
+    fun newsSeen() = _state.update { it.copy(news = emptyList()) }
+
+    /** Porta dove si trova la novità. Durante una partita chiude soltanto l'avviso. */
+    fun openNews(u: Unlock) {
+        newsSeen()
+        if (_state.value.screen == Screen.Play) return
+        when (u) {
+            is Unlock.World -> goTo(Tab.JOURNEY)
+            is Unlock.Tool -> { goTo(Tab.LAB); labTool(u.tool) }
+            is Unlock.Card -> browseCards(u.metric)
+            Unlock.Daily, Unlock.Series -> goTo(Tab.HOME)
+            is Unlock.Look, is Unlock.Board -> openSettings()
+            is Unlock.Award -> { goTo(Tab.NOTEBOOK); openSection(Section.AWARDS) }
+        }
+    }
+
+    private fun goTo(tab: Tab) { openTab(tab); _state.update { it.copy(screen = Screen.Tabs) } }
 
     /** Tutte le schede note, a partire da [first]. */
     fun browseCards(first: Metric? = null) = _state.update { s ->
@@ -305,7 +342,8 @@ class AppViewModel(
             Screen.Card -> closeCard()
             Screen.Play -> leaveGame()
             is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
-            Screen.SettingsPage, Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards -> _state.update { it.copy(screen = Screen.Tabs) }
+            Screen.SettingsPage -> { leave(s); _state.update { it.copy(screen = Screen.Tabs) } }
+            Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards -> _state.update { it.copy(screen = Screen.Tabs) }
         }
         return true
     }
@@ -507,7 +545,8 @@ class AppViewModel(
     private fun finish(g: GameState) {
         val (progress, outcome) = Scoring.record(_state.value.progress, g)
         cue(if (g.status == Status.WON) Cue.WIN else Cue.FAIL)
-        updateProgress { progress }
+        // Gli sblocchi di una partita si leggono nel risultato.
+        updateProgress(announce = false) { progress }
         _state.update { it.copy(outcome = outcome, resultVisible = true, message = null, picked = 0) }
         saveGame(null)
         submitScores()
@@ -664,8 +703,12 @@ class AppViewModel(
     fun unlockAll(on: Boolean) = updateProgress { it.copy(unlockAll = on) }
     fun reset() = updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board), profile = it.profile) }
 
-    private fun updateProgress(change: (Progress) -> Progress) {
-        _state.update { it.copy(progress = change(it.progress)) }
+    private fun updateProgress(announce: Boolean = true, change: (Progress) -> Progress) {
+        _state.update {
+            val next = change(it.progress)
+            val news = Unlock.between(it.progress, next)
+            it.copy(progress = next.copy(fresh = next.fresh + news.map { u -> u.key }), news = if (announce) (it.news + news).distinct() else it.news)
+        }
         val p = _state.value.progress
         viewModelScope.launch { store.save(p) }
     }

@@ -23,17 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
@@ -52,6 +46,7 @@ import com.dontpanicapps.mostlyconnected.game.Decor
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.MatrixView
 import com.dontpanicapps.mostlyconnected.game.Splitter
+import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.game.Spread
 import com.dontpanicapps.mostlyconnected.game.Workshop
 import com.dontpanicapps.mostlyconnected.game.letter
@@ -65,7 +60,7 @@ import com.dontpanicapps.mostlyconnected.ui.decimal
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 
 @get:StringRes
-private val LabTool.title: Int
+val LabTool.title: Int
     get() = when (this) {
         LabTool.MEASURES -> R.string.tool_measures
         LabTool.MATRICES -> R.string.tool_matrices
@@ -76,25 +71,21 @@ private val LabTool.title: Int
         LabTool.HYPERGRAPHS -> R.string.tool_hypergraphs
     }
 
-/** Le modalità del laboratorio. Quelle chiuse dicono dove si aprono, senza nominare le misure che mancano. */
+/** Le modalità del laboratorio già aperte. Le altre non compaiono: si annunciano quando arrivano. */
 @Composable
 fun ToolRow(state: UiState, vm: AppViewModel) {
-    val p = LocalPalette.current
-    var asked by rememberSaveable { mutableStateOf<LabTool?>(null) }
+    val open = LabTool.entries.filter { it.isOpen(state.progress) }
+    if (open.size == 1) return Note(R.string.tools_later)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (t in LabTool.entries) {
-            val open = t.isOpen(state.progress)
-            val name = stringResource(t.title)
+        for (t in open) {
             val into = remember { BringIntoViewRequester() }
             if (state.lab.bench.tool == t) LaunchedEffect(t) { into.bringIntoView() }
-            val closed = stringResource(R.string.cd_tool_locked, name)
-            Choice(name, state.lab.bench.tool == t, Modifier.bringIntoViewRequester(into).testTag("tool-$t").then(if (open) Modifier else Modifier.alpha(0.5f).semantics { contentDescription = closed })) {
-                asked = if (open) null else t
-                vm.labTool(t)
-            }
+            Choice(
+                stringResource(t.title), state.lab.bench.tool == t, Modifier.bringIntoViewRequester(into).testTag("tool-$t"),
+                fresh = Unlock.Tool(t).key in state.progress.fresh && state.lab.bench.tool != t,
+            ) { vm.labTool(t) }
         }
     }
-    asked?.let { t -> Text(stringResource(R.string.tool_locked, stringResource(t.title), stringResource(worldName(t.needs.maxOf { it.world }))), color = p.ink, style = MaterialTheme.typography.bodyMedium) }
 }
 
 @Composable

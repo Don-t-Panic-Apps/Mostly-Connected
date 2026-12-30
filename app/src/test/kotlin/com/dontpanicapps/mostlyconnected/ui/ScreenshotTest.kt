@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -214,6 +215,28 @@ class ScreenshotTest {
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
         for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+    }
+
+    /** Contenuti chiusi, avvisi e formule spiegate. */
+    @Test
+    fun sblocchi() {
+        fun at(n: Int, dark: Boolean = false) = AppViewModel(MemoryStore(progressAt(n).copy(settings = Settings(theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT))), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        val current = mutableStateOf(at(6))
+        rule.setContent { key(current.value) { Root(current.value) } }
+        fun use(v: AppViewModel): AppViewModel { current.value = v; rule.waitForIdle(); return v }
+        var vm = use(current.value)
+        vm.openTab(Tab.JOURNEY); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Mondo successivo").performClick(); shoot("sblocchi-prossimo-mondo")
+        vm.openTab(Tab.LAB); shoot("sblocchi-laboratorio")
+        vm.openTab(Tab.NOTEBOOK); shoot("sblocchi-quaderno"); vm.openSection(Section.CARDS); shoot("sblocchi-schede")
+        vm.openTab(Tab.HOME)
+        vm.play("1-7"); vm.closeAll(); rule.mainClock.advanceTimeBy(600); shoot("sblocchi-partita")
+        vm.answer(Content.level("1-7")!!); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("sblocchi-risultato")
+        vm.leaveGame(); vm.openTab(Tab.HOME); shoot("sblocchi-punti")
+        vm = use(at(199, dark = true))
+        for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.BOUNDED_CONFIDENCE, Metric.LABEL_PROPAGATION)) {
+            vm.browseCards(m); rule.waitForIdle(); rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}"); vm.back(); rule.waitForIdle()
+        }
     }
 
     /** Le stesse schermate del sito, per la versione in inglese. */

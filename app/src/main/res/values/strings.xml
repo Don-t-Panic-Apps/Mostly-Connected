@@ -70,7 +70,6 @@
     <string name="world_8_about">Which link will form next?</string>
     <string name="world_9_about">Arrows, returns and one-way streets</string>
     <string name="world_10_about">Two sets, squares, projections</string>
-    <string name="world_locked">Opens with %1$d levels solved in %2$s</string>
     <string name="level_name">%1$s %2$d</string>
     <string name="cd_level">Level %1$s %2$d, %3$s</string>
     <string name="cd_level_locked">locked</string>
@@ -320,7 +319,6 @@
     <string name="cards_review">Review</string>
     <string name="cards_left">To review: %1$d</string>
     <string name="cards_all_known">You know them all. You can review them whenever you like.</string>
-    <string name="cards_locked">To discover</string>
     <string name="cards_flip">Tap to flip</string>
     <string name="cards_position">%1$d of %2$d</string>
     <string name="cards_definition">Definition</string>
@@ -642,14 +640,12 @@
     <string name="tool_opinions">Opinions</string>
     <string name="tool_time">Time</string>
     <string name="tool_hypergraphs">Hypergraphs</string>
-    <string name="tool_locked">%1$s: opens in the journey, with the world %2$s.</string>
-    <string name="cd_tool_locked">%1$s, locked</string>
     <string name="lab_draw">Draw edges</string>
     <string name="lab_act">Tap nodes</string>
-    <string name="lab_view_a">A</string>
-    <string name="lab_view_a2">A²</string>
-    <string name="lab_view_l">L</string>
-    <string name="lab_zeros">Zero eigenvalues of L</string>
+    <string name="lab_view_a">A: edges</string>
+    <string name="lab_view_a2">A²: walks</string>
+    <string name="lab_view_l">L: Laplacian</string>
+    <string name="lab_zeros">Zero eigenvalues of the Laplacian</string>
     <string name="lab_matrix_hint">Drag between nodes or tap the cells: network and matrix change together.</string>
     <string name="lab_groups">Groups</string>
     <string name="lab_min_density">Lowest internal density</string>
@@ -666,8 +662,8 @@
     <string name="lab_spread_simple">Simple</string>
     <string name="lab_spread_third">Threshold 1/3</string>
     <string name="lab_spread_half">Threshold 1/2</string>
-    <string name="lab_spread_sir">SIR, 2 steps</string>
-    <string name="lab_spread_sis">SIS</string>
+    <string name="lab_spread_sir">SIR: then immune</string>
+    <string name="lab_spread_sis">SIS: relapse</string>
     <string name="lab_seed_hint">Tap the nodes it starts from.</string>
     <string name="lab_side">Opinion %1$s</string>
     <string name="lab_follow">One majority round</string>
@@ -720,4 +716,20 @@
     <string name="language_english" translatable="false">English</string>
     <string name="set_language">Language</string>
     <string name="language_system">Device</string>
+    <string name="cd_new">new</string>
+    <string name="news_world">New world: %1$s</string>
+    <string name="news_tool">New lab mode: %1$s</string>
+    <string name="news_mode">You can now play: %1$s</string>
+    <string name="news_look">New node style: %1$s</string>
+    <string name="news_board">New board background: %1$s</string>
+    <string name="tools_later">More tools will appear as you go on in the journey.</string>
+    <string name="journey_next_world">A new world awaits you</string>
+    <plurals name="news_cards">
+        <item quantity="one">New card: %1$s</item>
+        <item quantity="other">New cards: %1$s</item>
+    </plurals>
+    <plurals name="journey_next_world_about">
+        <item quantity="one">It opens when you solve %1$d more level in %2$s.</item>
+        <item quantity="other">It opens when you solve %1$d more levels in %2$s.</item>
+    </plurals>
 </resources>

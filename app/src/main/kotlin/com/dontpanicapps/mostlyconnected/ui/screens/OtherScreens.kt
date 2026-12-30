@@ -63,6 +63,8 @@ import com.dontpanicapps.mostlyconnected.engine.Metric
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.BoardStyle
 import com.dontpanicapps.mostlyconnected.game.Lab
+import com.dontpanicapps.mostlyconnected.game.Unlock
+import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.game.Language
 import com.dontpanicapps.mostlyconnected.game.LabTool
 import com.dontpanicapps.mostlyconnected.game.Mastery
@@ -210,7 +212,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
 }
 
 @Composable
-internal fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, fresh: Boolean = false, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(14.dp)
     Box(
@@ -220,7 +222,12 @@ internal fun Choice(text: String, on: Boolean, modifier: Modifier = Modifier, en
             .selectable(on, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = if (on) p.onStrong else p.ink, style = MaterialTheme.typography.labelMedium) }
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(text, color = if (on) p.onStrong else p.ink, style = MaterialTheme.typography.labelMedium)
+            if (fresh) Dot()
+        }
+    }
 }
 
 // --- Quaderno -------------------------------------------------------------------------------
@@ -231,7 +238,7 @@ fun NotebookScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
     Page(padding, stringResource(R.string.nav_notebook), stringResource(R.string.notebook_about)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((section, name) in listOf(Section.METRICS to R.string.notebook_metrics, Section.CARDS to R.string.cards_section, Section.AWARDS to R.string.notebook_awards))
-                Choice(stringResource(name), state.section == section, Modifier.weight(1f).testTag("section-$section")) { vm.openSection(section) }
+                Choice(stringResource(name), state.section == section, Modifier.weight(1f).testTag("section-$section"), fresh = section == Section.CARDS && state.section != section && state.progress.hasFresh(Unlock.CARD)) { vm.openSection(section) }
         }
         if (state.section == Section.CARDS) CardShelf(state, vm)
         else if (state.section == Section.AWARDS) Sheet {
@@ -245,15 +252,10 @@ fun NotebookScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                     }
                 }
             }
-        } else for (w in 1..Content.worlds.size) Sheet(padding = 8.dp) {
+        } else if (state.progress.pool.isEmpty()) Body(stringResource(R.string.cards_empty))
+        else for (w in 1..Content.worlds.size) if (Metric.entries.any { it.world == w && it in state.progress.pool }) Sheet(padding = 8.dp) {
             Text(stringResource(worldName(w)), Modifier.padding(start = 8.dp, top = 4.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)
-            for (m in Metric.entries.filter { it.world == w }) if (m !in state.progress.pool) Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Icon(AppIcons.Lock, null, Modifier.size(20.dp), tint = p.faded(0.5f)) }
-                Text(stringResource(R.string.mastery_new), color = p.faded(0.8f), style = MaterialTheme.typography.labelLarge)
-            } else Row(
+            for (m in Metric.entries.filter { it.world == w && it in state.progress.pool }) Row(
                 Modifier
                     .fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
                     .testTag("metric-${m.key}")

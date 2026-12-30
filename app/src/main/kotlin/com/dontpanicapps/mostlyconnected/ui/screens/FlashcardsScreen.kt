@@ -66,6 +66,9 @@ import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Puzzle
 import com.dontpanicapps.mostlyconnected.game.Decor
 import com.dontpanicapps.mostlyconnected.game.Layout
+import com.dontpanicapps.mostlyconnected.game.Unlock
+import androidx.compose.ui.semantics.semantics
+import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
@@ -81,7 +84,7 @@ import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalReducedMotion
 import kotlinx.coroutines.launch
 
-/** Lo scaffale del quaderno: le schede già incontrate, con il loro disegno, e quelle ancora da scoprire. */
+/** Lo scaffale del quaderno: solo le schede già incontrate. Le altre compaiono quando si scoprono. */
 @Composable
 fun CardShelf(state: UiState, vm: AppViewModel) {
     val p = LocalPalette.current
@@ -98,29 +101,30 @@ fun CardShelf(state: UiState, vm: AppViewModel) {
         }
     }
     for (w in 1..Content.worlds.size) {
-        val metrics = Metric.entries.filter { it.world == w }
+        val metrics = Metric.entries.filter { it.world == w && it in pool }
+        if (metrics.isEmpty()) continue
         Heading(stringResource(worldName(w)))
         for (pair in metrics.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (m in pair) Thumbnail(m, m in pool, m in state.progress.known, Modifier.weight(1f)) { vm.browseCards(m) }
+            for (m in pair) Thumbnail(m, m in state.progress.known, Unlock.Card(m).key in state.progress.fresh, Modifier.weight(1f)) { vm.browseCards(m) }
             if (pair.size == 1) Box(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun Thumbnail(m: Metric, open: Boolean, known: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Thumbnail(m: Metric, known: Boolean, fresh: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(16.dp)
     val card = Content.flashcards(stringResource(R.string.locale)).getValue(m)
     Column(
         modifier.clip(shape).background(p.paper).border(1.dp, p.line, shape)
-            .then(if (open) Modifier.testTag("flash-${m.key}").clickable(role = Role.Button, onClick = onClick) else Modifier),
+            .testTag("flash-${m.key}").clickable(role = Role.Button, onClick = onClick),
     ) {
-        if (open) Scene(card.ground, card.layers, 160f, Modifier.fillMaxWidth().aspectRatio(1.6f))
-        else Box(Modifier.fillMaxWidth().aspectRatio(1.6f).background(p.faded(0.06f)), contentAlignment = Alignment.Center) { Icon(AppIcons.Lock, null, Modifier.size(24.dp), tint = p.faded(0.4f)) }
+        Scene(card.ground, card.layers, 160f, Modifier.fillMaxWidth().aspectRatio(1.6f))
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (open) m.texts.title else R.string.cards_locked), Modifier.weight(1f), color = if (open) p.ink else p.faded(0.75f), style = MaterialTheme.typography.labelMedium)
-            if (known && open) Icon(AppIcons.Check, stringResource(R.string.cards_know), Modifier.size(18.dp), tint = p.ok)
+            Text(stringResource(m.texts.title), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.labelMedium)
+            if (fresh) Dot()
+            else if (known) Icon(AppIcons.Check, stringResource(R.string.cards_know), Modifier.size(18.dp), tint = p.ok)
         }
     }
 }
@@ -132,7 +136,7 @@ fun FlashcardsScreen(screen: Screen.Cards, state: UiState, vm: AppViewModel, pad
     val scope = rememberCoroutineScope()
     var flipped by rememberSaveable { mutableStateOf(false) }
     // Ogni scheda si presenta dal lato del disegno.
-    LaunchedEffect(pager.currentPage) { flipped = false }
+    LaunchedEffect(pager.currentPage) { flipped = false; vm.cardShown(screen.deck[pager.currentPage]) }
     val metric = screen.deck[pager.currentPage]
     Box(Modifier.fillMaxSize().background(p.ground).padding(padding), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxSize().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -197,6 +201,7 @@ private fun Back(card: Flashcard, onFlip: () -> Unit) {
         Label(R.string.cards_definition)
         Text(card.definition, color = p.ink, style = MaterialTheme.typography.bodyLarge)
         FormulaBox(card.formula, stringResource(card.metric.texts.formula))
+        Legend(card.legend)
         Label(R.string.cards_example)
         // La tavola dell'esempio si guarda soltanto: i tocchi girano la scheda.
         Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp)).background(p.ground).clearAndSetSemantics { contentDescription = card.example }) {
@@ -213,6 +218,20 @@ private fun Back(card: Flashcard, onFlip: () -> Unit) {
 
 @Composable
 private fun Label(text: Int) = Text(stringResource(text), color = LocalPalette.current.primary, style = MaterialTheme.typography.labelLarge)
+
+/** Il significato di ogni simbolo della formula, uno per riga. */
+@Composable
+private fun Legend(items: List<Pair<String, String>>) {
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().testTag("legend"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((symbol, meaning) in items) Row(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.widthIn(min = 56.dp, max = 150.dp).horizontalScroll(rememberScrollState())) { MathLine(remember(symbol) { Formula.parse(symbol) }, 16.sp) }
+            Text(meaning, Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
 
 // --- Formule --------------------------------------------------------------------------------
 

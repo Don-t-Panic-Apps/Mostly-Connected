@@ -147,6 +147,29 @@ class ContentTest {
         }
     }
 
+    /** Le lettere usate da una formula, a qualunque profondità. */
+    private fun letters(f: Formula?): Set<String> = when (f) {
+        null -> emptySet()
+        is Formula.Text -> if (f.italic) setOf(f.text) else emptySet()
+        is Formula.Line -> f.parts.flatMap { letters(it) }.toSet()
+        is Formula.Fraction -> letters(f.top) + letters(f.bottom)
+        is Formula.Sum -> letters(f.below) + letters(f.above)
+        is Formula.Script -> letters(f.base) + letters(f.below) + letters(f.above)
+    }
+
+    /** Chi legge non deve mai trovare un simbolo che nessuno gli ha spiegato. */
+    @Test
+    fun `ogni lettera e ogni segno delle formule e spiegato`() {
+        val signs = listOf("∑" to "\\sum", "∈" to "∈", "∩" to "∩", "∪" to "∪", "∖" to "∖", "∅" to "∅", "⊆" to "⊆", "⟺" to "⟺", "⇒" to "⇒", "⟹" to "⟹", "←" to "←", "≫" to "≫", "∼" to "∼", "∞" to "∞", "argmax" to "argmax", "|" to "|", "⟨" to "⟨", "×" to " × ")
+        for (language in listOf("it", "en")) for (c in Content.flashcards(language).values) {
+            val keys = c.legend.map { it.first }
+            val known = keys.flatMap { letters(Formula.parse(it)) }.toSet()
+            assertEquals("${c.metric} $language: lettere senza spiegazione", emptySet<String>(), letters(Formula.parse(c.formula)) - known)
+            for ((sign, source) in signs) if (source in c.formula && !(sign == "×" && "\\frac" in c.formula)) assertTrue("${c.metric} $language: manca $sign", keys.any { sign in it })
+            assertTrue("${c.metric} $language", c.legend.isNotEmpty() && c.legend.all { it.second.isNotBlank() && it.second.length < 90 })
+        }
+    }
+
     @Test
     fun `lettura delle formule`() {
         assertEquals(

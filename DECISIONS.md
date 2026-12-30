@@ -80,6 +80,12 @@ Tre direzioni valutate a parole, senza bozzetti:
 - **Schede dei vincoli compatte:** con 7 vincoli e 10 nodi tutto sta in 360×640 dp. La frase completa compare sotto la tavola quando tocchi il vincolo.
 - **I vincoli non diventano verdi in tempo reale.** Serve una verifica, oppure la Sonda, che ha un costo.
 
+## Sblocchi e notazione
+
+- **Ciò che è chiuso non si vede.** Mondi, schede e modalità del laboratorio compaiono quando si aprono. Nel viaggio resta una sola pagina in più, senza titolo, che dice quanti livelli mancano al prossimo mondo.
+- **Ogni sblocco si annuncia una volta:** nel risultato se arriva da una partita, altrimenti con un avviso dall'alto che non copre mai una lezione. Un punto resta dove si trova la novità finché non la si guarda.
+- **Nessun simbolo senza spiegazione.** Sotto ogni formula c'è il significato di ogni lettera e di ogni segno. Le formule delle prime schede non usano più la matrice di adiacenza, che arriva nel mondo 11.
+
 ## Tecnica
 
 - **Lingua scelta nell'app,** senza passare dalle impostazioni di Android: funziona anche prima di Android 13. Il motto resta in inglese in tutte e due le lingue.

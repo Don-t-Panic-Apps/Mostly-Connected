@@ -53,6 +53,7 @@ import com.dontpanicapps.mostlyconnected.ui.GraphText
 import com.dontpanicapps.mostlyconnected.ui.Mood
 import com.dontpanicapps.mostlyconnected.ui.StarIcon
 import com.dontpanicapps.mostlyconnected.ui.UiState
+import com.dontpanicapps.mostlyconnected.ui.NewsLines
 import com.dontpanicapps.mostlyconnected.ui.clock
 import com.dontpanicapps.mostlyconnected.ui.decimal
 import com.dontpanicapps.mostlyconnected.ui.fill
@@ -100,6 +101,7 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                     StarIcon(true, 24.dp)
                     Text(stringResource(R.string.unlocked, stringResource(a.title)), color = p.ink, style = MaterialTheme.typography.titleMedium)
                 }
+                NewsLines(outcome.news)
                 Buttons(g, outcome, won, state, vm)
             }
         }

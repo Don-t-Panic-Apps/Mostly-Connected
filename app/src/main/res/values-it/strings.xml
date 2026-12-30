@@ -68,7 +68,6 @@
     <string name="world_8_about">Quale legame nascerà adesso?</string>
     <string name="world_9_about">Frecce, ritorni e sensi unici</string>
     <string name="world_10_about">Due insiemi, quadrati, proiezioni</string>
-    <string name="world_locked">Si apre con %1$d livelli risolti in %2$s</string>
     <string name="level_name">%1$s %2$d</string>
     <string name="cd_level">Livello %1$s %2$d, %3$s</string>
     <string name="cd_level_locked">bloccato</string>
@@ -318,7 +317,6 @@
     <string name="cards_review">Ripassa</string>
     <string name="cards_left">Da ripassare: %1$d</string>
     <string name="cards_all_known">Le sai tutte. Puoi ripassarle quando vuoi.</string>
-    <string name="cards_locked">Da scoprire</string>
     <string name="cards_flip">Tocca per girare</string>
     <string name="cards_position">%1$d di %2$d</string>
     <string name="cards_definition">Definizione</string>
@@ -640,14 +638,12 @@
     <string name="tool_opinions">Opinioni</string>
     <string name="tool_time">Tempo</string>
     <string name="tool_hypergraphs">Ipergrafi</string>
-    <string name="tool_locked">%1$s: si apre nel viaggio, con il mondo %2$s.</string>
-    <string name="cd_tool_locked">%1$s, chiuso</string>
     <string name="lab_draw">Disegna archi</string>
     <string name="lab_act">Tocca i nodi</string>
-    <string name="lab_view_a">A</string>
-    <string name="lab_view_a2">A²</string>
-    <string name="lab_view_l">L</string>
-    <string name="lab_zeros">Autovalori nulli di L</string>
+    <string name="lab_view_a">A: archi</string>
+    <string name="lab_view_a2">A²: passeggiate</string>
+    <string name="lab_view_l">L: laplaciano</string>
+    <string name="lab_zeros">Autovalori nulli del laplaciano</string>
     <string name="lab_matrix_hint">Trascina tra i nodi o tocca le caselle: rete e matrice cambiano insieme.</string>
     <string name="lab_groups">Gruppi</string>
     <string name="lab_min_density">Densità interna più bassa</string>
@@ -664,8 +660,8 @@
     <string name="lab_spread_simple">Semplice</string>
     <string name="lab_spread_third">Soglia 1/3</string>
     <string name="lab_spread_half">Soglia 1/2</string>
-    <string name="lab_spread_sir">SIR, 2 passi</string>
-    <string name="lab_spread_sis">SIS</string>
+    <string name="lab_spread_sir">SIR: poi immuni</string>
+    <string name="lab_spread_sis">SIS: si ricade</string>
     <string name="lab_seed_hint">Tocca i nodi da cui parte.</string>
     <string name="lab_side">Opinione %1$s</string>
     <string name="lab_follow">Un giro a maggioranza</string>
@@ -715,4 +711,20 @@
     </plurals>
     <string name="set_language">Lingua</string>
     <string name="language_system">Del telefono</string>
+    <string name="cd_new">nuovo</string>
+    <string name="news_world">Nuovo mondo: %1$s</string>
+    <string name="news_tool">Nuova modalità del laboratorio: %1$s</string>
+    <string name="news_mode">Ora puoi giocare: %1$s</string>
+    <string name="news_look">Nuovo aspetto dei nodi: %1$s</string>
+    <string name="news_board">Nuovo sfondo della tavola: %1$s</string>
+    <string name="tools_later">Altri strumenti si aggiungeranno andando avanti nel viaggio.</string>
+    <string name="journey_next_world">Un mondo nuovo ti aspetta</string>
+    <plurals name="news_cards">
+        <item quantity="one">Nuova scheda: %1$s</item>
+        <item quantity="other">Nuove schede: %1$s</item>
+    </plurals>
+    <plurals name="journey_next_world_about">
+        <item quantity="one">Si apre risolvendo ancora %1$d livello in %2$s.</item>
+        <item quantity="other">Si apre risolvendo altri %1$d livelli in %2$s.</item>
+    </plurals>
 </resources>
