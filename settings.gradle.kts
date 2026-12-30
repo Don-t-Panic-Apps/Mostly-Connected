@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GraphSudoku"
+rootProject.name = "MostlyConnected"
 include(":engine", ":content", ":app")

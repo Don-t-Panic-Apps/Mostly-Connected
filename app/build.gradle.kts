@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.dontpanicapps.graphsudoku"
+    namespace = "com.dontpanicapps.mostlyconnected"
     compileSdk = 36
 
     defaultConfig {
         // Identificativo definitivo dopo la prima pubblicazione sul Play Store: confermarlo prima.
-        applicationId = "com.dontpanicapps.graphsudoku"
+        applicationId = "com.dontpanicapps.mostlyconnected"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -42,6 +42,13 @@ android {
 
     androidResources {
         noCompress += "wav"
+    }
+
+    // Tutte le lingue in ogni installazione: la scelta nelle impostazioni deve funzionare senza scaricare nulla.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     testOptions {
@@ -87,6 +94,7 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.core.ktx)
     implementation(libs.core.splashscreen)
+    implementation(libs.play.games)
 
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

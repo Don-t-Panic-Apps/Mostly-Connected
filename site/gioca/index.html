@@ -1,5 +1,7 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Gioca a GraphSudoku</title>
-<meta name="description" content="Prova GraphSudoku nel browser: 60 livelli di grafi da costruire.">
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><script>/* Lingua: quella scelta, altrimenti quella del dispositivo. Se non è italiano si passa all'inglese. */
+{let l;try{l=localStorage.getItem('lingua')}catch{}if((l||(/^it\b/i.test(navigator.language)?'it':'en'))==='en')location.replace('../en/gioca/'+location.hash)}</script>
+<title>Gioca a Mostly Connected</title>
+<meta name="description" content="Prova Mostly Connected nel browser: 60 livelli di grafi da costruire.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="../assets/icona.svg">
 <style>
@@ -25,17 +27,17 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 .map text{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:var(--ink)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.head h2{font-size:28px}.head b{font-weight:600;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:16px}.two h3{font-size:21px;margin-bottom:6px}.two button{margin-top:12px}
-.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.foot button{font-size:15px}.foot a{color:inherit;font-weight:500;min-height:46px;padding:12px 8px}
 #manual{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
 <main id="home">
-<section class="band w0 hero"><div><div><h1><a href="../" style="color:inherit;text-decoration:none">GraphSudoku</a></h1><p>Tendi gli elastici tra i nodi finché il grafo rispetta tutti i vincoli.</p><button class="go" id="cont"></button></div><svg id="art" class="eg"></svg></div></section>
+<section class="band w0 hero"><div><div><h1><a href="../" style="color:inherit;text-decoration:none">Mostly Connected</a></h1><p>Tendi gli elastici tra i nodi finché il grafo rispetta tutti i vincoli.</p><button class="go" id="cont"></button></div><svg id="art" class="eg"></svg></div></section>
 <section class="band"><div id="strip"><button id="wp" aria-label="Mondo precedente">←</button><div id="wd"></div><button id="wn" aria-label="Mondo successivo">→</button></div></section><div id="worlds"></div>
 <section class="band w6"><div><h2 style="font-size:28px">Livelli generati</h2><div class="two">
 <div><h3>Serie infinita</h3><p id="infp"></p><button id="inf">Gioca la serie</button></div>
 <div><h3>Sfida del giorno</h3><p id="dayp"></p><button id="day">Gioca la sfida</button></div></div>
 <h3 style="font-size:21px;margin-top:30px">Le misure</h3><div id="manual"></div>
-<div class="foot"><button id="unlock"></button><button id="reset">Azzera i progressi</button></div></div></section>
+<div class="foot"><button id="unlock"></button><button id="reset">Azzera i progressi</button><a href="../en/gioca/" hreflang="en" lang="en" data-l="en">English</a></div></div></section>
 </main>
 <style>
 #play,#tut{height:100%;height:100dvh;display:flex;flex-direction:column;background:var(--c);padding:8px max(12px,calc(50vw - 360px)) 12px;gap:8px}
@@ -67,10 +69,10 @@ button.go{background:var(--main);color:var(--on);border-color:var(--main)}button
 <div class="acts"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="probe">Sonda</button><button class="go" id="verify">Verifica</button></div></section>
 <section id="tut" hidden><article><svg id="te" class="eg s" style="float:right;margin:-8px -8px 0 8px"></svg><h2 id="th"></h2><p id="tp"></p></article><div class="live" id="tl"><span></span><b></b></div><div class="board" id="b2"></div><div id="tg" style="text-align:center;font-weight:500"></div><div class="acts"><button class="go" id="tok"></button></div></section>
 <div id="dim" hidden><div role="dialog" aria-modal="true" aria-labelledby="dh"><div style="display:flex;align-items:center;gap:12px"><h2 id="dh" style="flex:1"></h2><svg id="de" class="eg s"></svg></div><p id="dp"></p><div class="stars" id="ds"></div><div class="r" id="dr"></div></div></div>
-<script src="engine.js"></script><script src="../edgar.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
+<script src="engine.js"></script><script src="../ed.js"></script><script src="levels.js"></script><script src="tutorials.js"></script>
 <script>{
 const $=i=>document.getElementById(i),fmt=s=>s.replace(/\{(\d+)\}/g,'<span class="nd">$1</span>'),clk=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-const KEY='graphsudoku1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
+const KEY='mostlyconnected1';let S={stars:{},seen:{},best:0,run:0,day:{},all:false};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const KINDS=Object.keys(TUT);
@@ -100,6 +102,7 @@ class Board{
   for(const e of GS.edges(this.g)){const h=he.has(K(e)),col2=h?'var(--ev)':'var(--ink)',w=h?9:5,[a,b]=this.xy(e[0]),[c,d]=this.xy(e[1]),[mx,my,qx,qy]=this.pt(...e,.5);
    if(!this.g.dir)o+=`<path d="M${a} ${b}L${c} ${d}" stroke="${col2}" stroke-width="${w}" stroke-linecap="round"/>`;
    else{const l=Math.hypot(c-qx,d-qy)||1,ux=(c-qx)/l,uy=(d-qy)/l,tx=c-ux*25,ty=d-uy*25,bx=tx-ux*15,by=ty-uy*15,z=h?11:9;o+=`<path d="M${a} ${b}Q${qx} ${qy} ${bx} ${by}" fill="none" stroke="${col2}" stroke-width="${h?7:4}"/><path d="M${tx} ${ty}L${bx-uy*z} ${by+ux*z}L${bx+uy*z} ${by-ux*z}z" fill="${col2}"/>`}
+   const st=this.hi.s?.[K(e)];if(st)ot+=`<circle cx="${mx}" cy="${my}" r="10" fill="var(--ev)" stroke="var(--c)" stroke-width="1.500"/><text x="${mx}" y="${my+4.5}" style="font-size:13px;fill:var(--on)">${st}</text>`;
    if(le[K(e)])ot+=`<text class="v" x="${mx}" y="${my+5}">${le[K(e)]}</text>`}
   for(let i=1;i<=this.g.n;i++){const[x,y]=this.xy(i),s=this.s===i,Q=this.sq.has(i),sh=(yy,at)=>Q?`<rect x="${x-20}" y="${yy-20}" width="40" height="40" rx="8" ${at}/>`:`<circle cx="${x}" cy="${yy}" r="22" ${at}/>`,q=gr?col[gr.findIndex(c=>c.includes(i))%10]:'var(--peg)';
    o+=`<g data-n="${i}" tabindex="0" role="button" aria-label="Nodo ${i}, grado ${GS.edges(this.g).filter(e=>e.includes(i)).length}" style="cursor:pointer">${sh(y+2,'fill="#000" opacity=".12"')}${s?`<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="var(--main)" stroke-width="3"/>`:''}${sh(y,`fill="${q}" stroke="${hn.has(i)?'var(--ev)':'var(--ink)'}" stroke-width="${hn.has(i)?4:2}"`)}`+(`<text x="${x}" y="${y+6.5}">${i}</text>`)+'</g>';if(lb[i])ot+=`<text class="v" x="${x}" y="${y+(y>this.el.clientHeight-45?-29:39)}">${lb[i]}</text>`}o+=ot;
@@ -115,7 +118,7 @@ const nextLv=()=>{for(let w=0;w<WORLDS.length;w++)for(let j=0;j<10;j++)if(!done(
 const pool=()=>S.all?KINDS:KINDS.filter(k=>S.seen[k]);
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 
-const E1=edgar($('art'),'hello'),E2=edgar($('te'),'point'),E3=edgar($('de'),'happy');let cw=-1;
+const E1=mascotte($('art'),'hello'),E2=mascotte($('te'),'point'),E3=mascotte($('de'),'happy');let cw=-1;
 const go=w=>{cw=Math.max(0,Math.min(WORLDS.length-1,w));home()};$('wp').onclick=()=>go(cw-1);$('wn').onclick=()=>go(cw+1);$('wd').onclick=e=>{if(e.target.dataset.v)go(+e.target.dataset.v)};
 const home=()=>{if(cw<0)cw=(nextLv()||[0])[0];$('wp').disabled=!cw;$('wn').disabled=cw===WORLDS.length-1;$('wd').innerHTML=WORLDS.map((W,i)=>`<button data-v="${i}" aria-label="${W.name}" ${i===cw?'aria-current="true"':''} class="${W.l.every((_,j)=>done(i,j))?'d':''}"></button>`).join('');
  const nx=nextLv();$('cont').textContent=nx?(Object.keys(S.stars).length?'Continua: ':'Inizia: ')+`livello ${nx[0]+1}-${nx[1]+1}`:'Rigioca dal primo livello';
@@ -189,4 +192,4 @@ const lose=why=>{if(P.over)return;E3.mood('sad');over();paint();const{mode,w,j}=
 /* ---------- avvio, con ripristino della partita se la pagina si ricarica ---------- */
 const boot=d=>{if(d&&d.P&&d.P.L&&d.P.L.c.every(c=>GS.T[c.t])){P=d.P;$('play').className='w'+P.w;show('play');$('name').textContent=P.title;B.load(P.L,d.E,d.pos);paint();tick()}else show('home')};
 boot();
-}</script></body></html>
+}</script><script>document.addEventListener('click',e=>{const a=e.target.closest('[data-l]');if(a)try{localStorage.setItem('lingua',a.dataset.l)}catch{}})</script></body></html>

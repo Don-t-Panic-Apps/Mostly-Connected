@@ -1,26 +1,51 @@
-# GraphSudoku
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/immagini/testata-dark.svg">
+  <img src="docs/immagini/testata-light.svg" width="100%" alt="Mostly Connected. A mostly harmless journey through Network Science. Ed, un nodo arancione con un asciugamano, sta al centro di una M fatta di nodi.">
+</picture>
 
-Un gioco per Android in cui costruisci un grafo che rispetti tutti i vincoli del livello. Ogni partita insegna una metrica della network science usandola.
+# Mostly Connected
+
+Un gioco per Android per imparare la network science giocando: costruisci reti che rispettano le regole, trova comunità, ferma contagi, leggi matrici. Ogni partita insegna una misura usandola.
 
 > 10 nodi, massimo 15 archi. Due componenti. Clustering di 2 = 2/3. Il nodo 7 ha la closeness massima.
 
-<p>
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="200" alt="Pagina iniziale con Edgar">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="200" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-4.png" width="200" alt="Il mondo Centralità">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/tipi-bipartito.png" width="200" alt="Un livello con un grafo bipartito">
+**20 mondi · 200 livelli · 94 misure · 10 modi di giocare · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
+
+<p align="center">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-11-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-14-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-16-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
+  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
 </p>
+
+## Il viaggio
+
+| Tappa | Mondi |
+|---|---|
+| **Le basi** | Basi · Cammini · Cicli e percorsi · Struttura |
+| **Chi conta, chi si lega, cosa regge** | Centralità · Affinità e legami · Resilienza · Previsioni |
+| **Altre forme di rete** | Diretti · Bipartiti · Reti e matrici · Modelli di rete |
+| **Gruppi** | Comunità · Algoritmi di comunità |
+| **Cosa succede sulle reti** | Contagi · Soglie variabili · Opinioni |
+| **Oltre la rete statica** | Reti nel tempo · Comunità nel tempo · Ipergrafi |
 
 ## Cosa contiene
 
-- **Edgar:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
-- **Viaggio:** 60 livelli in 6 mondi, uno per pagina, ciascuno con una forma che ne racconta il tema.
-- **25 schede interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
-- **Sfide:** sfida del giorno, uguale per chi ha raggiunto lo stesso mondo, serie infinita, ripasso delle metriche deboli.
-- **Laboratorio:** tavola libera con le metriche dal vivo.
-- **Quaderno:** glossario, padronanza per metrica e traguardi.
-
-Funziona senza rete, senza account e senza raccogliere dati.
+- **Ed:** un nodo con braccia elastiche che presenta le misure e commenta le partite. Si può nascondere.
+- **Viaggio:** 200 livelli in 20 mondi, da cosa è un arco agli ipergrafi, uno per pagina, ciascuno con una forma che ne racconta il tema.
+- **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
+- **94 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`.
+- **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
+- **Laboratorio:** tavola libera in sette modalità: misure, matrici, comunità, contagi, opinioni, tempo e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
+- **Profilo:** nome, avatar, livello e dettaglio dei punti.
+- **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
+- **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
+- **Due lingue:** italiano e inglese. Si segue quella del telefono, e l’inglese se non è tradotta; nelle impostazioni si può scegliere.
+- **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
 
 ## Compilare
 
@@ -40,8 +65,9 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 |---|---|
 | `engine/` | Kotlin puro: grafo, metriche, vincoli, validazione, risolutore, generatore |
 | `content/` | Livelli e schede in JSON, con il loro lettore |
-| `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `ads` |
+| `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
 | `site/` | Sito web e versione giocabile nel browser |
+| `docs/` | Guida alle classifiche e immagini del README |
 
 I tre flussi di GitHub Actions sono indipendenti:
 
@@ -53,28 +79,47 @@ I tre flussi di GitHub Actions sono indipendenti:
 
 Modificare questo README non avvia nulla.
 
+## Livelli con il grafo dato
+
+`Scenarios` contiene una ricetta per ogni misura che non si costruisce arco per arco: cerca un grafo adatto, calcola il risultato migliore possibile e lo usa come obiettivo. Le stesse ricette danno i livelli del viaggio, della serie, della sfida e del ripasso. Le regole sono in `Arena`.
+
+## Aggiungere una scheda
+
+Le schede sono in `content/src/main/resources/cards.json`: definizione, formula, parole semplici, esempio e disegno. L'esempio dichiara cosa afferma, in `checks` o con un livello già risolto, e un test lo verifica.
+
+Le parole in inglese stanno in `cards_en.json`; la formula compare solo se contiene parole o decimali.
+
+## Testi e lingue
+
+`values/` è in inglese, perché Android la usa per tutte le lingue non tradotte. `values-it/` è in italiano. Ogni testo nuovo va in tutte e due: `LanguageTest` controlla che esista e abbia gli stessi segnaposto, `ProgressionTest` applica alle due lingue la regola delle parole non ancora introdotte.
+
+Il sito segue la stessa regola: le pagine italiane passano a `site/en/` se il dispositivo non è in italiano e non si è scelta una lingua. Si modifica solo la pagina italiana, con la traduzione in `site/inglese.mjs`; `node site/genera-contenuti.mjs` riscrive quella inglese e si ferma se manca un testo.
+
 ## Aggiungere un livello
 
 1. Aggiungi una voce in `content/src/main/resources/campaign.json`. I nomi dei vincoli (`t`) sono in `ConstraintType`.
 2. Indica in `solution` una soluzione qualsiasi: serve a dimostrare che il livello è risolvibile, mai a giudicare il giocatore.
 3. Esegui `./gradlew :content:test`: controlla soluzione, budget, ordine delle metriche e livelli banali.
 
+Per un livello con il grafo dato aggiungi `play` (`trace`, `attack`, `predict`), `given` e `answer` al posto di `solution`.
+
 ## Aggiungere un mondo
 
 1. Aggiungi il mondo e i suoi livelli in `campaign.json`, e le nuove misure come descritto sotto.
 2. Aggiungi nome e descrizione in `strings.xml` e nelle liste `worldName` e `worldAbout`.
-3. Facoltativo: disegna la sua forma in `Shapes`, in `JourneyScreen.kt`. Senza, usa quella predefinita.
+3. Se il mondo non è l'ultimo, i successivi cambiano numero: aumenta `Codec.VERSION` e converti i progressi in `migrate`.
+4. Facoltativo: disegna la sua forma in `Shapes`, in `JourneyScreen.kt`. Senza, usa quella predefinita.
 
 ## Aggiornare il sito
 
-Testi e livelli della versione web vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
+La versione web contiene i sei mondi in cui si costruisce soltanto (`WEB` in `genera-contenuti.mjs`). Testi e livelli vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
 
 ## Aggiungere una metrica
 
 1. Calcolala in `Metrics` e aggiungi `Metric` e `ConstraintType`.
 2. Gestiscila in `Checker` (valore, lettura, evidenza) e in `Generator.candidate`.
 3. Aggiungi la scheda in `tutorials.json`, i testi in `strings_content.xml` e `ContentTexts.kt`, l'icona in `Components.kt`.
-4. Aggiungi i valori di riferimento a `golden_metrics.json`, calcolati con networkx.
+4. Aggiungi i valori di riferimento a `golden_metrics.json` o `golden_new_metrics.json`, calcolati con networkx.
 5. Se cambiano i livelli generati, aumenta `Generator.VERSION` e aggiorna l'impronta nel test.
 
 Le scelte di progetto e le convenzioni sulle metriche sono in [DECISIONS.md](DECISIONS.md).

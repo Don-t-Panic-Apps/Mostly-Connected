@@ -3,14 +3,14 @@
     <color name="brand">#23605F</color>
     <color name="splash">#F8F1E7</color>
 
-    <style name="Theme.GraphSudoku" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.MostlyConnected" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
     </style>
 
-    <style name="Theme.GraphSudoku.Splash" parent="Theme.SplashScreen.IconBackground">
+    <style name="Theme.MostlyConnected.Splash" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/splash</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="windowSplashScreenIconBackgroundColor">@color/brand</item>
-        <item name="postSplashScreenTheme">@style/Theme.GraphSudoku</item>
+        <item name="postSplashScreenTheme">@style/Theme.MostlyConnected</item>
     </style>
 </resources>
