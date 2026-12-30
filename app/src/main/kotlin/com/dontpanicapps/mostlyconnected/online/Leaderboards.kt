@@ -57,6 +57,6 @@ fun scores(p: Progress, today: Int): Map<Board, Long> = buildMap {
     // Con i livelli sbloccati per prova i punti non sono guadagnati.
     if (p.unlockAll) return@buildMap
     Points.of(p).total.takeIf { it > 0 }?.let { put(Board.POINTS, it.toLong()) }
-    p.seriesBest.takeIf { it > 0 }?.let { put(Board.SERIES, it.toLong()) }
+    p.seriesScore.takeIf { it > 0 }?.let { put(Board.SERIES, it.toLong()) }
     p.daily[today]?.takeIf { it.points > 0 }?.let { put(Board.of(it.band), it.points.toLong()) }
 }

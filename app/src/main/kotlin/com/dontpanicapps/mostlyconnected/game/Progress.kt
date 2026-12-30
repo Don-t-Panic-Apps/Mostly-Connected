@@ -75,6 +75,9 @@ data class Progress(
     val mastery: Map<Metric, Mastery> = emptyMap(),
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,
+    /** Punti della serie in corso e della migliore. */
+    val seriesPoints: Int = seriesRun * Points.SERIES,
+    val seriesScore: Int = seriesBest * Points.SERIES,
     /** Difficoltà a cui è arrivata la serie: una sconfitta azzera il conto, non questa. */
     val seriesTier: Int = 0,
     val daily: Map<Int, DailyResult> = emptyMap(),
@@ -138,7 +141,7 @@ data class Progress(
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
     /** La fascia della sfida: quella già giocata in quel giorno, altrimenti quella raggiunta. */
     /** La serie finisce: il conto torna a zero, la difficoltà scende di poco. */
-    fun seriesEnded() = copy(seriesRun = 0, seriesTier = maxOf(0, seriesTier - SERIES_DROP))
+    fun seriesEnded() = copy(seriesRun = 0, seriesPoints = 0, seriesTier = maxOf(0, seriesTier - SERIES_DROP))
 
     fun band(day: Int) = daily[day]?.band ?: DailyBand.of(knownWorlds)
     /** La sfida del giorno non usa mai misure sconosciute. */
@@ -182,6 +185,7 @@ data class Outcome(
     val improved: Boolean = false,
     val record: Boolean = false,
     val seriesRun: Int = 0,
+    val seriesPoints: Int = 0,
     val unlocked: List<Achievement> = emptyList(),
     val insight: Insight? = null,
     val points: Int = 0,
@@ -202,7 +206,9 @@ object Scoring {
         if (s.mode == Mode.CAMPAIGN && won) next = next.copy(stars = next.stars + (s.level.id to maxOf(before, stars)))
         if (s.mode == Mode.SERIES) {
             val run = if (won) p.seriesRun + 1 else 0
-            next = (if (won) next.copy(seriesTier = minOf(Progress.SERIES_TOP, p.seriesTier + 1)) else next.seriesEnded()).copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run))
+            val points = if (won) p.seriesPoints + s.worth else 0
+            next = (if (won) next.copy(seriesTier = minOf(Progress.SERIES_TOP, p.seriesTier + 1)) else next.seriesEnded())
+                .copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run), seriesPoints = points, seriesScore = maxOf(p.seriesScore, points))
         }
         // Vale il primo risultato del giorno; una sconfitta può essere riscattata.
         if (s.mode == Mode.DAILY && p.daily[s.tag]?.won != true) {
@@ -219,8 +225,9 @@ object Scoring {
         return next to Outcome(
             stars = stars,
             improved = stars > before,
-            record = s.mode == Mode.SERIES && won && next.seriesBest > p.seriesBest,
+            record = s.mode == Mode.SERIES && won && next.seriesScore > p.seriesScore,
             seriesRun = if (won) next.seriesRun else p.seriesRun,
+            seriesPoints = if (won) next.seriesPoints else p.seriesPoints,
             unlocked = Achievement.entries.filter { it in fresh },
             insight = Coach.insight(s),
             points = gained.second - gained.first,

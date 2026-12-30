@@ -232,6 +232,23 @@ class GameTest {
     }
 
     @Test
+    fun `i punti della serie seguono la difficolta`() {
+        assertEquals(listOf(10, 25, 60), listOf(0, 3, 10).map(Points::series))
+        val l = level("1-2")
+        val one = Scoring.record(Progress(), Game.verify(Game.series(l, 0, 25).solve()))
+        val two = Scoring.record(one.first, Game.verify(Game.series(l, 1, 60).solve()))
+        assertEquals(85, two.first.seriesPoints); assertEquals(85, two.first.seriesScore); assertEquals(85, Points.of(two.first).series)
+        val lost = Scoring.record(two.first, Game.tick(Game.series(l, 2, 40), 9999.0))
+        assertEquals("Si perde la serie, non il record", 0 to 85, lost.first.seriesPoints to lost.first.seriesScore)
+        assertEquals(85, lost.second.seriesPoints)
+        // Una serie più corta ma più difficile può valere di più.
+        val hard = Scoring.record(lost.first.copy(seriesPoints = 50, seriesRun = 1), Game.verify(Game.series(l, 1, 60).solve()))
+        assertTrue(hard.second.record)
+        assertEquals("I vecchi record valgono 10 punti a livello", 70, Codec.progress("""{"version":6,"seriesBest":7}""").seriesScore)
+        assertEquals(two.first, Codec.progress(Codec.encode(two.first)))
+    }
+
+    @Test
     fun `la serie alterna livelli facili e difficili`() {
         assertEquals(listOf(4, 6, 3, 7, 4, 6), (0..5).map { Challenges.seriesStep(6, it) })
         assertEquals("Mai sotto zero", listOf(0, 0, 0, 1), (0..3).map { Challenges.seriesStep(0, it) })

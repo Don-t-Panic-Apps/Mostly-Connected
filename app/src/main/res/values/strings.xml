@@ -212,7 +212,7 @@
     <string name="solution_note">One of the possible solutions. Tap a rule to see why it holds.</string>
     <string name="series_result">Run: %1$d</string>
     <string name="series_record">New record!</string>
-    <string name="series_over">The run stops at %1$d. Record: %2$d.</string>
+    <string name="series_over">The run stops at %1$d points. Record: %2$d.</string>
     <string name="time_taken">Time: %1$s</string>
     <string name="share">Share</string>
     <string name="share_text">Mostly Connected, challenge of %1$s (%4$s): solved in %2$s, checks used %3$d.</string>
@@ -249,7 +249,7 @@
     <string name="series_title">Endless run</string>
     <string name="series_about">Harder and harder levels and games, against the clock. If you lose, the count restarts, not the difficulty.</string>
     <string name="series_continue">Continue from %1$d</string>
-    <string name="series_best">Record: %1$d</string>
+    <string name="series_best">Record: %1$d points</string>
     <string name="daily_title">Daily challenge</string>
     <string name="daily_about">A new level every day, in 5 minutes. It only uses measures you already know.</string>
     <string name="daily_locked">Opens once you have met all the measures of %1$s.</string>
@@ -259,7 +259,7 @@
     <string name="daily_won">Solved today in %1$s. The next one arrives at %2$s</string>
     <string name="daily_lost">Not your day: you can try again whenever you like.</string>
     <string name="review_title">Targeted review</string>
-    <string name="series_level">Run, level %1$d</string>
+    <string name="series_level">Run %1$d · worth %2$d points</string>
     <string name="preparing">Preparing the level…</string>
 
     <!-- Laboratorio -->
@@ -399,7 +399,7 @@
     <string name="avatar_guide">Ed pointing</string>
     <string name="points_title">Your points</string>
     <string name="points_journey">%1$s × %2$d</string>
-    <string name="points_series">Record %1$d × %2$d</string>
+    <string name="points_series">Points of your best run</string>
     <string name="points_awards">%1$d × %3$d, out of %2$d</string>
     <string name="points_note">Your best result counts: replaying a level only gives points if you earn new stars.</string>
     <string name="level_up">You are now at level %1$d!</string>
@@ -411,11 +411,11 @@
     <string name="board_daily">Challenge</string>
     <string name="board_series">Run</string>
     <string name="mine_points">Your points: %1$s</string>
-    <string name="mine_series">Your record: %1$d</string>
+    <string name="mine_series">Your record: %1$d points</string>
     <string name="mine_daily">Today you scored %1$d points out of 100</string>
     <string name="mine_daily_none">You haven’t solved today’s challenge yet</string>
     <string name="about_points">Sum of journey, challenges, run and awards. Week only shows people who played recently.</string>
-    <string name="about_series">Levels won in a row in the endless run.</string>
+    <string name="about_series">Points of your best run. The harder a level, the more it is worth: from 10 to 60.</string>
     <string name="about_daily">%1$s band: everyone gets the same level. The next challenge arrives at %2$s.</string>
     <string name="boards_soon">Leaderboards will open when the game is published on the Play Store. Meanwhile your points add up, and you will find them all there.</string>
     <string name="boards_join_about">Want to compare yourself with others? You sign in with Play Games, and others will see the name you use there and your scores. The name chosen in your profile stays on this phone.</string>
@@ -893,6 +893,7 @@
     <string name="daily_running">Already started: the clock is running.</string>
     <string name="daily_start">Start</string>
     <string name="daily_warning">You have 5 minutes from now. The clock keeps running even if you leave the challenge or close the app.</string>
+    <string name="series_worth">A %1$d-point level. The run is at %2$d.</string>
     <plurals name="study_count">
         <item quantity="one">%d card reviewed.</item>
         <item quantity="other">%d cards reviewed.</item>

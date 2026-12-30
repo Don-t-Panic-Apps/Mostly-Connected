@@ -73,7 +73,7 @@ data class GameState(
     val checks: List<Check>? = null,
     val selected: Int = -1,
     val status: Status = Status.PLAYING,
-    /** Data della sfida (aaaammgg) o difficoltà della serie. */
+    /** Data della sfida (aaaammgg) o livelli già vinti nella serie. */
     val tag: Int = 0,
     /** Mosse nei giochi con il grafo dato, con la loro cronologia. */
     val marks: Marks = Marks(),
@@ -81,6 +81,8 @@ data class GameState(
     val future: List<Marks> = emptyList(),
     /** Ipergrafi: l'iperarco su cui si lavora, da 1. */
     val active: Int = 1,
+    /** I punti in palio in un livello della serie. */
+    val worth: Int = 0,
     /** Nella sfida del giorno, l'ultimo istante contato (ms): il tempo passato fuori dalla partita si aggiunge al rientro. */
     val seenAt: Long = 0,
 ) {
@@ -143,8 +145,8 @@ object Game {
     )
 
     fun campaign(level: Level) = new(Mode.CAMPAIGN, level).copy(timeGoal = timeGoal(level))
-    fun series(level: Level, tier: Int) =
-        new(Mode.SERIES, level).copy(timeLimit = 90 + level.constraints.size * 25, tag = tier)
+    fun series(level: Level, run: Int, worth: Int = Points.SERIES) =
+        new(Mode.SERIES, level).copy(timeLimit = 90 + level.constraints.size * 25, tag = run, worth = worth)
     fun daily(level: Level, date: Int, now: Long = 0) =
         new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date, seenAt = now)
     fun review(level: Level) = new(Mode.REVIEW, level)

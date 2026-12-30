@@ -115,7 +115,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 if (progress.seriesOpen) stringResource(R.string.series_about) else stringResource(R.string.series_locked, Progress.SERIES_METRICS),
                 status = when {
                     progress.seriesRun > 0 -> stringResource(R.string.series_continue, progress.seriesRun + 1)
-                    progress.seriesBest > 0 -> stringResource(R.string.series_best, progress.seriesBest)
+                    progress.seriesBest > 0 -> stringResource(R.string.series_best, progress.seriesScore)
                     else -> null
                 },
                 open = progress.seriesOpen && !state.busy, tag = "series", onClick = vm::playSeries,

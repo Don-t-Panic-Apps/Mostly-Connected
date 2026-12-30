@@ -85,8 +85,11 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 )
                 when {
                     g.mode == Mode.CAMPAIGN && won -> Stars(g, outcome, noTimer)
-                    g.mode == Mode.SERIES && won -> Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
-                    g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesRun, state.progress.seriesBest))
+                    g.mode == Mode.SERIES && won -> {
+                        Line(stringResource(R.string.series_worth, g.worth, outcome.seriesPoints))
+                        Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
+                    }
+                    g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesPoints, state.progress.seriesScore))
                     won -> Line(stringResource(R.string.time_taken, clock(g.elapsed)))
                 }
                 if (!won) g.checks?.let { c ->

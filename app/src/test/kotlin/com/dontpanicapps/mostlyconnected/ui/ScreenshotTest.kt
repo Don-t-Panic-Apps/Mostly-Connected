@@ -55,7 +55,7 @@ class ScreenshotTest {
             Metric.DEGREE to Mastery(8, 0.95), Metric.DENSITY to Mastery(4, 0.7), Metric.PATH to Mastery(3, 0.3), Metric.SHORTEST_PATH to Mastery(6, 0.9),
         ),
         achievements = setOf(Achievement.FIRST_WIN, Achievement.TREE, Achievement.PERFECT_WORLD, Achievement.LAST_CHANCE),
-        seriesBest = 4,
+        seriesBest = 12, seriesRun = 11, seriesTier = 9, seriesPoints = 330, seriesScore = 355,
     )
 
     private fun launch(settings: Settings = Settings()): AppViewModel {
@@ -351,6 +351,17 @@ class ScreenshotTest {
         vm.studyMode(false); shoot("$name-girare"); vm.showAnswer(); shoot("$name-girata")
         while (vm.state.value.study.queue.isNotEmpty()) { vm.showAnswer(); vm.grade(com.dontpanicapps.mostlyconnected.game.Grade.EASY) }
         shoot("$name-fine")
+    }
+
+    @Test
+    fun serie() {
+        val vm = launch()
+        vm.playSeries(); vm.closeAll(); vm.calculatorExplained(false); shoot("serie-partita")
+        val l = vm.state.value.game!!.level
+        if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l)
+        vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("serie-vinta"); vm.showResult(false)
+        vm.playSeries(); vm.closeAll(); vm.tick(9999.0); rule.mainClock.advanceTimeBy(1500); shoot("serie-persa")
+        vm.leaveGame(); rule.onNodeWithTag("series").performScrollTo(); shoot("serie-home"); vm.openProfile(); shoot("serie-profilo")
     }
 
     @Test

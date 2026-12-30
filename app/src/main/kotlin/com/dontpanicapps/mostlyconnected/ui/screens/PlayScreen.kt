@@ -174,7 +174,7 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
 @Composable
 fun gameTitle(g: GameState): String = when (g.mode) {
     Mode.CAMPAIGN -> Content.worldOf(g.level.id).let { stringResource(R.string.level_name, stringResource(worldName(it)), g.level.id.substringAfter('-').toInt()) }
-    Mode.SERIES -> stringResource(R.string.series_level, g.tag + 1)
+    Mode.SERIES -> stringResource(R.string.series_level, g.tag + 1, g.worth)
     Mode.DAILY -> stringResource(R.string.daily_title)
     Mode.REVIEW -> stringResource(R.string.review_title)
 }

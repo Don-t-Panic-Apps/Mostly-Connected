@@ -40,6 +40,7 @@ import com.dontpanicapps.mostlyconnected.game.Move
 import com.dontpanicapps.mostlyconnected.game.Outcome
 import com.dontpanicapps.mostlyconnected.game.Point
 import com.dontpanicapps.mostlyconnected.game.Profile
+import com.dontpanicapps.mostlyconnected.game.Points
 import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Scoring
 import com.dontpanicapps.mostlyconnected.game.Settings
@@ -455,7 +456,7 @@ class AppViewModel(
         generate {
             val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(Challenges.seriesStep(p.seriesTier, p.seriesRun), p.pool)
             nextSeries = null
-            Game.series(ready.await(), p.seriesRun)
+            Game.series(ready.await(), p.seriesRun, Points.series(Challenges.seriesStep(p.seriesTier, p.seriesRun)))
         }
     }
 

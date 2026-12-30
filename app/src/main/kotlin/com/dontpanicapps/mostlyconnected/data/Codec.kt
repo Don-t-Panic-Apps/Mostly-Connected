@@ -56,6 +56,8 @@ object Codec {
         "mastery" to JsonObject(p.mastery.entries.associate { (m, v) -> m.key to obj("plays" to num(v.plays), "score" to num(v.score)) }),
         "seriesRun" to num(p.seriesRun),
         "seriesBest" to num(p.seriesBest),
+        "seriesPoints" to num(p.seriesPoints),
+        "seriesScore" to num(p.seriesScore),
         "seriesTier" to num(p.seriesTier),
         "daily" to JsonObject(p.daily.entries.associate { (d, r) ->
             "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won), "points" to num(r.points), "band" to text(r.band.name))
@@ -106,6 +108,9 @@ object Codec {
             }.toMap(),
             seriesRun = o.int("seriesRun") ?: 0,
             seriesBest = o.int("seriesBest") ?: 0,
+            // Prima ogni livello valeva 10 punti.
+            seriesPoints = o.int("seriesPoints") ?: (Points.SERIES * (o.int("seriesRun") ?: 0)),
+            seriesScore = o.int("seriesScore") ?: (Points.SERIES * (o.int("seriesBest") ?: 0)),
             // Chi giocava già riparte vicino al proprio record.
             seriesTier = (o.int("seriesTier") ?: maxOf(o.int("seriesRun") ?: 0, (o.int("seriesBest") ?: 0) - Progress.SERIES_DROP)).coerceIn(0, Progress.SERIES_TOP),
             daily = daily,
@@ -216,6 +221,7 @@ object Codec {
         "past" to JsonArray(s.past.map(::marks)),
         "future" to JsonArray(s.future.map(::marks)),
         "active" to num(s.active),
+        "worth" to num(s.worth),
         "seenAt" to text("${s.seenAt}"),
     ).toString()
 
@@ -245,6 +251,7 @@ object Codec {
             past = o.list("past").map { it.marks() },
             future = o.list("future").map { it.marks() },
             active = o.int("active") ?: 1,
+            worth = o.int("worth") ?: Points.SERIES,
             seenAt = o["seenAt"].string()?.toLongOrNull() ?: 0,
         )
         require(s.positions.size == level.shape.n && s.selected < level.constraints.size)

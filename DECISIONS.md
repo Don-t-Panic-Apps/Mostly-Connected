@@ -9,6 +9,7 @@
 - **Grafo non connesso:** eccentricità e diametro sono infiniti.
 - **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
 - **Una sconfitta nella serie azzera il conto, non la difficoltà:** scende di due gradini, così non si rifanno ogni volta i livelli facili e chi è in difficoltà trova comunque un po' di respiro. Vale anche per chi esce.
+- **Ogni livello della serie vale da 10 a 60 punti** secondo il suo gradino di difficoltà, mostrati prima di giocarlo. Record e classifica contano i punti, non i livelli: una serie corta e difficile può superarne una lunga e facile.
 - **La serie alterna le difficoltà** in un ritmo di quattro: respiro, normale, facile, impegnativo (−2, 0, −3, +1 rispetto al punto raggiunto). Il ritmo è fisso e non casuale: i record restano confrontabili.
 - **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
 
@@ -64,7 +65,7 @@
 
 ## Punti e classifiche
 
-- **I punti si ricavano dai progressi:** 10 per stella, 10 per livello del record della serie, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
+- **I punti si ricavano dai progressi:** 10 per stella, i punti della serie migliore, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
 - **Sfida: 40 punti per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche.** Chi vince dopo una sconfitta conosce già il livello e ne prende 40.
 - **Nella sfida il tempo non si ferma mai,** nemmeno uscendo, aprendo una lezione o chiudendo l'app: altrimenti si potrebbe fotografare il livello e risolverlo su carta. Chi rientra ritrova rete, verifiche usate e tempo rimasto. Per questo si avvisa prima di partire.
 - **Sette fasce per la sfida** (all'inizio cinque, sui primi dieci mondi). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.

@@ -210,7 +210,7 @@
     <string name="solution_note">Una delle soluzioni possibili. Tocca un vincolo per vedere perché torna.</string>
     <string name="series_result">Serie: %1$d</string>
     <string name="series_record">Nuovo record!</string>
-    <string name="series_over">La serie si ferma a %1$d. Record: %2$d.</string>
+    <string name="series_over">La serie si ferma a %1$d punti. Record: %2$d.</string>
     <string name="time_taken">Tempo: %1$s</string>
     <string name="share">Condividi</string>
     <string name="share_text">Mostly Connected, sfida del %1$s (%4$s): risolta in %2$s, verifiche usate %3$d.</string>
@@ -247,7 +247,7 @@
     <string name="series_title">Serie infinita</string>
     <string name="series_about">Livelli e giochi sempre più difficili, a tempo. Se perdi riparte il conto, non la difficoltà.</string>
     <string name="series_continue">Continua dalla %1$d</string>
-    <string name="series_best">Record: %1$d</string>
+    <string name="series_best">Record: %1$d punti</string>
     <string name="daily_title">Sfida del giorno</string>
     <string name="daily_about">Un livello nuovo ogni giorno, in 5 minuti. Usa solo misure che conosci già.</string>
     <string name="daily_locked">Si apre quando avrai incontrato tutte le misure di %1$s.</string>
@@ -257,7 +257,7 @@
     <string name="daily_won">Risolta oggi in %1$s. La prossima alle %2$s</string>
     <string name="daily_lost">Oggi non è andata: puoi riprovare quando vuoi.</string>
     <string name="review_title">Ripasso mirato</string>
-    <string name="series_level">Serie, livello %1$d</string>
+    <string name="series_level">Serie %1$d · in palio %2$d punti</string>
     <string name="preparing">Preparo il livello…</string>
 
     <!-- Laboratorio -->
@@ -397,7 +397,7 @@
     <string name="avatar_guide">Ed indica</string>
     <string name="points_title">I tuoi punti</string>
     <string name="points_journey">%1$s × %2$d</string>
-    <string name="points_series">Record %1$d × %2$d</string>
+    <string name="points_series">Punti della serie migliore</string>
     <string name="points_awards">%1$d × %3$d, su %2$d in tutto</string>
     <string name="points_note">Conta il risultato migliore: rigiocare un livello dà punti solo se guadagni nuove stelle.</string>
     <string name="level_up">Ora sei al livello %1$d!</string>
@@ -409,11 +409,11 @@
     <string name="board_daily">Sfida</string>
     <string name="board_series">Serie</string>
     <string name="mine_points">I tuoi punti: %1$s</string>
-    <string name="mine_series">Il tuo record: %1$d</string>
+    <string name="mine_series">Il tuo record: %1$d punti</string>
     <string name="mine_daily">Oggi hai fatto %1$d punti su 100</string>
     <string name="mine_daily_none">Oggi non hai ancora risolto la sfida</string>
     <string name="about_points">Somma di viaggio, sfide, serie e traguardi. In Settimana compare solo chi ha giocato di recente.</string>
-    <string name="about_series">Livelli vinti di fila nella serie infinita.</string>
+    <string name="about_series">Punti della tua serie migliore. Più un livello è difficile, più vale: da 10 a 60.</string>
     <string name="about_daily">Fascia %1$s: tutti ricevono lo stesso livello. La prossima sfida arriva alle %2$s.</string>
     <string name="boards_soon">Le classifiche apriranno con la pubblicazione sul Play Store. Intanto i punti si accumulano e li ritroverai tutti.</string>
     <string name="boards_join_about">Vuoi confrontarti con gli altri? Entri con Play Giochi, e gli altri vedranno il nome che usi lì e i tuoi punteggi. Il nome scelto nel profilo resta su questo telefono.</string>
@@ -888,6 +888,7 @@
     <string name="daily_running">Già iniziata: il tempo sta correndo.</string>
     <string name="daily_start">Inizia</string>
     <string name="daily_warning">Hai 5 minuti da adesso. Il tempo corre anche se esci dalla sfida o chiudi l’app.</string>
+    <string name="series_worth">Livello da %1$d punti. La serie è a %2$d.</string>
     <plurals name="study_count">
         <item quantity="one">%d scheda ripassata.</item>
         <item quantity="other">%d schede ripassate.</item>

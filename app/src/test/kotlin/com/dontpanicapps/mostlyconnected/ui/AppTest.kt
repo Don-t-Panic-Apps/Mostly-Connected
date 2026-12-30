@@ -452,8 +452,8 @@ class AppTest {
     @Test
     fun `i livelli sbloccati per prova non entrano in classifica`() {
         assertTrue(scores(Progress(stars = mapOf("1-1" to 3), unlockAll = true), 20270101).isEmpty())
-        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.mostlyconnected.game.DailyResult(0, 1, true, band = com.dontpanicapps.mostlyconnected.game.DailyBand.EXPLORERS)), dailyPoints = 100, seriesBest = 4)
-        assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 4L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
+        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.mostlyconnected.game.DailyResult(0, 1, true, band = com.dontpanicapps.mostlyconnected.game.DailyBand.EXPLORERS)), dailyPoints = 100, seriesBest = 4, seriesScore = 40)
+        assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 40L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
         assertEquals("Il risultato di ieri non vale oggi", setOf(Board.POINTS, Board.SERIES), scores(p, 20270102).keys)
     }
 
