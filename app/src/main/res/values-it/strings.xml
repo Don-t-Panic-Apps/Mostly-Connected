@@ -100,7 +100,6 @@
     <string name="clear">Svuota</string>
     <string name="arrange">Riordina</string>
     <string name="probe">Sonda</string>
-    <string name="hint">Aiuto</string>
     <string name="verify">Verifica</string>
     <string name="cd_explain">Spiega %1$s</string>
     <string name="cd_ok">rispettato</string>
@@ -727,4 +726,23 @@
         <item quantity="one">Si apre risolvendo ancora %1$d livello in %2$s.</item>
         <item quantity="other">Si apre risolvendo altri %1$d livelli in %2$s.</item>
     </plurals>
+    <string name="cd_hint">Suggerimento, %1$d rimasti oggi</string>
+    <string name="hints_left">Oggi te ne restano %1$d su %2$d. Vale per: %3$s.</string>
+    <string name="hints_over">Per oggi hai usato tutti i %1$d suggerimenti (%2$s). Domani tornano. Se un vincolo non ti è chiaro, tocca la sua icona per rivedere la lezione.</string>
+    <string name="hints_games">sfida, serie e ripasso</string>
+    <string name="calc_open">Apri la calcolatrice</string>
+    <string name="calc_close">Chiudi la calcolatrice</string>
+    <string name="calc_help">Come si usa</string>
+    <string name="calc_back">Cancella l’ultimo</string>
+    <string name="calc_divide">diviso</string>
+    <string name="calc_times">per</string>
+    <string name="calc_nodes">Nodi %1$d</string>
+    <string name="calc_edges">Archi %1$d</string>
+    <string name="calc_by_zero">Non si divide per zero</string>
+    <string name="calc_title">Qui serve un conto</string>
+    <string name="calc_step_1">Non farlo a mente: la calcolatrice si apre con il pulsante che ha questa icona, sotto la rete.</string>
+    <string name="calc_step_2">In alto trovi sempre la formula della regola scelta.</string>
+    <string name="calc_step_3">I tasti Nodi e Archi scrivono i numeri della tua rete.</string>
+    <string name="calc_step_4">Il risultato è una frazione, come nelle regole, e anche un decimale. Usala quanto vuoi: non costa stelle.</string>
+    <string name="calc_try">Aprila</string>
 </resources>

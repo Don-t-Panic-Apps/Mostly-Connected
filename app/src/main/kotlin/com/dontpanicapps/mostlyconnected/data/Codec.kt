@@ -72,6 +72,9 @@ object Codec {
         "plays" to JsonArray(p.plays.map { text(it.name) }),
         "tools" to JsonArray(p.tools.map { text(it.name) }),
         "fresh" to JsonArray(p.fresh.map { text(it) }),
+        "hintDay" to num(p.hintDay),
+        "hints" to JsonObject(p.hints.entries.associate { (w, n) -> "$w" to num(n) }),
+        "calculatorSeen" to JsonPrimitive(p.calculatorSeen),
         "unlockAll" to JsonPrimitive(p.unlockAll),
     ).toString()
 
@@ -116,6 +119,9 @@ object Codec {
             plays = o.list("plays").mapNotNull { enum<Play>(it.string()) }.toSet(),
             tools = o.list("tools").mapNotNull { enum<LabTool>(it.string()) }.toSet(),
             fresh = o.list("fresh").mapNotNull { it.string() }.toSet(),
+            hintDay = o.int("hintDay") ?: 0,
+            hints = o.child("hints").mapNotNull { (w, n) -> w.toIntOrNull()?.let { k -> n.int()?.let { k to it } } }.toMap(),
+            calculatorSeen = o.bool("calculatorSeen") ?: false,
             unlockAll = o.bool("unlockAll") ?: false,
         )
     }

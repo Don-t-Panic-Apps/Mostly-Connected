@@ -69,7 +69,10 @@ import com.dontpanicapps.mostlyconnected.engine.ConstraintType
 import com.dontpanicapps.mostlyconnected.engine.Level
 import com.dontpanicapps.mostlyconnected.engine.Marks
 import com.dontpanicapps.mostlyconnected.engine.Rule
+import androidx.compose.ui.platform.LocalConfiguration
+import com.dontpanicapps.mostlyconnected.game.Calculator
 import com.dontpanicapps.mostlyconnected.game.Decor
+import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.letter
 import com.dontpanicapps.mostlyconnected.engine.Evidence
 import com.dontpanicapps.mostlyconnected.engine.Play
@@ -134,16 +137,14 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
                 Column(Modifier.width(360.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TopBar(g, state.progress.settings.noTimer, vm)
                     Constraints(g, vm, columns = 1, Modifier.weight(1f, fill = false))
-                    MessageRow(state, g) { offer = it }
-                    Actions(g, vm)
+                    Bottom(state, g, vm) { offer = it }
                 }
             }
             else if (roomy) Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TopBar(g, state.progress.settings.noTimer, vm)
                 Constraints(g, vm, columns = 2, Modifier.heightIn(max = listHeight))
                 GameBoard(state, g, vm, Modifier.weight(1f).fillMaxWidth())
-                MessageRow(state, g) { offer = it }
-                Actions(g, vm)
+                Bottom(state, g, vm) { offer = it }
             }
             // Con testo molto grande la pagina scorre e la tavola mantiene un'altezza utile.
             else Column(
@@ -153,13 +154,13 @@ fun PlayScreen(state: UiState, vm: AppViewModel) {
                 TopBar(g, state.progress.settings.noTimer, vm)
                 Constraints(g, vm, columns = 1, scrolls = false)
                 GameBoard(state, g, vm, Modifier.height(boardHeight).fillMaxWidth())
-                MessageRow(state, g) { offer = it }
-                Actions(g, vm)
+                Bottom(state, g, vm) { offer = it }
             }
             if (state.resultVisible && state.outcome != null) ResultSheet(state, g, state.outcome, vm)
         }
+        if (state.explaining) CalculatorIntro(g, vm)
         offer?.let { o ->
-            OfferDialog(o, g, onDismiss = { offer = null }) {
+            OfferDialog(o, g, vm.hintsLeft(), onDismiss = { offer = null }) {
                 offer = null
                 if (o == Offer.HINT) vm.hint() else vm.probe()
             }
@@ -420,19 +421,41 @@ internal fun SetChips(level: Level, marks: Marks, active: Int, onPick: (Int) -> 
     }
 }
 
+/** Sotto la tavola: messaggi e comandi, oppure la calcolatrice. La rete resta sempre in vista. */
 @Composable
-private fun MessageRow(state: UiState, g: GameState, onOffer: (Offer) -> Unit) {
+private fun Bottom(state: UiState, g: GameState, vm: AppViewModel, onOffer: (Offer) -> Unit) {
+    if (state.calculating && g.playing) CalculatorPanel(state, g, vm)
+    else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        MessageRow(state, g, vm, onOffer)
+        Actions(g, vm)
+    }
+}
+
+@Composable
+private fun MessageRow(state: UiState, g: GameState, vm: AppViewModel, onOffer: (Offer) -> Unit) {
     val p = LocalPalette.current
     Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (state.progress.settings.mascot) Ed(edMood(state, g), 54.dp)
+        val sums = g.playing && Calculator.helps(g.level)
+        // Con tre pulsanti, su uno schermo stretto lo spazio serve al messaggio.
+        val narrow = sums && LocalConfiguration.current.screenWidthDp < 390
+        if (state.progress.settings.mascot && !narrow) Ed(edMood(state, g), 54.dp)
         GraphText(
             messageText(state, g),
             Modifier.weight(1f).testTag("message").semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
         )
         if (g.playing) {
+            if (sums) IconTile(AppIcons.Calculator, stringResource(R.string.calc_open), { vm.calculator(true) }, Modifier.testTag("calculator"))
             if (Game.canProbe(g)) IconTile(AppIcons.Probe, stringResource(R.string.probe), { onOffer(Offer.PROBE) }, enabled = !g.probe, active = g.probe)
-            IconTile(AppIcons.Hint, stringResource(R.string.hint), { onOffer(Offer.HINT) })
+            val left = vm.hintsLeft()
+            Box {
+                IconTile(AppIcons.Hint, stringResource(R.string.cd_hint, left), { onOffer(Offer.HINT) }, Modifier.testTag("hint"))
+                val size = with(LocalDensity.current) { 11.dp.toSp() }
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(3.dp).size(17.dp).background(if (left > 0) p.primary else p.faded(0.5f), CircleShape).clearAndSetSemantics { },
+                    contentAlignment = Alignment.Center,
+                ) { Text("$left", color = p.onStrong, fontSize = size, lineHeight = size, style = MaterialTheme.typography.labelMedium) }
+            }
         }
     }
 }
@@ -603,13 +626,14 @@ private fun Actions(g: GameState, vm: AppViewModel) = Row(
 }
 
 @Composable
-private fun OfferDialog(offer: Offer, g: GameState, onDismiss: () -> Unit, onUse: () -> Unit) {
+private fun OfferDialog(offer: Offer, g: GameState, left: Int, onDismiss: () -> Unit, onUse: () -> Unit) {
     val p = LocalPalette.current
     val text = if (offer == Offer.PROBE) when {
         g.mode == Mode.REVIEW -> R.string.probe_offer_free
         g.timeLimit != null -> R.string.probe_offer_time
         else -> R.string.probe_offer_stars
     } else when {
+        left == 0 -> R.string.hints_over
         g.hintsUsed == 0 -> R.string.hint_offer_1
         g.hintsUsed == 1 -> R.string.hint_offer_2
         g.mode == Mode.REVIEW -> R.string.hint_offer_3_free
@@ -621,8 +645,17 @@ private fun OfferDialog(offer: Offer, g: GameState, onDismiss: () -> Unit, onUse
         onDismissRequest = onDismiss,
         containerColor = p.paper, titleContentColor = p.ink, textContentColor = p.ink,
         title = { Text(stringResource(if (offer == Offer.PROBE) R.string.probe_title else R.string.hint_title), style = MaterialTheme.typography.titleLarge) },
-        text = { Text(stringResource(text), style = MaterialTheme.typography.bodyLarge) },
-        confirmButton = { TextButton(onUse) { Text(stringResource(R.string.use_it), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
+        text = {
+            val hint = offer == Offer.HINT
+            val where = if (g.mode == Mode.CAMPAIGN) stringResource(worldName(Content.worldOf(g.level.id))) else stringResource(R.string.hints_games)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (hint && left == 0) stringResource(text, Progress.HINTS_A_DAY, where) else stringResource(text), style = MaterialTheme.typography.bodyLarge)
+                if (hint && left > 0) Text(stringResource(R.string.hints_left, left, Progress.HINTS_A_DAY, where), Modifier.testTag("hints-left"), color = p.primary, style = MaterialTheme.typography.labelLarge)
+            }
+        },
+        confirmButton = {
+            if (offer == Offer.HINT && left == 0) return@AlertDialog TextButton(onDismiss) { Text(stringResource(R.string.tut_close), color = p.accent, style = MaterialTheme.typography.labelLarge) }
+            TextButton(onUse) { Text(stringResource(R.string.use_it), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
+        dismissButton = { if (offer == Offer.PROBE || left > 0) TextButton(onDismiss) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
     )
 }

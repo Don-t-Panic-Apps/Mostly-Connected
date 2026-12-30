@@ -50,6 +50,7 @@ class ScreenshotTest {
     val rule = createComposeRule()
 
     private val rich = progressAt(43).copy(
+        calculatorSeen = false,
         mastery = mapOf(
             Metric.DEGREE to Mastery(8, 0.95), Metric.DENSITY to Mastery(4, 0.7), Metric.PATH to Mastery(3, 0.3), Metric.SHORTEST_PATH to Mastery(6, 0.9),
         ),
@@ -64,9 +65,10 @@ class ScreenshotTest {
         return vm
     }
 
-    private fun shoot(name: String) {
+    private fun shoot(name: String, dialog: Boolean = false) {
         rule.waitForIdle()
-        rule.onRoot().captureRoboImage("build/schermate/$name.png")
+        // Un dialogo è una finestra a parte: si fotografa da sola.
+        (if (dialog) rule.onNode(androidx.compose.ui.test.isDialog()) else rule.onRoot()).captureRoboImage("build/schermate/$name.png")
     }
 
     private fun AppViewModel.build(id: String, count: Int = Int.MAX_VALUE) {
@@ -215,6 +217,28 @@ class ScreenshotTest {
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
         for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)) { vm.labTool(t); shoot("en-lab-$t") }
+    }
+
+    /** Calcolatrice e quota di suggerimenti, anche in inglese e su uno schermo più alto. */
+    @Test
+    fun calcolatrice() {
+        val vm = launch()
+        vm.play("5-4"); vm.closeAll(); vm.leaveGame(); vm.unlockAll(true)
+        vm.play("1-7"); vm.closeAll(); vm.tick(0.25); shoot("calcolatrice-spiegazione", dialog = true)
+        vm.calculatorExplained(true)
+        for (e in Content.level("1-7")!!.solution.take(5)) vm.link(e.u, e.v)
+        vm.press('2'); vm.insert(5); vm.press('÷'); vm.insert(6); shoot("calcolatrice")
+        vm.calculator(false); shoot("calcolatrice-chiusa")
+        rule.onNodeWithTag("hint").performClick(); shoot("suggerimenti-restanti", dialog = true)
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun calcolatriceGrande() {
+        val vm = launch(Settings(theme = ThemeMode.DARK))
+        vm.unlockAll(true)
+        vm.play("13-10"); vm.closeAll(); vm.calculatorExplained(true); shoot("grande-calcolatrice")
+        vm.calculator(false); shoot("grande-calcolatrice-chiusa")
     }
 
     /** Contenuti chiusi, avvisi e formule spiegate. */

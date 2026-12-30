@@ -102,7 +102,6 @@
     <string name="clear">Clear</string>
     <string name="arrange">Rearrange</string>
     <string name="probe">Probe</string>
-    <string name="hint">Hint</string>
     <string name="verify">Check</string>
     <string name="cd_explain">Explain %1$s</string>
     <string name="cd_ok">satisfied</string>
@@ -732,4 +731,23 @@
         <item quantity="one">It opens when you solve %1$d more level in %2$s.</item>
         <item quantity="other">It opens when you solve %1$d more levels in %2$s.</item>
     </plurals>
+    <string name="cd_hint">Hint, %1$d left today</string>
+    <string name="hints_left">You have %1$d of %2$d left today. This covers: %3$s.</string>
+    <string name="hints_over">You have used all %1$d hints for today (%2$s). They come back tomorrow. If a rule isn’t clear, tap its icon to see the lesson again.</string>
+    <string name="hints_games">challenge, run and review</string>
+    <string name="calc_open">Open the calculator</string>
+    <string name="calc_close">Close the calculator</string>
+    <string name="calc_help">How to use it</string>
+    <string name="calc_back">Delete the last one</string>
+    <string name="calc_divide">divided by</string>
+    <string name="calc_times">times</string>
+    <string name="calc_nodes">Nodes %1$d</string>
+    <string name="calc_edges">Edges %1$d</string>
+    <string name="calc_by_zero">You can’t divide by zero</string>
+    <string name="calc_title">This one takes some maths</string>
+    <string name="calc_step_1">Don’t do it in your head: the calculator opens with the button that has this icon, below the network.</string>
+    <string name="calc_step_2">At the top you always find the formula of the chosen rule.</string>
+    <string name="calc_step_3">The Nodes and Edges keys type the numbers of your network.</string>
+    <string name="calc_step_4">The result is a fraction, as in the rules, and a decimal too. Use it as much as you like: it costs no stars.</string>
+    <string name="calc_try">Open it</string>
 </resources>

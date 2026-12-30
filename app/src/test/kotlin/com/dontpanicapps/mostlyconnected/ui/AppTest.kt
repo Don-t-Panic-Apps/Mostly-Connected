@@ -564,6 +564,50 @@ class AppTest {
     }
 
     @Test
+    fun `la calcolatrice si spiega la prima volta, poi si apre e si chiude`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        fun open(id: String) { vm.play(id); while (vm.state.value.screen == Screen.Card) vm.closeCard(); vm.tick(0.25); rule.waitForIdle() }
+        open("1-1")
+        rule.onNodeWithTag("calculator").assertDoesNotExist()
+        rule.onNodeWithTag("calculator-intro").assertDoesNotExist()
+        vm.leaveGame(); open("1-5")
+        rule.onNodeWithTag("calculator-intro").assertIsDisplayed()
+        val time = vm.state.value.game!!.elapsed
+        vm.tick(5.0)
+        assertEquals("Mentre si legge il tempo è fermo", time, vm.state.value.game!!.elapsed, 0.0)
+        rule.onNodeWithTag("calculator-try").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("calculator-panel").assertIsDisplayed()
+        // 5 nodi: 2/5 di 5 × 4 / 2 fanno 4 archi.
+        for (k in "2÷5×") rule.onNodeWithTag("key-$k").performClick()
+        rule.onNodeWithTag("insert-nodes").performClick()
+        for (k in "×4÷2") rule.onNodeWithTag("key-$k").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("calculator-result").assertTextEquals("= 4")
+        vm.link(1, 2)
+        assertEquals("La rete si modifica anche con la calcolatrice aperta", 1, vm.state.value.game!!.edges.size)
+        rule.onNodeWithTag("calculator-close").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("verify").assertExists()
+        vm.leaveGame(); open("1-6")
+        rule.onNodeWithTag("calculator-intro").assertDoesNotExist()
+        rule.onNodeWithTag("calculator").assertExists()
+    }
+
+    @Test
+    fun `finiti i suggerimenti del mondo il pulsante lo dice`() {
+        val vm = launch()
+        vm.unlockAll(true)
+        vm.play("1-1"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        repeat(9) { vm.hint(); rule.waitForIdle() }
+        assertEquals(0, vm.hintsLeft())
+        assertEquals(6, vm.state.value.progress.hints[1])
+        rule.onNodeWithTag("hint").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("hints-left").assertDoesNotExist()
+        vm.leaveGame(); vm.play("2-1"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        assertEquals("Ogni mondo ha i suoi", 6, vm.hintsLeft())
+    }
+
+    @Test
     fun `ogni gioco parte con il suo invito`() {
         val vm = launch()
         vm.unlockAll(true)

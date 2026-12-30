@@ -25,6 +25,7 @@ import com.dontpanicapps.mostlyconnected.game.Bench
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.Avatar
 import com.dontpanicapps.mostlyconnected.game.Challenges
+import com.dontpanicapps.mostlyconnected.game.Calculator
 import com.dontpanicapps.mostlyconnected.game.Coach
 import com.dontpanicapps.mostlyconnected.game.Game
 import com.dontpanicapps.mostlyconnected.game.GameState
@@ -151,6 +152,11 @@ data class UiState(
     val picked: Int = 0,
     val message: Message? = null,
     val outcome: Outcome? = null,
+    /** La calcolatrice: null se è chiusa. [sums] ricorda il conto anche da chiusa. */
+    val calculating: Boolean = false,
+    val sums: Calculator = Calculator(),
+    /** Si sta leggendo come funziona la calcolatrice: il tempo si ferma. */
+    val explaining: Boolean = false,
     /** Sblocchi da annunciare fuori dalla schermata del risultato. */
     val news: List<Unlock> = emptyList(),
     val resultVisible: Boolean = false,
@@ -428,6 +434,7 @@ class AppViewModel(
     }
 
     private fun start(game: GameState) {
+        _state.update { it.copy(calculating = false, sums = Calculator()) }
         _state.update {
             it.copy(screen = Screen.Play, game = game, picked = 0, message = Message.Start, outcome = null, resultVisible = false, busy = false)
         }
@@ -512,7 +519,29 @@ class AppViewModel(
     fun redo() { dismiss(); game { Game.redo(it) } }
     fun clear() { dismiss(); game { Game.clear(it) } }
     fun select(index: Int) = game { Game.select(it, index) }
-    fun tick(seconds: Double) = game { Game.tick(it, seconds) }
+    fun tick(seconds: Double) {
+        val s = _state.value
+        // La prima volta che serve un conto si spiega la calcolatrice, quando il livello è davvero in vista.
+        if (!s.progress.calculatorSeen && !s.explaining && s.screen == Screen.Play && s.game?.playing == true && Calculator.helps(s.game.level)) explainCalculator()
+        if (!_state.value.explaining) game { Game.tick(it, seconds) }
+    }
+
+    // --- Calcolatrice -----------------------------------------------------------------------
+
+    fun explainCalculator() = _state.update { it.copy(explaining = true) }
+    fun calculatorExplained(open: Boolean) {
+        _state.update { it.copy(explaining = false, calculating = open || it.calculating) }
+        if (!_state.value.progress.calculatorSeen) updateProgress { it.copy(calculatorSeen = true) }
+    }
+    fun calculator(open: Boolean) { cue(Cue.TAP); _state.update { it.copy(calculating = open) } }
+    fun press(key: Char) { cue(Cue.TAP); _state.update { it.copy(sums = it.sums.press(key)) } }
+    fun insert(number: Int) { cue(Cue.TAP); _state.update { it.copy(sums = it.sums.insert(number)) } }
+
+    // --- Suggerimenti -----------------------------------------------------------------------
+
+    /** Il mondo a cui si contano i suggerimenti; 0 fuori dal viaggio. */
+    private fun hintWorld(g: GameState) = if (g.mode == Mode.CAMPAIGN) Content.worldOf(g.level.id) else 0
+    fun hintsLeft(): Int = _state.value.let { s -> s.game?.let { s.progress.hintsLeft(today(), hintWorld(it)) } ?: 0 }
 
     private fun dismiss() = _state.update { it.copy(message = null, picked = 0) }
 
@@ -523,12 +552,17 @@ class AppViewModel(
 
     fun hint() {
         val g = _state.value.game?.takeIf { it.playing } ?: return
+        if (hintsLeft() == 0) return
         viewModelScope.launch {
             val h = withContext(background) { Coach.nextHint(g) }
             // Il grafo può essere cambiato mentre il risolutore lavorava.
             if (_state.value.game?.let { it.edges != g.edges || it.marks != g.marks } != false) return@launch
             _state.update { it.copy(message = h?.let(Message::Hinting) ?: Message.AllGood) }
-            if (h != null) game { Game.hint(it, h) }
+            // "Tutto a posto" non è un suggerimento: non si conta.
+            if (h != null) {
+                game { Game.hint(it, h) }
+                updateProgress { it.hintUsed(today(), hintWorld(g)) }
+            }
         }
     }
 

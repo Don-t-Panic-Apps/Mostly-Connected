@@ -44,6 +44,8 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **Schede da sfogliare:** disegno, definizione formale, formula, parole semplici ed esempio verificato dal motore. Si raccolgono giocando e si ripassano.
+- **Calcolatrice:** compare nei livelli che chiedono un conto, con la formula in vista e risultati in frazioni. Si spiega la prima volta.
+- **Suggerimenti:** 6 al giorno per ogni mondo, e 6 per sfida, serie e ripasso insieme.
 - **Due lingue:** italiano e inglese. Si segue quella del telefono, e l’inglese se non è tradotta; nelle impostazioni si può scegliere.
 - **Quaderno:** glossario, padronanza per metrica e 29 traguardi.
 

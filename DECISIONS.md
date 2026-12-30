@@ -86,6 +86,11 @@ Tre direzioni valutate a parole, senza bozzetti:
 - **Ogni sblocco si annuncia una volta:** nel risultato se arriva da una partita, altrimenti con un avviso dall'alto che non copre mai una lezione. Un punto resta dove si trova la novità finché non la si guarda.
 - **Nessun simbolo senza spiegazione.** Sotto ogni formula c'è il significato di ogni lettera e di ogni segno. Le formule delle prime schede non usano più la matrice di adiacenza, che arriva nel mondo 11.
 
+## Aiuti
+
+- **Quota di suggerimenti:** 6 al giorno per mondo, 6 per tutti gli altri modi insieme (`Progress.HINTS_A_DAY`). Si rinnovano ogni giorno, così nessuno resta bloccato. Conta ogni richiesta, anche quelle senza costo in stelle; "tutto a posto" non conta. Lezioni, sonda e soluzione dopo una sconfitta restano libere.
+- **Calcolatrice solo dove serve** (`Calculator.helps`): dove basta contare non compare. Lavora con frazioni esatte, prende il posto dei comandi e non della rete, e non costa stelle. Non ha i logaritmi, quindi non compare per Adamic-Adar e per l'informazione mutua.
+
 ## Tecnica
 
 - **Lingua scelta nell'app,** senza passare dalle impostazioni di Android: funziona anche prima di Android 13. Il motto resta in inglese in tutte e due le lingue.

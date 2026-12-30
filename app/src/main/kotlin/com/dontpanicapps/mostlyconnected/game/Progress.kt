@@ -85,6 +85,11 @@ data class Progress(
     val tools: Set<LabTool> = emptySet(),
     /** Le chiavi degli [Unlock] non ancora visti: accendono un punto dove si trovano. */
     val fresh: Set<String> = emptySet(),
+    /** Suggerimenti chiesti nel giorno [hintDay]: per mondo nel viaggio, tutti insieme (chiave 0) negli altri modi. */
+    val hints: Map<Int, Int> = emptyMap(),
+    val hintDay: Int = 0,
+    /** La calcolatrice è già stata spiegata. */
+    val calculatorSeen: Boolean = false,
     /** Solo per le versioni di prova. */
     val unlockAll: Boolean = false,
 ) {
@@ -101,6 +106,10 @@ data class Progress(
     val nextWorld: Pair<Int, Int>?
         get() = Content.worlds.indices.map { it + 1 }.firstOrNull { !isWorldOpen(it) }
             ?.let { w -> w to Content.TO_UNLOCK_NEXT - Content.worlds[w - 2].levels.count { l -> solved(l.id) } }
+
+    /** Quanti suggerimenti restano oggi. [world] è 0 fuori dal viaggio. */
+    fun hintsLeft(day: Int, world: Int) = (HINTS_A_DAY - (hints[world] ?: 0).let { if (hintDay == day) it else 0 }).coerceAtLeast(0)
+    fun hintUsed(day: Int, world: Int) = (if (hintDay == day) hints else emptyMap()).let { copy(hintDay = day, hints = it + (world to (it[world] ?: 0) + 1)) }
 
     fun hasFresh(prefix: String) = fresh.any { it.startsWith(prefix) }
     fun seen(prefix: String) = if (hasFresh(prefix)) copy(fresh = fresh.filterNot { it.startsWith(prefix) }.toSet()) else this
@@ -132,6 +141,8 @@ data class Progress(
 
     companion object {
         const val SERIES_METRICS = 4
+        /** Suggerimenti al giorno per ogni mondo, e altrettanti per sfida, serie e ripasso insieme. */
+        const val HINTS_A_DAY = 6
     }
 }
 
