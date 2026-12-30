@@ -21,20 +21,16 @@ sealed interface Formula {
 
         fun line(): Line {
             val out = mutableListOf<Formula>()
-            while (at < s.length && s[at] != '}' || at < s.length && depth == 0 && s[at] == '}') out += scripts(atom())
+            while (at < s.length && s[at] != '}') out += scripts(atom())
             return Line(out)
         }
-
-        private var depth = 0
 
         private fun group(): Line {
             require(at < s.length && s[at] == '{') { "Manca una graffa in: $s" }
             at++
-            depth++
             val inside = line()
             require(at < s.length && s[at] == '}') { "Graffa non chiusa in: $s" }
             at++
-            depth--
             return inside
         }
 
@@ -45,6 +41,9 @@ sealed interface Formula {
                 val end = s.indexOf('}', at)
                 Text(s.substring(at + 3, end), italic = false).also { at = end + 1 }
             }
+            // Le graffe di un insieme si scrivono \\{ e \\}: quelle semplici raggruppano.
+            s.startsWith("\\{", at) || s.startsWith("\\}", at) -> Text(s[at + 1].toString(), italic = false).also { at += 2 }
+            s[at] == '{' -> error("Graffa senza barra in: $s")
             else -> s[at++].let { Text(it.toString(), it.isLetter()) }
         }
 
