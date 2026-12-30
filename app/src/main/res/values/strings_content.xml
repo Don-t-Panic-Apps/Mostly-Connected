@@ -189,7 +189,7 @@
     <string name="c_dist">Shortest path between {a} and {b}: {arcs}</string>
     <string name="s_dist">Shortest {a}–{b}: {v}</string>
     <string name="c_path">There is a path between {a} and {b} of {arcs}</string>
-    <string name="s_path">Path of {v} between {a} and {b}</string>
+    <string name="s_path">Path {a}–{b} of {v}</string>
     <string name="c_nsp">Different shortest paths between {a} and {b}: {v}</string>
     <string name="s_nsp">{a}–{b}: {v} shortest</string>
     <string name="c_ecc">Eccentricity of {a} = {v}</string>
