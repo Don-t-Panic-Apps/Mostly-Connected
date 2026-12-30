@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import com.dontpanicapps.mostlyconnected.engine.Constraint
 import com.dontpanicapps.mostlyconnected.engine.ConstraintType
 import com.dontpanicapps.mostlyconnected.game.Calculator
 import com.dontpanicapps.mostlyconnected.game.GameState
+import com.dontpanicapps.mostlyconnected.ui.AppDialog
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.IconTile
@@ -163,12 +163,10 @@ private fun result(c: Calculator): String {
 @Composable
 fun CalculatorIntro(g: GameState, vm: AppViewModel) {
     val p = LocalPalette.current
-    AlertDialog(
-        onDismissRequest = { vm.calculatorExplained(false) },
+    AppDialog(
+        onDismiss = { vm.calculatorExplained(false) }, title = stringResource(R.string.calc_title),
         modifier = Modifier.testTag("calculator-intro"),
-        containerColor = p.paper, titleContentColor = p.ink, textContentColor = p.ink,
         icon = { Icon(AppIcons.Calculator, null, Modifier.size(34.dp), tint = p.primary) },
-        title = { Text(stringResource(R.string.calc_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 rule(g)?.let { c ->
@@ -182,7 +180,7 @@ fun CalculatorIntro(g: GameState, vm: AppViewModel) {
                 for (line in listOf(R.string.calc_step_1, R.string.calc_step_2, R.string.calc_step_3, R.string.calc_step_4)) Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
             }
         },
-        confirmButton = { TextButton({ vm.calculatorExplained(true) }, Modifier.testTag("calculator-try")) { Text(stringResource(R.string.calc_try), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
-        dismissButton = { TextButton({ vm.calculatorExplained(false) }) { Text(stringResource(R.string.tut_close), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
+        confirm = { TextButton({ vm.calculatorExplained(true) }, Modifier.testTag("calculator-try")) { Text(stringResource(R.string.calc_try), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
+        dismiss = { TextButton({ vm.calculatorExplained(false) }) { Text(stringResource(R.string.tut_close), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
     )
 }

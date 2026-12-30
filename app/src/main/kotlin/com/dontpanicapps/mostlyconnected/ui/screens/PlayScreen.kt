@@ -26,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,6 +82,7 @@ import com.dontpanicapps.mostlyconnected.game.GameState
 import com.dontpanicapps.mostlyconnected.game.Hint
 import com.dontpanicapps.mostlyconnected.game.Mode
 import com.dontpanicapps.mostlyconnected.game.Status
+import com.dontpanicapps.mostlyconnected.ui.AppDialog
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.CardOrigin
@@ -678,10 +678,8 @@ private fun OfferDialog(offer: Offer, g: GameState, left: Int, onDismiss: () -> 
         g.assisted -> R.string.hint_offer_3_paid
         else -> R.string.hint_offer_3_stars
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = p.paper, titleContentColor = p.ink, textContentColor = p.ink,
-        title = { Text(stringResource(if (offer == Offer.PROBE) R.string.probe_title else R.string.hint_title), style = MaterialTheme.typography.titleLarge) },
+    AppDialog(
+        onDismiss, title = stringResource(if (offer == Offer.PROBE) R.string.probe_title else R.string.hint_title),
         text = {
             val hint = offer == Offer.HINT
             val where = if (g.mode == Mode.CAMPAIGN) stringResource(worldName(Content.worldOf(g.level.id))) else stringResource(R.string.hints_games)
@@ -690,9 +688,10 @@ private fun OfferDialog(offer: Offer, g: GameState, left: Int, onDismiss: () -> 
                 if (hint && left > 0) Text(stringResource(R.string.hints_left, left, Progress.HINTS_A_DAY, where), Modifier.testTag("hints-left"), color = p.primary, style = MaterialTheme.typography.labelLarge)
             }
         },
-        confirmButton = {
-            if (offer == Offer.HINT && left == 0) return@AlertDialog TextButton(onDismiss) { Text(stringResource(R.string.tut_close), color = p.accent, style = MaterialTheme.typography.labelLarge) }
-            TextButton(onUse) { Text(stringResource(R.string.use_it), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
-        dismissButton = { if (offer == Offer.PROBE || left > 0) TextButton(onDismiss) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
+        confirm = {
+            if (offer == Offer.HINT && left == 0) TextButton(onDismiss) { Text(stringResource(R.string.tut_close), color = p.accent, style = MaterialTheme.typography.labelLarge) }
+            else TextButton(onUse) { Text(stringResource(R.string.use_it), color = p.accent, style = MaterialTheme.typography.labelLarge) }
+        },
+        dismiss = { if (offer == Offer.PROBE || left > 0) TextButton(onDismiss) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
     )
 }

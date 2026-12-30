@@ -128,7 +128,7 @@ private val Shapes = listOf(
     // Modelli di rete: un anello con due scorciatoie.
     WorldShape("50,2 82,12 97,36 92,64 72,88 42,96 16,84 4,58 8,30 26,10", "1-10 1-6 3-8"),
     // Vista da vicino: un centro e ciò che ha intorno.
-    WorldShape("50,48 50,8 84,22 94,56 74,88 38,92 10,72 6,36 24,14 48,28", "1-3 1-4 1-5 1-6 1-7 1-8 1-9 2-10"),
+    WorldShape("50,48 50,8 84,22 94,56 74,88 38,92 10,72 6,36 24,14 4,2", "1-3 1-4 1-5 1-6 1-7 1-8 1-9 2-10"),
     // Comunità: tre gruppi fitti e pochi legami tra loro.
     WorldShape("22,4 6,24 38,26 62,42 94,40 78,62 52,60 22,72 6,92 40,96", "1-3 4-6 5-7 4-7 8-10 5-6"),
     // Algoritmi: triangoli che condividono un lato, come le k-clique.

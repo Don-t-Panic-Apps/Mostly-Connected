@@ -217,6 +217,7 @@ class ScreenshotTest {
         rule.onNodeWithTag("card-ttime").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("en-scheda"); vm.back()
         vm.openTab(Tab.LAB)
         for (t in listOf(com.dontpanicapps.mostlyconnected.game.LabTool.COMMUNITIES, com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION, com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS, com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE, com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS)) { vm.labTool(t); shoot("en-lab-$t") }
+        vm.play("9-5"); vm.closeAll(); vm.tick(0.25); shoot("en-calcolatrice", dialog = true); vm.calculatorExplained(false); vm.leaveGame()
         for (id in listOf("7-1", "9-5", "12-5", "14-5", "17-1", "23-7", "26-1", "28-4")) { vm.play(id); vm.closeAll(); shoot("en-tema-$id"); vm.leaveGame() }
     }
 
