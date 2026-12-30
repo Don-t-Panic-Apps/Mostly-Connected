@@ -516,7 +516,7 @@
     <string name="tut_er_mistake">Credere che p sia la quota esatta di archi: in una rete casuale è solo la media.</string>
     <string name="tut_er_tip">Conta le coppie, poi moltiplica per p.</string>
     <string name="tut_pk_title">Distribuzione dei gradi</string>
-    <string name="tut_pk_text">P(k) è la frazione di nodi che ha grado k. Dice molto più della media: una rete in cui tutti hanno grado 2 e una con un grande hub possono avere la stessa media ma sono diversissime.</string>
+    <string name="tut_pk_text">P(k) è la frazione di nodi che ha grado k. Dice molto più della media: una rete in cui tutti hanno grado 2 e una con un nodo collegato a tutti, un hub, possono avere la stessa media ma sono diversissime.</string>
     <string name="tut_pk_live">P(1): nodi con un solo arco</string>
     <string name="tut_pk_goal">Fai salire P(1) a 4/5: crea un hub</string>
     <string name="tut_pk_formula">P(k) = nodi con grado k / tutti i nodi</string>

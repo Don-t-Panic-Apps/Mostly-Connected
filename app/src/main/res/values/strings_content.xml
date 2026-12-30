@@ -516,7 +516,7 @@
     <string name="tut_er_mistake">Believing that p is the exact share of edges: in a random network it is only the average.</string>
     <string name="tut_er_tip">Count the pairs, then multiply by p.</string>
     <string name="tut_pk_title">Degree distribution</string>
-    <string name="tut_pk_text">P(k) is the fraction of nodes that have degree k. It says much more than the average: a network where everyone has degree 2 and one with a big hub can have the same average and be completely different.</string>
+    <string name="tut_pk_text">P(k) is the fraction of nodes that have degree k. It says much more than the average: a network where everyone has degree 2 and one with a node linked to all the others, a hub, can have the same average and be completely different.</string>
     <string name="tut_pk_live">P(1): nodes with a single edge</string>
     <string name="tut_pk_goal">Raise P(1) to 4/5: create a hub</string>
     <string name="tut_pk_formula">P(k) = nodes with degree k / all nodes</string>

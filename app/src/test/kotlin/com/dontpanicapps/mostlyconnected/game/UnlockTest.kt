@@ -35,7 +35,7 @@ class UnlockTest {
     @Test
     fun `le novita non viste si conservano`() {
         val p = Progress(fresh = setOf("world:2", "card:deg"))
-        assertEquals(p.fresh, Codec.progress(Codec.progress(p)).fresh)
+        assertEquals(p.fresh, Codec.progress(Codec.encode(p)).fresh)
         assertEquals(setOf("card:deg"), p.seen(Unlock.WORLD).fresh)
     }
 }
