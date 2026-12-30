@@ -28,7 +28,7 @@ object Metrics {
         return seen
     }
 
-    internal fun components(g: Graph, skip: Int = 0): List<Int> {
+    fun components(g: Graph, skip: Int = 0): List<Int> {
         val out = ArrayList<Int>()
         var done = if (skip > 0) 1 shl skip else 0
         for (i in 1..g.n) if (!(done hasBit i)) {
