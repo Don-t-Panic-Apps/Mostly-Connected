@@ -465,8 +465,8 @@ class AppTest {
         rule.onNodeWithTag("card-next").assertIsNotEnabled()
         vm.back()
         assertEquals("Si torna allo scaffale", Section.CARDS, vm.state.value.section)
-        // Con una sola scheda il quiz non ha risposte sbagliate da proporre: la si gira.
         vm.study(); rule.waitForIdle()
+        rule.onNodeWithTag("study-quiz-false").performClick(); rule.waitForIdle()
         assertNull(vm.state.value.study.question)
         rule.onNodeWithTag("study-show").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("grade-AGAIN").performClick(); rule.waitForIdle()

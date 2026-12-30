@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -71,17 +72,23 @@ fun StudyScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 Text(stringResource(R.string.cards_review), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.headlineMedium)
                 if (s.queue.isNotEmpty()) Text(stringResource(R.string.study_left, s.queue.size), Modifier.testTag("study-left"), color = p.faded(0.85f), style = MaterialTheme.typography.labelLarge)
             }
-            if (s.queue.isEmpty()) return@Column Finished(state, s, vm)
-            ProgressBar(s.done / (s.done + s.queue.size).toFloat())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((quiz, name) in listOf(true to R.string.study_quiz, false to R.string.study_flip))
-                    Choice(stringResource(name), state.progress.settings.quiz == quiz, Modifier.weight(1f).testTag("study-quiz-$quiz")) { vm.studyMode(quiz) }
-            }
-            val scroll = key(s.queue.first(), s.done) { rememberScrollState() }
-            Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) { if (s.question != null) QuizBody(s, vm) else FlipBody(s, vm) }
-            Grades(state, s, vm)
+            if (s.queue.isEmpty()) Finished(state, s, vm)
+            else Session(state, s, vm)
         }
     }
+}
+
+/** La scheda in corso: come si ripassa, la domanda e i voti. */
+@Composable
+private fun ColumnScope.Session(state: UiState, s: StudyState, vm: AppViewModel) {
+    ProgressBar(s.done / (s.done + s.queue.size).toFloat())
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((quiz, name) in listOf(true to R.string.study_quiz, false to R.string.study_flip))
+            Choice(stringResource(name), state.progress.settings.quiz == quiz, Modifier.weight(1f).testTag("study-quiz-$quiz")) { vm.studyMode(quiz) }
+    }
+    val scroll = key(s.queue.first(), s.done) { rememberScrollState() }
+    Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) { if (s.question != null) QuizBody(s, vm) else FlipBody(s) }
+    Grades(state, s, vm)
 }
 
 @Composable
@@ -149,29 +156,38 @@ private fun QuizBody(s: StudyState, vm: AppViewModel) {
 }
 
 @Composable
-private fun FlipBody(s: StudyState, vm: AppViewModel) {
+private fun FlipBody(s: StudyState) {
     val card = Content.flashcards(stringResource(R.string.locale)).getValue(s.queue.first())
     val p = LocalPalette.current
-    if (s.shown) return Sheet { CardAnswer(card) }
-    Sheet {
+    if (s.shown) Sheet { CardAnswer(card) }
+    else Sheet {
         Scene(card.ground, card.layers, 160f, Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(16.dp)))
         Text(stringResource(card.metric.texts.title), color = p.ink, style = MaterialTheme.typography.displaySmall)
         Text(stringResource(R.string.study_think), color = p.ink, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
-/** I voti, ognuno con il giorno in cui la scheda tornerebbe. */
+/** Il pulsante che serve in questo momento. */
 @Composable
 private fun Grades(state: UiState, s: StudyState, vm: AppViewModel) {
     val p = LocalPalette.current
-    val metric = s.queue.first()
     val q = s.question
-    if (q == null && !s.shown) return ActionButton(stringResource(R.string.study_show), vm::showAnswer, Modifier.fillMaxWidth().testTag("study-show"), strong = true)
-    if (q != null && s.picked < 0) return Text(stringResource(R.string.study_pick), Modifier.fillMaxWidth(), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-    if (q != null && s.picked != q.right) return ActionButton(stringResource(R.string.study_again_soon), { vm.grade(Grade.AGAIN) }, Modifier.fillMaxWidth().testTag("grade-AGAIN"), strong = true)
+    when {
+        q == null && !s.shown -> ActionButton(stringResource(R.string.study_show), vm::showAnswer, Modifier.fillMaxWidth().testTag("study-show"), strong = true)
+        q != null && s.picked < 0 -> Text(stringResource(R.string.study_pick), Modifier.fillMaxWidth(), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        q != null && s.picked != q.right -> ActionButton(stringResource(R.string.study_again_soon), { vm.grade(Grade.AGAIN) }, Modifier.fillMaxWidth().testTag("grade-AGAIN"), strong = true)
+        else -> Rating(state, s, vm, all = q == null)
+    }
+}
+
+/** I voti, ognuno con il giorno in cui la scheda tornerebbe. Con il quiz «Non la so» non serve: la risposta era giusta. */
+@Composable
+private fun Rating(state: UiState, s: StudyState, vm: AppViewModel, all: Boolean) {
+    val p = LocalPalette.current
+    val metric = s.queue.first()
     Text(stringResource(R.string.study_how), Modifier.fillMaxWidth(), color = p.ink, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((g, name) in listOf(Grade.AGAIN to R.string.grade_again, Grade.HARD to R.string.grade_hard, Grade.GOOD to R.string.grade_good, Grade.EASY to R.string.grade_easy)) if (q == null || g != Grade.AGAIN) {
+        for ((g, name) in listOf(Grade.AGAIN to R.string.grade_again, Grade.HARD to R.string.grade_hard, Grade.GOOD to R.string.grade_good, Grade.EASY to R.string.grade_easy)) if (all || g != Grade.AGAIN) {
             val shape = RoundedCornerShape(14.dp)
             val days = remember(metric, g, state.progress.memory) { Fsrs.review(state.progress.memory[metric], g, s.day).let { it.due - s.day } }
             Column(

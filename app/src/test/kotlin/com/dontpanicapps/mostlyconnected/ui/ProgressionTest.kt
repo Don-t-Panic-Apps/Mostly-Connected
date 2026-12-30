@@ -64,7 +64,7 @@ class ProgressionTest {
         "conductance" to Metric.CONDUCTANCE, "modularity" to Metric.MODULARITY, "contagion" to Metric.SPREADING, "vaccin" to Metric.IMMUNITY,
         "influence" to Metric.INFLUENCE, "hyperedge" to Metric.HYPEREDGE, "hypergraph" to Metric.HYPEREDGE, "clique" to Metric.K_CLIQUE, "simplicial" to Metric.SIMPLICIAL,
         "simplicial complex" to Metric.COMPLEX, "enem" to Metric.BALANCE, "faction" to Metric.FACTIONS, "k-core" to Metric.K_CORE, "core number" to Metric.CORENESS,
-        "feed-forward" to Metric.FEED_FORWARD, "chromatic" to Metric.CHROMATIC, "matching" to Metric.PAIRING, "flow" to Metric.FLOW, "ego network" to Metric.EGO,
+        "feed-forward" to Metric.FEED_FORWARD, "chromatic" to Metric.CHROMATIC, "maximum matching" to Metric.PAIRING, "flow" to Metric.FLOW, "ego network" to Metric.EGO,
         "multiplex" to Metric.MULTIPLEX, "layers?\\b" to Metric.MULTIPLEX, "mutual component" to Metric.MUTUAL,
     )
 
