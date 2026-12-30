@@ -62,7 +62,7 @@ private fun rule(g: GameState): Constraint? =
 private fun formula(g: GameState, c: Constraint): String = stringResource(
     when (c.type) {
         // Le coppie possibili dipendono dal tipo di rete.
-        ConstraintType.DENSITY -> if (g.level.shape.directed) R.string.sum_density_directed else if (g.level.shape.bipartite) R.string.sum_density_bipartite else c.metric.texts.formula
+        ConstraintType.DENSITY -> if (g.level.shape.directed) R.string.sum_density_directed else if (g.level.shape.sideA.isNotEmpty()) R.string.sum_density_bipartite else c.metric.texts.formula
         ConstraintType.SAME_TYPE -> R.string.sum_same_type
         ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC -> R.string.sum_mixing
         ConstraintType.MODULARITY -> R.string.sum_modularity
@@ -176,7 +176,7 @@ fun CalculatorIntro(g: GameState, vm: AppViewModel) {
                         Text(stringResource(c.metric.texts.title), color = p.primary, style = MaterialTheme.typography.labelLarge)
                         Text(formula(g, c), style = MaterialTheme.typography.titleMedium)
                         // Il consiglio della scheda vale per le reti semplici.
-                        if (!g.level.shape.directed && !g.level.shape.bipartite) Text(stringResource(c.metric.texts.tip), style = MaterialTheme.typography.bodyMedium)
+                        if (!g.level.shape.directed && g.level.shape.sideA.isEmpty()) Text(stringResource(c.metric.texts.tip), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 for (line in listOf(R.string.calc_step_1, R.string.calc_step_2, R.string.calc_step_3, R.string.calc_step_4)) Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
