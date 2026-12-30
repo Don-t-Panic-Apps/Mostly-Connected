@@ -64,6 +64,7 @@
 
 - **I punti si ricavano dai progressi:** 10 per stella, 10 per livello del record della serie, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
 - **Sfida: 40 punti per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche.** Chi vince dopo una sconfitta conosce già il livello e ne prende 40.
+- **Nella sfida il tempo non si ferma mai,** nemmeno uscendo, aprendo una lezione o chiudendo l'app: altrimenti si potrebbe fotografare il livello e risolverlo su carta. Chi rientra ritrova rete, verifiche usate e tempo rimasto. Per questo si avvisa prima di partire.
 - **Sette fasce per la sfida** (all'inizio cinque, sui primi dieci mondi). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.
 - **Il giorno cambia alle 0:00 UTC−7,** cioè alle 8 in Italia d'inverno e alle 9 d'estate: è l'ora in cui Play Giochi azzera le classifiche giornaliere.
 - **Partecipare è una scelta.** Senza consenso l'SDK di Play Giochi non viene avviato. Il nome del profilo non esce dal telefono.

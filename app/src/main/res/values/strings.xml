@@ -890,6 +890,9 @@
     <string name="journey_edges">Choice: few edges, the right ones</string>
     <string name="journey_split">Layers: split the edges between the two</string>
     <string name="journey_faces">Faces: fill only where all the sides are there</string>
+    <string name="daily_running">Already started: the clock is running.</string>
+    <string name="daily_start">Start</string>
+    <string name="daily_warning">You have 5 minutes from now. The clock keeps running even if you leave the challenge or close the app.</string>
     <plurals name="study_count">
         <item quantity="one">%d card reviewed.</item>
         <item quantity="other">%d cards reviewed.</item>

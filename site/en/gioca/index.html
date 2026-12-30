@@ -141,11 +141,11 @@ const begin=()=>{$('play').className='w'+P.w;show('play');$('name').textContent=
 const campaign=(w,j)=>{const L=WORLDS[w].l[j];start({mode:'camp',w,j,L,title:`${WORLDS[w].name} ${j+1}`,goal:20+L.c.length*(Math.min(w,3)+2)*8})};
 const infinite=()=>{const K=pool(),r=Math.random(),md=S.run>3&&K.includes('dir')&&r<.25?'dir':S.run>3&&K.includes('bip')&&r>.75?'bip':'und',L=GS.generate(Math.random()*2**31|0,S.run,K,md);start({mode:'inf',w:6,L,title:`Run, level ${S.run+1}`,lim:90+L.c.length*25})};
 const kw=()=>{let w=0;while(w<WORLDS.length&&KINDS.every(k=>TUT[k].w!==w||S.all||S.seen[k]))w++;return w};
-const daily=()=>{if(!kw())return;const d=today();start({mode:'day',w:6,L:GS.generate(d*10+kw(),1+kw(),KINDS.filter(k=>TUT[k].w<kw()),['und','und',kw()>4?'dir':'und','und',kw()>5?'bip':'und'][GS.rng(d+7)()*5|0]),title:'Daily challenge',lim:300,day:d})};
+const daily=()=>{if(!kw())return;const d=today();start({mode:'day',w:6,L:GS.generate(d*10+kw(),1+kw(),KINDS.filter(k=>TUT[k].w<kw()),['und','und',kw()>4?'dir':'und','und',kw()>5?'bip':'und'][GS.rng(d+7)()*5|0]),title:'Daily challenge',lim:300,day:d,at:Date.now(),...(S.dp&&S.dp.day===d?S.dp:{})})};
 $('inf').onclick=infinite;$('day').onclick=daily;
 const time=()=>{const l=P.lim!=null;$('time').textContent=l?clk(P.lim-P.t):clk(Math.floor(P.t));$('time').className=l?(P.lim-P.t<30?'low':''):(P.t>P.goal?'low':'');$('time').title=l?'Time left':`Third star within ${clk(P.goal)}`};
 const tick=()=>time();
-let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(P&&!P.over&&!$('play').hidden&&!document.hidden&&d<3){P.t+=d;time();if(P.lim!=null&&P.t>=P.lim)lose('Time’s up')}},250);
+let last=performance.now();setInterval(()=>{const n=performance.now(),d=(n-last)/1000;last=n;if(P&&P.day&&!P.over){const w=Date.now();P.t+=Math.max(0,w-P.at)/1000;P.at=w;S.dp={day:P.day,t:P.t,tries:P.tries,probe:P.probe,at:w};save();time();if(P.t>=P.lim)lose('Time’s up')}else if(P&&!P.over&&!$('play').hidden&&!document.hidden&&d<3){P.t+=d;time();if(P.lim!=null&&P.t>=P.lim)lose('Time’s up')}},250);
 const paint=()=>{
  {const u=GS.m(B.g),M=P.L.max;$('budt').textContent=`${P.L.n} nodes, at most ${M}${P.L.dir?' directed':''} edges`;$('cnt').textContent=`${u}/${M}`;$('bud').style.setProperty('--p',u/M*100+'%');$('bud').className=u>=M?'full':''}$('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<P.tries?'':'off'}"></i>`).join('');$('lives').setAttribute('aria-label',`Attempts left: ${P.tries}`);
  const sc=$('cons').scrollTop;
@@ -164,7 +164,7 @@ $('verify').onclick=()=>{P.res=P.L.c.map(c=>GS.check(B.g,c));const bad=P.res.fil
  if(!P.tries)return lose('No attempts left');$('msg').textContent=`${bad===1?'One rule doesn’t hold':bad+' rules don’t hold'}. ${P.tries===1?'Last attempt':'2 attempts left'}.`;paint()};
 const dialog=(h,p,stars,btns)=>{$('dh').textContent=h;$('dp').textContent=p;$('ds').innerHTML=stars.map(([on,t])=>`<div><svg viewBox="0 0 24 24"><path d="${STAR}" fill="${on?'#c2922e':'none'}" stroke="var(--ink)" stroke-width="1.6"/></svg>${t}</div>`).join('');$('dr').innerHTML='';
  btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;if(!i)b.className='go';b.onclick=f;$('dr').append(b)});$('dim').hidden=false;$('dr').firstChild.focus({preventScroll:true})};
-const over=()=>{P.over=true;B.lock=true;P.sel=-1};
+const over=()=>{P.over=true;if(P.day)delete S.dp;B.lock=true;P.sel=-1};
 const toHome=['Levels',()=>{P=null;show('home')}],look=['Look at the graph',()=>{$('dim').hidden=true;$('msg').innerHTML='';const b=document.createElement('button');b.textContent='Continue';b.onclick=()=>$('dim').hidden=false;$('msg').append(b)}];
 const win=()=>{over();E3.mood('happy');B.happy=true;paint();const first=P.tries===3,T=clk(P.t);
  if(P.mode==='camp'){const fast=P.t<=P.goal,st=[[true,'Level solved'],[first,'On the first attempt'],[fast,`Within ${clk(P.goal)}: you took ${T}`]];let n=1+first+fast;if(P.probe)n=Math.min(2,n);

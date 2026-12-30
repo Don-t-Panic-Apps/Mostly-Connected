@@ -76,6 +76,8 @@ data class Progress(
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,
     val daily: Map<Int, DailyResult> = emptyMap(),
+    /** La sfida lasciata a metà: si riprende da qui, con il tempo che intanto è corso. */
+    val openDaily: GameState? = null,
     /** Totali di sempre: [daily] conserva solo i giorni più recenti. */
     val dailyPoints: Int = daily.values.sumOf { it.points },
     val dailyWins: Int = daily.values.count { it.won },

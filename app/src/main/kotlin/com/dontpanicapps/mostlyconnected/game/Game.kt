@@ -81,6 +81,8 @@ data class GameState(
     val future: List<Marks> = emptyList(),
     /** Ipergrafi: l'iperarco su cui si lavora, da 1. */
     val active: Int = 1,
+    /** Nella sfida del giorno, l'ultimo istante contato (ms): il tempo passato fuori dalla partita si aggiunge al rientro. */
+    val seenAt: Long = 0,
 ) {
     val graph: Graph get() = Graph(level.shape, edges)
     val play: Play get() = level.play
@@ -143,8 +145,8 @@ object Game {
     fun campaign(level: Level) = new(Mode.CAMPAIGN, level).copy(timeGoal = timeGoal(level))
     fun series(level: Level, tier: Int) =
         new(Mode.SERIES, level).copy(timeLimit = 90 + level.constraints.size * 25, tag = tier)
-    fun daily(level: Level, date: Int) =
-        new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date)
+    fun daily(level: Level, date: Int, now: Long = 0) =
+        new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date, seenAt = now)
     fun review(level: Level) = new(Mode.REVIEW, level)
 
     fun toggle(s: GameState, a: Int, b: Int): Pair<GameState, Move> {
@@ -361,7 +363,15 @@ object Game {
         )
     }
 
-    fun tick(s: GameState, seconds: Double) = if (s.playing) expire(s.copy(elapsed = s.elapsed + seconds)) else s
+    /**
+     * Fa passare il tempo. Con [now] conta anche quello trascorso dall'ultima volta, se la partita non va in pausa.
+     * Un orologio spostato indietro non restituisce nulla.
+     */
+    fun tick(s: GameState, seconds: Double, now: Long = 0): GameState {
+        if (!s.playing) return s
+        if (s.seenAt == 0L || now == 0L) return expire(s.copy(elapsed = s.elapsed + seconds))
+        return expire(s.copy(elapsed = s.elapsed + maxOf(seconds, (now - s.seenAt) / 1000.0), seenAt = now))
+    }
 
     private fun expire(s: GameState) =
         if (s.timeLimit != null && s.elapsed >= s.timeLimit)

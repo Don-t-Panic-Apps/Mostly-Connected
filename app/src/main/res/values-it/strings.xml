@@ -885,6 +885,9 @@
     <string name="journey_edges">Scelta: pochi archi, quelli giusti</string>
     <string name="journey_split">Strati: dividi gli archi tra i due</string>
     <string name="journey_faces">Facce: riempi solo dove ci sono tutti i lati</string>
+    <string name="daily_running">Già iniziata: il tempo sta correndo.</string>
+    <string name="daily_start">Inizia</string>
+    <string name="daily_warning">Hai 5 minuti da adesso. Il tempo corre anche se esci dalla sfida o chiudi l’app.</string>
     <plurals name="study_count">
         <item quantity="one">%d scheda ripassata.</item>
         <item quantity="other">%d schede ripassate.</item>

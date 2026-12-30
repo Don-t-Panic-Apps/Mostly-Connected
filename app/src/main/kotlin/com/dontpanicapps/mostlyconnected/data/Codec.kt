@@ -59,6 +59,7 @@ object Codec {
         "daily" to JsonObject(p.daily.entries.associate { (d, r) ->
             "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won), "points" to num(r.points), "band" to text(r.band.name))
         }),
+        "openDaily" to (p.openDaily?.let { parse(encode(it)) } ?: JsonNull),
         "dailyPoints" to num(p.dailyPoints),
         "dailyWins" to num(p.dailyWins),
         "profile" to obj("name" to text(p.profile.name), "avatar" to text(p.profile.avatar.name)),
@@ -105,6 +106,7 @@ object Codec {
             seriesRun = o.int("seriesRun") ?: 0,
             seriesBest = o.int("seriesBest") ?: 0,
             daily = daily,
+            openDaily = (o["openDaily"] as? JsonObject)?.let { game(it.toString()) },
             dailyPoints = o.int("dailyPoints") ?: daily.values.sumOf { it.points },
             dailyWins = o.int("dailyWins") ?: daily.values.count { it.won },
             profile = o.child("profile").let { Profile(Profile.clean(it["name"].string().orEmpty()), enum<Avatar>(it["avatar"].string()) ?: Avatar.CALM) },
@@ -211,6 +213,7 @@ object Codec {
         "past" to JsonArray(s.past.map(::marks)),
         "future" to JsonArray(s.future.map(::marks)),
         "active" to num(s.active),
+        "seenAt" to text("${s.seenAt}"),
     ).toString()
 
     /** Null se non c'è una partita o se non è più leggibile: meglio ricominciare che bloccarsi. */
@@ -239,6 +242,7 @@ object Codec {
             past = o.list("past").map { it.marks() },
             future = o.list("future").map { it.marks() },
             active = o.int("active") ?: 1,
+            seenAt = o["seenAt"].string()?.toLongOrNull() ?: 0,
         )
         require(s.positions.size == level.shape.n && s.selected < level.constraints.size)
         if (o.bool("checked") == true) s.copy(checks = s.evaluate()) else s

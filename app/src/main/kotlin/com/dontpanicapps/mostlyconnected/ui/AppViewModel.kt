@@ -196,6 +196,7 @@ class AppViewModel(
     private val background: CoroutineDispatcher = Dispatchers.Default,
     private val date: () -> LocalDate = { LocalDate.now(DayZone) },
     opening: Boolean = false,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private val _state = MutableStateFlow(UiState(today = today(), opening = opening, ranked = leaderboards.available))
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -412,6 +413,8 @@ class AppViewModel(
         val g = _state.value.game
         // Uscire da una serie a metà livello la conclude, altrimenti si potrebbe scegliere il livello.
         if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.copy(seriesRun = 0) }
+        // La sfida invece resta aperta: chi rientra ritrova la rete, le verifiche usate e il tempo che intanto è passato.
+        if (g != null && g.mode == Mode.DAILY && g.playing) updateProgress { it.copy(openDaily = Game.tick(g, 0.0, clock())) }
         _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
         saveGame(null)
     }
@@ -441,7 +444,7 @@ class AppViewModel(
         when (g.mode) {
             Mode.CAMPAIGN -> start(Game.campaign(g.level))
             Mode.SERIES -> playSeries()
-            Mode.DAILY -> start(Game.daily(g.level, g.tag))
+            Mode.DAILY -> start(Game.daily(g.level, g.tag, clock()))
             Mode.REVIEW -> start(Game.review(g.level))
         }
     }
@@ -465,9 +468,16 @@ class AppViewModel(
         val p = _state.value.progress
         if (!p.dailyOpen) return
         val day = today()
+        val left = p.openDaily
+        if (left != null) updateProgress { it.copy(openDaily = null) }
+        if (left?.tag == day) {
+            start(left)
+            return tick(0.0)
+        }
         val world = p.band(day).world
         generate {
-            Game.daily(withContext(background) { Challenges.dailyLevel(day, world) }, day)
+            val level = withContext(background) { Challenges.dailyLevel(day, world) }
+            Game.daily(level, day, clock())
         }
     }
 
@@ -576,8 +586,9 @@ class AppViewModel(
     fun tick(seconds: Double) {
         val s = _state.value
         // La prima volta che serve un conto si spiega la calcolatrice, quando il livello è davvero in vista.
-        if (!s.progress.calculatorSeen && !s.explaining && s.screen == Screen.Play && s.game?.playing == true && Calculator.helps(s.game.level)) explainCalculator()
-        if (!_state.value.explaining) game { Game.tick(it, seconds) }
+        // Nella sfida no: il tempo non si ferma mai.
+        if (s.game?.mode != Mode.DAILY && !s.progress.calculatorSeen && !s.explaining && s.screen == Screen.Play && s.game?.playing == true && Calculator.helps(s.game.level)) explainCalculator()
+        if (!_state.value.explaining || s.game?.mode == Mode.DAILY) game { Game.tick(it, seconds, clock()) }
     }
 
     // --- Calcolatrice -----------------------------------------------------------------------

@@ -354,6 +354,14 @@ class ScreenshotTest {
     }
 
     @Test
+    fun sfidaAvviso() {
+        val vm = launch()
+        rule.onNodeWithTag("daily").performScrollTo().performClick(); shoot("sfida-avviso", dialog = true)
+        rule.onNodeWithTag("daily-start").performClick(); rule.waitForIdle(); vm.leaveGame()
+        rule.onNodeWithTag("daily").performScrollTo(); shoot("sfida-iniziata")
+    }
+
+    @Test
     fun mappaAvanzata() {
         val vm = AppViewModel(MemoryStore(progressAt(265)), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
