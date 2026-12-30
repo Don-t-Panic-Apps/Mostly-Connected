@@ -70,8 +70,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ProfileChip(progress, Modifier.weight(1f), vm::openProfile)
-                IconTile(AppIcons.Trophy, stringResource(R.string.boards_title), { vm.openBoards() })
+                ProfileCard(progress, Modifier.weight(1f), vm::openProfile)
                 IconTile(AppIcons.Gear, stringResource(R.string.settings), vm::openSettings)
             }
             JourneyCard(state, vm)
@@ -108,6 +107,10 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             ModeCard(
                 AppIcons.Flask, stringResource(R.string.nav_lab), stringResource(R.string.home_lab_about),
                 open = true, tag = "lab", onClick = { vm.openTab(Tab.LAB) },
+            )
+            ModeCard(
+                AppIcons.Trophy, stringResource(R.string.boards_title), stringResource(R.string.home_boards_about),
+                open = true, tag = "home-boards", onClick = { vm.openBoards() },
             )
         }
     }

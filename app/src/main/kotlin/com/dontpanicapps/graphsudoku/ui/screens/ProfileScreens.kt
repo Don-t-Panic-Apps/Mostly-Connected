@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.graphsudoku.R
 import com.dontpanicapps.graphsudoku.content.Content
@@ -58,12 +57,14 @@ import com.dontpanicapps.graphsudoku.online.Span
 import com.dontpanicapps.graphsudoku.ui.ActionButton
 import com.dontpanicapps.graphsudoku.ui.AppIcons
 import com.dontpanicapps.graphsudoku.ui.AppViewModel
+import com.dontpanicapps.graphsudoku.ui.AvatarBadge
 import com.dontpanicapps.graphsudoku.ui.BoardStatus
 import com.dontpanicapps.graphsudoku.ui.Ed
 import com.dontpanicapps.graphsudoku.ui.Mood
 import com.dontpanicapps.graphsudoku.ui.Ranking
 import com.dontpanicapps.graphsudoku.ui.Sheet
 import com.dontpanicapps.graphsudoku.ui.UiState
+import com.dontpanicapps.graphsudoku.ui.label
 import com.dontpanicapps.graphsudoku.ui.nextDailyTime
 import com.dontpanicapps.graphsudoku.ui.theme.LocalPalette
 import com.dontpanicapps.graphsudoku.ui.theme.capped
@@ -79,56 +80,46 @@ val DailyBand.title: Int
         DailyBand.MASTERS -> R.string.band_masters
     }
 
-private val Avatar.mood: Mood
-    get() = when (this) {
-        Avatar.CALM -> Mood.IDLE
-        Avatar.HELLO -> Mood.HELLO
-        Avatar.HAPPY -> Mood.HAPPY
-        Avatar.CURIOUS -> Mood.THINK
-        Avatar.SHY -> Mood.SAD
-        Avatar.GUIDE -> Mood.POINT
-    }
-
-private val Avatar.label: Int
-    get() = when (this) {
-        Avatar.CALM -> R.string.avatar_calm
-        Avatar.HELLO -> R.string.avatar_hello
-        Avatar.HAPPY -> R.string.avatar_happy
-        Avatar.CURIOUS -> R.string.avatar_curious
-        Avatar.SHY -> R.string.avatar_shy
-        Avatar.GUIDE -> R.string.avatar_guide
-    }
-
 /** Numeri con il separatore delle migliaia della lingua dei testi. */
 @Composable
 private fun number(x: Number): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag(stringResource(R.string.locale))).format(x)
 
-/** Ed in un cerchio, oppure l'iniziale del nome per chi ha nascosto la mascotte. */
+/** In cima alla pagina iniziale: chi sei, a che punto sei e, con la freccia, dove andare per saperne di più. */
 @Composable
-private fun AvatarBadge(profile: Profile, mascot: Boolean, size: Dp, modifier: Modifier = Modifier) {
+fun ProfileCard(progress: Progress, modifier: Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
-    Box(modifier.size(size).clip(CircleShape).background(p.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-        if (mascot) Ed(profile.avatar.mood, size * 0.9f)
-        else Text(profile.name.take(1).ifEmpty { "G" }.uppercase(), color = p.primary, style = MaterialTheme.typography.titleLarge)
-    }
-}
-
-/** In cima alla pagina iniziale: chi sei e a che punto sei. */
-@Composable
-fun ProfileChip(progress: Progress, modifier: Modifier, onClick: () -> Unit) {
-    val p = LocalPalette.current
+    val shape = RoundedCornerShape(18.dp)
     val total = Points.of(progress).total
     Row(
-        modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).testTag("profile")
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.profile_open), onClick = onClick),
+        modifier.heightIn(min = 60.dp).clip(shape).background(p.paper).border(1.dp, p.line, shape).testTag("profile")
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.profile_open), onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         AvatarBadge(progress.profile, progress.settings.mascot, 46.dp)
-        Column {
-            Text(progress.profile.name.ifBlank { stringResource(R.string.app_name) }, color = p.ink, style = MaterialTheme.typography.titleLarge, fontSize = capped(19), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(progress.profile.name.ifBlank { stringResource(R.string.profile_choose_name) }, color = p.ink, style = MaterialTheme.typography.titleMedium, fontSize = capped(17), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.profile_line, Points.level(total), number(total)), color = p.faded(0.85f), style = MaterialTheme.typography.labelMedium, fontSize = capped(14), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        Icon(AppIcons.Forward, null, Modifier.size(20.dp), tint = p.faded(0.6f))
     }
+}
+
+/** Tutti gli avatar, una riga per famiglia. Quelli di Ed mancano a chi l'ha nascosto. */
+@Composable
+private fun AvatarPicker(profile: Profile, mascot: Boolean, onPick: (Avatar) -> Unit) {
+    val p = LocalPalette.current
+    for (family in Avatar.Family.entries) if (mascot || family != Avatar.Family.ED)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            for (a in Avatar.entries.filter { it.family == family }) {
+                val label = stringResource(a.label)
+                val chosen = a == profile.avatar
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).border(if (chosen) 3.dp else 1.dp, if (chosen) p.primary else p.line, CircleShape)
+                        .testTag("avatar-$a").selectable(chosen, role = Role.RadioButton) { onPick(a) }.semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) { AvatarBadge(Profile(avatar = a), mascot, 40.dp) }
+            }
+        }
 }
 
 @Composable
@@ -144,17 +135,9 @@ fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 AvatarBadge(profile, progress.settings.mascot, 88.dp)
                 NameField(profile.name, vm::rename)
             }
-            if (progress.settings.mascot) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                for (a in Avatar.entries) {
-                    val label = stringResource(a.label)
-                    Box(
-                        Modifier.size(46.dp).clip(CircleShape).border(if (a == profile.avatar) 2.5.dp else 1.dp, if (a == profile.avatar) p.primary else p.line, CircleShape)
-                            .testTag("avatar-$a").selectable(a == profile.avatar, role = Role.RadioButton) { vm.avatar(a) }
-                            .semantics { contentDescription = label },
-                        contentAlignment = Alignment.Center,
-                    ) { Ed(a.mood, 40.dp) }
-                }
-            }
+            var picking by rememberSaveable { mutableStateOf(false) }
+            if (picking) AvatarPicker(profile, progress.settings.mascot, vm::avatar)
+            ActionButton(stringResource(if (picking) R.string.avatar_done else R.string.avatar_change), { picking = !picking }, Modifier.fillMaxWidth().testTag("avatar"))
             Text(stringResource(R.string.profile_level, level), Modifier.padding(top = 6.dp), color = p.ink, style = MaterialTheme.typography.headlineMedium)
             ProgressBar((b.total - Points.start(level)) / (Points.start(level + 1) - Points.start(level)).toFloat())
             Text(stringResource(R.string.profile_next, number(Points.start(level + 1) - b.total), level + 1), color = p.ink, style = MaterialTheme.typography.bodyMedium)
@@ -261,6 +244,15 @@ fun BoardsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 ActionButton(stringResource(R.string.boards_join), vm::joinBoards, Modifier.fillMaxWidth().testTag("join"), strong = true)
             }
             else -> {
+                b.proposedName?.let { name ->
+                    Sheet {
+                        Text(stringResource(R.string.name_propose, name), Modifier.testTag("propose"), color = LocalPalette.current.ink, style = MaterialTheme.typography.bodyLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ActionButton(stringResource(R.string.name_no), { vm.answerName(false) }, Modifier.weight(1f))
+                            ActionButton(stringResource(R.string.name_yes), { vm.answerName(true) }, Modifier.weight(1f).testTag("name-yes"), strong = true)
+                        }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (s in vm.spans(b.ranking)) Choice(
                         stringResource(when (s) { Span.TODAY -> R.string.span_today; Span.WEEK -> R.string.span_week; Span.ALL -> R.string.span_all }),

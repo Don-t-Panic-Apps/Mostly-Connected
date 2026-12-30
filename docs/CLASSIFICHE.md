@@ -35,7 +35,7 @@ Le versioni di oggi, della settimana e di sempre le crea Google.
 ## 4. Privacy, prima di pubblicare
 
 - **Sicurezza dei dati** nel Play Store: dichiara i dati raccolti dall'SDK, secondo la pagina [data-collection](https://developer.android.com/games/pgs/data-collection) di Google.
-- **`site/privacy.html`:** la sezione sull'app dice che non trasmette dati. Va sostituita con: "Se scegli di partecipare alle classifiche, l'app invia i tuoi punteggi a Google Play Giochi. Gli altri giocatori vedono il nome e l'immagine del tuo profilo Play Giochi, secondo le tue impostazioni di visibilità. Puoi smettere dalla pagina Classifiche e cancellare i dati di gioco dal tuo profilo Play Giochi. Il nome scelto nell'app resta sul telefono."
+- **`site/privacy.html`:** la sezione sull'app dice che non trasmette dati. Va sostituita con: "Se scegli di partecipare alle classifiche, l'app invia i tuoi punteggi a Google Play Giochi. Gli altri giocatori vedono il nome e l'immagine del tuo profilo Play Giochi, secondo le tue impostazioni di visibilità. Puoi smettere dalla pagina Classifiche e cancellare i dati di gioco dal tuo profilo Play Giochi. Il nome scelto nell'app resta sul telefono; se non ne hai scelto uno, l'app ti propone quello di Play Giochi."
 - **Sito:** aggiorna anche la domanda "Raccoglie dati?" in `site/index.html`.
 - **Pubblico:** se l'app è rivolta soprattutto a bambini, l'accesso con account Google non va usato. Se è per tutti, deve restare facoltativo, come adesso.
 - Il testo nelle impostazioni dell'app cambia da solo.

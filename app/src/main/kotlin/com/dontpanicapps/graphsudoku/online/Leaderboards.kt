@@ -31,6 +31,8 @@ interface Leaderboards {
     suspend fun connected(): Boolean
     /** Mostra l'accesso di Play Giochi, se serve. */
     suspend fun connect(): Boolean
+    /** Il nome del giocatore su Play Giochi. */
+    suspend fun playerName(): String?
     fun submit(scores: Map<Board, Long>)
     /** I primi della classifica, più il giocatore se è più in basso. Nullo se la lettura non riesce. */
     suspend fun load(board: Board, span: Span): List<Entry>?
@@ -43,6 +45,7 @@ object NoLeaderboards : Leaderboards {
     override fun start() = Unit
     override suspend fun connected() = false
     override suspend fun connect() = false
+    override suspend fun playerName(): String? = null
     override fun submit(scores: Map<Board, Long>) = Unit
     override suspend fun load(board: Board, span: Span): List<Entry>? = null
     override fun open(board: Board) = Unit

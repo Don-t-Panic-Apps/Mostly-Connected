@@ -167,15 +167,17 @@ class ScreenshotTest {
             Entry("1", "Ada", 4120, false), Entry("2", "Noether", 3890, false), Entry("3", "Emmy K.", 2310, false), Entry("4", "Giulio", 1760, true),
             Entry("5", "Un nome di gioco davvero molto lungo", 1540, false), Entry("6", "Paul", 990, false),
         ))
-        val p = rich.copy(profile = Profile("Giulio", Avatar.HAPPY), daily = mapOf(20270101 to DailyResult(96, 1, true)), dailyWins = 5, dailyPoints = 390)
+        val p = rich.copy(profile = Profile("Giulio", Avatar.OCTOPUS), daily = mapOf(20270101 to DailyResult(96, 1, true)), dailyWins = 5, dailyPoints = 390)
         val vm = AppViewModel(MemoryStore(p), background = Dispatchers.Unconfined, leaderboards = boards, date = { LocalDate.of(2027, 1, 1) })
         rule.setContent { Root(vm) }
         shoot("profilo-home")
         vm.openProfile(); rule.mainClock.advanceTimeBy(1500); shoot("profilo-pagina")
+        rule.onNodeWithTag("avatar").performClick(); shoot("profilo-avatar"); rule.onNodeWithTag("avatar").performScrollTo().performClick()
         rule.onNodeWithTag("boards").performScrollTo(); shoot("profilo-pagina-2")
         vm.openBoards(true); shoot("classifiche-invito")
         vm.joinBoards(); shoot("classifiche-punti")
         vm.showBoard(Ranking.DAILY); shoot("classifiche-sfida")
+        vm.leaveBoards(); vm.rename(""); boards.name = "Giulio R."; vm.joinBoards(); shoot("classifiche-nome")
     }
 
     @Test

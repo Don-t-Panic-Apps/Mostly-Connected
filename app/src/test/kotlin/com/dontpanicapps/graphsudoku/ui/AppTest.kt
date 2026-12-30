@@ -358,11 +358,14 @@ class AppTest {
         rule.waitForIdle()
         rule.onNodeWithTag("total").assertTextEquals("80")
         rule.onNodeWithTag("name").performTextInput("Ada")
-        rule.onNodeWithTag("avatar-HAPPY").performClick()
+        rule.onNodeWithTag("avatar").performScrollTo().performClick()
+        rule.waitForIdle()
+        for (a in com.dontpanicapps.graphsudoku.game.Avatar.entries) rule.onNodeWithTag("avatar-$a").assertExists()
+        rule.onNodeWithTag("avatar-FOX").performScrollTo().performClick()
         rule.waitForIdle()
         val saved = com.dontpanicapps.graphsudoku.data.Codec.progress(store.progressJson)
         assertEquals("Ada", saved.profile.name)
-        assertEquals(com.dontpanicapps.graphsudoku.game.Avatar.HAPPY, saved.profile.avatar)
+        assertEquals(com.dontpanicapps.graphsudoku.game.Avatar.FOX, saved.profile.avatar)
         rule.onNodeWithTag("boards").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("Senza identificativi le classifiche sono spente", BoardStatus.UNAVAILABLE, vm.state.value.board.status)
@@ -424,5 +427,22 @@ class AppTest {
         val rome = java.time.ZoneId.of("Europe/Rome")
         assertEquals("8:00", nextDailyTime(java.time.ZonedDateTime.of(2026, 12, 29, 22, 0, 0, 0, rome), rome))
         assertEquals("9:00", nextDailyTime(java.time.ZonedDateTime.of(2027, 7, 1, 22, 0, 0, 0, rome), rome))
+    }
+
+    @Test
+    fun `il nome di Play Giochi si propone solo a chi non ne ha uno`() {
+        val boards = FakeLeaderboards().apply { name = "  AdaGiocaTantissimoOgniGiorno" }
+        val vm = launch(boards = boards)
+        vm.openBoards(); vm.joinBoards()
+        rule.waitForIdle()
+        assertEquals("Senza risposta il nome non cambia", "", vm.state.value.progress.profile.name)
+        rule.onNodeWithTag("name-yes").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals("AdaGiocaTantissimoOg", vm.state.value.progress.profile.name)
+        assertEquals(null, vm.state.value.board.proposedName)
+        vm.leaveBoards(); vm.joinBoards()
+        assertEquals("Chi ha già un nome non riceve proposte", null, vm.state.value.board.proposedName)
+        vm.rename(""); vm.leaveBoards(); vm.joinBoards(); vm.answerName(false)
+        assertEquals("", vm.state.value.progress.profile.name)
     }
 }

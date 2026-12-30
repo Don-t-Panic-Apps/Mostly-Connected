@@ -31,6 +31,8 @@ class FakeLeaderboards(var signedIn: Boolean = true, var rows: List<Entry>? = em
     val sent = mutableListOf<Map<Board, Long>>()
     val asked = mutableListOf<Pair<Board, Span>>()
     var starts = 0
+    var name: String? = null
+    override suspend fun playerName() = name
     override val available = true
     override fun start() { starts++ }
     override suspend fun connected() = signedIn && starts > 0

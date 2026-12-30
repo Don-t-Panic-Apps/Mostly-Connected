@@ -98,6 +98,8 @@ data class BoardState(
     val entries: List<Entry> = emptyList(),
     /** L'accesso richiesto dal giocatore non è riuscito. */
     val refused: Boolean = false,
+    /** Il nome di Play Giochi, proposto dopo l'accesso a chi non ne ha scelto uno. */
+    val proposedName: String? = null,
 )
 
 enum class CardOrigin { LEVEL_START, LEVEL_HELP, NOTEBOOK }
@@ -228,11 +230,22 @@ class AppViewModel(
             if (leaderboards.connect()) {
                 settings { it.copy(online = true) }
                 loadBoard()
+                if (_state.value.progress.profile.name.isBlank()) {
+                    val name = leaderboards.playerName()?.let(Profile::clean)?.trim()?.takeIf { it.isNotEmpty() }
+                    setBoard { it.copy(proposedName = name) }
+                }
             } else setBoard { it.copy(status = BoardStatus.SIGNED_OUT, refused = true) }
         }
     }
 
+    fun answerName(use: Boolean) {
+        val name = _state.value.board.proposedName
+        if (use && name != null) rename(name)
+        setBoard { it.copy(proposedName = null) }
+    }
+
     fun leaveBoards() {
+        setBoard { it.copy(proposedName = null) }
         settings { it.copy(online = false) }
         loadBoard()
     }

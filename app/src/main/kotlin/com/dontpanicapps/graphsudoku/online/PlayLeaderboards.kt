@@ -36,6 +36,8 @@ class PlayLeaderboards(private val app: Application) : Leaderboards {
         return connected() || attempt { PlayGames.getGamesSignInClient(it).signIn() }?.isAuthenticated == true
     }
 
+    override suspend fun playerName(): String? = attempt { PlayGames.getPlayersClient(it).currentPlayer }?.displayName
+
     // Senza rete Play Giochi conserva i punteggi e li invia più tardi.
     override fun submit(scores: Map<Board, Long>) {
         val client = client() ?: return

@@ -1,7 +1,13 @@
 package com.dontpanicapps.graphsudoku.game
 
-/** Avatar del profilo: le espressioni di Ed. */
-enum class Avatar { CALM, HELLO, HAPPY, CURIOUS, SHY, GUIDE }
+/** Avatar del profilo, in tre famiglie. */
+enum class Avatar(val family: Family) {
+    CALM(Family.ED), HELLO(Family.ED), HAPPY(Family.ED), CURIOUS(Family.ED), SHY(Family.ED), GUIDE(Family.ED),
+    CAT(Family.ANIMALS), FOX(Family.ANIMALS), OWL(Family.ANIMALS), OCTOPUS(Family.ANIMALS), BEE(Family.ANIMALS), SPIDER(Family.ANIMALS),
+    HUB(Family.NETWORKS), RING(Family.NETWORKS), CLIQUE(Family.NETWORKS), BRANCH(Family.NETWORKS), TWINS(Family.NETWORKS), MATCH(Family.NETWORKS);
+
+    enum class Family { ED, ANIMALS, NETWORKS }
+}
 
 /** Il nome resta sul telefono: nelle classifiche compare quello di Play Giochi. */
 data class Profile(val name: String = "", val avatar: Avatar = Avatar.CALM) {
