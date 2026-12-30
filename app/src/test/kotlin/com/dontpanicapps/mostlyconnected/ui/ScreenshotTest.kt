@@ -304,7 +304,7 @@ class ScreenshotTest {
     @Test
     fun temiNuovi() {
         val vm = launch()
-        vm.unlockAll(true)
+        vm.unlockAll(true); vm.calculatorExplained(false)
         for (id in listOf("7-1", "7-3", "7-5", "7-8", "9-1", "9-3", "9-5", "9-7", "9-9", "12-1", "12-5", "12-8", "14-1", "14-3", "14-5", "14-7", "14-9", "17-1", "17-4", "17-6", "17-8", "23-1", "23-3", "23-5", "23-7", "23-9", "26-1", "26-4", "26-7", "28-1", "28-4", "28-8")) {
             vm.play(id); vm.closeAll(); shoot("tema-$id-inizio")
             val l = Content.level(id)!!

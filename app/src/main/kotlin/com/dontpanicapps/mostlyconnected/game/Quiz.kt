@@ -46,14 +46,14 @@ object Quiz {
             when (a) {
                 Ask.NAME -> !gives(card.simple)
                 Ask.EXAMPLE -> !gives(card.example)
-                Ask.SYMBOL -> card.legend.size > 1
+                Ask.SYMBOL -> card.legend.any { asks(it.first) }
                 else -> true
             }
         }
         for (ask in shuffled(asks, rng)) {
             if (ask == Ask.SYMBOL) {
-                val (symbol, meaning) = rng.pick(card.legend)
-                val wrong = shuffled((near.take(8).flatMap { cards.getValue(it).legend } + card.legend).filter { it.first != symbol && it.second != meaning }.map { it.second }.distinct(), rng).take(OPTIONS - 1)
+                val (symbol, meaning) = rng.pick(card.legend.filter { asks(it.first) })
+                val wrong = shuffled((near.take(8).flatMap { cards.getValue(it).legend } + card.legend).filter { asks(it.first) && it.first != symbol && it.second != meaning }.map { it.second }.distinct(), rng).take(OPTIONS - 1)
                 if (wrong.size < OPTIONS - 1) continue
                 val all = shuffled(wrong + meaning, rng)
                 return Question(metric, ask, emptyList(), all.indexOf(meaning), symbol, all)
@@ -65,6 +65,9 @@ object Quiz {
         }
         return null
     }
+
+    /** Somme, insiemi e confronti valgono per ogni formula: si chiedono solo i simboli con un nome. |E| direbbe la stessa cosa di m. */
+    internal fun asks(symbol: String) = !symbol.startsWith("|") && Regex("\\\\t\\{[^}]*\\}|\\\\[a-z]+").replace(symbol, "").any { it.isLetter() }
 
     private fun <T> shuffled(l: List<T>, rng: Prng): List<T> = l.toMutableList().also { x -> for (i in x.indices.reversed()) { val j = rng.int(i + 1); val t = x[i]; x[i] = x[j]; x[j] = t } }
 }
