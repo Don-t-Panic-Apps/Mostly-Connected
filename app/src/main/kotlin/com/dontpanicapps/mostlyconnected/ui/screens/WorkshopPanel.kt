@@ -126,8 +126,8 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     val hyper = b.tool == LabTool.HYPERGRAPHS
     val camps = remember(g, b.hostile) { Signed.best(n, g.edges(), b.hostile) }
     val falls = remember(g, b.broken, b.margin) { Workshop.falls(g, b) }
-    val layers = remember(g, b.second) { Workshop.layers(lab.edges, b) }
-    val mutual = remember(g, b.second) { Layers.mutual(n, layers).first().takeIf { it.size > 1 }.orEmpty() }
+    val layers = remember(g, b.second, b.both) { Workshop.layers(lab.edges, b) }
+    val mutual = remember(g, b.second, b.both) { Layers.mutual(n, layers).first().takeIf { it.size > 1 }.orEmpty() }
     val decor = when (b.tool) {
         LabTool.MEASURES, LabTool.MATRICES -> Decor()
         LabTool.COMMUNITIES -> Decor(groups = Workshop.groups(n, b))

@@ -872,7 +872,7 @@
     <string name="lab_collapse_hint">Tap the node to break. The load is the degree times 6: next to the nodes read load and limit.</string>
     <string name="lab_layer_pieces">Components in layer %1$s</string>
     <string name="lab_mutual">Nodes in the mutual component</string>
-    <string name="lab_layer_hint">Tap an edge to move it to layer B, dashed. The circled nodes are the mutual component.</string>
+    <string name="lab_layer_hint">Tap an edge: layer A, then B (dashed), then both. The filled nodes are the mutual component.</string>
     <string name="lab_degeneracy">Highest core number</string>
     <string name="lab_pairs">Maximum matching</string>
     <string name="lab_ego_edges">Edges in the ego network</string>
@@ -884,6 +884,12 @@
     <string name="cd_node_enemies">enemy of %1$s</string>
     <string name="cd_node_layer">in layer B with %1$s</string>
     <string name="cd_edge_flow">with %1$d: %2$s</string>
+    <string name="journey_colours">Colours: linked nodes cannot share one</string>
+    <string name="journey_factions">Factions: friends together, enemies apart</string>
+    <string name="journey_signs">Signs: decide who is a friend and who an enemy</string>
+    <string name="journey_edges">Choice: few edges, the right ones</string>
+    <string name="journey_split">Layers: split the edges between the two</string>
+    <string name="journey_faces">Faces: fill only where all the sides are there</string>
     <plurals name="study_count">
         <item quantity="one">%d card reviewed.</item>
         <item quantity="other">%d cards reviewed.</item>

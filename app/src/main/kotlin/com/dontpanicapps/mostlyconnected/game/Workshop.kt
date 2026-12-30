@@ -53,6 +53,8 @@ data class Bench(
     /** Gli archi ostili, e quelli dello strato B. */
     val hostile: Set<Edge> = emptySet(),
     val second: Set<Edge> = emptySet(),
+    /** Gli archi che stanno in entrambi gli strati. */
+    val both: Set<Edge> = emptySet(),
     /** Chi si guasta per primo, e di quanto il limite supera il carico: in sesti. */
     val broken: Int = 1,
     val margin: Int = 3,
@@ -84,7 +86,7 @@ object Workshop {
     /** Il tocco su un arco che c'è già: cambia segno o strato. Null se la modalità non ne fa nulla. */
     fun touchEdge(b: Bench, e: Edge): Bench? = when (b.tool) {
         LabTool.SIGNS -> b.copy(hostile = if (e in b.hostile) b.hostile - e else b.hostile + e)
-        LabTool.LAYERS -> b.copy(second = if (e in b.second) b.second - e else b.second + e)
+        LabTool.LAYERS -> when (e) { in b.both -> b.copy(both = b.both - e); in b.second -> b.copy(second = b.second - e, both = b.both + e); else -> b.copy(second = b.second + e) }
         else -> null
     }
 
@@ -92,7 +94,7 @@ object Workshop {
     fun limits(g: Graph, b: Bench) = loads(g).map { it + it * b.margin / 6 }
     /** A quale passo cade ogni nodo. */
     fun falls(g: Graph, b: Bench): Map<Int, Int> = Cores.collapse(g, loads(g), limits(g, b), listOf(b.broken)).first.let { t -> (1..g.n).filter { t[it] != INFINITE }.associateWith { t[it] } }
-    fun layers(edges: List<Edge>, b: Bench): Map<Edge, Int> = edges.associateWith { if (it in b.second) 2 else 1 }
+    fun layers(edges: List<Edge>, b: Bench): Map<Edge, Int> = edges.associateWith { if (it in b.both) 3 else if (it in b.second) 2 else 1 }
 
     /** Dopo un cambio della rete: via ciò che riguarda nodi o archi che non ci sono più, un tempo a ogni arco nuovo. */
     fun fit(n: Int, edges: List<Edge>, b: Bench): Bench {
@@ -100,7 +102,7 @@ object Workshop {
         for (e in edges) if (e !in next) next = next + (e to 1 + (next.size * 4 + e.u + 2 * e.v) % 9)
         return b.copy(
             groups = b.groups.take(n), opinions = b.opinions.take(n), seeds = b.seeds.filter { it <= n }.toSet(), source = b.source.coerceAtMost(n),
-            sets = b.sets.map { s -> s.filter { it <= n } }, times = next, hostile = b.hostile.filter { it in edges }.toSet(), second = b.second.filter { it in edges }.toSet(), broken = b.broken.coerceAtMost(n),
+            sets = b.sets.map { s -> s.filter { it <= n } }, times = next, hostile = b.hostile.filter { it in edges }.toSet(), second = b.second.filter { it in edges }.toSet(), both = b.both.filter { it in edges }.toSet(), broken = b.broken.coerceAtMost(n),
         )
     }
 

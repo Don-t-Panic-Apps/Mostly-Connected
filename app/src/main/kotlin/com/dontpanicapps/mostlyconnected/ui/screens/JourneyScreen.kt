@@ -61,8 +61,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.content.Content
+import com.dontpanicapps.mostlyconnected.engine.ConstraintType
 import com.dontpanicapps.mostlyconnected.engine.Level
 import com.dontpanicapps.mostlyconnected.engine.Play
+import com.dontpanicapps.mostlyconnected.game.Decor
 import com.dontpanicapps.mostlyconnected.game.Point
 import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Unlock
@@ -328,10 +330,18 @@ private fun levelSummary(l: Level): String = when (l.play) {
     Play.TRACE -> stringResource(if (l.setting.times.isEmpty()) R.string.journey_trace else R.string.journey_timed)
     Play.ATTACK -> stringResource(R.string.journey_attack)
     Play.PREDICT -> stringResource(R.string.journey_predict)
-    Play.COLOUR -> stringResource(R.string.journey_colour)
-    Play.SELECT -> stringResource(if (l.cutsEdges) R.string.journey_strong else R.string.journey_select)
+    Play.COLOUR -> stringResource(if (l.constraints.any { it.type == ConstraintType.PROPER }) R.string.journey_colours else if (l.constraints.any { it.type == ConstraintType.FACTIONS }) R.string.journey_factions else R.string.journey_colour)
+    Play.SELECT -> stringResource(
+        when {
+            !l.cutsEdges -> R.string.journey_select
+            l.constraints.any { it.type == ConstraintType.STRONG_CLOSURE } -> R.string.journey_strong
+            l.constraints.any { it.type == ConstraintType.LAYERS_CONNECTED } -> R.string.journey_split
+            l.constraints.any { it.type in Decor.SIGNED } -> R.string.journey_signs
+            else -> R.string.journey_edges
+        },
+    )
     Play.ORDER -> stringResource(R.string.journey_order)
-    Play.HYPER -> stringResource(if (l.given.isEmpty()) R.string.journey_hyper else R.string.journey_cliques)
+    Play.HYPER -> stringResource(if (l.constraints.any { it.type == ConstraintType.COMPLEX }) R.string.journey_faces else if (l.given.isEmpty()) R.string.journey_hyper else R.string.journey_cliques)
     Play.MATRIX -> stringResource(R.string.journey_matrix)
     Play.READ -> stringResource(R.string.journey_read)
 }

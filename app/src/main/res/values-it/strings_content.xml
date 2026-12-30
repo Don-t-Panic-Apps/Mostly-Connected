@@ -1080,8 +1080,8 @@
     <string name="tut_chi_formula">il minimo numero di colori per una colorazione valida</string>
     <string name="tut_chi_mistake">Credere che dipenda da quanti archi ci sono: conta come sono messi.</string>
     <string name="tut_chi_tip">Per far servire 3 colori basta un ciclo dispari, per esempio un triangolo.</string>
-    <string name="tut_nu_title">Accoppiamento</string>
-    <string name="tut_nu_text">Un accoppiamento è un insieme di archi senza nodi in comune: ogni nodo sta al massimo in una coppia. Quello massimo forma più coppie possibile. Serve per assegnare compiti, turni, organi da trapiantare.</string>
+    <string name="tut_nu_title">Matching</string>
+    <string name="tut_nu_text">Un accoppiamento, o matching, è un insieme di archi senza nodi in comune: ogni nodo sta al massimo in una coppia. Quello massimo forma più coppie possibile. Serve per assegnare compiti, turni, organi da trapiantare.</string>
     <string name="tut_nu_live">Coppie formate</string>
     <string name="tut_nu_goal">Scegli 3 archi che non si toccano</string>
     <string name="tut_nu_formula">quanti archi scelti, se nessuno condivide un nodo</string>

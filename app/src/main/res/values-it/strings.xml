@@ -867,7 +867,7 @@
     <string name="lab_collapse_hint">Tocca il nodo da far guastare. Il carico è il grado per 6: accanto ai nodi leggi carico e limite.</string>
     <string name="lab_layer_pieces">Componenti nello strato %1$s</string>
     <string name="lab_mutual">Nodi nella componente mutua</string>
-    <string name="lab_layer_hint">Tocca un arco per passarlo allo strato B, tratteggiato. I nodi cerchiati sono la componente mutua.</string>
+    <string name="lab_layer_hint">Tocca un arco: strato A, poi B (tratteggiato), poi entrambi. I nodi pieni sono la componente mutua.</string>
     <string name="lab_degeneracy">Numero di nucleo più alto</string>
     <string name="lab_pairs">Accoppiamento massimo</string>
     <string name="lab_ego_edges">Archi nella rete personale</string>
@@ -879,6 +879,12 @@
     <string name="cd_node_enemies">nemico di %1$s</string>
     <string name="cd_node_layer">nello strato B con %1$s</string>
     <string name="cd_edge_flow">con %1$d: %2$s</string>
+    <string name="journey_colours">Colori: chi è collegato non può averne uno uguale</string>
+    <string name="journey_factions">Fazioni: amici insieme, nemici divisi</string>
+    <string name="journey_signs">Segni: decidi chi è amico e chi nemico</string>
+    <string name="journey_edges">Scelta: pochi archi, quelli giusti</string>
+    <string name="journey_split">Strati: dividi gli archi tra i due</string>
+    <string name="journey_faces">Facce: riempi solo dove ci sono tutti i lati</string>
     <plurals name="study_count">
         <item quantity="one">%d scheda ripassata.</item>
         <item quantity="other">%d schede ripassate.</item>

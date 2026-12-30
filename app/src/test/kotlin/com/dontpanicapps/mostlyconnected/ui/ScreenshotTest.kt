@@ -294,7 +294,7 @@ class ScreenshotTest {
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION) vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.HYPERGRAPHS) vm.labBench { it.copy(sets = listOf(listOf(1, 2, 3), listOf(3, 4), listOf(4, 5, 6), emptyList())) }
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.SIGNS) vm.labBench { it.copy(hostile = vm.state.value.lab.edges.take(2).toSet()) }
-            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS) vm.labBench { it.copy(second = vm.state.value.lab.edges.drop(3).toSet()) }
+            if (t == com.dontpanicapps.mostlyconnected.game.LabTool.LAYERS) vm.labBench { it.copy(second = vm.state.value.lab.edges.takeLast(1).toSet(), both = vm.state.value.lab.edges.take(4).toSet()) }
             if (t == com.dontpanicapps.mostlyconnected.game.LabTool.COLLAPSE) vm.labBench { it.copy(step = 1, margin = 2) }
             shoot("lab-$t")
         }
@@ -308,7 +308,7 @@ class ScreenshotTest {
         for (id in listOf("7-1", "7-3", "7-5", "7-8", "9-1", "9-3", "9-5", "9-7", "9-9", "12-1", "12-5", "12-8", "14-1", "14-3", "14-5", "14-7", "14-9", "17-1", "17-4", "17-6", "17-8", "23-1", "23-3", "23-5", "23-7", "23-9", "26-1", "26-4", "26-7", "28-1", "28-4", "28-8")) {
             vm.play(id); vm.closeAll(); shoot("tema-$id-inizio")
             val l = Content.level(id)!!
-            vm.answer(l); for (e in l.solution) if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) vm.link(e.u, e.v)
+            vm.answer(l); if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) vm.state.value.game!!.edges.toSet().let { now -> for (e in (now - l.solution.toSet()) + (l.solution.toSet() - now)) vm.link(e.u, e.v) }
             vm.probe(); shoot("tema-$id-gioco"); vm.leaveGame()
         }
         for (m in Metric.PLAYED.filter { it.world in listOf(7, 9, 12, 14, 17, 23, 26, 28) }) { vm.openCard(m, CardOrigin.NOTEBOOK); shoot("tema-lezione-${m.key}"); vm.closeCard() }

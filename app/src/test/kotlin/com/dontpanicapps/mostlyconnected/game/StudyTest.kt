@@ -95,7 +95,7 @@ class StudyTest {
             }
         }
         assertEquals(Ask.entries.toSet(), kinds)
-        assertEquals("Con una scheda sola si chiedono solo i simboli", setOf(Ask.SYMBOL), (1..9).map { Quiz.question(Metric.EDGES, setOf(Metric.EDGES), Content.flashcards, it) { "" }!!.ask }.toSet())
+        assertTrue("Con una scheda sola mancano le risposte sbagliate: la si gira", (1..9).all { Quiz.question(Metric.EDGES, setOf(Metric.EDGES), Content.flashcards, it) { "" } == null })
         val simple = Content.flashcards.getValue(Metric.K_CORE).simple
         assertNotEquals("Se il testo contiene il nome non si usa", Ask.NAME, (1..40).map { s -> Quiz.question(Metric.K_CORE, Metric.entries.toSet(), Content.flashcards, s) { simple }!!.ask }.first { it == Ask.NAME || s(it) })
     }

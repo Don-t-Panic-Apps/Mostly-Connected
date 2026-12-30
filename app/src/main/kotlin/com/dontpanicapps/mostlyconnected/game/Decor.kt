@@ -54,9 +54,9 @@ data class Decor(
     val faces: Boolean = false,
 ) {
     companion object {
-        private val SIGNED = setOf(ConstraintType.BALANCE, ConstraintType.NEGATIVES, ConstraintType.TENSE_TRIANGLES, ConstraintType.FLIPS, ConstraintType.FACTIONS)
+        val SIGNED = setOf(ConstraintType.BALANCE, ConstraintType.NEGATIVES, ConstraintType.TENSE_TRIANGLES, ConstraintType.FLIPS, ConstraintType.FACTIONS)
 
-                /** Quanti mezzi archi restano a ogni nodo, se il livello assegna i gradi. */
+        /** Quanti mezzi archi restano a ogni nodo, se il livello assegna i gradi. */
         fun stubs(rule: Constraint?, n: Int, edges: List<Edge>): Map<Int, String> = if (rule?.type != ConstraintType.DEGREE_SEQUENCE) emptyMap()
         else (1..n).associateWith { i -> (Checker.digit(rule.v, i) - edges.count { it.touches(i) }).let { if (it < 0) "−${-it}" else "$it" } }
 
