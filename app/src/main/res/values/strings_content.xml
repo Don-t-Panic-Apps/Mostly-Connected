@@ -1057,7 +1057,7 @@
     <string name="tut_ffl_live">Feed-forward loops</string>
     <string name="tut_ffl_goal">Add the arrow that completes the motif</string>
     <string name="tut_ffl_formula">a → b, b → c and also a → c</string>
-    <string name="tut_ffl_mistake">Pointing the third arrow the other way: you get a circle, which is another motif.</string>
+    <string name="tut_ffl_mistake">Pointing the third arrow the other way: you get a loop, which is another motif.</string>
     <string name="tut_ffl_tip">Look for a chain of two arrows, then check whether there is a shortcut in the same direction.</string>
     <string name="tut_fbl_title">Feedback loop</string>
     <string name="tut_fbl_text">Three nodes passing the signal around in a circle: a → b → c → a. Whoever sends something sees it come back. It has as many arrows as the feed-forward loop, but turning one around changes everything.</string>

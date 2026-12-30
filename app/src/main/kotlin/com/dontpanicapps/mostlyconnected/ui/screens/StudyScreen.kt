@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +46,7 @@ import com.dontpanicapps.mostlyconnected.content.Formula
 import com.dontpanicapps.mostlyconnected.game.Ask
 import com.dontpanicapps.mostlyconnected.game.Fsrs
 import com.dontpanicapps.mostlyconnected.game.Grade
+import com.dontpanicapps.mostlyconnected.game.Question
 import com.dontpanicapps.mostlyconnected.game.Study
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
@@ -86,15 +87,18 @@ private fun ColumnScope.Session(state: UiState, s: StudyState, vm: AppViewModel)
         for ((quiz, name) in listOf(true to R.string.study_quiz, false to R.string.study_flip))
             Choice(stringResource(name), state.progress.settings.quiz == quiz, Modifier.weight(1f).testTag("study-quiz-$quiz")) { vm.studyMode(quiz) }
     }
-    val scroll = key(s.queue.first(), s.done) { rememberScrollState() }
-    Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) { if (s.question != null) QuizBody(s, vm) else FlipBody(s) }
+    // Ogni scheda riparte dall'alto.
+    val scroll = remember(s.queue.first(), s.queue.size, s.done) { ScrollState(0) }
+    Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val q = s.question
+        if (q != null) QuizBody(q, s.picked, vm::answerQuiz) else FlipBody(s)
+    }
     Grades(state, s, vm)
 }
 
 @Composable
-private fun QuizBody(s: StudyState, vm: AppViewModel) {
+private fun QuizBody(q: Question, picked: Int, onPick: (Int) -> Unit) {
     val p = LocalPalette.current
-    val q = s.question ?: return
     val cards = Content.flashcards(stringResource(R.string.locale))
     val card = cards.getValue(q.metric)
     val name = stringResource(q.metric.texts.title)
@@ -114,7 +118,7 @@ private fun QuizBody(s: StudyState, vm: AppViewModel) {
                 Scene(card.ground, card.layers, 160f, Modifier.fillMaxWidth(0.6f).aspectRatio(1.6f).clip(RoundedCornerShape(14.dp)))
                 Text(card.simple, color = p.ink, style = MaterialTheme.typography.bodyLarge)
             }
-            Ask.NAME_OF_FORMULA -> FormulaBox(card.formula, stringResource(R.string.ask_name_of_formula))
+            Ask.NAME_OF_FORMULA -> FormulaBox(card.formula, stringResource(q.metric.texts.formula))
             Ask.SYMBOL -> {
                 FormulaBox(card.formula, stringResource(q.metric.texts.formula))
                 Box(Modifier.background(p.primary.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) { MathLine(remember(q.symbol) { Formula.parse(q.symbol) }, 20.sp) }
@@ -122,36 +126,42 @@ private fun QuizBody(s: StudyState, vm: AppViewModel) {
             Ask.FORMULA, Ask.EXAMPLE -> Unit
         }
     }
-    for (i in 0 until q.size) {
-        val answered = s.picked >= 0
-        val right = i == q.right
-        val edge = if (!answered) p.line else if (right) p.ok else if (i == s.picked) p.accent else p.line
-        val said = if (!answered) "" else if (right) stringResource(R.string.quiz_right) else if (i == s.picked) stringResource(R.string.quiz_wrong) else ""
-        val shape = RoundedCornerShape(16.dp)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(p.paper).border(if (answered && (right || i == s.picked)) 2.5.dp else 1.dp, edge, shape)
-                .testTag("option-$i").clickable(enabled = !answered, role = Role.Button) { vm.answerQuiz(i) }.semantics(mergeDescendants = true) { stateDescription = said }.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box(Modifier.weight(1f)) {
-                when (q.ask) {
-                    Ask.SYMBOL -> Text(q.meanings[i], color = p.ink, style = MaterialTheme.typography.bodyLarge)
-                    Ask.EXAMPLE -> Text(cards.getValue(q.options[i]).example, color = p.ink, style = MaterialTheme.typography.bodyLarge)
-                    // La formula scorre di lato se non basta la larghezza.
-                    Ask.FORMULA -> Box(Modifier.horizontalScroll(rememberScrollState())) { MathLine(remember(q.options[i]) { Formula.parse(cards.getValue(q.options[i]).formula) }, 15.sp) }
-                    else -> Text(stringResource(q.options[i].texts.title), color = p.ink, style = MaterialTheme.typography.titleMedium)
-                }
-            }
-            if (answered && right) Icon(AppIcons.Check, null, Modifier.size(22.dp), tint = p.ok)
-            else if (i == s.picked) Icon(AppIcons.Cross, null, Modifier.size(20.dp), tint = p.accent)
-        }
-    }
-    if (s.picked >= 0) Sheet(modifier = Modifier.testTag("explanation").semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(stringResource(if (s.picked == q.right) R.string.quiz_right else R.string.quiz_wrong), color = if (s.picked == q.right) p.ok else p.accent, style = MaterialTheme.typography.titleMedium)
+    for (i in 0 until q.size) Option(q, i, picked) { onPick(i) }
+    if (picked >= 0) Sheet(modifier = Modifier.testTag("explanation").semantics { liveRegion = LiveRegionMode.Polite }) {
+        Text(stringResource(if (picked == q.right) R.string.quiz_right else R.string.quiz_wrong), color = if (picked == q.right) p.ok else p.accent, style = MaterialTheme.typography.titleMedium)
         Text(name, color = p.ink, style = MaterialTheme.typography.titleLarge)
         Text(card.definition, color = p.ink, style = MaterialTheme.typography.bodyLarge)
         if (q.ask != Ask.SYMBOL && q.ask != Ask.NAME_OF_FORMULA) FormulaBox(card.formula, stringResource(q.metric.texts.formula))
         Legend(card.legend)
+    }
+}
+
+/** Una risposta possibile. Dopo la scelta si vede qual era quella giusta: spunta e bordo, non solo colore. */
+@Composable
+private fun Option(q: Question, i: Int, picked: Int, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    val cards = Content.flashcards(stringResource(R.string.locale))
+    val answered = picked >= 0
+    val right = i == q.right
+    val edge = if (!answered) p.line else if (right) p.ok else if (i == picked) p.accent else p.line
+    val said = if (!answered) "" else if (right) stringResource(R.string.quiz_right) else if (i == picked) stringResource(R.string.quiz_wrong) else ""
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(shape).background(p.paper).border(if (answered && (right || i == picked)) 2.5.dp else 1.dp, edge, shape)
+            .testTag("option-$i").clickable(enabled = !answered, role = Role.Button) { onClick() }.semantics(mergeDescendants = true) { stateDescription = said }.padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.weight(1f)) {
+            when (q.ask) {
+                Ask.SYMBOL -> Text(q.meanings[i], color = p.ink, style = MaterialTheme.typography.bodyLarge)
+                Ask.EXAMPLE -> Text(cards.getValue(q.options[i]).example, color = p.ink, style = MaterialTheme.typography.bodyLarge)
+                // La formula scorre di lato se non basta la larghezza.
+                Ask.FORMULA -> Box(Modifier.horizontalScroll(rememberScrollState())) { MathLine(remember(q.options[i]) { Formula.parse(cards.getValue(q.options[i]).formula) }, 15.sp) }
+                else -> Text(stringResource(q.options[i].texts.title), color = p.ink, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        if (answered && right) Icon(AppIcons.Check, null, Modifier.size(22.dp), tint = p.ok)
+        else if (i == picked) Icon(AppIcons.Cross, null, Modifier.size(20.dp), tint = p.accent)
     }
 }
 
@@ -206,7 +216,7 @@ private fun Rating(state: UiState, s: StudyState, vm: AppViewModel, all: Boolean
 @Composable
 private fun Finished(state: UiState, s: StudyState, vm: AppViewModel) {
     val p = LocalPalette.current
-    Sheet(modifier = Modifier.testTag("study-done")) {
+    Column(Modifier.verticalScroll(rememberScrollState())) { Sheet(modifier = Modifier.testTag("study-done")) {
         if (state.progress.settings.mascot) Ed(Mood.HAPPY, 110.dp)
         Text(stringResource(if (s.done > 0) R.string.study_done else R.string.study_nothing), color = p.ink, style = MaterialTheme.typography.headlineMedium)
         if (s.done > 0) Text(pluralStringResource(R.plurals.study_count, s.done, s.done), color = p.ink, style = MaterialTheme.typography.bodyLarge)
@@ -216,5 +226,5 @@ private fun Finished(state: UiState, s: StudyState, vm: AppViewModel) {
         Text(stringResource(R.string.study_about), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
         ActionButton(stringResource(R.string.study_close), { vm.back() }, Modifier.fillMaxWidth().testTag("study-close"), strong = true)
         if (waiting == 0 && state.progress.memory.isNotEmpty()) ActionButton(stringResource(R.string.study_extra), { vm.study(extra = true) }, Modifier.fillMaxWidth().testTag("study-extra"))
-    }
+    } }
 }
