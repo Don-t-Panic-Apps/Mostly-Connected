@@ -2,7 +2,11 @@
 // genera-contenuti.mjs si ferma se un testo non si trova più o se resta dell'italiano.
 const common = [['<html lang="it">', '<html lang="en">']];
 
-export const home = [...common,
+// Anteprima nei social: indirizzi completi, perché chi la mostra legge solo l'intestazione.
+const social = page => [['content="it_IT"', 'content="en_GB"'], [`og:url" content="https://don-t-panic-apps.github.io/Mostly-Connected/${page}"`, `og:url" content="https://don-t-panic-apps.github.io/Mostly-Connected/en/${page}"`],
+  ['immagini/social-it.png', 'immagini/social-en.png'], ['Ed, la mascotte, al centro di una rete', 'Ed, the mascot, in the middle of a network']];
+
+export const home = [...common, ...social(''),
   ['href="en/" hreflang="en" lang="en" data-l="en" aria-label="English version">EN', 'href="../" hreflang="it" lang="it" data-l="it" aria-label="Versione italiana">IT'],
   ['hreflang="it" href="./"><link rel="alternate" hreflang="en" href="en/"', 'hreflang="it" href="../"><link rel="alternate" hreflang="en" href="./"'],
   ['href="assets/', 'href="../assets/'], ['href="stile.css"', 'href="../stile.css"'], ['href="casa.css"', 'href="../casa.css"'], ['<script src="', '<script src="../'],
@@ -86,7 +90,7 @@ export const privacy = [...common,
   ['Ultimo aggiornamento: 30 dicembre 2026.', 'Last updated: 30 December 2026.'],
 ];
 
-export const open = [...common,
+export const open = [...common, ...social('apri/'),
   ['../assets/', '../../assets/'], ['href="../stile.css"', 'href="../../stile.css"'],
   ['<title>Apri in Mostly Connected', '<title>Open in Mostly Connected'],
   ['<a href="../en/apri/" hreflang="en" lang="en" data-l="en">English</a>', '<a href="../../apri/" hreflang="it" lang="it" data-l="it">Italiano</a>'],

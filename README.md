@@ -143,7 +143,7 @@ Per un livello con il grafo dato aggiungi `play` (`trace`, `attack`, `predict`),
 
 Il sito presenta l'app, non la sostituisce: nella pagina ci sono tre rompicapi, una rete da misurare e cinque schede. `node site/genera-contenuti.mjs` prende dall'app i numeri (mondi, livelli, schede, traguardi, strumenti), i nomi dei mondi e le schede di esempio, e riscrive le pagine in inglese. Va eseguito dopo ogni modifica ai contenuti: il flusso del sito si ferma se non sono allineati.
 
-Le immagini in `site/immagini` sono schermate vere: nascono in `ScreenshotTest` come `sito-it-*` e `sito-en-*`, e `python3 strumenti/immagini-sito.py` le copia dal ramo `schermate`. Per vedere il sito in locale basta `python3 -m http.server 8000 --directory site`. Un mondo nuovo va assegnato a una delle tappe di `index.html` (`data-da`, `data-a`, `data-mondi`).
+Le immagini in `site/immagini` sono schermate vere: nascono in `ScreenshotTest` come `sito-it-*` e `sito-en-*`, e `python3 strumenti/immagini-sito.py` le copia dal ramo `schermate`. L'immagine per i social nasce da `python3 strumenti/immagine-social.py`. Per vedere il sito in locale basta `python3 -m http.server 8000 --directory site`. Un mondo nuovo va assegnato a una delle tappe di `index.html` (`data-da`, `data-a`, `data-mondi`).
 
 ## Aggiungere una metrica
 
