@@ -66,10 +66,10 @@ const SCENES = [
 
 let w = 0, h = 0, now = 0, since = 0, last = 0, on = false, running = false;
 const P = all.map(i => ({ x: null, r: 0, c: [...CREAM] })), L = new Map(), shown = SCENES.map((_, i) => i ? 0 : 1);
-const S = ([x, y]) => { const k = Math.min(w * .4, h * .37); return [w / 2 + x * k, h * .46 + y * k]; };
+const S = ([x, y]) => { const k = Math.min(w * .4, h * .42); return [w / 2 + x * k, h / 2 + y * k]; };
 const mix = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q), rgb = v => `rgb(${v.map(Math.round)})`;
 function frame(time) {
-  const dt = Math.min(.05, (time - last) / 1000 || .016), q = still ? 1 : 1 - Math.exp(-dt * 5), t = still ? 2.4 : Math.max(0, (time - since) / 1000), s = SCENES[now], z = Math.min(1, Math.max(.62, Math.min(w, h) / 560)); last = time;
+  const dt = Math.min(.05, (time - last) / 1000 || .016), q = still ? 1 : 1 - Math.exp(-dt * 5), t = still ? 2.4 : Math.max(0, (time - since) / 1000), s = SCENES[now], z = Math.min(1, Math.max(.62, Math.min(w, h) / 440)); last = time;
   s.begin(t); shown.forEach((v, i) => shown[i] = v + ((i === now ? 1 : 0) - v) * q);
   all.forEach(i => { const [x, y] = S(s.p(i)), [r, col] = s.n(i), p = P[i]; if (p.x === null) Object.assign(p, { x, y, r }); p.x += (x - p.x) * q; p.y += (y - p.y) * q; p.r += (r * z - p.r) * q * (still ? 1 : 1.3); p.c = mix(p.c, col, q); });
   for (const k of s.e) if (!L.has(k)) L.set(k, { a: 0, w: 2, c: MINT });
@@ -86,14 +86,20 @@ new ResizeObserver(() => { const r = Math.min(2, devicePixelRatio || 1); w = can
 new IntersectionObserver(e => { on = e.at(-1).isIntersecting; wake(); }).observe(canvas);
 document.addEventListener('visibilitychange', wake);
 
-/* I mondi in fila, con Ed che li percorre mentre si scorre. */
-const steps = [...box.querySelectorAll('[data-da]')], total = +steps.at(-1).dataset.a, path = document.getElementById('fila');
-path.insertAdjacentHTML('beforeend', '<i></i>'.repeat(total)); const dots = [...path.querySelectorAll('i')], who = document.getElementById('passo'), ed = mascotte(who, 'hello'); let before = -1;
-function follow() {
-  const line = innerWidth < 860 ? innerHeight * .72 : innerHeight * .55; let k = 0; steps.forEach((s, i) => { if (s.getBoundingClientRect().top < line) k = i; });
-  const s = steps[k], r = s.getBoundingClientRect(), f = Math.min(1, Math.max(0, (line - r.top) / r.height)), a = +s.dataset.da, x = a - 1 + f * (s.dataset.a - a);
-  dots.forEach((d, i) => d.className = i <= x + .01 ? 'si' : ''); who.style.left = (x + .5) / total * 100 + '%';
-  if (k !== before) { before = k; steps.forEach((s, i) => s.classList.toggle('ora', i === k)); now = k; since = performance.now(); ed.mood(['hello', 'think', 'point', 'think', 'happy', 'sad', 'hello', 'happy'][k]); wake(); }
+/* I mondi in fila: ogni gruppo di punti apre la sua tappa, ed Ed ci cammina sopra. */
+const steps = [...box.querySelectorAll('[data-da]')], range = s => [+s.dataset.da, +s.dataset.a], total = range(steps.at(-1))[1], path = document.getElementById('fila');
+path.insertAdjacentHTML('beforeend', steps.map(s => { const [a, b] = range(s); return `<button style="flex:${b - a + 1}" aria-label="${s.querySelector('h3').textContent}">${'<i></i>'.repeat(b - a + 1)}</button>`; }).join(''));
+const groups = [...path.querySelectorAll('button')], dots = [...path.querySelectorAll('i')], who = document.getElementById('passo'), ed = mascotte(who, 'hello'); let timer = 0;
+function show(k) {
+  now = (k + steps.length) % steps.length; since = performance.now(); const [a, b] = range(steps[now]);
+  steps.forEach((s, i) => s.classList.toggle('ora', i === now)); groups.forEach((g, i) => { g.classList.toggle('ora', i === now); g.setAttribute('aria-current', i === now ? 'step' : 'false'); });
+  dots.forEach((d, i) => d.classList.toggle('si', i < b)); who.style.left = (a + b - 1) / 2 / total * 100 + '%';
+  ed.mood(['hello', 'think', 'point', 'think', 'happy', 'sad', 'hello', 'happy'][now]); wake();
 }
-addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow); follow();
+/* Avanza da solo finché nessuno sceglie. */
+const pick = k => { document.getElementById('tappe').setAttribute('aria-live', 'polite'); clearInterval(timer); timer = -1; show(k); };
+groups.forEach((g, i) => g.onclick = () => pick(i)); document.getElementById('prima').onclick = () => pick(now - 1); document.getElementById('dopo').onclick = () => pick(now + 1);
+let x0 = null; box.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true }); box.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (x0 !== null && Math.abs(d) > 60) pick(now + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+if (!still) new IntersectionObserver(e => { if (timer < 0) return; clearInterval(timer); timer = e.at(-1).isIntersecting ? setInterval(() => { if (!document.hidden && !box.querySelector('.viaggio').matches(':hover,:focus-within')) show(now + 1); }, 6500) : 0; }, { threshold: .4 }).observe(box);
+show(0);
 })();

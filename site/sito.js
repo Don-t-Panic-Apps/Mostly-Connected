@@ -64,7 +64,7 @@ tabs.onclick = e => { const i = [...tabs.children].indexOf(e.target); if (i >= 0
 tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = (m + d + tabs.children.length) % tabs.children.length; measure(i); tabs.children[i].focus(); };
 
 /* Schermate: scorrono da sole finché nessuno sceglie una voce. */
-const items = [...$('lista').querySelectorAll('button')], photo = $('foto'), src = b => photo.getAttribute('src').replace(/(sito-..-)\w+/, '$1' + b.dataset.s); let open = 0, timer = 0;
+const items = [...$('lista').querySelectorAll('button')], photo = $('foto'), src = b => photo.getAttribute('src').replace(/((?:it|en)-)\w+(?=\.webp)/, '$1' + b.dataset.s); let open = 0, timer = 0;
 const small = matchMedia('(max-width:860px)'), phone = photo.parentElement, column = phone.parentElement;
 /* Sul telefono la schermata sta dentro la voce aperta: altrove non si vedrebbe cambiare. */
 const place = () => (small.matches ? items[open].nextElementSibling : column).append(phone);
