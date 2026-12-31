@@ -70,7 +70,7 @@ const small = matchMedia('(max-width:860px)'), phone = photo.parentElement, colu
 const place = () => (small.matches ? items[open].nextElementSibling : column).append(phone);
 small.addEventListener('change', place); place();
 const show = i => { open = i; if (small.matches) place(); items.forEach((b, k) => b.setAttribute('aria-expanded', k === i)); const im = new Image(); im.onload = im.onerror = () => { if (open !== i) return; photo.src = im.src; photo.classList.remove('nuova'); void photo.offsetWidth; photo.classList.add('nuova'); }; im.src = src(items[i]); };
-$('lista').onclick = e => { const i = items.indexOf(e.target.closest('button')); if (i < 0) return; clearInterval(timer); timer = -1; show(i); };
+$('lista').onclick = e => { const i = items.indexOf(e.target.closest('button')); if (i < 0) return; clearInterval(timer); timer = -1; show(i); if (small.matches) setTimeout(() => items[i].scrollIntoView({ block: 'start' }), 370); };
 if (!still && !small.matches) new IntersectionObserver(e => { if (timer < 0) return; clearInterval(timer); timer = e.at(-1).isIntersecting ? setInterval(() => { if (!document.hidden && !$('lista').matches(':hover,:focus-within')) show((open + 1) % items.length); }, 5000) : 0; }, { threshold: .35 }).observe($('lista'));
 
 /* Mazzo di schede. */
