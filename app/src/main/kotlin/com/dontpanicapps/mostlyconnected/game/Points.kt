@@ -31,22 +31,23 @@ enum class DailyBand(val world: Int) {
 
 /** Da dove vengono i punti. Tutto si ricava dai progressi: rigiocare un livello facile non ne aggiunge. */
 data class Breakdown(
-    val stars: Int, val dailyWins: Int, val daily: Int, val seriesBest: Int, val awards: Int,
+    val stars: Int, val dailyWins: Int, val daily: Int, val series: Int, val awards: Int,
 ) {
     val journey get() = stars * Points.STAR
-    val series get() = seriesBest * Points.SERIES
     val achievements get() = awards * Points.ACHIEVEMENT
     val total get() = journey + daily + series + achievements
 }
 
 object Points {
     const val STAR = 10
+    /** Un livello della serie vale da 10 a 60 punti, 5 in più per ogni gradino di difficoltà. */
     const val SERIES = 10
+    fun series(step: Int) = SERIES + 5 * step
     const val ACHIEVEMENT = 50
     const val DAILY_MAX = 100
     private const val DAILY_WIN = 40
 
-    fun of(p: Progress) = Breakdown(p.totalStars, p.dailyWins, p.dailyPoints, p.seriesBest, p.achievements.size)
+    fun of(p: Progress) = Breakdown(p.totalStars, p.dailyWins, p.dailyPoints, p.seriesScore, p.achievements.size)
 
     /** 40 per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche. Chi si riscatta dopo una sconfitta ne prende 40. */
     fun daily(seconds: Int, attempts: Int, won: Boolean, retried: Boolean = false): Int = when {

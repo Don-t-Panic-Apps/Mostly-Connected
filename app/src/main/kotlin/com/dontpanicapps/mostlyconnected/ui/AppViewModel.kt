@@ -1,7 +1,19 @@
 package com.dontpanicapps.mostlyconnected.ui
 
+import com.dontpanicapps.mostlyconnected.engine.Algorithm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dontpanicapps.mostlyconnected.BuildConfig
+import com.dontpanicapps.mostlyconnected.engine.Constraint
+import com.dontpanicapps.mostlyconnected.engine.Generator
+import com.dontpanicapps.mostlyconnected.game.Attempt
+import com.dontpanicapps.mostlyconnected.game.Exam
+import com.dontpanicapps.mostlyconnected.game.Log
+import com.dontpanicapps.mostlyconnected.game.Pack
+import com.dontpanicapps.mostlyconnected.game.Received
+import com.dontpanicapps.mostlyconnected.game.Report
+import com.dontpanicapps.mostlyconnected.game.Share
+import com.dontpanicapps.mostlyconnected.game.Workshelf
 import com.dontpanicapps.mostlyconnected.ads.AdsGateway
 import com.dontpanicapps.mostlyconnected.ads.NoAds
 import com.dontpanicapps.mostlyconnected.audio.Cue
@@ -40,6 +52,7 @@ import com.dontpanicapps.mostlyconnected.game.Move
 import com.dontpanicapps.mostlyconnected.game.Outcome
 import com.dontpanicapps.mostlyconnected.game.Point
 import com.dontpanicapps.mostlyconnected.game.Profile
+import com.dontpanicapps.mostlyconnected.game.Points
 import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Scoring
 import com.dontpanicapps.mostlyconnected.game.Settings
@@ -85,6 +98,11 @@ sealed interface Screen {
     data class MetricPage(val metric: Metric) : Screen
     data class Cards(val deck: List<Metric>, val start: Int = 0) : Screen
     data object Study : Screen
+    data object Packs : Screen
+    data class PackPage(val id: String) : Screen
+    data object Builder : Screen
+    data object Editor : Screen
+    data object ExamPage : Screen
 }
 
 /** Frasi brevi sotto la tavola. */
@@ -157,7 +175,25 @@ data class StudyState(
     val shown: Boolean = false,
 )
 
+/** Un livello in costruzione: la rete viene dal laboratorio, le regole dalle proposte vere per quella rete. */
+data class EditorState(
+    val shape: Shape, val edges: List<Edge>, val positions: List<Point>,
+    val rules: List<Constraint> = emptyList(),
+    val chosen: List<Constraint> = emptyList(),
+    /** Archi in più rispetto alla rete disegnata. */
+    val spare: Int = 1,
+    val seed: Int = 1,
+) {
+    val level: Level? get() = if (chosen.isEmpty()) null else Workshelf.level(shape, edges, chosen, spare)
+}
+
+/** Un avviso da leggere e chiudere: qualcosa è arrivato, o non si è potuto aprire. */
+enum class Notice { BROKEN, NEWER, NOT_FOUND, NO_CAMERA, REPORT_IN, REPORT_LOST }
+
 data class UiState(
+    val editor: EditorState? = null,
+    val exam: Exam? = null,
+    val notice: Notice? = null,
     val loaded: Boolean = false,
     val progress: Progress = Progress(),
     val tab: Tab = Tab.HOME,
@@ -196,9 +232,15 @@ class AppViewModel(
     private val background: CoroutineDispatcher = Dispatchers.Default,
     private val date: () -> LocalDate = { LocalDate.now(DayZone) },
     opening: Boolean = false,
+    private val clock: () -> Long = System::currentTimeMillis,
+    /** Programma o spegne il promemoria del ripasso. */
+    private val remind: (Settings) -> Unit = {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(UiState(today = today(), opening = opening, ranked = leaderboards.available))
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    /** Ciò che è arrivato prima che i progressi fossero letti. */
+    private val pending = mutableListOf<AppViewModel.() -> Unit>()
 
     private var nextSeries: Pair<Int, Deferred<Level>>? = null
 
@@ -206,9 +248,13 @@ class AppViewModel(
         viewModelScope.launch {
             val (progress, game) = store.load()
             _state.update {
-                if (game != null && game.playing) it.copy(loaded = true, opening = false, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
+                // Un livello appena creato si riprova dal laboratorio: qui mancherebbe la rete di partenza.
+                val exam = if (game?.mode == Mode.EXAM) progress.openExam?.with(game) else null
+                if (game != null && game.playing && game.mode != Mode.TRIAL && (game.mode != Mode.EXAM || exam != null)) it.copy(exam = exam, loaded = true, opening = false, progress = progress, game = game, screen = Screen.Play, tab = tabOf(game.mode))
                 else it.copy(loaded = true, progress = progress)
             }
+            pending.forEach { it() }
+            pending.clear()
             if (progress.settings.online && leaderboards.available) leaderboards.start()
         }
     }
@@ -403,17 +449,31 @@ class AppViewModel(
             Screen.Play -> leaveGame()
             is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
             Screen.SettingsPage -> { leave(s); _state.update { it.copy(screen = Screen.Tabs) } }
-            Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards, Screen.Study -> _state.update { it.copy(screen = Screen.Tabs) }
+            Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards, Screen.Study, Screen.Packs, Screen.Editor -> _state.update { it.copy(screen = Screen.Tabs) }
+            is Screen.PackPage, Screen.Builder -> _state.update { it.copy(screen = Screen.Packs) }
+            Screen.ExamPage -> _state.update { it.copy(screen = Screen.Tabs, exam = null) }
         }
         return true
     }
 
     fun leaveGame() {
         val g = _state.value.game
+        // Le partite finite sono già nel registro; una sfida o una prova lasciata a metà continuerà.
+        if (g != null && g.playing && g.mode != Mode.DAILY && g.mode != Mode.EXAM) log(g)
+        // La prova d'esame si riprende dov'era; un esercizio già corretto torna alla correzione.
+        if (g != null && g.mode == Mode.EXAM) keepExam()
         // Uscire da una serie a metà livello la conclude, altrimenti si potrebbe scegliere il livello.
-        if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.copy(seriesRun = 0) }
+        if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.seriesEnded() }
+        // La sfida invece resta aperta: chi rientra ritrova la rete, le verifiche usate e il tempo che intanto è passato.
+        if (g != null && g.mode == Mode.DAILY && g.playing) updateProgress { it.copy(openDaily = Game.tick(g, 0.0, clock())) }
         _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
         saveGame(null)
+        when (g?.mode) {
+            Mode.PACK -> _state.update { it.copy(screen = if (it.progress.pack(g.pack) != null) Screen.PackPage(g.pack) else Screen.Packs) }
+            Mode.TRIAL -> _state.update { it.copy(screen = if (it.editor != null) Screen.Editor else Screen.Packs, tab = Tab.LAB) }
+            Mode.EXAM -> if (g.playing) _state.update { it.copy(exam = null) } else _state.update { it.copy(screen = Screen.ExamPage) }
+            else -> Unit
+        }
     }
 
     // --- Avvio delle partite ----------------------------------------------------------------
@@ -441,8 +501,11 @@ class AppViewModel(
         when (g.mode) {
             Mode.CAMPAIGN -> start(Game.campaign(g.level))
             Mode.SERIES -> playSeries()
-            Mode.DAILY -> start(Game.daily(g.level, g.tag))
+            Mode.DAILY -> start(Game.daily(g.level, g.tag, clock()))
             Mode.REVIEW -> start(Game.review(g.level))
+            Mode.PACK -> _state.value.progress.pack(g.pack)?.let { start(Game.pack(it, g.tag)) }
+            Mode.TRIAL -> start(Game.trial(g.level))
+            Mode.EXAM -> Unit
         }
     }
 
@@ -450,24 +513,31 @@ class AppViewModel(
         val p = _state.value.progress
         if (!p.seriesOpen) return
         generate {
-            val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(p.seriesRun, p.pool)
+            val ready = nextSeries?.takeIf { it.first == p.seriesRun }?.second ?: seriesLevel(Challenges.seriesStep(p.seriesTier, p.seriesRun), p.pool)
             nextSeries = null
-            Game.series(ready.await(), p.seriesRun)
+            Game.series(ready.await(), p.seriesRun, Points.series(Challenges.seriesStep(p.seriesTier, p.seriesRun)))
         }
     }
 
-    private fun seriesLevel(run: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
+    private fun seriesLevel(tier: Int, pool: Set<Metric>): Deferred<Level> = viewModelScope.async(background) {
         val seed = Random.nextInt()
-        Challenges.seriesLevel(run, pool, seed)
+        Challenges.seriesLevel(tier, pool, seed)
     }
 
     fun playDaily() {
         val p = _state.value.progress
         if (!p.dailyOpen) return
         val day = today()
+        val left = p.openDaily
+        if (left != null) updateProgress { it.copy(openDaily = null) }
+        if (left?.tag == day) {
+            start(left)
+            return tick(0.0)
+        }
         val world = p.band(day).world
         generate {
-            Game.daily(withContext(background) { Challenges.dailyLevel(day, world) }, day)
+            val level = withContext(background) { Challenges.dailyLevel(day, world) }
+            Game.daily(level, day, clock())
         }
     }
 
@@ -576,8 +646,13 @@ class AppViewModel(
     fun tick(seconds: Double) {
         val s = _state.value
         // La prima volta che serve un conto si spiega la calcolatrice, quando il livello è davvero in vista.
-        if (!s.progress.calculatorSeen && !s.explaining && s.screen == Screen.Play && s.game?.playing == true && Calculator.helps(s.game.level)) explainCalculator()
-        if (!_state.value.explaining) game { Game.tick(it, seconds) }
+        // Nella sfida no: il tempo non si ferma mai.
+        if (s.game?.mode != Mode.DAILY && s.game?.mode != Mode.EXAM && !s.progress.calculatorSeen && !s.explaining && s.screen == Screen.Play && s.game?.playing == true && Calculator.helps(s.game.level)) explainCalculator()
+        if (!_state.value.explaining || s.game?.mode == Mode.DAILY) game { Game.tick(it, seconds, clock()) }
+        if (s.game?.mode == Mode.EXAM && s.exam?.done == false) {
+            _state.update { it.copy(exam = it.exam?.let { e -> e.copy(elapsed = e.elapsed + seconds) }) }
+            if (_state.value.exam?.timeLeft == 0.0) handIn()
+        }
     }
 
     // --- Calcolatrice -----------------------------------------------------------------------
@@ -631,6 +706,7 @@ class AppViewModel(
     }
 
     private fun finish(g: GameState) {
+        log(g)
         val (progress, outcome) = Scoring.record(_state.value.progress, g)
         cue(if (g.status == Status.WON) Cue.WIN else Cue.FAIL)
         // Gli sblocchi di una partita si leggono nel risultato.
@@ -644,7 +720,7 @@ class AppViewModel(
         saveGame(null)
         submitScores()
         if (g.mode == Mode.SERIES && g.status == Status.WON)
-            nextSeries = progress.seriesRun to seriesLevel(progress.seriesRun, progress.pool)
+            nextSeries = progress.seriesRun to seriesLevel(Challenges.seriesStep(progress.seriesTier, progress.seriesRun), progress.pool)
     }
 
     fun showResult(visible: Boolean) = _state.update { it.copy(resultVisible = visible) }
@@ -657,6 +733,8 @@ class AppViewModel(
     // --- Schede -----------------------------------------------------------------------------
 
     fun openCard(metric: Metric, origin: CardOrigin, queue: List<Metric> = emptyList()) {
+        // In una prova d'esame le schede sono un aiuto.
+        if (_state.value.game?.let { it.mode == Mode.EXAM && it.playing } == true) return
         val t = Content.tutorials.getValue(metric)
         _state.update {
             val game = t.level?.let(Game::review)
@@ -722,6 +800,168 @@ class AppViewModel(
         if (c.queue.isNotEmpty()) return openCard(c.queue.first(), c.origin, c.queue.drop(1))
         _state.update {
             it.copy(card = null, screen = if (c.origin == CardOrigin.NOTEBOOK) Screen.MetricPage(c.metric) else Screen.Play)
+        }
+    }
+
+    // --- Raccolte e livelli creati ----------------------------------------------------------
+
+    /** Esegue subito, o appena i progressi sono stati letti. */
+    fun whenLoaded(action: AppViewModel.() -> Unit) { if (_state.value.loaded) action() else pending += action }
+
+    fun openPacks() = _state.update { it.copy(screen = Screen.Packs, tab = Tab.LAB) }
+    fun openPack(id: String) = _state.update { it.copy(screen = Screen.PackPage(id)) }
+    fun openBuilder() = _state.update { it.copy(screen = Screen.Builder) }
+    fun noticeSeen() = _state.update { it.copy(notice = null) }
+    fun notice(n: Notice) = _state.update { it.copy(notice = n) }
+
+    fun receive(text: String) = whenLoaded { open(Share.read(text) ?: return@whenLoaded notice(Notice.NOT_FOUND)) }
+
+    /** Il testo sta dentro un'immagine: cercarlo richiede un momento. */
+    fun receive(read: () -> String?) = whenLoaded {
+        viewModelScope.launch {
+            val text = withContext(background) { read() } ?: return@launch notice(Notice.NOT_FOUND)
+            receive(text)
+        }
+    }
+
+    private fun open(r: Received) {
+        // Una partita in corso si mette da parte come se si uscisse.
+        if (_state.value.game != null) leaveGame()
+        _state.update { it.copy(card = null, exam = null) }
+        when (r) {
+            Received.Broken -> notice(Notice.BROKEN)
+            Received.Newer -> notice(Notice.NEWER)
+            is Received.Levels -> {
+                updateProgress { it.withPack(r.pack) }
+                cue(Cue.LINK)
+                openPack(r.pack.id)
+            }
+            is Received.Result -> {
+                val next = _state.value.progress.withReport(r.packId, r.report) ?: return notice(Notice.REPORT_LOST)
+                updateProgress { next }
+                cue(Cue.LINK)
+                openPack(r.packId)
+                notice(Notice.REPORT_IN)
+            }
+        }
+    }
+
+    fun createPack(title: String, levels: List<Level>, report: Boolean) {
+        val pack = Pack(Pack.clean(title, Pack.MAX_TITLE), levels.take(Pack.MAX_LEVELS), report, mine = true)
+        updateProgress { it.withPack(pack) }
+        openPack(pack.id)
+    }
+
+    fun deletePack(id: String) { updateProgress { p -> p.copy(packs = p.packs.filter { it.id != id }) }; openPacks() }
+    fun deleteLevel(id: String) = updateProgress { p -> p.copy(ownLevels = p.ownLevels.filter { it.id != id }) }
+
+    fun playPack(id: String, index: Int) {
+        val pack = _state.value.progress.pack(id) ?: return
+        start(Game.pack(pack, index))
+        val fresh = pack.levels[index].metrics.filter { it !in _state.value.progress.seen }.sortedBy { it.ordinal }
+        if (fresh.isNotEmpty()) openCard(fresh.first(), CardOrigin.LEVEL_START, fresh.drop(1))
+    }
+
+    /** Il testo da rimandare a chi ha creato la raccolta. */
+    fun reportLink(id: String, name: String): String? {
+        val pack = _state.value.progress.pack(id) ?: return null
+        return Share.link(pack, Report(Pack.clean(name, Pack.MAX_NAME), pack.levels.indices.map { pack.results[it] ?: Attempt() }))
+    }
+
+    /** Dalla rete del laboratorio a un livello. */
+    fun openEditor() {
+        val l = _state.value.lab
+        if (l.edges.isEmpty()) return
+        _state.update { it.copy(screen = Screen.Editor, editor = EditorState(l.shape, l.edges, l.positions)) }
+        moreRules()
+    }
+
+    /** Altre proposte. Le regole già scelte restano. */
+    fun moreRules() = edit { e ->
+        val pool = _state.value.progress.pool + Metric.EDGES
+        val new = Generator.proposals(Graph(e.shape, e.edges), pool, e.seed)
+        e.copy(rules = (e.chosen + new.filter { n -> e.chosen.none { it.type == n.type } }).sortedBy { it.type.ordinal }, seed = e.seed + 1)
+    }
+
+    fun toggleRule(c: Constraint) = edit { e ->
+        if (c in e.chosen) e.copy(chosen = e.chosen - c) else if (e.chosen.size < Workshelf.MAX_RULES) e.copy(chosen = e.chosen + c) else e
+    }
+
+    fun spareEdges(n: Int) = edit { it.copy(spare = n.coerceIn(0, minOf(5, it.shape.allowedEdges.size - it.edges.size))) }
+    private fun edit(change: (EditorState) -> EditorState) = _state.update { s -> s.copy(editor = s.editor?.let(change)) }
+
+    fun tryLevel(level: Level) = start(Game.trial(level))
+    fun tryEdited() { _state.value.editor?.level?.let(::tryLevel) }
+
+    /** Salva e torna alle raccolte, dove il livello si può condividere. */
+    fun saveEdited() {
+        val level = _state.value.editor?.level ?: return
+        updateProgress { it.withLevel(level) }
+        _state.update { it.copy(editor = null) }
+        openPacks()
+    }
+
+    // --- Prova d'esame ----------------------------------------------------------------------
+
+    fun openExamPage() = _state.update { it.copy(screen = Screen.ExamPage, exam = null) }
+
+    fun startExam(size: Int) {
+        val pool = _state.value.progress.pool
+        if (!Exam.isOpen(_state.value.progress) || _state.value.busy) return
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            val exam = withContext(background) { Exam.make(Random.nextInt(), size, pool) }
+            if (_state.value.busy) sit(exam)
+        }
+    }
+
+    fun resumeExam() { _state.value.progress.openExam?.let(::sit) }
+    fun dropExam() = updateProgress { it.copy(openExam = null) }
+
+    private fun sit(e: Exam) {
+        _state.update { it.copy(exam = e) }
+        updateProgress { it.copy(openExam = e) }
+        start(e.current)
+    }
+
+    /** L'esercizio sulla tavola torna al suo posto. Dopo la consegna non c'è più nulla da conservare. */
+    private fun examNow(): Exam? = _state.value.let { s -> s.exam?.let { e -> if (e.done || s.game == null) e else e.with(s.game) } }
+    private fun keepExam() { examNow()?.takeIf { !it.done }?.let { e -> updateProgress { it.copy(openExam = e) } } }
+
+    fun examGo(index: Int) {
+        val e = examNow()?.takeIf { index in it.games.indices } ?: return
+        cue(Cue.TAP)
+        sit(e.copy(at = index))
+    }
+
+    fun handIn() {
+        val e = examNow()?.takeIf { !it.done }?.handIn() ?: return
+        cue(if (e.grade >= Exam.PASS) Cue.WIN else Cue.FAIL)
+        updateProgress { it.withExam(e) }
+        e.games.forEachIndexed { i, g -> log(g.copy(status = if (e.share(i) == 1.0) Status.WON else Status.OUT_OF_ATTEMPTS)) }
+        _state.update { it.copy(exam = e, game = null, screen = Screen.ExamPage, message = null, picked = 0, calculating = false) }
+        saveGame(null)
+    }
+
+    /** Rivede un esercizio corretto: le regole hanno il loro esito e si può guardare una soluzione. */
+    fun examReview(i: Int) {
+        val e = _state.value.exam?.takeIf { it.done } ?: return
+        val g = e.games[i]
+        _state.update { it.copy(exam = e.copy(at = i)) }
+        start(g.copy(checks = g.evaluate(), status = if (e.share(i) == 1.0) Status.WON else Status.OUT_OF_ATTEMPTS, selected = -1))
+        _state.update { it.copy(message = null) }
+        saveGame(null)
+    }
+
+    // --- Dati di gioco ----------------------------------------------------------------------
+
+    /** Una riga per partita: quando finisce, o quando la si lascia dopo averci provato. */
+    private fun log(g: GameState) { Log.row(g, BuildConfig.VERSION_NAME)?.let { row -> viewModelScope.launch { store.log(row) } } }
+
+    fun exportLog(send: (String) -> Unit, empty: () -> Unit) {
+        viewModelScope.launch {
+            val rows = store.readLog()
+            if (rows.isEmpty()) empty() else send((listOf(Log.HEADER) + rows).joinToString("\n", postfix = "\n"))
         }
     }
 
@@ -793,11 +1033,31 @@ class AppViewModel(
         it.copy(edges = edges, positions = Layout.arrange(it.shape, edges), undo = it.undo + listOf(it.edges))
     }
 
+    /** Va a un passo. Arrivare in fondo è un traguardo. */
+    fun algorithmStep(to: Int, last: Int) {
+        labBench { it.copy(step = to.coerceIn(0, last)) }
+        if (to >= last && Achievement.STEP_BY_STEP !in _state.value.progress.achievements) updateProgress { it.copy(achievements = it.achievements + Achievement.STEP_BY_STEP) }
+    }
+
+    fun pickAlgorithm(a: Algorithm) { labBench { it.copy(algorithm = a, step = 0) } }
+
+    /** Da una lezione al suo algoritmo, sulla rete del laboratorio. Se è vuota se ne prepara una. */
+    fun openAlgorithm(a: Algorithm) {
+        goTo(Tab.LAB)
+        labTool(LabTool.ALGORITHMS)
+        if (_state.value.lab.edges.isEmpty()) labRandom()
+        pickAlgorithm(a)
+    }
+
     // --- Impostazioni e salvataggio ---------------------------------------------------------
 
-    fun settings(change: (Settings) -> Settings) = updateProgress { it.copy(settings = change(it.settings)) }
+    fun settings(change: (Settings) -> Settings) {
+        val before = _state.value.progress.settings
+        updateProgress { it.copy(settings = change(it.settings)) }
+        _state.value.progress.settings.let { if (it.reminder != before.reminder || it.reminderHour != before.reminderHour) remind(it) }
+    }
     fun unlockAll(on: Boolean) = updateProgress { it.copy(unlockAll = on) }
-    fun reset() = updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board), profile = it.profile) }
+    fun reset() { viewModelScope.launch { store.clearLog() }; updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board), profile = it.profile) } }
 
     private fun updateProgress(announce: Boolean = true, change: (Progress) -> Progress) {
         _state.update {
@@ -809,7 +1069,11 @@ class AppViewModel(
         viewModelScope.launch { store.save(p) }
     }
 
-    fun persistGame() = saveGame(_state.value.game?.takeIf { it.playing })
+    fun persistGame() {
+        val g = _state.value.game?.takeIf { it.playing }
+        if (g?.mode == Mode.EXAM) keepExam()
+        saveGame(g)
+    }
 
     private fun saveGame(g: GameState?) {
         viewModelScope.launch { store.save(g) }

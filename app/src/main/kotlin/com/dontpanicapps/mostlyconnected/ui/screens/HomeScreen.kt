@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import com.dontpanicapps.mostlyconnected.game.Exam
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +24,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -41,6 +47,7 @@ import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
+import com.dontpanicapps.mostlyconnected.ui.AppDialog
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.Bubble
@@ -84,27 +91,54 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Text(stringResource(R.string.home_modes), Modifier.padding(top = 8.dp), color = p.ink, style = MaterialTheme.typography.titleLarge)
 
             val today = progress.daily[state.today]
+            var asking by rememberSaveable { mutableStateOf(false) }
             ModeCard(
                 AppIcons.Sun, stringResource(R.string.daily_title),
                 if (progress.dailyOpen) stringResource(R.string.daily_about) else stringResource(R.string.daily_locked, stringResource(worldName(1))),
                 status = when {
                     state.busy -> stringResource(R.string.preparing)
                     today?.won == true -> stringResource(R.string.daily_won, clock(today.seconds.toDouble()), nextDailyTime())
+                    progress.openDaily?.tag == state.today -> stringResource(R.string.daily_running)
                     today != null -> stringResource(R.string.daily_lost)
                     else -> null
                 },
-                open = progress.dailyOpen && !state.busy, fresh = progress.dailyOpen && today == null, tag = "daily", onClick = vm::playDaily,
+                open = progress.dailyOpen && !state.busy, fresh = progress.dailyOpen && today == null, tag = "daily",
+                // Il tempo non si ferma più: la prima volta lo si dice prima di partire.
+                onClick = { if (today == null && progress.openDaily?.tag != state.today) asking = true else vm.playDaily() },
             )
+            if (asking) AppDialog(
+                onDismiss = { asking = false }, title = stringResource(R.string.daily_title), modifier = Modifier.testTag("daily-ask"),
+                confirm = { TextButton({ asking = false; vm.playDaily() }, Modifier.testTag("daily-start")) { Text(stringResource(R.string.daily_start), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
+                dismiss = { TextButton({ asking = false }) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
+            ) { Text(stringResource(R.string.daily_warning), style = MaterialTheme.typography.bodyLarge) }
             ModeCard(
                 AppIcons.Bolt, stringResource(R.string.series_title),
                 if (progress.seriesOpen) stringResource(R.string.series_about) else stringResource(R.string.series_locked, Progress.SERIES_METRICS),
                 status = when {
                     progress.seriesRun > 0 -> stringResource(R.string.series_continue, progress.seriesRun + 1)
-                    progress.seriesBest > 0 -> stringResource(R.string.series_best, progress.seriesBest)
+                    progress.seriesBest > 0 -> stringResource(R.string.series_best, progress.seriesScore)
                     else -> null
                 },
                 open = progress.seriesOpen && !state.busy, tag = "series", onClick = vm::playSeries,
             )
+            if (Exam.isOpen(progress)) ModeCard(
+                AppIcons.Pen, stringResource(R.string.exam_title), stringResource(R.string.exam_home),
+                status = when {
+                    progress.openExam != null -> stringResource(R.string.exam_open)
+                    progress.bestGrade > 0 -> stringResource(R.string.exam_best, progress.bestGrade)
+                    else -> null
+                },
+                open = true, tag = "exam", onClick = vm::openExamPage,
+            )
+            // Le raccolte si creano dal laboratorio; qui compaiono quando ce n'è una da giocare.
+            if (progress.packs.any { !it.mine }) {
+                val todo = progress.packs.filter { !it.mine }.sumOf { it.levels.size - it.won }
+                ModeCard(
+                    AppIcons.Share, stringResource(R.string.packs_title), stringResource(R.string.packs_home),
+                    status = if (todo == 0) stringResource(R.string.packs_done) else pluralStringResource(R.plurals.packs_todo, todo, todo),
+                    open = true, tag = "packs", onClick = vm::openPacks,
+                )
+            }
             // Il ripasso delle schede compare con la prima scheda.
             if (progress.pool.isNotEmpty()) {
                 val waiting = remember(progress, state.today) { vm.studyWaiting() }

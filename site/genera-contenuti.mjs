@@ -38,6 +38,7 @@ function contents(language, dir, folder) {
   writeFileSync(file(`${folder}/tutorials.js`), head + 'globalThis.TUT=' + JSON.stringify(cards).replaceAll('},"', '},\n"') + ';\n');
 }
 mkdirSync(file('en/gioca/'), { recursive: true });
+mkdirSync(file('en/apri/'), { recursive: true });
 contents('it', 'values-it', 'gioca');
 contents('en', 'values', 'en/gioca');
 
@@ -59,5 +60,6 @@ function translate(from, to, pairs) {
 }
 translate('index.html', 'en/index.html', inglese.home);
 translate('privacy.html', 'en/privacy.html', inglese.privacy);
+translate('apri/index.html', 'en/apri/index.html', inglese.open);
 translate('gioca/index.html', 'en/gioca/index.html', inglese.game);
 translate('gioca/engine.js', 'en/gioca/engine.js', inglese.engine);

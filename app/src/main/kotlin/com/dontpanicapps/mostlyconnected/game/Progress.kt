@@ -31,6 +31,7 @@ enum class Achievement {
     DAILY, DAILY_7, SERIES_5, SERIES_10,
     SOLID_10, COMEBACK, ALL_CARDS, SCHOLAR, VERSATILE, EXPLORER,
     DIPLOMAT, ENGINEER, NATURALIST, CARTOGRAPHER, TOPOLOGIST, STUDIOUS, LONG_MEMORY,
+    AUTHOR, STEP_BY_STEP, HONOURS,
 }
 
 /** Aspetto dei nodi: essenziale all'inizio, gli altri si sbloccano con i traguardi. */
@@ -51,6 +52,9 @@ data class Settings(
     val noTimer: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val language: Language = Language.SYSTEM,
+    /** Una notifica al giorno, a quest'ora, se ci sono schede da ripassare. */
+    val reminder: Boolean = false,
+    val reminderHour: Int = 18,
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
     val mascot: Boolean = true,
@@ -75,7 +79,21 @@ data class Progress(
     val mastery: Map<Metric, Mastery> = emptyMap(),
     val seriesRun: Int = 0,
     val seriesBest: Int = 0,
+    /** Punti della serie in corso e della migliore. */
+    val seriesPoints: Int = seriesRun * Points.SERIES,
+    val seriesScore: Int = seriesBest * Points.SERIES,
+    /** Difficoltà a cui è arrivata la serie: una sconfitta azzera il conto, non questa. */
+    val seriesTier: Int = 0,
     val daily: Map<Int, DailyResult> = emptyMap(),
+    /** Raccolte create e ricevute, la più recente per prima, e livelli fatti nel laboratorio. */
+    val packs: List<Pack> = emptyList(),
+    val ownLevels: List<Level> = emptyList(),
+    /** La prova d'esame lasciata a metà, il voto migliore e quante ne ha consegnate. */
+    val openExam: Exam? = null,
+    val bestGrade: Int = 0,
+    val exams: Int = 0,
+    /** La sfida lasciata a metà: si riprende da qui, con il tempo che intanto è corso. */
+    val openDaily: GameState? = null,
     /** Totali di sempre: [daily] conserva solo i giorni più recenti. */
     val dailyPoints: Int = daily.values.sumOf { it.points },
     val dailyWins: Int = daily.values.count { it.won },
@@ -133,6 +151,28 @@ data class Progress(
     /** Il mondo più avanzato di cui si conoscono tutte le misure, compresi i precedenti. Zero all'inizio. */
     val knownWorlds: Int get() = (1..Content.worlds.size).takeWhile { w -> Metric.entries.filter { it.world == w }.all { it in pool } }.size
     /** La fascia della sfida: quella già giocata in quel giorno, altrimenti quella raggiunta. */
+    /** La serie finisce: il conto torna a zero, la difficoltà scende di poco. */
+    fun seriesEnded() = copy(seriesRun = 0, seriesPoints = 0, seriesTier = maxOf(0, seriesTier - SERIES_DROP))
+
+    fun pack(id: String) = packs.firstOrNull { it.id == id }
+
+    /** Aggiunge una raccolta in cima. Se c'era già restano i risultati, e resta di chi l'ha creata. */
+    fun withPack(k: Pack): Progress {
+        val old = pack(k.id)
+        return copy(packs = (listOf(old?.copy(mine = old.mine || k.mine) ?: k) + packs.filter { it.id != k.id }).take(Pack.KEPT))
+    }
+
+    /** Il risultato di chi ha già risposto si aggiorna. Null se la raccolta non è qui o non corrisponde. */
+    fun withReport(id: String, r: Report): Progress? {
+        val k = pack(id)?.takeIf { it.mine && it.levels.size == r.results.size } ?: return null
+        return copy(packs = packs.map { if (it.id == id) k.copy(received = (listOf(r) + k.received.filter { x -> x.name != r.name }).take(Pack.MAX_REPORTS)) else it })
+    }
+
+    fun withLevel(l: Level) = copy(ownLevels = (listOf(l) + ownLevels.filter { it.id != l.id }).take(Workshelf.KEPT), achievements = achievements + Achievement.AUTHOR)
+
+    /** Consegna la prova: il voto conta se è il migliore. */
+    fun withExam(e: Exam) = copy(openExam = null, exams = exams + 1, bestGrade = maxOf(bestGrade, e.grade), achievements = if (e.perfect && e.games.size == Exam.LONG) achievements + Achievement.HONOURS else achievements)
+
     fun band(day: Int) = daily[day]?.band ?: DailyBand.of(knownWorlds)
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
@@ -161,6 +201,9 @@ data class Progress(
         const val HINTS_A_DAY = 3
         /** Schede ricordate per il traguardo dello studioso. */
         const val SCHOLAR_CARDS = 25
+        /** Oltre questa difficoltà i livelli non crescono più. */
+        const val SERIES_TOP = 9
+        const val SERIES_DROP = 2
         const val STUDIOUS_REVIEWS = 100
         const val LONG_MEMORY_CARDS = 10
     }
@@ -172,6 +215,7 @@ data class Outcome(
     val improved: Boolean = false,
     val record: Boolean = false,
     val seriesRun: Int = 0,
+    val seriesPoints: Int = 0,
     val unlocked: List<Achievement> = emptyList(),
     val insight: Insight? = null,
     val points: Int = 0,
@@ -185,6 +229,8 @@ object Scoring {
     /** Registra una partita finita. */
     fun record(p: Progress, s: GameState): Pair<Progress, Outcome> {
         require(!s.playing)
+        // Provare un proprio livello non insegna e non premia: la soluzione si conosce già.
+        if (s.mode == Mode.TRIAL) return p to Outcome(insight = Coach.insight(s))
         val won = s.status == Status.WON
         val stars = if (s.mode == Mode.CAMPAIGN) Game.stars(s, p.settings.noTimer) else 0
         val before = p.stars[s.level.id] ?: 0
@@ -192,8 +238,11 @@ object Scoring {
         if (s.mode == Mode.CAMPAIGN && won) next = next.copy(stars = next.stars + (s.level.id to maxOf(before, stars)))
         if (s.mode == Mode.SERIES) {
             val run = if (won) p.seriesRun + 1 else 0
-            next = next.copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run))
+            val points = if (won) p.seriesPoints + s.worth else 0
+            next = (if (won) next.copy(seriesTier = minOf(Progress.SERIES_TOP, p.seriesTier + 1)) else next.seriesEnded())
+                .copy(seriesRun = run, seriesBest = maxOf(p.seriesBest, run), seriesPoints = points, seriesScore = maxOf(p.seriesScore, points))
         }
+        if (s.mode == Mode.PACK) next = next.copy(packs = next.packs.map { k -> if (k.id == s.pack) k.copy(results = k.results + (s.tag to (k.results[s.tag] ?: Attempt()).then(s))) else k })
         // Vale il primo risultato del giorno; una sconfitta può essere riscattata.
         if (s.mode == Mode.DAILY && p.daily[s.tag]?.won != true) {
             val result = DailyResult(s.elapsed.toInt(), Game.ATTEMPTS - s.attemptsLeft + (if (won) 1 else 0), won)
@@ -209,8 +258,9 @@ object Scoring {
         return next to Outcome(
             stars = stars,
             improved = stars > before,
-            record = s.mode == Mode.SERIES && won && next.seriesBest > p.seriesBest,
+            record = s.mode == Mode.SERIES && won && next.seriesScore > p.seriesScore,
             seriesRun = if (won) next.seriesRun else p.seriesRun,
+            seriesPoints = if (won) next.seriesPoints else p.seriesPoints,
             unlocked = Achievement.entries.filter { it in fresh },
             insight = Coach.insight(s),
             points = gained.second - gained.first,
@@ -308,6 +358,10 @@ object Challenges {
     }
 
     /** Il prossimo livello della serie. */
+    /** Il ritmo della serie: un respiro, uno normale, uno facile, uno impegnativo. Uguale per tutti, così i record si confrontano. */
+    private val RHYTHM = listOf(-2, 0, -3, 1)
+    fun seriesStep(tier: Int, run: Int) = maxOf(0, tier + RHYTHM[run % RHYTHM.size])
+
     fun seriesLevel(run: Int, pool: Set<Metric>, seed: Int): Level {
         return (if (run < 2) null else special(Prng(seed xor 0x3C1), pool, chance = 0.4, seed, run)) ?: Generator.generate(seed, run, pool, seriesKind(run, pool, seed))
     }

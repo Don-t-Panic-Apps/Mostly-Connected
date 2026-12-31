@@ -19,6 +19,10 @@ class MemoryStore(progress: Progress = Progress(), game: GameState? = null) : St
     override suspend fun load() = Codec.progress(progressJson) to Codec.game(gameJson)
     override suspend fun save(progress: Progress) { progressJson = Codec.encode(progress) }
     override suspend fun save(game: GameState?) { gameJson = game?.let(Codec::encode) }
+    val rows = mutableListOf<String>()
+    override suspend fun log(row: String) { rows += row }
+    override suspend fun readLog() = rows.toList()
+    override suspend fun clearLog() = rows.clear()
 }
 
 class CountingAds(override val removed: Boolean = false) : AdsGateway {

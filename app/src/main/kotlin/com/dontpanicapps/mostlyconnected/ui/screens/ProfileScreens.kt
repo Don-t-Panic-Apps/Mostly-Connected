@@ -151,7 +151,7 @@ fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             }
             Source(AppIcons.Map, R.string.nav_journey, stringResource(R.string.points_journey, pluralStringResource(R.plurals.stars, b.stars, b.stars), Points.STAR), b.journey, b.total)
             Source(AppIcons.Sun, R.string.daily_title, pluralStringResource(R.plurals.points_daily, b.dailyWins, b.dailyWins, Points.DAILY_MAX), b.daily, b.total)
-            Source(AppIcons.Bolt, R.string.series_title, stringResource(R.string.points_series, b.seriesBest, Points.SERIES), b.series, b.total)
+            Source(AppIcons.Bolt, R.string.series_title, stringResource(R.string.points_series), b.series, b.total)
             Source(AppIcons.Star, R.string.notebook_awards, stringResource(R.string.points_awards, b.awards, Achievement.entries.size, Points.ACHIEVEMENT), b.achievements, b.total)
             Text(stringResource(R.string.points_note), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
         }
@@ -225,7 +225,7 @@ fun BoardsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Text(
                 when (b.ranking) {
                     Ranking.POINTS -> stringResource(R.string.mine_points, number(Points.of(progress).total))
-                    Ranking.SERIES -> stringResource(R.string.mine_series, progress.seriesBest)
+                    Ranking.SERIES -> stringResource(R.string.mine_series, progress.seriesScore)
                     Ranking.DAILY -> if (today?.won == true) stringResource(R.string.mine_daily, today.points) else stringResource(R.string.mine_daily_none)
                 },
                 Modifier.testTag("mine"), color = LocalPalette.current.ink, style = MaterialTheme.typography.titleLarge,

@@ -8,6 +8,9 @@
 - **Cammino minimo e cammino sono vincoli diversi.** Il secondo chiede che esista un cammino semplice di quella lunghezza, anche se ce n'è uno più corto.
 - **Grafo non connesso:** eccentricità e diametro sono infiniti.
 - **Fuori dal gioco:** triangoli e clustering nei bipartiti (sempre 0), closeness nei diretti e nei bipartiti (dipende dalla convenzione).
+- **Una sconfitta nella serie azzera il conto, non la difficoltà:** scende di due gradini, così non si rifanno ogni volta i livelli facili e chi è in difficoltà trova comunque un po' di respiro. Vale anche per chi esce.
+- **Ogni livello della serie vale da 10 a 60 punti** secondo il suo gradino di difficoltà, mostrati prima di giocarlo. Record e classifica contano i punti, non i livelli: una serie corta e difficile può superarne una lunga e facile.
+- **La serie alterna le difficoltà** in un ritmo di quattro: respiro, normale, facile, impegnativo (−2, 0, −3, +1 rispetto al punto raggiunto). Il ritmo è fisso e non casuale: i record restano confrontabili.
 - **Uscire da un livello della serie infinita la conclude.** Altrimenti si potrebbe uscire finché non capita un livello facile. Se è Android a chiudere l'app, la partita invece riprende.
 
 - **Omofilia con l'indice di Newman.** Confronta la quota di archi tra simili con quella attesa dati i gradi. Prima il confronto era con la quota di coppie simili, che ignora i gradi.
@@ -62,8 +65,9 @@
 
 ## Punti e classifiche
 
-- **I punti si ricavano dai progressi:** 10 per stella, 10 per livello del record della serie, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
+- **I punti si ricavano dai progressi:** 10 per stella, i punti della serie migliore, 50 per traguardo, fino a 100 per sfida. Rigiocare un livello già perfetto non dà nulla: si premia imparare, non ripetere.
 - **Sfida: 40 punti per la vittoria, fino a 40 per il tempo, fino a 20 per le verifiche.** Chi vince dopo una sconfitta conosce già il livello e ne prende 40.
+- **Nella sfida il tempo non si ferma mai,** nemmeno uscendo, aprendo una lezione o chiudendo l'app: altrimenti si potrebbe fotografare il livello e risolverlo su carta. Chi rientra ritrova rete, verifiche usate e tempo rimasto. Per questo si avvisa prima di partire.
 - **Sette fasce per la sfida** (all'inizio cinque, sui primi dieci mondi). Prima il livello dipendeva dal mondo esatto: con dieci mondi i giocatori confrontabili sarebbero stati troppo pochi. In cambio, chi sta in mezzo a una fascia gioca senza le misure più recenti.
 - **Il giorno cambia alle 0:00 UTC−7,** cioè alle 8 in Italia d'inverno e alle 9 d'estate: è l'ora in cui Play Giochi azzera le classifiche giornaliere.
 - **Partecipare è una scelta.** Senza consenso l'SDK di Play Giochi non viene avviato. Il nome del profilo non esce dal telefono.
@@ -103,6 +107,26 @@ Tre direzioni valutate a parole, senza bozzetti:
 - **Dieci schede nuove al giorno,** nell'ordine del percorso, dopo quelle in scadenza. Chi vuole può continuare.
 - **Nel quiz sbagliare vale "Non la so".** Se la risposta è giusta il giocatore dice quanto è stato facile, perché a scelta multipla si può indovinare.
 - **Risposte sbagliate credibili:** vengono dalle schede già aperte più vicine nel percorso. Si chiedono solo simboli con un nome, non somme e segni di insieme.
+
+## Raccolte e livelli condivisi
+
+- **Una sola app per tutti.** Una raccolta è un compito per un docente e una sfida per un amico. Il risultato si manda solo se chi l'ha creata lo chiede, e lo invia chi gioca.
+- **Senza server.** La raccolta intera sta nel link o nel QR, con una somma di controllo. I risultati si possono contraffare studiando l'app: lo si dice a chi li riceve.
+- **Il QR si manda come immagine,** su fondo bianco e con moduli interi, perché resti leggibile dopo la compressione delle chat. Un test lo rimpicciolisce, lo comprime e lo rilegge.
+- **Fotocamera dentro l'app** con una libreria libera, invece di quella di Google: quest'ultima non chiede permessi, ma invia statistiche d'uso e avrebbe smentito la pagina sulla privacy.
+- **Le regole di un livello creato si scelgono, non si scrivono:** l'app propone solo quelle vere per la rete disegnata. Così ogni livello è risolvibile per costruzione. Avvisa se è banale, ma lascia decidere.
+- **Provare un proprio livello non dà punti né padronanza.** Giocare una raccolta non fa avanzare il viaggio.
+- **Le lezioni mancanti si mostrano prima del livello,** come nel viaggio.
+
+## Prova d'esame e algoritmi
+
+- **Il voto conta le regole rispettate,** con esercizi di peso uguale. La lode solo per la prova intera senza errori.
+- **Durante la prova niente schede:** sarebbero un aiuto. Uscendo il tempo si ferma: non c'è classifica da proteggere.
+- **Passo passo sei algoritmi,** quelli in cui l'ordine delle mosse spiega il risultato. PageRank mostra le iterazioni, ma chi è in testa si decide sul valore esatto.
+
+## Dati di gioco
+
+- **Registro locale:** livello, esito, tempo, verifiche e aiuti. Niente nomi, date o identificativi. Fuori dal backup, cancellato con i progressi, esportato solo a mano.
 
 ## Aiuti
 

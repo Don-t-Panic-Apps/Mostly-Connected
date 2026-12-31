@@ -55,7 +55,7 @@ class ScreenshotTest {
             Metric.DEGREE to Mastery(8, 0.95), Metric.DENSITY to Mastery(4, 0.7), Metric.PATH to Mastery(3, 0.3), Metric.SHORTEST_PATH to Mastery(6, 0.9),
         ),
         achievements = setOf(Achievement.FIRST_WIN, Achievement.TREE, Achievement.PERFECT_WORLD, Achievement.LAST_CHANCE),
-        seriesBest = 4,
+        seriesBest = 12, seriesRun = 11, seriesTier = 9, seriesPoints = 330, seriesScore = 355,
     )
 
     private fun launch(settings: Settings = Settings()): AppViewModel {
@@ -351,6 +351,81 @@ class ScreenshotTest {
         vm.studyMode(false); shoot("$name-girare"); vm.showAnswer(); shoot("$name-girata")
         while (vm.state.value.study.queue.isNotEmpty()) { vm.showAnswer(); vm.grade(com.dontpanicapps.mostlyconnected.game.Grade.EASY) }
         shoot("$name-fine")
+    }
+
+    @Test
+    fun raccolte() = packs(Settings(), "raccolte")
+
+    @Test
+    fun raccolteInglese() = packs(Settings(theme = ThemeMode.DARK, language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "en-raccolte")
+
+    private fun packs(settings: Settings, name: String) {
+        val vm = launch(settings)
+        vm.openTab(Tab.LAB); shoot("$name-laboratorio")
+        vm.openEditor(); vm.state.value.editor!!.rules.filterIndexed { i, _ -> i % 3 == 0 }.take(4).forEach(vm::toggleRule); shoot("$name-editor")
+        rule.onNodeWithTag("editor-save").performScrollTo(); shoot("$name-editor-2")
+        vm.saveEdited(); shoot("$name-elenco-vuoto")
+        val own = vm.state.value.progress.ownLevels.single()
+        vm.openBuilder(); rule.waitForIdle(); rule.onNodeWithTag("builder-world-2").performScrollTo().performClick(); shoot("$name-nuova")
+        val levels = listOf(Content.level("1-4")!!, Content.level("2-3")!!, own)
+        vm.createPack("Prima settimana", levels, report = true); shoot("$name-qr")
+        val pack = vm.state.value.progress.packs.single()
+        for ((who, won) in listOf("Ada" to 3, "Emmy Noether" to 2, "Paul" to 1)) vm.receive(com.dontpanicapps.mostlyconnected.game.Share.link(pack, com.dontpanicapps.mostlyconnected.game.Report(who, List(3) { com.dontpanicapps.mostlyconnected.game.Attempt(it < won, 40 + 13 * it, 1 + it, 0) })))
+        shoot("$name-avviso", dialog = true); vm.noticeSeen(); rule.waitForIdle()
+        rule.onNodeWithTag("reports-export").performScrollTo(); shoot("$name-risultati")
+        vm.receive(com.dontpanicapps.mostlyconnected.game.Share.link(com.dontpanicapps.mostlyconnected.game.Pack("Sfida di Ada", levels, report = true))); shoot("$name-ricevuta")
+        rule.onNodeWithTag("report-make").performScrollTo(); shoot("$name-invio")
+        vm.openPacks(); shoot("$name-elenco"); vm.back(); vm.openTab(Tab.HOME); rule.waitForIdle(); rule.onNodeWithTag("packs").performScrollTo(); shoot("$name-home")
+        val card = Qr.card(androidx.test.core.app.ApplicationProvider.getApplicationContext(), com.dontpanicapps.mostlyconnected.game.Share.link(pack), pack.title, "Inquadra il QR, o condividi questa immagine con l’app Mostly Connected")
+        java.io.File("build/schermate/$name-biglietto.png").apply { parentFile?.mkdirs() }.outputStream().use { card.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun esame() = exam(Settings(), "esame")
+
+    @Test
+    fun esameInglese() = exam(Settings(theme = ThemeMode.DARK, language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH), "en-esame")
+
+    private fun exam(settings: Settings, name: String) {
+        val vm = launch(settings)
+        vm.openExamPage(); shoot("$name-inizio"); vm.startExam(6); vm.tick(75.0); shoot("$name-esercizio")
+        for (i in 0..5) { vm.examGo(i); val l = vm.state.value.game!!.level; if (i != 2) if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.take(if (i == 4) 3 else 99).forEach { vm.link(it.u, it.v) } else vm.answer(l) }
+        shoot("$name-ultimo"); rule.onNodeWithTag("exam-hand-in").performClick(); shoot("$name-consegna", dialog = true)
+        vm.handIn(); vm.newsSeen(); shoot("$name-voto"); vm.examReview(2); shoot("$name-rivedi")
+    }
+
+    @Test
+    fun algoritmi() {
+        val vm = launch()
+        vm.unlockAll(true); vm.openTab(Tab.LAB)
+        for (a in com.dontpanicapps.mostlyconnected.engine.Algorithm.entries) {
+            vm.openAlgorithm(a); vm.newsSeen(); shoot("algoritmo-$a-0")
+            vm.algorithmStep(5, 99); shoot("algoritmo-$a-5"); vm.algorithmStep(99, 99); shoot("algoritmo-$a-fine")
+        }
+        vm.settings { it.copy(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH) }
+        vm.openAlgorithm(com.dontpanicapps.mostlyconnected.engine.Algorithm.LABELS); vm.algorithmStep(3, 99); shoot("en-algoritmo")
+        vm.openMetric(Metric.PAGERANK); shoot("algoritmo-lezione")
+        vm.settings { it.copy(language = com.dontpanicapps.mostlyconnected.game.Language.ITALIAN, reminder = true) }
+        vm.openSettings(); rule.waitForIdle(); rule.onNodeWithTag("remind-18").performScrollTo(); shoot("impostazioni-promemoria"); rule.onNodeWithTag("log-export").performScrollTo(); shoot("impostazioni-dati")
+    }
+
+    @Test
+    fun serie() {
+        val vm = launch()
+        vm.playSeries(); vm.closeAll(); vm.calculatorExplained(false); shoot("serie-partita")
+        val l = vm.state.value.game!!.level
+        if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l)
+        vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("serie-vinta"); vm.showResult(false)
+        vm.playSeries(); vm.closeAll(); vm.tick(9999.0); rule.mainClock.advanceTimeBy(1500); shoot("serie-persa")
+        vm.leaveGame(); rule.onNodeWithTag("series").performScrollTo(); shoot("serie-home"); vm.openProfile(); shoot("serie-profilo")
+    }
+
+    @Test
+    fun sfidaAvviso() {
+        val vm = launch()
+        rule.onNodeWithTag("daily").performScrollTo().performClick(); shoot("sfida-avviso", dialog = true)
+        rule.onNodeWithTag("daily-start").performClick(); rule.waitForIdle(); vm.leaveGame()
+        rule.onNodeWithTag("daily").performScrollTo(); shoot("sfida-iniziata")
     }
 
     @Test

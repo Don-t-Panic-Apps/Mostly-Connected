@@ -14,7 +14,8 @@ import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Puzzle
 import com.dontpanicapps.mostlyconnected.engine.Rule
 
-enum class Mode { CAMPAIGN, SERIES, DAILY, REVIEW }
+/** PACK: un livello di una raccolta. TRIAL: un livello appena creato, provato dal suo autore. */
+enum class Mode { CAMPAIGN, SERIES, DAILY, REVIEW, PACK, TRIAL, EXAM }
 enum class Status { PLAYING, WON, OUT_OF_ATTEMPTS, OUT_OF_TIME }
 
 /** Aiuti in ordine crescente di quanto svelano. */
@@ -73,7 +74,7 @@ data class GameState(
     val checks: List<Check>? = null,
     val selected: Int = -1,
     val status: Status = Status.PLAYING,
-    /** Data della sfida (aaaammgg) o difficoltà della serie. */
+    /** Data della sfida (aaaammgg) o livelli già vinti nella serie. */
     val tag: Int = 0,
     /** Mosse nei giochi con il grafo dato, con la loro cronologia. */
     val marks: Marks = Marks(),
@@ -81,6 +82,12 @@ data class GameState(
     val future: List<Marks> = emptyList(),
     /** Ipergrafi: l'iperarco su cui si lavora, da 1. */
     val active: Int = 1,
+    /** La raccolta da cui viene il livello; [tag] è la posizione. */
+    val pack: String = "",
+    /** I punti in palio in un livello della serie. */
+    val worth: Int = 0,
+    /** Nella sfida del giorno, l'ultimo istante contato (ms): il tempo passato fuori dalla partita si aggiunge al rientro. */
+    val seenAt: Long = 0,
 ) {
     val graph: Graph get() = Graph(level.shape, edges)
     val play: Play get() = level.play
@@ -141,11 +148,14 @@ object Game {
     )
 
     fun campaign(level: Level) = new(Mode.CAMPAIGN, level).copy(timeGoal = timeGoal(level))
-    fun series(level: Level, tier: Int) =
-        new(Mode.SERIES, level).copy(timeLimit = 90 + level.constraints.size * 25, tag = tier)
-    fun daily(level: Level, date: Int) =
-        new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date)
+    fun series(level: Level, run: Int, worth: Int = Points.SERIES) =
+        new(Mode.SERIES, level).copy(timeLimit = 90 + level.constraints.size * 25, tag = run, worth = worth)
+    fun daily(level: Level, date: Int, now: Long = 0) =
+        new(Mode.DAILY, level).copy(timeLimit = DAILY_LIMIT, tag = date, seenAt = now)
     fun review(level: Level) = new(Mode.REVIEW, level)
+    fun pack(pack: Pack, index: Int) = new(Mode.PACK, pack.levels[index]).copy(tag = index, pack = pack.id)
+    fun trial(level: Level) = new(Mode.TRIAL, level)
+    fun exam(level: Level) = new(Mode.EXAM, level)
 
     fun toggle(s: GameState, a: Int, b: Int): Pair<GameState, Move> {
         if (!s.playing || a == b || s.play != Play.BUILD) return s to Move.NONE
@@ -361,7 +371,15 @@ object Game {
         )
     }
 
-    fun tick(s: GameState, seconds: Double) = if (s.playing) expire(s.copy(elapsed = s.elapsed + seconds)) else s
+    /**
+     * Fa passare il tempo. Con [now] conta anche quello trascorso dall'ultima volta, se la partita non va in pausa.
+     * Un orologio spostato indietro non restituisce nulla.
+     */
+    fun tick(s: GameState, seconds: Double, now: Long = 0): GameState {
+        if (!s.playing) return s
+        if (s.seenAt == 0L || now == 0L) return expire(s.copy(elapsed = s.elapsed + seconds))
+        return expire(s.copy(elapsed = s.elapsed + maxOf(seconds, (now - s.seenAt) / 1000.0), seenAt = now))
+    }
 
     private fun expire(s: GameState) =
         if (s.timeLimit != null && s.elapsed >= s.timeLimit)

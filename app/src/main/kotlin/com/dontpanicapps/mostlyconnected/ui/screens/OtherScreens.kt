@@ -1,5 +1,11 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import com.dontpanicapps.mostlyconnected.ui.Sharing
+import com.dontpanicapps.mostlyconnected.remind.Reminder
+import com.dontpanicapps.mostlyconnected.engine.Algorithm
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -192,6 +198,10 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Modifier.fillMaxWidth().fillMaxHeight(0.42f).background(p.paper, RoundedCornerShape(18.dp)).verticalScroll(rememberScrollState()).padding(6.dp),
         ) {
             val head = if (lab.picked == 0) fill(stringResource(R.string.lab_pick_node)) else fill(stringResource(R.string.lab_node), lab.picked)
+            Row(Modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ActionButton(stringResource(R.string.lab_make), vm::openEditor, Modifier.weight(1f).testTag("lab-make"), enabled = lab.edges.isNotEmpty() && state.progress.pool.isNotEmpty())
+                ActionButton(stringResource(R.string.packs_title), vm::openPacks, Modifier.weight(1f).testTag("lab-packs"))
+            }
             GraphText(head, Modifier.padding(horizontal = 8.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)
             if (canType) Choice(stringResource(R.string.lab_types), lab.shape.typeB.isNotEmpty(), Modifier.fillMaxWidth().padding(horizontal = 6.dp).testTag("lab-types")) {
                 shown = -1
@@ -314,6 +324,7 @@ fun MetricScreen(metric: Metric, known: Set<Metric>, vm: AppViewModel, padding: 
             )
         }
         ActionButton(stringResource(R.string.cards_open), { vm.browseCards(metric) }, Modifier.fillMaxWidth())
+        Algorithm.entries.firstOrNull { it.metric == metric }?.let { a -> ActionButton(stringResource(R.string.metric_steps), { vm.openAlgorithm(a) }, Modifier.fillMaxWidth().testTag("metric-steps")) }
         ActionButton(stringResource(R.string.metric_try), { vm.openCard(metric, CardOrigin.NOTEBOOK) }, Modifier.fillMaxWidth(), strong = true)
         Sheet {
             Heading(stringResource(R.string.metric_mistake))
@@ -344,6 +355,18 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Toggle(stringResource(R.string.set_no_timer), stringResource(R.string.set_no_timer_d), s.noTimer) { on -> vm.settings { it.copy(noTimer = on) } }
         }
         Sheet {
+            val context = LocalContext.current
+            var refused by remember { mutableStateOf(false) }
+            val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> refused = !ok; if (ok) vm.settings { it.copy(reminder = true) } }
+            Toggle(stringResource(R.string.set_reminder), stringResource(R.string.set_reminder_d), s.reminder) { on ->
+                if (on && !Reminder.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else vm.settings { it.copy(reminder = on) }
+            }
+            if (refused && !s.reminder) Text(stringResource(R.string.set_reminder_refused), color = p.accent, style = MaterialTheme.typography.bodyMedium)
+            if (s.reminder) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (h in Reminder.HOURS) Choice("$h:00", s.reminderHour == h, Modifier.weight(1f).testTag("remind-$h")) { vm.settings { it.copy(reminderHour = h) } }
+            }
+        }
+        Sheet {
             Heading(stringResource(R.string.set_language))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((language, name) in listOf(Language.SYSTEM to R.string.language_system, Language.ITALIAN to R.string.language_italian, Language.ENGLISH to R.string.language_english))
@@ -372,6 +395,14 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             }
         }
         Sheet {
+            val context = LocalContext.current
+            var empty by remember { mutableStateOf(false) }
+            Heading(stringResource(R.string.log_title))
+            Body(stringResource(R.string.log_about))
+            ActionButton(stringResource(R.string.log_export), { vm.exportLog({ Sharing.csv(context, it, "mostly-connected-partite") }) { empty = true } }, Modifier.fillMaxWidth().testTag("log-export"))
+            if (empty) Text(stringResource(R.string.log_empty), color = p.ink, style = MaterialTheme.typography.bodyMedium)
+        }
+        Sheet {
             Body(stringResource(if (state.ranked) R.string.set_privacy_ranked else R.string.set_privacy))
             Text(stringResource(R.string.set_version, BuildConfig.VERSION_NAME), color = p.ink, style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.set_font_licence), color = p.ink, style = MaterialTheme.typography.bodyMedium)
@@ -392,7 +423,7 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
 }
 
 @Composable
-private fun Toggle(title: String, about: String?, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun Toggle(title: String, about: String?, on: Boolean, onChange: (Boolean) -> Unit) {
     val p = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(on, role = Role.Switch, onValueChange = onChange),

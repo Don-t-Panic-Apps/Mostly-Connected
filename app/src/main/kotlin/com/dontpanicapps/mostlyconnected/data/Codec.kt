@@ -13,6 +13,12 @@ import com.dontpanicapps.mostlyconnected.game.Language
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.Avatar
 import com.dontpanicapps.mostlyconnected.game.BoardStyle
+import com.dontpanicapps.mostlyconnected.content.Content
+import com.dontpanicapps.mostlyconnected.game.Attempt
+import com.dontpanicapps.mostlyconnected.game.Exam
+import com.dontpanicapps.mostlyconnected.game.Pack
+import com.dontpanicapps.mostlyconnected.game.Report
+import com.dontpanicapps.mostlyconnected.game.Workshelf
 import com.dontpanicapps.mostlyconnected.game.DailyBand
 import com.dontpanicapps.mostlyconnected.game.DailyResult
 import com.dontpanicapps.mostlyconnected.game.GameState
@@ -56,9 +62,24 @@ object Codec {
         "mastery" to JsonObject(p.mastery.entries.associate { (m, v) -> m.key to obj("plays" to num(v.plays), "score" to num(v.score)) }),
         "seriesRun" to num(p.seriesRun),
         "seriesBest" to num(p.seriesBest),
+        "seriesPoints" to num(p.seriesPoints),
+        "seriesScore" to num(p.seriesScore),
+        "seriesTier" to num(p.seriesTier),
         "daily" to JsonObject(p.daily.entries.associate { (d, r) ->
             "$d" to obj("seconds" to num(r.seconds), "attempts" to num(r.attempts), "won" to JsonPrimitive(r.won), "points" to num(r.points), "band" to text(r.band.name))
         }),
+        "packs" to JsonArray(p.packs.map { k ->
+            obj(
+                "title" to text(k.title), "levels" to JsonArray(k.levels.map(::shared)), "report" to JsonPrimitive(k.report), "mine" to JsonPrimitive(k.mine),
+                "results" to JsonObject(k.results.entries.associate { (i, a) -> "$i" to attempt(a) }),
+                "received" to JsonArray(k.received.map { r -> obj("name" to text(r.name), "results" to JsonArray(r.results.map(::attempt))) }),
+            )
+        }),
+        "ownLevels" to JsonArray(p.ownLevels.map(::encodeLevel)),
+        "openExam" to (p.openExam?.let { e -> obj("games" to JsonArray(e.games.map { parse(encode(it))!! }), "at" to num(e.at), "elapsed" to num(e.elapsed), "limit" to num(e.limit)) } ?: JsonNull),
+        "bestGrade" to num(p.bestGrade),
+        "exams" to num(p.exams),
+        "openDaily" to (p.openDaily?.let { parse(encode(it)) } ?: JsonNull),
         "dailyPoints" to num(p.dailyPoints),
         "dailyWins" to num(p.dailyWins),
         "profile" to obj("name" to text(p.profile.name), "avatar" to text(p.profile.avatar.name)),
@@ -67,7 +88,7 @@ object Codec {
             obj(
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
                 "theme" to text(it.theme.name), "language" to text(it.language.name), "look" to text(it.look.name), "board" to text(it.board.name),
-                "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online), "quiz" to JsonPrimitive(it.quiz),
+                "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online), "quiz" to JsonPrimitive(it.quiz), "reminder" to JsonPrimitive(it.reminder), "reminderHour" to num(it.reminderHour),
             )
         },
         "plays" to JsonArray(p.plays.map { text(it.name) }),
@@ -104,7 +125,21 @@ object Codec {
             }.toMap(),
             seriesRun = o.int("seriesRun") ?: 0,
             seriesBest = o.int("seriesBest") ?: 0,
+            // Prima ogni livello valeva 10 punti.
+            seriesPoints = o.int("seriesPoints") ?: (Points.SERIES * (o.int("seriesRun") ?: 0)),
+            seriesScore = o.int("seriesScore") ?: (Points.SERIES * (o.int("seriesBest") ?: 0)),
+            // Chi giocava già riparte vicino al proprio record.
+            seriesTier = (o.int("seriesTier") ?: maxOf(o.int("seriesRun") ?: 0, (o.int("seriesBest") ?: 0) - Progress.SERIES_DROP)).coerceIn(0, Progress.SERIES_TOP),
             daily = daily,
+            packs = o.list("packs").mapNotNull { e -> runCatching { pack(e.obj()) }.getOrNull() },
+            ownLevels = o.list("ownLevels").mapNotNull { e -> runCatching { level(e.obj()) }.getOrNull() },
+            openExam = (o["openExam"] as? JsonObject)?.let { e ->
+                val games = e.list("games").mapNotNull { game(it.toString()) }
+                if (games.isEmpty()) null else Exam(games, (e.int("at") ?: 0).coerceIn(games.indices), e.double("elapsed") ?: 0.0, e.int("limit") ?: 600)
+            },
+            bestGrade = o.int("bestGrade") ?: 0,
+            exams = o.int("exams") ?: 0,
+            openDaily = (o["openDaily"] as? JsonObject)?.let { game(it.toString()) },
             dailyPoints = o.int("dailyPoints") ?: daily.values.sumOf { it.points },
             dailyWins = o.int("dailyWins") ?: daily.values.count { it.won },
             profile = o.child("profile").let { Profile(Profile.clean(it["name"].string().orEmpty()), enum<Avatar>(it["avatar"].string()) ?: Avatar.CALM) },
@@ -114,6 +149,8 @@ object Codec {
                 haptics = s.bool("haptics") ?: d.haptics,
                 noTimer = s.bool("noTimer") ?: d.noTimer,
                 theme = enum<ThemeMode>(s["theme"].string()) ?: d.theme,
+                reminder = s.bool("reminder") ?: d.reminder,
+                reminderHour = (s.int("reminderHour") ?: d.reminderHour).coerceIn(0, 23),
                 language = enum<Language>(s["language"].string()) ?: d.language,
                 look = enum<NodeLook>(s["look"].string()) ?: d.look,
                 board = enum<BoardStyle>(s["board"].string()) ?: d.board,
@@ -211,6 +248,9 @@ object Codec {
         "past" to JsonArray(s.past.map(::marks)),
         "future" to JsonArray(s.future.map(::marks)),
         "active" to num(s.active),
+        "worth" to num(s.worth),
+        "pack" to text(s.pack),
+        "seenAt" to text("${s.seenAt}"),
     ).toString()
 
     /** Null se non c'è una partita o se non è più leggibile: meglio ricominciare che bloccarsi. */
@@ -239,10 +279,24 @@ object Codec {
             past = o.list("past").map { it.marks() },
             future = o.list("future").map { it.marks() },
             active = o.int("active") ?: 1,
+            pack = o["pack"].string().orEmpty(),
+            worth = o.int("worth") ?: Points.SERIES,
+            seenAt = o["seenAt"].string()?.toLongOrNull() ?: 0,
         )
         require(s.positions.size == level.shape.n && s.selected < level.constraints.size)
         if (o.bool("checked") == true) s.copy(checks = s.evaluate()) else s
     }.getOrNull()
+
+    private fun attempt(a: Attempt) = ints(listOf(if (a.won) 1 else 0, a.seconds, a.tries, a.hints))
+    private fun JsonElement.attempt() = (this as JsonArray).map { it.int()!! }.let { Attempt(it[0] == 1, it[1], it[2], it[3]) }
+
+    /** I livelli del viaggio si salvano per nome: seguono le correzioni. */
+    private fun shared(l: Level): JsonElement = if (Workshelf.isOwn(l)) encodeLevel(l) else text(l.id)
+    private fun pack(o: JsonObject) = Pack(
+        o["title"].string().orEmpty(), o.list("levels").map { e -> if (e is JsonObject) level(e) else Content.level(e.string()!!)!! }, o.bool("report") ?: false, o.bool("mine") ?: false,
+        o.child("results").entries.associate { (i, a) -> i.toInt() to a.attempt() },
+        o.list("received").map { r -> Report(r.obj()["name"].string().orEmpty(), r.obj().list("results").map { it.attempt() }) },
+    )
 
     private fun encodeLevel(l: Level) = obj(
         "id" to text(l.id),

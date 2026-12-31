@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui.screens
 
+import com.dontpanicapps.mostlyconnected.engine.Steps
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -71,6 +72,7 @@ val LabTool.title: Int
         LabTool.CONTAGION -> R.string.tool_contagion
         LabTool.OPINIONS -> R.string.tool_opinions
         LabTool.TIME -> R.string.tool_time
+        LabTool.ALGORITHMS -> R.string.tool_algorithms
         LabTool.SIGNS -> R.string.tool_signs
         LabTool.COLLAPSE -> R.string.tool_collapse
         LabTool.LAYERS -> R.string.tool_layers
@@ -104,11 +106,11 @@ private fun Line(name: String, value: String) {
 }
 
 @Composable
-private fun Note(@StringRes text: Int) = Text(stringResource(text), Modifier.padding(horizontal = 8.dp), color = LocalPalette.current.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
+internal fun Note(@StringRes text: Int) = Text(stringResource(text), Modifier.padding(horizontal = 8.dp), color = LocalPalette.current.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Choices(content: @Composable () -> Unit) =
+internal fun Choices(content: @Composable () -> Unit) =
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
 
 private fun ratio(r: com.dontpanicapps.mostlyconnected.engine.Reading.Ratio) = com.dontpanicapps.mostlyconnected.ui.ratio(r.p, r.q)
@@ -128,6 +130,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     val falls = remember(g, b.broken, b.margin) { Workshop.falls(g, b) }
     val layers = remember(g, b.second, b.both) { Workshop.layers(lab.edges, b) }
     val mutual = remember(g, b.second, b.both) { Layers.mutual(n, layers).first().takeIf { it.size > 1 }.orEmpty() }
+    val steps = remember(g, b.algorithm, b.source, b.tool) { if (b.tool == LabTool.ALGORITHMS) Steps.of(b.algorithm, g, b.source) else emptyList() }
     val decor = when (b.tool) {
         LabTool.MEASURES, LabTool.MATRICES -> Decor()
         LabTool.COMMUNITIES -> Decor(groups = Workshop.groups(n, b))
@@ -138,6 +141,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
         LabTool.COLLAPSE -> Decor(sources = setOf(b.broken), removed = falls.filterValues { it <= b.step }.keys - b.broken, labels = Workshop.loads(g).zip(Workshop.limits(g, b)).withIndex().associate { (i, x) -> i + 1 to "${x.first}/${x.second}" })
         LabTool.LAYERS -> Decor(layers = layers, chosen = mutual.toSet())
         LabTool.HYPERGRAPHS -> Decor(sets = b.sets, active = b.active)
+        LabTool.ALGORITHMS -> decorOf(steps[b.step.coerceIn(steps.indices)])
     }.copy(oneTap = hyper)
     if (hyper) {
         val holder = remember(n) { Level("lab", com.dontpanicapps.mostlyconnected.engine.Shape(n), 99, emptyList(), emptyList(), Play.HYPER, setting = Setting(groups = Bench.SETS)) }
@@ -151,7 +155,7 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
     Board(
         BoardModel(
             // Nell'ipergrafo gli archi della rete non c'entrano: si nascondono, senza perderli.
-            lab.shape, if (hyper) emptyList() else lab.edges, lab.positions, lab.picked, if (b.tool == LabTool.TIME) Evidence(nodeValues = arrivals.mapValues { it.value.toDouble() }) else Evidence(),
+            lab.shape, if (hyper) emptyList() else lab.edges, lab.positions, lab.picked, if (b.tool == LabTool.TIME) Evidence(nodeValues = arrivals.mapValues { it.value.toDouble() }) else if (steps.isNotEmpty()) evidenceOf(steps[b.step.coerceIn(steps.indices)]) else Evidence(),
             look = state.progress.settings.look, style = state.progress.settings.board, decor = decor,
         ),
         onTap = vm::labTap, onLink = { u, v -> if (!hyper) vm.labLink(u, v) }, onMove = vm::labMove, modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -165,11 +169,12 @@ fun ColumnScope.WorkshopPanel(state: UiState, vm: AppViewModel) {
         IconTile(AppIcons.Dice, stringResource(R.string.lab_random), vm::labRandom, enabled = !hyper)
     }
     Column(
-        Modifier.fillMaxWidth().fillMaxHeight(if (b.tool == LabTool.MATRICES) 0.52f else 0.42f).background(p.paper, RoundedCornerShape(18.dp)).verticalScroll(rememberScrollState()).padding(8.dp),
+        Modifier.fillMaxWidth().fillMaxHeight(when (b.tool) { LabTool.MATRICES -> 0.52f; LabTool.ALGORITHMS -> 0.48f; else -> 0.42f }).background(p.paper, RoundedCornerShape(18.dp)).verticalScroll(rememberScrollState()).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when (b.tool) {
             LabTool.MEASURES -> Unit
+            LabTool.ALGORITHMS -> AlgorithmPanel(steps, state, vm)
             LabTool.MATRICES -> {
                 Choices {
                     for ((v, name) in listOf(MatrixView.ADJACENCY to R.string.lab_view_a, MatrixView.SQUARE to R.string.lab_view_a2, MatrixView.LAPLACIAN to R.string.lab_view_l))

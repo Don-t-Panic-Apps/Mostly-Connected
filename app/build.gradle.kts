@@ -95,6 +95,9 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.core.splashscreen)
     implementation(libs.play.games)
+    implementation(libs.zxing)
+    implementation(libs.scanner)
+    implementation(libs.work)
 
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

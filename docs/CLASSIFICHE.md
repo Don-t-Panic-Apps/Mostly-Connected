@@ -17,7 +17,7 @@ Tutte numeriche, intere, con ordine "più alto è meglio" e protezione dalle man
 | Nome | Stringa | Minimo | Massimo |
 |---|---|---|---|
 | Punti totali | `board_id_points` | 1 | 100000 |
-| Serie infinita | `board_id_series` | 1 | 1000 |
+| Serie infinita, in punti | `board_id_series` | 10 | 100000 |
 | Sfida, Esordienti | `board_id_daily_beginners` | 40 | 100 |
 | Sfida, Esploratori | `board_id_daily_explorers` | 40 | 100 |
 | Sfida, Navigatori | `board_id_daily_navigators` | 40 | 100 |

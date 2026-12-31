@@ -142,7 +142,7 @@ class AppTest {
     }
 
     @Test
-    fun `la sfida del giorno scade e si ferma durante le schede`() {
+    fun `la sfida del giorno scade`() {
         val vm = launch(MemoryStore(progressAt(20)))
         vm.playDaily()
         rule.waitForIdle()
@@ -153,6 +153,38 @@ class AppTest {
         vm.tick(2.0)
         assertEquals(Status.OUT_OF_TIME, vm.state.value.game?.status)
         assertFalse(vm.state.value.progress.daily.getValue(20270101).won)
+    }
+
+    @Test
+    fun `il tempo della sfida corre anche fuori`() {
+        val store = MemoryStore(progressAt(20))
+        var now = 1_000_000L
+        fun open() = AppViewModel(store, background = kotlinx.coroutines.Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) }, clock = { now })
+        val vm = open()
+        rule.setContent { Root(vm) }; rule.waitForIdle()
+        rule.onNodeWithTag("daily").performScrollTo().performClick(); rule.waitForIdle()
+        assertNull("Prima si avvisa", vm.state.value.game)
+        rule.onNodeWithTag("daily-start").performClick(); rule.waitForIdle()
+        val level = vm.state.value.game!!.level
+        now += 60_000; vm.tick(0.25)
+        assertEquals(60.0, vm.state.value.game!!.elapsed, 1.0)
+        vm.verify()
+        val tries = vm.state.value.game!!.attemptsLeft
+        vm.leaveGame(); now += 100_000; vm.playDaily()
+        val g = vm.state.value.game!!
+        assertEquals("Stesso livello", level, g.level)
+        assertEquals("Le verifiche usate restano usate", tries, g.attemptsLeft)
+        assertEquals(160.0, g.elapsed, 1.0)
+        // Un orologio spostato indietro non regala tempo.
+        now -= 500_000; vm.tick(0.25)
+        assertTrue(vm.state.value.game!!.elapsed >= 160.0)
+        // Nemmeno chiudere l'app ferma il conto.
+        vm.leaveGame(); now += 200_000
+        val again = open()
+        again.playDaily()
+        assertEquals(Status.OUT_OF_TIME, again.state.value.game!!.status)
+        assertFalse(again.state.value.progress.daily.getValue(20270101).won)
+        assertNull(again.state.value.progress.openDaily)
     }
 
     @Test
@@ -420,8 +452,8 @@ class AppTest {
     @Test
     fun `i livelli sbloccati per prova non entrano in classifica`() {
         assertTrue(scores(Progress(stars = mapOf("1-1" to 3), unlockAll = true), 20270101).isEmpty())
-        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.mostlyconnected.game.DailyResult(0, 1, true, band = com.dontpanicapps.mostlyconnected.game.DailyBand.EXPLORERS)), dailyPoints = 100, seriesBest = 4)
-        assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 4L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
+        val p = progressAt(100).copy(daily = mapOf(20270101 to com.dontpanicapps.mostlyconnected.game.DailyResult(0, 1, true, band = com.dontpanicapps.mostlyconnected.game.DailyBand.EXPLORERS)), dailyPoints = 100, seriesBest = 4, seriesScore = 40)
+        assertEquals(mapOf(Board.POINTS to 3140L, Board.SERIES to 40L, Board.DAILY_EXPLORERS to 100L), scores(p, 20270101))
         assertEquals("Il risultato di ieri non vale oggi", setOf(Board.POINTS, Board.SERIES), scores(p, 20270102).keys)
     }
 

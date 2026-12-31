@@ -85,8 +85,11 @@ fun ResultSheet(state: UiState, g: GameState, outcome: Outcome, vm: AppViewModel
                 )
                 when {
                     g.mode == Mode.CAMPAIGN && won -> Stars(g, outcome, noTimer)
-                    g.mode == Mode.SERIES && won -> Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
-                    g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesRun, state.progress.seriesBest))
+                    g.mode == Mode.SERIES && won -> {
+                        Line(stringResource(R.string.series_worth, g.worth, outcome.seriesPoints))
+                        Line(stringResource(if (outcome.record) R.string.series_record else R.string.time_taken, clock(g.elapsed)))
+                    }
+                    g.mode == Mode.SERIES -> Line(stringResource(R.string.series_over, outcome.seriesPoints, state.progress.seriesScore))
                     won -> Line(stringResource(R.string.time_taken, clock(g.elapsed)))
                 }
                 if (!won) g.checks?.let { c ->
@@ -185,6 +188,7 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
     val share = stringResource(R.string.share_text, date, clock(g.elapsed), Game.ATTEMPTS - g.attemptsLeft + 1, stringResource(state.progress.band(g.tag).title))
     val primary: Pair<String, () -> Unit> = when {
         !won -> stringResource(R.string.retry) to vm::retry
+        g.mode == Mode.PACK && state.progress.pack(g.pack)?.levels?.indices?.contains(g.tag + 1) == true -> stringResource(R.string.next_level) to { vm.playPack(g.pack, g.tag + 1) }
         g.mode == Mode.CAMPAIGN && Content.next(g.level.id)?.let { state.progress.isOpen(it.id) } == true -> stringResource(R.string.next_level) to vm::playNext
         g.mode == Mode.SERIES -> stringResource(R.string.next_level) to vm::playSeries
         g.mode == Mode.DAILY -> stringResource(R.string.share) to {
@@ -198,7 +202,7 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
         if (won) ActionButton(stringResource(R.string.look_graph), { vm.showResult(false) }, Modifier.weight(1f))
         else ActionButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
         if (won && g.mode == Mode.CAMPAIGN && o.stars < 3) ActionButton(stringResource(R.string.replay), vm::retry, Modifier.weight(1f))
-        else ActionButton(stringResource(if (g.mode == Mode.CAMPAIGN) R.string.to_map else R.string.to_home), vm::leaveGame, Modifier.weight(1f))
+        else ActionButton(stringResource(if (g.mode == Mode.CAMPAIGN) R.string.to_map else if (g.mode == Mode.PACK) R.string.to_pack else if (g.mode == Mode.TRIAL) R.string.back else R.string.to_home), vm::leaveGame, Modifier.weight(1f))
     }
 }
 
@@ -233,6 +237,9 @@ val Achievement.title: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10
         Achievement.COMEBACK -> R.string.ach_comeback
         Achievement.ALL_CARDS -> R.string.ach_all_cards
+        Achievement.AUTHOR -> R.string.ach_author
+        Achievement.STEP_BY_STEP -> R.string.ach_step_by_step
+        Achievement.HONOURS -> R.string.ach_honours
         Achievement.DIPLOMAT -> R.string.ach_diplomat
         Achievement.ENGINEER -> R.string.ach_engineer
         Achievement.NATURALIST -> R.string.ach_naturalist
@@ -273,6 +280,9 @@ val Achievement.about: Int
         Achievement.SOLID_10 -> R.string.ach_solid_10_d
         Achievement.COMEBACK -> R.string.ach_comeback_d
         Achievement.ALL_CARDS -> R.string.ach_all_cards_d
+        Achievement.AUTHOR -> R.string.ach_author_d
+        Achievement.STEP_BY_STEP -> R.string.ach_step_by_step_d
+        Achievement.HONOURS -> R.string.ach_honours_d
         Achievement.DIPLOMAT -> R.string.ach_diplomat_d
         Achievement.ENGINEER -> R.string.ach_engineer_d
         Achievement.NATURALIST -> R.string.ach_naturalist_d

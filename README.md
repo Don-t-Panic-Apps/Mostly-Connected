@@ -40,7 +40,10 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Dieci modi di risolvere:** costruire una rete; **Gruppi**, dividerla in comunità; **Scelta**, trovare i nodi giusti da infettare, vaccinare o informare; **Sequenza**, decidere l’ordine di tagli, conversazioni e contatti; **Ipergrafo**, decidere chi sta in ogni iperarco; **Traccia**, percorrerla passando una volta sola da ogni arco o da ogni nodo; **Attacco**, spezzarla con poche rimozioni; **Prossimo legame**, dire quale arco prevede ogni misura; **Matrice**, riempirla o riordinarla a blocchi; **Lettura**, rispondere a domande guardando solo la matrice.
 - **122 lezioni interattive:** nessun testo nomina una misura prima di averla presentata. Lo controlla `ProgressionTest`. Ogni simbolo delle formule è spiegato nella scheda.
 - **Sfide:** sfida del giorno, uguale per chi è nella stessa fascia, serie infinita, ripasso delle metriche deboli. Usano tutti i giochi, solo con misure già incontrate.
-- **Laboratorio:** tavola libera in dieci modalità: misure, matrici, comunità, contagi, opinioni, tempo, amici e nemici, guasti, strati e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
+- **Laboratorio:** tavola libera in undici modalità: misure, algoritmi passo passo, matrici, comunità, contagi, opinioni, tempo, amici e nemici, guasti, strati e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
+- **Raccolte:** livelli del viaggio o creati nel laboratorio, da mandare come QR in un'immagine o come link. Chi le riceve può rimandare il risultato. Tutto sta nel link: non c'è un server.
+- **Prova d'esame:** 3 o 6 esercizi misti con un tempo unico, senza aiuti, corretti alla consegna in trentesimi.
+- **Promemoria:** una notifica al giorno, spenta finché non la si chiede, se ci sono schede in scadenza.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **137 schede:** disegno, definizione formale, formula con ogni simbolo spiegato, parole semplici ed esempio verificato dal motore. Si raccolgono giocando; 15 approfondimenti si aggiungono insieme alla misura che li introduce.
@@ -48,7 +51,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Calcolatrice:** compare nei livelli che chiedono un conto, con la formula in vista e risultati in frazioni. Si spiega la prima volta.
 - **Suggerimenti:** 3 al giorno per ogni mondo, e 3 per sfida, serie e ripasso insieme.
 - **Due lingue:** italiano e inglese. Si segue quella del telefono, e l’inglese se non è tradotta; nelle impostazioni si può scegliere.
-- **Quaderno:** glossario, padronanza per metrica e 36 traguardi.
+- **Quaderno:** glossario, padronanza per metrica e 39 traguardi.
 
 ## Compilare
 
@@ -69,6 +72,7 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 | `engine/` | Kotlin puro: grafo, metriche, vincoli, validazione, risolutore, generatore |
 | `content/` | Livelli e schede in JSON, con il loro lettore |
 | `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
+| `strumenti/` | Script per tarare la difficoltà |
 | `site/` | Sito web e versione giocabile nel browser |
 | `docs/` | Guida alle classifiche e immagini del README |
 
@@ -85,6 +89,24 @@ Modificare questo README non avvia nulla.
 ## Livelli con il grafo dato
 
 `Scenarios` contiene una ricetta per ogni misura che non si costruisce arco per arco: cerca un grafo adatto, calcola il risultato migliore possibile e lo usa come obiettivo. Le stesse ricette danno i livelli del viaggio, della serie, della sfida e del ripasso. Le regole sono in `Arena`.
+
+## Raccolte e link
+
+`Share` scrive una raccolta in pochi byte: numeri del viaggio, oppure rete e regole dei livelli creati. Il testo finisce dopo il `#` del link `…/apri/`, che il browser non manda al sito; la pagina lo passa all'app. L'app apre anche immagini e messaggi condivisi con lei.
+
+Un livello che arriva da fuori si rifiuta se è troppo grande, ha regole ignote o la sua soluzione non funziona. Se i livelli del viaggio cambiano numero, aumenta `CAMPAIGN` in `Share`.
+
+L'indirizzo è in `Share.BASE`: va cambiato se il sito si sposta.
+
+## Tarare la difficoltà
+
+Da Impostazioni → Dati di gioco si esporta un file con com'è andata ogni partita, senza nomi. Con i file di più persone:
+
+```bash
+python3 strumenti/tara-difficolta.py *.csv
+```
+
+segnala i livelli troppo duri, troppo facili o con poco tempo, e dice se i gradini della serie corrispondono a ciò che succede davvero.
 
 ## Aggiungere una scheda
 
