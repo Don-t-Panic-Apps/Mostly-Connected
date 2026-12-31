@@ -4,6 +4,11 @@ name: Rilascio
 # usa e getta, solo per provare che la versione ridotta funzioni.
 on:
   workflow_dispatch:
+    inputs:
+      pubblica:
+        description: "Pubblica l'APK su GitHub: è quello che si scarica dal sito"
+        type: boolean
+        default: true
   pull_request:
     paths:
       - 'app/build.gradle.kts'
@@ -89,3 +94,30 @@ jobs:
         with:
           name: prova-telefono
           path: prova/
+
+  # L'APK firmato per chi scarica dal sito, finché l'app non è sul Play Store. Solo dopo la prova sul telefono.
+  pubblica:
+    needs: telefono
+    if: github.event_name == 'workflow_dispatch' && inputs.pubblica && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: mostly-connected-release-apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv app-release.apk mostly-connected.apk
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          {
+            echo "Scarica \`mostly-connected.apk\` dal telefono e aprilo. Per aggiornare installalo sopra la versione che hai: i progressi restano."
+            echo
+            echo "Download \`mostly-connected.apk\` on your phone and open it. To update, install it over the version you have: your progress stays."
+            echo
+            echo "SHA-256: \`$(sha256sum mostly-connected.apk | cut -d' ' -f1)\`"
+          } > note.md
+          gh release create "v$version-${{ github.run_number }}" mostly-connected.apk --latest --target "$GITHUB_SHA" --title "Mostly Connected $version (${{ github.run_number }})" --notes-file note.md

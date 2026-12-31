@@ -8,6 +8,11 @@ on:
       - 'site/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
+  # Un APK nuovo: la prima volta il sito aspettava lui.
+  workflow_run:
+    workflows: [Rilascio]
+    types: [completed]
+    branches: [main]
 
 concurrency:
   group: pages
@@ -19,7 +24,24 @@ permissions:
   id-token: write
 
 jobs:
+  # Il sito offre l'APK dell'ultima versione: finché non esiste, resta in rete il sito di prima.
+  pronto:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apk: ${{ steps.apk.outputs.apk }}
+    steps:
+      - id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx mostly-connected.apk; then echo "apk=si" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Nessun APK pubblicato: avvia il flusso Rilascio, poi il sito si aggiorna da solo"; fi
+
   sito:
+    needs: pronto
+    if: needs.pronto.outputs.apk == 'si'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

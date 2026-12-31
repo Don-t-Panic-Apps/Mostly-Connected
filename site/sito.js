@@ -80,5 +80,7 @@ const turn = () => { const b = cards[0].classList.toggle('girata'); cards[0].set
 $('mazzo').onclick = $('gira').onclick = turn; stack();
 $('avanti').onclick = () => { const c = cards.shift(); cards.push(c); c.classList.remove('girata'); c.setAttribute('aria-pressed', false); c.classList.add('via'); stack(); setTimeout(() => c.classList.remove('via'), 450); };
 
+/* "Come si installa?" apre la sua risposta. */
+const help = () => { if (location.hash === '#installare') $('installare').open = true; }; addEventListener('hashchange', help); help();
 document.addEventListener('click', e => { const a = e.target.closest('[data-l]'); if (!a) return; try { localStorage.setItem('lingua', a.dataset.l); } catch {} });
 })();
