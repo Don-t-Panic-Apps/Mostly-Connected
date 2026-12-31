@@ -267,21 +267,42 @@ class ScreenshotTest {
         }
     }
 
-    /** Le stesse schermate del sito, per la versione in inglese. */
+    /** Le schermate del sito: le stesse nelle due lingue, senza avvisi davanti. */
     @Test
-    fun sitoInglese() {
-        val vm = launch(Settings(language = com.dontpanicapps.mostlyconnected.game.Language.ENGLISH))
-        shoot("en-sito-home")
-        vm.openTab(Tab.JOURNEY); rule.mainClock.advanceTimeBy(1500); shoot("en-sito-mondo")
-        vm.build("5-10", 7); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5); shoot("en-sito-verifica")
-        vm.build("5-8"); vm.arrange(); vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("en-sito-vittoria"); vm.showResult(false)
-        vm.openCard(Metric.BETWEENNESS, CardOrigin.NOTEBOOK); vm.cardLink(4, 6); shoot("en-sito-lezione"); vm.closeCard()
+    fun sito() = website(com.dontpanicapps.mostlyconnected.game.Language.ITALIAN, "sito-it")
+
+    @Test
+    fun sitoInglese() = website(com.dontpanicapps.mostlyconnected.game.Language.ENGLISH, "sito-en")
+
+    private fun website(language: com.dontpanicapps.mostlyconnected.game.Language, name: String) {
+        val english = language == com.dontpanicapps.mostlyconnected.game.Language.ENGLISH
+        val exercises = listOf("4-9", "18-3", "5-7").map { com.dontpanicapps.mostlyconnected.game.Game.exam(Content.level(it)!!) }
+        val ready = rich.copy(settings = Settings(language = language), calculatorSeen = true, profile = com.dontpanicapps.mostlyconnected.game.Profile("Giulia"), openExam = com.dontpanicapps.mostlyconnected.game.Exam(exercises, limit = 900))
+        val vm = AppViewModel(MemoryStore(ready), background = Dispatchers.Unconfined, date = { LocalDate.of(2027, 1, 1) })
+        rule.setContent { Root(vm) }
+        fun snap(what: String) { vm.newsSeen(); rule.mainClock.advanceTimeBy(1200); shoot("$name-$what") }
+        snap("home")
+        vm.openTab(Tab.JOURNEY); snap("viaggio")
+        vm.openTab(Tab.HOME); rule.waitForIdle()
+        rule.onNodeWithTag("daily").performScrollTo().performClick(); rule.waitForIdle(); rule.onNodeWithTag("daily-start").performClick(); rule.waitForIdle()
+        vm.closeAll(); vm.state.value.game!!.level.let { l -> if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.dropLast(2).forEach { e -> vm.link(e.u, e.v) } }
+        vm.tick(47.0); snap("sfida"); vm.leaveGame()
+        vm.playSeries(); vm.closeAll(); vm.tick(12.0); snap("serie"); vm.leaveGame()
+        vm.study(); snap("ripasso"); vm.back()
+        vm.resumeExam(); listOf(1 to 2, 2 to 3, 1 to 3, 3 to 4).forEach { (a, b) -> vm.link(a, b) }; vm.tick(75.0); snap("esame"); vm.back()
+        vm.openProfile(); snap("profilo"); vm.back()
         vm.unlockAll(true)
-        vm.play("3-8"); vm.closeAll(); listOf(3, 2, 1, 4, 7).forEach(vm::tapNode); shoot("en-sito-traccia")
-        vm.play("10-7"); vm.closeAll(); vm.link(5, 8); vm.link(1, 8); vm.link(2, 7); vm.verify(); shoot("en-sito-previsioni")
-        for ((id, name) in listOf("15-3" to "lettura", "19-3" to "comunita")) { vm.play(id); vm.closeAll(); vm.answer(Content.level(id)!!); vm.probe(); shoot("en-sito-$name") }
-        vm.leaveGame(); vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
-        vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; shoot("en-sito-laboratorio")
+        vm.build("5-10", 7); vm.closeAll(); vm.verify(); vm.select(vm.state.value.game!!.selected); vm.select(5); snap("verifica"); vm.leaveGame()
+        vm.openTab(Tab.LAB); vm.openEditor(); vm.state.value.editor!!.rules.filterIndexed { i, _ -> i % 3 == 0 }.take(4).forEach(vm::toggleRule); snap("crea")
+        vm.saveEdited()
+        val levels = listOf(Content.level("1-4")!!, Content.level("2-3")!!, vm.state.value.progress.ownLevels.single())
+        vm.createPack(if (english) "Week one" else "Prima settimana", levels, report = true); snap("qr")
+        val pack = vm.state.value.progress.packs.single()
+        for ((who, won) in listOf("Ada" to 3, "Emmy" to 2, "Paul" to 1)) vm.receive(com.dontpanicapps.mostlyconnected.game.Share.link(pack, com.dontpanicapps.mostlyconnected.game.Report(who, List(3) { com.dontpanicapps.mostlyconnected.game.Attempt(it < won, 40 + 13 * it, 1 + it, 0) })))
+        vm.noticeSeen(); rule.waitForIdle(); rule.onNodeWithTag("reports-export").performScrollTo(); snap("risultati")
+        vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
+        vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; snap("laboratorio")
+        vm.openAlgorithm(com.dontpanicapps.mostlyconnected.engine.Algorithm.VISIT); vm.algorithmStep(5, 99); snap("passi")
     }
 
     @Test
