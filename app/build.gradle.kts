@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+// La firma non sta nel repository: da un file locale firma.properties, oppure dalle variabili d'ambiente nella CI.
+// Senza, il pacchetto di rilascio si costruisce lo stesso, ma non firmato.
+val signing = Properties().apply { rootProject.file("firma.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+fun signing(name: String, variable: String): String? = signing.getProperty(name) ?: System.getenv(variable)?.takeIf { it.isNotBlank() }
+val keyFile = signing("file", "FIRMA_FILE")
 
 android {
     namespace = "com.dontpanicapps.mostlyconnected"
@@ -13,10 +21,20 @@ android {
         applicationId = "com.dontpanicapps.mostlyconnected"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // Ogni pacchetto caricato sul Play Store vuole un numero più alto: ./gradlew -PversionCode=2 …
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
         versionName = "0.1.0"
         // Pubblicità predisposta e spenta in tutte le varianti: vedi DECISIONS.md.
         buildConfigField("boolean", "ADS_ENABLED", "false")
+    }
+
+    signingConfigs {
+        if (keyFile != null) create("rilascio") {
+            storeFile = rootProject.file(keyFile)
+            storePassword = signing("password", "FIRMA_PASSWORD")
+            keyAlias = signing("alias", "FIRMA_ALIAS") ?: "caricamento"
+            keyPassword = signing("password", "FIRMA_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -24,6 +42,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("rilascio")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

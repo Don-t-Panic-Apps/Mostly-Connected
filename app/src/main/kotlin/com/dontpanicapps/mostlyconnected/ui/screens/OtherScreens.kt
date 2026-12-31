@@ -80,6 +80,7 @@ import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.CardOrigin
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
+import com.dontpanicapps.mostlyconnected.widget.WidgetActivity
 import com.dontpanicapps.mostlyconnected.ui.GraphText
 import com.dontpanicapps.mostlyconnected.ui.IconTile
 import com.dontpanicapps.mostlyconnected.ui.MetricIcon
@@ -356,13 +357,16 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         }
         Sheet {
             val context = LocalContext.current
-            var refused by remember { mutableStateOf(false) }
-            val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> refused = !ok; if (ok) vm.settings { it.copy(reminder = true) } }
-            Toggle(stringResource(R.string.set_reminder), stringResource(R.string.set_reminder_d), s.reminder) { on ->
-                if (on && !Reminder.allowed(context)) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else vm.settings { it.copy(reminder = on) }
-            }
-            if (refused && !s.reminder) Text(stringResource(R.string.set_reminder_refused), color = p.accent, style = MaterialTheme.typography.bodyMedium)
-            if (s.reminder) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Heading(stringResource(R.string.widget_page))
+            Text(stringResource(R.string.widget_about), color = p.faded(0.8f), style = MaterialTheme.typography.bodyMedium)
+            ActionButton(stringResource(R.string.widget_open), { WidgetActivity.open(context) }, Modifier.fillMaxWidth().testTag("widget-open"))
+        }
+        Sheet {
+            Heading(stringResource(R.string.set_reminders))
+            Text(stringResource(R.string.set_reminders_d), color = p.faded(0.8f), style = MaterialTheme.typography.bodyMedium)
+            ReminderToggle(stringResource(R.string.daily_title), stringResource(R.string.set_daily_reminder_d), s.dailyReminder) { on -> vm.settings { it.copy(dailyReminder = on, reminderOffered = true) } }
+            ReminderToggle(stringResource(R.string.set_reminder), stringResource(R.string.set_reminder_d), s.reminder) { on -> vm.settings { it.copy(reminder = on) } }
+            if (s.reminder || s.dailyReminder) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (h in Reminder.HOURS) Choice("$h:00", s.reminderHour == h, Modifier.weight(1f).testTag("remind-$h")) { vm.settings { it.copy(reminderHour = h) } }
             }
         }
@@ -440,4 +444,21 @@ internal fun Toggle(title: String, about: String?, on: Boolean, onChange: (Boole
             ),
         )
     }
+}
+
+/** Un promemoria da accendere: se manca il permesso per le notifiche, lo chiede in quel momento. */
+@Composable
+private fun ReminderToggle(title: String, about: String, on: Boolean, set: (Boolean) -> Unit) {
+    var refused by remember { mutableStateOf(false) }
+    val ask = askNotifications { ok -> refused = !ok; if (ok) set(true) }
+    Toggle(title, about, on) { want -> if (want) ask() else set(false) }
+    if (refused && !on) Text(stringResource(R.string.set_reminder_refused), color = LocalPalette.current.accent, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** Restituisce l'azione che chiede il permesso, se serve, e poi dice com'è andata. */
+@Composable
+internal fun askNotifications(done: (Boolean) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { done(it) }
+    return { if (Reminder.allowed(context)) done(true) else launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
 }

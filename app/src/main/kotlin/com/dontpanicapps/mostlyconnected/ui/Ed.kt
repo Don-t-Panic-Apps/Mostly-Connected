@@ -1,5 +1,6 @@
 package com.dontpanicapps.mostlyconnected.ui
 
+import android.graphics.Bitmap
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -25,17 +26,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.ui.theme.FaceInk
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalReducedMotion
 import com.dontpanicapps.mostlyconnected.ui.theme.Palette
+import com.dontpanicapps.mostlyconnected.ui.theme.paletteOf
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -149,6 +156,16 @@ private fun DrawScope.drawEd(p: Palette, left: Offset, right: Offset, drop: Floa
     drawPath(mouth, FaceInk, style = Stroke(0.085f * u, cap = StrokeCap.Round))
     // Il braccio piegato passa davanti al corpo, con la mano sul mento.
     if (front) arm(Offset(0.97f, 0.2f), right + lift, 0.5f, 0.23f, bow = 0.75f)
+}
+
+/** Ed fermo in una posa, per i posti dove Compose non arriva: il widget. */
+fun edBitmap(mood: Mood, size: Int, dark: Boolean): Bitmap {
+    val image = ImageBitmap(size, size)
+    val pose = Poses.getValue(mood)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), Size(size.toFloat(), size.toFloat())) {
+        drawEd(paletteOf(dark), Offset(pose.leftX, pose.leftY), Offset(pose.rightX, pose.rightY), pose.drop, 0f, Offset(pose.gazeX, pose.gazeY), pose.smile, pose.lid)
+    }
+    return image.asAndroidBitmap()
 }
 
 /** Fumetto con la punta verso Ed, che sta alla sua sinistra. */

@@ -52,8 +52,11 @@ data class Settings(
     val noTimer: Boolean = false,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val language: Language = Language.SYSTEM,
-    /** Una notifica al giorno, a quest'ora, se ci sono schede da ripassare. */
+    /** Promemoria per le schede in scadenza e per la sfida del giorno. Insieme fanno al massimo una notifica al giorno, a quest'ora. */
     val reminder: Boolean = false,
+    val dailyReminder: Boolean = false,
+    /** Il promemoria della sfida si propone una volta sola, dopo la prima giocata. */
+    val reminderOffered: Boolean = false,
     val reminderHour: Int = 18,
     val look: NodeLook = NodeLook.PLAIN,
     val board: BoardStyle = BoardStyle.PLAIN,
@@ -113,6 +116,8 @@ data class Progress(
     val memory: Map<Metric, Memory> = emptyMap(),
     /** La calcolatrice è già stata spiegata. */
     val calculatorSeen: Boolean = false,
+    /** L'ultimo giorno in cui l'app è stata aperta: chi manca da tempo riceve meno promemoria. */
+    val lastOpen: Int = 0,
     /** Solo per le versioni di prova. */
     val unlockAll: Boolean = false,
 ) {
@@ -176,6 +181,7 @@ data class Progress(
     fun band(day: Int) = daily[day]?.band ?: DailyBand.of(knownWorlds)
     /** La sfida del giorno non usa mai misure sconosciute. */
     val dailyOpen get() = knownWorlds >= 1
+    val offerReminder get() = daily.isNotEmpty() && !settings.dailyReminder && !settings.reminderOffered
     val seriesOpen get() = pool.count { Generator.kindFor(it) == GraphKind.UNDIRECTED } >= SERIES_METRICS
 
     /** Registra il ripasso di una scheda. */

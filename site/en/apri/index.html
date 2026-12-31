@@ -5,6 +5,6 @@
 <section id="yes" hidden><h1>Someone sent you some levels</h1><p>They open in the Mostly Connected app, on this phone.</p><a class="go" id="go" href="#">Open in the app</a>
 <h2>Nothing happens?</h2><ol><li>Check that the app is installed.</li><li>Or copy the link of this page and, in the app, go to Lab, Collections, “Paste the link”.</li></ol>
 <p><button class="go" id="copy" style="border:0;cursor:pointer">Copy the link</button></p></section>
-<section id="no" hidden><h1>Something is missing here</h1><p>The link is incomplete: ask for it again, or <a href="../gioca/">play in the browser</a>.</p></section>
+<section id="no" hidden><h1>Something is missing here</h1><p>The link is incomplete: ask for it again.</p></section>
 <p>Everything is in the link, after the hash sign: your browser does not send it to the site.</p></div></main>
 <script>const h=location.hash,ok=/^#[A-Za-z0-9_-]{8,}$/.test(h),$=i=>document.getElementById(i);$(ok?'yes':'no').hidden=false;$('go').href='mostlyconnected://apri'+h;$('copy').onclick=async e=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent='Copied'}catch{prompt('Link',location.href)}};document.addEventListener('click',e=>{const a=e.target.closest('[data-l]');if(!a)return;try{localStorage.setItem('lingua',a.dataset.l)}catch{}a.href=a.getAttribute('href').split('#')[0]+h})</script></body></html>

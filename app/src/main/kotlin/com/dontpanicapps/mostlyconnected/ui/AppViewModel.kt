@@ -808,6 +808,12 @@ class AppViewModel(
     /** Esegue subito, o appena i progressi sono stati letti. */
     fun whenLoaded(action: AppViewModel.() -> Unit) { if (_state.value.loaded) action() else pending += action }
 
+    /** L'app è stata aperta oggi: i promemoria ne tengono conto. */
+    fun opened() { if (_state.value.progress.lastOpen != studyDay()) updateProgress { it.copy(lastOpen = studyDay()) } }
+    /** Dal promemoria della sfida si arriva alla pagina iniziale. Non parte da sola: il suo tempo non si ferma. */
+    fun toDaily() { if (_state.value.screen == Screen.Tabs) openTab(Tab.HOME) }
+    fun toJourney() { if (_state.value.screen == Screen.Tabs) openTab(Tab.JOURNEY) }
+
     fun openPacks() = _state.update { it.copy(screen = Screen.Packs, tab = Tab.LAB) }
     fun openPack(id: String) = _state.update { it.copy(screen = Screen.PackPage(id)) }
     fun openBuilder() = _state.update { it.copy(screen = Screen.Builder) }
@@ -1056,7 +1062,7 @@ class AppViewModel(
     fun settings(change: (Settings) -> Settings) {
         val before = _state.value.progress.settings
         updateProgress { it.copy(settings = change(it.settings)) }
-        _state.value.progress.settings.let { if (it.reminder != before.reminder || it.reminderHour != before.reminderHour) remind(it) }
+        _state.value.progress.settings.let { if (it.reminder != before.reminder || it.dailyReminder != before.dailyReminder || it.reminderHour != before.reminderHour) remind(it) }
     }
     fun unlockAll(on: Boolean) = updateProgress { it.copy(unlockAll = on) }
     fun reset() { viewModelScope.launch { store.clearLog() }; updateProgress { Progress(settings = it.settings.copy(look = Settings().look, board = Settings().board), profile = it.profile) } }

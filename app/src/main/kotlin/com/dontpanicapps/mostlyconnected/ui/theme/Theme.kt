@@ -62,6 +62,8 @@ private val Dark = Palette(
     accent = Color(0xFFF29C7E), ok = Color(0xFF9CCB98), star = Color(0xFFE6B768), sun = Color(0xFFF0A35B), onStrong = Color(0xFF1A1614),
 )
 
+fun paletteOf(dark: Boolean) = if (dark) Dark else Light
+
 /** Inchiostro del viso di Ed: resta scuro anche nel tema scuro. */
 val FaceInk = Color(0xFF2E2825)
 
@@ -107,7 +109,7 @@ fun GraphTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Un
     }
     val context = LocalContext.current
     val still = remember { Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    val p = if (dark) Dark else Light
+    val p = paletteOf(dark)
     val scheme = if (dark) darkColorScheme(primary = p.primary, onPrimary = p.onStrong, background = p.ground, onBackground = p.ink, surface = p.paper, onSurface = p.ink, error = p.accent)
     else lightColorScheme(primary = p.primary, onPrimary = p.onStrong, background = p.ground, onBackground = p.ink, surface = p.paper, onSurface = p.ink, error = p.accent)
     CompositionLocalProvider(LocalReducedMotion provides still, LocalPalette provides p) {

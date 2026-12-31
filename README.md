@@ -12,14 +12,14 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 **28 mondi · 280 livelli · 122 misure · 137 schede · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
 
 <p align="center">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-15-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-19-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-21-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-15-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-19-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-21-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
 </p>
 
 ## Il viaggio
@@ -43,7 +43,8 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Laboratorio:** tavola libera in undici modalità: misure, algoritmi passo passo, matrici, comunità, contagi, opinioni, tempo, amici e nemici, guasti, strati e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Raccolte:** livelli del viaggio o creati nel laboratorio, da mandare come QR in un'immagine o come link. Chi le riceve può rimandare il risultato. Tutto sta nel link: non c'è un server.
 - **Prova d'esame:** 3 o 6 esercizi misti con un tempo unico, senza aiuti, corretti alla consegna in trentesimi.
-- **Promemoria:** una notifica al giorno, spenta finché non la si chiede, se ci sono schede in scadenza.
+- **Promemoria:** al massimo una notifica al giorno, senza suono e spenta finché non la si chiede, per la sfida non ancora giocata o le schede in scadenza. A chi non apre l'app arriva sempre più di rado, e dopo due settimane più.
+- **Widget:** Ed sulla schermata Home, con sfida di oggi, schede da ripassare e prossimo livello. Tre misure ridimensionabili, trasparenza e colori a scelta.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **137 schede:** disegno, definizione formale, formula con ogni simbolo spiegato, parole semplici ed esempio verificato dal motore. Si raccolgono giocando; 15 approfondimenti si aggiungono insieme alla misura che li introduce.
@@ -73,16 +74,17 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 | `content/` | Livelli e schede in JSON, con il loro lettore |
 | `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
 | `strumenti/` | Script per tarare la difficoltà |
-| `site/` | Sito web e versione giocabile nel browser |
-| `docs/` | Guida alle classifiche e immagini del README |
+| `site/` | Sito web, con qualche rompicapo di prova |
+| `docs/` | Guide a pubblicazione e classifiche, immagini del README |
 
-I tre flussi di GitHub Actions sono indipendenti:
+I flussi di GitHub Actions sono indipendenti:
 
 | Flusso | Si avvia quando cambiano |
 |---|---|
 | `android.yml` | `app/`, `engine/`, `content/`, configurazione Gradle |
 | `schermate.yml` | `app/src/`: ridisegna le schermate nel ramo `schermate` (`schermate-anteprima` per le pull request) |
 | `site.yml` | `site/` |
+| `rilascio.yml` | a mano: pacchetto firmato per il Play Store, vedi [docs/PUBBLICAZIONE.md](docs/PUBBLICAZIONE.md) |
 
 Modificare questo README non avvia nulla.
 
@@ -139,7 +141,9 @@ Per un livello con il grafo dato aggiungi `play` (`trace`, `attack`, `predict`),
 
 ## Aggiornare il sito
 
-La versione web contiene i sei mondi in cui si costruisce soltanto (`WEB` in `genera-contenuti.mjs`). Testi e livelli vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
+Il sito presenta l'app, non la sostituisce: nella pagina ci sono tre rompicapi, una rete da misurare e cinque schede. `node site/genera-contenuti.mjs` prende dall'app i numeri (mondi, livelli, schede, traguardi, strumenti), i nomi dei mondi e le schede di esempio, e riscrive le pagine in inglese. Va eseguito dopo ogni modifica ai contenuti: il flusso del sito si ferma se non sono allineati.
+
+Le immagini in `site/immagini` sono schermate vere: nascono in `ScreenshotTest` come `sito-it-*` e `sito-en-*`, e `python3 strumenti/immagini-sito.py` le copia dal ramo `schermate`. Per vedere il sito in locale basta `python3 -m http.server 8000 --directory site`. Un mondo nuovo va assegnato a una delle tappe di `index.html` (`data-da`, `data-a`, `data-mondi`).
 
 ## Aggiungere una metrica
 

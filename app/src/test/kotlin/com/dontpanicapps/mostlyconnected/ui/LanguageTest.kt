@@ -61,10 +61,10 @@ class LanguageTest {
         val vm = launch(store)
         vm.openSettings(); rule.waitForIdle()
         rule.onNodeWithTag("language-ENGLISH").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Settings").assertIsDisplayed()
+        rule.onNodeWithText("Settings").performScrollTo().assertIsDisplayed()
         assertEquals(Language.ENGLISH, AppViewModel(store, background = Dispatchers.Unconfined).state.value.progress.settings.language)
         rule.onNodeWithTag("language-SYSTEM").performScrollTo().performClick(); rule.waitForIdle()
-        rule.onNodeWithText("Impostazioni").assertIsDisplayed()
+        rule.onNodeWithText("Impostazioni").performScrollTo().assertIsDisplayed()
     }
 
     @Test

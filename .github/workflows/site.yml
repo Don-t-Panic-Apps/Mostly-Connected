@@ -27,15 +27,11 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        with:
-          ref: schermate
-          path: site/schermate
       - name: Controlla che livelli e schede del sito siano quelli dell'app
         run: |
           node site/genera-contenuti.mjs
           git diff --exit-code site
-          rm -rf site/schermate/.git site/genera-contenuti.mjs site/inglese.mjs
+          rm -rf site/genera-contenuti.mjs site/inglese.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
