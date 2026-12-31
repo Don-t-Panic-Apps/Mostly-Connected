@@ -5,6 +5,7 @@ import com.dontpanicapps.mostlyconnected.engine.Constraint
 import com.dontpanicapps.mostlyconnected.engine.Edge
 import com.dontpanicapps.mostlyconnected.engine.Generator
 import com.dontpanicapps.mostlyconnected.engine.Graph
+import com.dontpanicapps.mostlyconnected.engine.GraphKind
 import com.dontpanicapps.mostlyconnected.engine.Metric
 import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.engine.Prng
@@ -146,6 +147,19 @@ class ContentTest {
             assertTrue(c.metric.name, Formula.parse(c.formula).parts.isNotEmpty())
             assertTrue(c.metric.name, c.layers.isNotEmpty() && c.layers.all { it.path.startsWith("M") })
             assertTrue("${c.metric}: testo lungo", c.definition.length < 420 && c.simple.length < 170 && c.example.length < 170)
+        }
+    }
+
+    /** Una regola del tema che le altre soddisfano già da sole non insegna nulla. Nei bipartiti il tema è anche la tavola. */
+    @Test
+    fun `in ogni livello conta almeno una regola del suo mondo`() {
+        for (w in Content.worlds) for (l in w.levels) {
+            val own = l.constraints.indices.filter { l.constraints[it].metric.world == w.id }
+            if (own.isEmpty()) { assertTrue("${l.id} è fuori tema", l.shape.kind == GraphKind.BIPARTITE && w.id == 13); continue }
+            if (l.play != Play.BUILD) continue
+            assertTrue("${l.id}: le regole del tema sono superflue", own.any { i ->
+                (1..60).any { s -> Solver.solve(l, Prng(s * 7919), 12000, violate = i, start = if (s % 2 == 0) l.solution else null) != null }
+            })
         }
     }
 

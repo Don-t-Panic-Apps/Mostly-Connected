@@ -77,6 +77,22 @@ class ShareScreensTest {
     }
 
     @Test
+    fun `senza una rete il pulsante spiega cosa manca`() {
+        val vm = launch()
+        vm.openTab(Tab.LAB); rule.waitForIdle()
+        repeat(60) { if (vm.state.value.lab.edges.isNotEmpty()) vm.state.value.lab.edges.first().let { vm.labLink(it.u, it.v) } }
+        rule.waitForIdle()
+        assertTrue(vm.state.value.lab.edges.isEmpty())
+        rule.onNodeWithTag("lab-make").performClick(); rule.waitForIdle()
+        assertEquals(Notice.NO_NETWORK, vm.state.value.notice)
+        assertEquals(Screen.Tabs, vm.state.value.screen)
+        rule.onNodeWithTag("notice").assertExists()
+        vm.noticeSeen(); vm.labRandom(); rule.waitForIdle()
+        rule.onNodeWithTag("lab-make").performClick(); rule.waitForIdle()
+        assertEquals(Screen.Editor, vm.state.value.screen)
+    }
+
+    @Test
     fun `si crea un livello, lo si prova e lo si condivide come immagine`() {
         val vm = launch()
         vm.openTab(Tab.LAB); rule.waitForIdle()
@@ -183,7 +199,11 @@ class ShareScreensTest {
         tap("exam"); tap("exam-${Exam.SHORT}")
         assertEquals(3, vm.state.value.exam!!.games.size)
         rule.onNodeWithTag("hint").assertDoesNotExist(); rule.onNodeWithTag("verify").assertDoesNotExist()
-        fun solve() { val l = vm.state.value.game!!.level; if (l.play == Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l) }
+        // Alcune reti partono già disegnate: si toccano solo gli archi che cambiano.
+        fun solve() {
+            val g = vm.state.value.game!!; val l = g.level
+            if (l.play == Play.BUILD) (g.edges.filter { it !in l.solution } + l.solution.filter { it !in g.edges }).forEach { vm.link(it.u, it.v) } else vm.answer(l)
+        }
         solve(); vm.tick(10.0)
         vm.openCard(vm.state.value.game!!.level.constraints[0].metric, CardOrigin.LEVEL_HELP)
         assertEquals("Le schede sarebbero un aiuto", Screen.Play, vm.state.value.screen)

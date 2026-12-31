@@ -199,7 +199,7 @@ fun LabScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
         ) {
             val head = if (lab.picked == 0) fill(stringResource(R.string.lab_pick_node)) else fill(stringResource(R.string.lab_node), lab.picked)
             Row(Modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                ActionButton(stringResource(R.string.lab_make), vm::openEditor, Modifier.weight(1f).testTag("lab-make"), enabled = lab.edges.isNotEmpty() && state.progress.pool.isNotEmpty())
+                ActionButton(stringResource(R.string.lab_make), vm::openEditor, Modifier.weight(1f).testTag("lab-make"))
                 ActionButton(stringResource(R.string.packs_title), vm::openPacks, Modifier.weight(1f).testTag("lab-packs"))
             }
             GraphText(head, Modifier.padding(horizontal = 8.dp, vertical = 6.dp), style = MaterialTheme.typography.titleMedium)

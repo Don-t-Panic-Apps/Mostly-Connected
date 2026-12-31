@@ -955,6 +955,8 @@
     <string name="notice_no_camera">Senza il permesso per la fotocamera non posso inquadrare. Puoi aprire il QR da un’immagine o incollare il link.</string>
     <string name="notice_report_in">L’ho aggiunto alla tua raccolta.</string>
     <string name="notice_report_lost">Questo risultato è di una raccolta che non è su questo telefono, o che hai eliminato.</string>
+    <string name="notice_no_network">Il livello nasce dalla rete del laboratorio, che ora è vuota. Disegna almeno un arco, oppure tocca il dado per averne una a caso.</string>
+    <string name="notice_no_measures">Prima gioca un livello del viaggio: le regole si scelgono tra le misure che hai già incontrato.</string>
     <string name="exam_title">Prova d’esame</string>
     <string name="exam_home">Esercizi misti a tempo, senza aiuti. Il voto è in trentesimi.</string>
     <string name="exam_about">Esercizi misti sulle misure che conosci, come a un compito vero.</string>
