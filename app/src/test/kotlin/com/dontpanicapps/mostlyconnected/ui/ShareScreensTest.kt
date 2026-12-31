@@ -228,6 +228,18 @@ class ShareScreensTest {
         assertEquals("Tre esercizi nel registro", 3, store.rows.count { ",exam," in it })
     }
 
+    /** Un esercizio per ogni modo di giocare: con la sua soluzione, ognuno vale per intero. */
+    @Test
+    fun `ogni tipo di esercizio risolto vale tutto`() {
+        val games = Play.entries.map { p -> com.dontpanicapps.mostlyconnected.game.Game.exam(Content.levels.first { it.play == p }) }
+        val vm = launch(progressAt(30).copy(openExam = Exam(games, limit = 9000)))
+        vm.resumeExam()
+        for (i in games.indices) { vm.examGo(i); val l = vm.state.value.game!!.level; if (l.play == Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l) }
+        vm.handIn(); rule.waitForIdle()
+        assertEquals(emptyList<Play>(), games.indices.filter { vm.state.value.exam!!.share(it) < 1.0 }.map { games[it].play })
+        assertEquals(Exam.TOP, vm.state.value.exam!!.grade)
+    }
+
     @Test
     fun `finito il tempo la prova si consegna da sola`() {
         val vm = launch()

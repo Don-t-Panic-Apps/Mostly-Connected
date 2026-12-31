@@ -753,6 +753,7 @@ internal fun AppViewModel.answer(l: com.dontpanicapps.mostlyconnected.engine.Lev
     val a = l.answer
     for (n in a.trail + a.nodes) tapNode(n)
     for (e in a.edges) link(e.u, e.v)
+    for (i in a.pairs.keys.sorted()) { select(i); a.pairs.getValue(i).let { link(it.u, it.v) } }
     for (m in a.moves) if (m.u == m.v) tapNode(m.u) else link(m.u, m.v)
     a.colours.forEachIndexed { i, k -> while (com.dontpanicapps.mostlyconnected.engine.Arena.colours(l, state.value.game!!.marks)[i] != k) tapNode(i + 1) }
     a.sets.forEachIndexed { i, set -> activate(i + 1); for (n in set) tapNode(n) }
