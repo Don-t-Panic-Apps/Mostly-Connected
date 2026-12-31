@@ -112,7 +112,13 @@ private fun Screens(state: UiState, vm: AppViewModel) {
         state.notice?.let { n ->
             val p = LocalPalette.current
             AppDialog(
-                onDismiss = vm::noticeSeen, title = stringResource(if (n == Notice.REPORT_IN) R.string.notice_ok else R.string.notice_title), modifier = Modifier.testTag("notice"),
+                onDismiss = vm::noticeSeen, title = stringResource(
+                    when (n) {
+                        Notice.REPORT_IN -> R.string.notice_ok
+                        Notice.NO_NETWORK, Notice.NO_MEASURES -> R.string.lab_make
+                        else -> R.string.notice_title
+                    },
+                ), modifier = Modifier.testTag("notice"),
                 confirm = { TextButton(vm::noticeSeen) { Text(stringResource(R.string.tut_close), color = p.accent, style = MaterialTheme.typography.labelLarge) } }, dismiss = {},
             ) {
                 Text(
@@ -124,6 +130,8 @@ private fun Screens(state: UiState, vm: AppViewModel) {
                             Notice.NO_CAMERA -> R.string.notice_no_camera
                             Notice.REPORT_IN -> R.string.notice_report_in
                             Notice.REPORT_LOST -> R.string.notice_report_lost
+                            Notice.NO_NETWORK -> R.string.notice_no_network
+                            Notice.NO_MEASURES -> R.string.notice_no_measures
                         },
                     ),
                     style = MaterialTheme.typography.bodyLarge,

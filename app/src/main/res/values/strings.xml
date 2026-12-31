@@ -960,6 +960,8 @@
     <string name="notice_no_camera">Without camera permission I can’t scan. You can open the QR code from an image or paste the link.</string>
     <string name="notice_report_in">I added it to your collection.</string>
     <string name="notice_report_lost">This result belongs to a collection that is not on this phone, or that you deleted.</string>
+    <string name="notice_no_network">A level starts from the network in the lab, which is empty now. Draw at least one edge, or tap the dice for a random one.</string>
+    <string name="notice_no_measures">Play a level of the journey first: you choose the rules among the measures you have already met.</string>
     <string name="exam_title">Mock exam</string>
     <string name="exam_home">Mixed exercises against the clock, no hints. Graded out of 30.</string>
     <string name="exam_about">Mixed exercises on the measures you know, like a real exam.</string>

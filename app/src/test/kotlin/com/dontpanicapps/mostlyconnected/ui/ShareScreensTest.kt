@@ -77,6 +77,22 @@ class ShareScreensTest {
     }
 
     @Test
+    fun `senza una rete il pulsante spiega cosa manca`() {
+        val vm = launch()
+        vm.openTab(Tab.LAB); rule.waitForIdle()
+        repeat(60) { if (vm.state.value.lab.edges.isNotEmpty()) vm.state.value.lab.edges.first().let { vm.labLink(it.u, it.v) } }
+        rule.waitForIdle()
+        assertTrue(vm.state.value.lab.edges.isEmpty())
+        rule.onNodeWithTag("lab-make").performClick(); rule.waitForIdle()
+        assertEquals(Notice.NO_NETWORK, vm.state.value.notice)
+        assertEquals(Screen.Tabs, vm.state.value.screen)
+        rule.onNodeWithTag("notice").assertExists()
+        vm.noticeSeen(); vm.labRandom(); rule.waitForIdle()
+        rule.onNodeWithTag("lab-make").performClick(); rule.waitForIdle()
+        assertEquals(Screen.Editor, vm.state.value.screen)
+    }
+
+    @Test
     fun `si crea un livello, lo si prova e lo si condivide come immagine`() {
         val vm = launch()
         vm.openTab(Tab.LAB); rule.waitForIdle()

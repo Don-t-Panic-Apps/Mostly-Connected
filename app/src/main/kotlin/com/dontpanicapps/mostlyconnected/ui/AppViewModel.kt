@@ -188,7 +188,7 @@ data class EditorState(
 }
 
 /** Un avviso da leggere e chiudere: qualcosa è arrivato, o non si è potuto aprire. */
-enum class Notice { BROKEN, NEWER, NOT_FOUND, NO_CAMERA, REPORT_IN, REPORT_LOST }
+enum class Notice { BROKEN, NEWER, NOT_FOUND, NO_CAMERA, REPORT_IN, REPORT_LOST, NO_NETWORK, NO_MEASURES }
 
 data class UiState(
     val editor: EditorState? = null,
@@ -871,7 +871,9 @@ class AppViewModel(
     /** Dalla rete del laboratorio a un livello. */
     fun openEditor() {
         val l = _state.value.lab
-        if (l.edges.isEmpty()) return
+        // Il pulsante resta sempre attivo: se manca qualcosa, dice cosa.
+        if (_state.value.progress.pool.isEmpty()) return notice(Notice.NO_MEASURES)
+        if (l.edges.isEmpty()) return notice(Notice.NO_NETWORK)
         _state.update { it.copy(screen = Screen.Editor, editor = EditorState(l.shape, l.edges, l.positions)) }
         moreRules()
     }
