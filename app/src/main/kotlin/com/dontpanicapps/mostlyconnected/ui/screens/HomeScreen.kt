@@ -47,6 +47,7 @@ import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Unlock
 import com.dontpanicapps.mostlyconnected.ui.Dot
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
+import com.dontpanicapps.mostlyconnected.ui.Sheet
 import com.dontpanicapps.mostlyconnected.ui.AppDialog
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
