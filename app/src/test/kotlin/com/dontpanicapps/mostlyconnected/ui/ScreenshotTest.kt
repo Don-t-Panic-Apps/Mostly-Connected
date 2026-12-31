@@ -300,9 +300,9 @@ class ScreenshotTest {
         val pack = vm.state.value.progress.packs.single()
         for ((who, won) in listOf("Ada" to 3, "Emmy" to 2, "Paul" to 1)) vm.receive(com.dontpanicapps.mostlyconnected.game.Share.link(pack, com.dontpanicapps.mostlyconnected.game.Report(who, List(3) { com.dontpanicapps.mostlyconnected.game.Attempt(it < won, 40 + 13 * it, 1 + it, 0) })))
         vm.noticeSeen(); rule.waitForIdle(); rule.onNodeWithTag("reports-export").performScrollTo(); snap("risultati")
-        vm.openTab(Tab.LAB); vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
-        vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; snap("laboratorio")
         vm.openAlgorithm(com.dontpanicapps.mostlyconnected.engine.Algorithm.VISIT); vm.algorithmStep(5, 99); snap("passi")
+        vm.labTool(com.dontpanicapps.mostlyconnected.game.LabTool.CONTAGION)
+        vm.labBench { it.copy(step = 2, spread = com.dontpanicapps.mostlyconnected.game.Spread.SIR) }; snap("laboratorio")
     }
 
     @Test

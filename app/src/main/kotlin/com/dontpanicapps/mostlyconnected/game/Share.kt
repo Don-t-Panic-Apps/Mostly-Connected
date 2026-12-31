@@ -90,7 +90,7 @@ object Workshelf {
  * controllo. Quella dei risultati scoraggia i ritocchi a mano, ma chi studia l'app può rifarla: non è una prova.
  */
 object Share {
-    const val BASE = "https://don-t-panic-apps.github.io/GraphSudoku/apri/"
+    const val BASE = "https://don-t-panic-apps.github.io/Mostly-Connected/apri/"
     const val SCHEME = "mostlyconnected"
     /** Cambia se i livelli del viaggio cambiano numero: gli identificativi vecchi indicherebbero altro. */
     private const val CAMPAIGN = 1

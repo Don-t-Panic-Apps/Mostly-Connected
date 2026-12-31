@@ -12,14 +12,14 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 **28 mondi · 280 livelli · 122 misure · 137 schede · italiano e inglese.** Senza rete, senza account, senza raccogliere dati.
 
 <p align="center">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-15-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-19-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/mondo-21-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
-  <img src="https://github.com/Don-t-Panic-Apps/GraphSudoku/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/chiaro-home.png" width="23%" alt="Pagina iniziale con Ed">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-5.png" width="23%" alt="Il mondo Centralità">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/chiaro-verifica.png" width="23%" alt="Un livello dopo la verifica">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/giochi-traccia.png" width="23%" alt="Traccia: un percorso che visita ogni nodo una volta sola">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-15-3-gioco.png" width="23%" alt="Lettura: domande su una matrice di adiacenza">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-19-3-gioco.png" width="23%" alt="Due comunità k-clique che condividono un nodo">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/mondo-21-7-inizio.png" width="23%" alt="Soglie: un nodo bloccato">
+  <img src="https://github.com/Don-t-Panic-Apps/Mostly-Connected/raw/schermate/lab-CONTAGION.png" width="23%" alt="Laboratorio: un contagio passo dopo passo">
 </p>
 
 ## Il viaggio
@@ -73,7 +73,7 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 | `content/` | Livelli e schede in JSON, con il loro lettore |
 | `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
 | `strumenti/` | Script per tarare la difficoltà |
-| `site/` | Sito web e versione giocabile nel browser |
+| `site/` | Sito web, con qualche rompicapo di prova |
 | `docs/` | Guida alle classifiche e immagini del README |
 
 I tre flussi di GitHub Actions sono indipendenti:
@@ -139,7 +139,9 @@ Per un livello con il grafo dato aggiungi `play` (`trace`, `attack`, `predict`),
 
 ## Aggiornare il sito
 
-La versione web contiene i sei mondi in cui si costruisce soltanto (`WEB` in `genera-contenuti.mjs`). Testi e livelli vengono dall'app: dopo averli cambiati esegui `node site/genera-contenuti.mjs`. Il flusso del sito si ferma se non sono allineati.
+Il sito presenta l'app, non la sostituisce: nella pagina ci sono tre rompicapi, una rete da misurare e cinque schede. `node site/genera-contenuti.mjs` prende dall'app i numeri (mondi, livelli, schede, traguardi, strumenti), i nomi dei mondi e le schede di esempio, e riscrive le pagine in inglese. Va eseguito dopo ogni modifica ai contenuti: il flusso del sito si ferma se non sono allineati.
+
+Le schermate `sito-it-*` e `sito-en-*` nascono in `ScreenshotTest`. Un mondo nuovo va assegnato a una delle tappe di `index.html` (`data-da`, `data-a`, `data-mondi`).
 
 ## Aggiungere una metrica
 
