@@ -89,6 +89,7 @@ object Codec {
                 "sound" to JsonPrimitive(it.sound), "haptics" to JsonPrimitive(it.haptics), "noTimer" to JsonPrimitive(it.noTimer),
                 "theme" to text(it.theme.name), "language" to text(it.language.name), "look" to text(it.look.name), "board" to text(it.board.name),
                 "mascot" to JsonPrimitive(it.mascot), "online" to JsonPrimitive(it.online), "quiz" to JsonPrimitive(it.quiz), "reminder" to JsonPrimitive(it.reminder), "reminderHour" to num(it.reminderHour),
+                "dailyReminder" to JsonPrimitive(it.dailyReminder), "reminderOffered" to JsonPrimitive(it.reminderOffered),
             )
         },
         "plays" to JsonArray(p.plays.map { text(it.name) }),
@@ -100,6 +101,7 @@ object Codec {
         "hintDay" to num(p.hintDay),
         "hints" to JsonObject(p.hints.entries.associate { (w, n) -> "$w" to num(n) }),
         "calculatorSeen" to JsonPrimitive(p.calculatorSeen),
+        "lastOpen" to num(p.lastOpen),
         "unlockAll" to JsonPrimitive(p.unlockAll),
     ).toString()
 
@@ -150,6 +152,8 @@ object Codec {
                 noTimer = s.bool("noTimer") ?: d.noTimer,
                 theme = enum<ThemeMode>(s["theme"].string()) ?: d.theme,
                 reminder = s.bool("reminder") ?: d.reminder,
+                dailyReminder = s.bool("dailyReminder") ?: d.dailyReminder,
+                reminderOffered = s.bool("reminderOffered") ?: d.reminderOffered,
                 reminderHour = (s.int("reminderHour") ?: d.reminderHour).coerceIn(0, 23),
                 language = enum<Language>(s["language"].string()) ?: d.language,
                 look = enum<NodeLook>(s["look"].string()) ?: d.look,
@@ -170,6 +174,7 @@ object Codec {
             hintDay = o.int("hintDay") ?: 0,
             hints = o.child("hints").mapNotNull { (w, n) -> w.toIntOrNull()?.let { k -> n.int()?.let { k to it } } }.toMap(),
             calculatorSeen = o.bool("calculatorSeen") ?: false,
+            lastOpen = o.int("lastOpen") ?: 0,
             unlockAll = o.bool("unlockAll") ?: false,
         )
     }

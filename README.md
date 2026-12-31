@@ -43,7 +43,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Laboratorio:** tavola libera in undici modalità: misure, algoritmi passo passo, matrici, comunità, contagi, opinioni, tempo, amici e nemici, guasti, strati e ipergrafi. Ognuna si apre quando i suoi concetti chiave sono stati presentati.
 - **Raccolte:** livelli del viaggio o creati nel laboratorio, da mandare come QR in un'immagine o come link. Chi le riceve può rimandare il risultato. Tutto sta nel link: non c'è un server.
 - **Prova d'esame:** 3 o 6 esercizi misti con un tempo unico, senza aiuti, corretti alla consegna in trentesimi.
-- **Promemoria:** una notifica al giorno, spenta finché non la si chiede, se ci sono schede in scadenza.
+- **Promemoria:** al massimo una notifica al giorno, senza suono e spenta finché non la si chiede, per la sfida non ancora giocata o le schede in scadenza. A chi non apre l'app arriva sempre più di rado, e dopo due settimane più.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **137 schede:** disegno, definizione formale, formula con ogni simbolo spiegato, parole semplici ed esempio verificato dal motore. Si raccolgono giocando; 15 approfondimenti si aggiungono insieme alla misura che li introduce.
@@ -74,15 +74,16 @@ Ogni modifica all'app produce un APK di prova, scaricabile dagli allegati del fl
 | `app/` | App Compose: `game` (regole, senza Android), `data`, `ui`, `audio`, `online` (classifiche), `ads` |
 | `strumenti/` | Script per tarare la difficoltà |
 | `site/` | Sito web, con qualche rompicapo di prova |
-| `docs/` | Guida alle classifiche e immagini del README |
+| `docs/` | Guide a pubblicazione e classifiche, immagini del README |
 
-I tre flussi di GitHub Actions sono indipendenti:
+I flussi di GitHub Actions sono indipendenti:
 
 | Flusso | Si avvia quando cambiano |
 |---|---|
 | `android.yml` | `app/`, `engine/`, `content/`, configurazione Gradle |
 | `schermate.yml` | `app/src/`: ridisegna le schermate nel ramo `schermate` (`schermate-anteprima` per le pull request) |
 | `site.yml` | `site/` |
+| `rilascio.yml` | a mano: pacchetto firmato per il Play Store, vedi [docs/PUBBLICAZIONE.md](docs/PUBBLICAZIONE.md) |
 
 Modificare questo README non avvia nulla.
 

@@ -111,6 +111,15 @@ fun HomeScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 confirm = { TextButton({ asking = false; vm.playDaily() }, Modifier.testTag("daily-start")) { Text(stringResource(R.string.daily_start), color = p.accent, style = MaterialTheme.typography.labelLarge) } },
                 dismiss = { TextButton({ asking = false }) { Text(stringResource(R.string.not_now), color = p.ink, style = MaterialTheme.typography.labelLarge) } },
             ) { Text(stringResource(R.string.daily_warning), style = MaterialTheme.typography.bodyLarge) }
+            if (progress.offerReminder) Sheet(Modifier.testTag("reminder-offer")) {
+                Text(stringResource(R.string.remind_offer), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.remind_offer_d), color = p.faded(0.8f), style = MaterialTheme.typography.bodyMedium)
+                val ask = askNotifications { ok -> vm.settings { it.copy(dailyReminder = ok, reminderOffered = true) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionButton(stringResource(R.string.remind_no), { vm.settings { it.copy(reminderOffered = true) } }, Modifier.weight(1f).testTag("reminder-no"))
+                    ActionButton(stringResource(R.string.remind_yes), ask, Modifier.weight(1f).testTag("reminder-yes"), strong = true)
+                }
+            }
             ModeCard(
                 AppIcons.Bolt, stringResource(R.string.series_title),
                 if (progress.seriesOpen) stringResource(R.string.series_about) else stringResource(R.string.series_locked, Progress.SERIES_METRICS),

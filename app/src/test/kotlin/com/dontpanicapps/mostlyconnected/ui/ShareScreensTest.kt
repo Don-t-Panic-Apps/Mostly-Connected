@@ -24,6 +24,7 @@ import com.dontpanicapps.mostlyconnected.engine.Play
 import com.dontpanicapps.mostlyconnected.game.Achievement
 import com.dontpanicapps.mostlyconnected.game.Exam
 import com.dontpanicapps.mostlyconnected.game.LabTool
+import com.dontpanicapps.mostlyconnected.game.Nudge
 import com.dontpanicapps.mostlyconnected.game.Pack
 import com.dontpanicapps.mostlyconnected.game.Progress
 import com.dontpanicapps.mostlyconnected.game.Received
@@ -301,11 +302,31 @@ class ShareScreensTest {
         assertEquals(listOf(true to 18, true to 21, false to 21), calls)
         // La notifica si vede solo con il permesso, e nella lingua scelta.
         val notes = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
-        Reminder.show(app, 7, "en"); assertEquals(0, notes.size())
+        Reminder.show(app, Nudge(false, 7), "en"); assertEquals(0, notes.size())
         shadowOf(app as android.app.Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
-        Reminder.show(app, 0, "en"); assertEquals(0, notes.size())
-        Reminder.show(app, 7, "en")
+        Reminder.show(app, Nudge(false, 7), "en")
         assertEquals("7 cards to review", notes.allNotifications.single().extras.getString(android.app.Notification.EXTRA_TITLE))
+        // La sfida prende il posto delle schede: la notifica resta una sola, e non suona.
+        Reminder.show(app, Nudge(true, 7), "it")
+        val note = notes.allNotifications.single()
+        assertEquals("La sfida di oggi è pronta", note.extras.getString(android.app.Notification.EXTRA_TITLE))
+        assertEquals("Hai anche 7 schede da ripassare.", note.extras.getString(android.app.Notification.EXTRA_TEXT))
+        assertEquals(android.app.NotificationManager.IMPORTANCE_LOW, app.getSystemService(android.app.NotificationManager::class.java).getNotificationChannel(note.channelId).importance)
+    }
+
+    @Test
+    fun `il promemoria della sfida si propone una volta sola`() {
+        val vm = launch()
+        rule.onNodeWithTag("reminder-offer").assertDoesNotExist()
+        vm.playDaily(); vm.tick(9999.0); vm.leaveGame(); rule.waitForIdle()
+        rule.onNodeWithTag("reminder-no").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("reminder-offer").assertDoesNotExist()
+        assertFalse(vm.state.value.progress.settings.dailyReminder)
+        shadowOf(app as android.app.Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        vm.settings { it.copy(reminderOffered = false) }; rule.waitForIdle()
+        rule.onNodeWithTag("reminder-yes").performScrollTo().performClick(); rule.waitForIdle()
+        assertTrue(vm.state.value.progress.settings.dailyReminder)
+        rule.onNodeWithTag("reminder-offer").assertDoesNotExist()
     }
 
     private val calls = mutableListOf<Pair<Boolean, Int>>()

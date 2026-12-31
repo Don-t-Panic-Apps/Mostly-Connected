@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Solo per il promemoria del ripasso, che è spento finché non lo si chiede. -->
+    <!-- Solo per i promemoria, spenti finché non li si chiede. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Solo mentre si inquadra un QR. Chi non ha una fotocamera, o non vuole, apre un'immagine o un link. -->

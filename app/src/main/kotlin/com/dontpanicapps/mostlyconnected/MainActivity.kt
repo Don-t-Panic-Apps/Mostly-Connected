@@ -37,6 +37,13 @@ class MainActivity : ComponentActivity() {
         setContent { Root(model) }
         // Dopo una rotazione il link è già stato letto.
         if (savedInstanceState == null) receive(intent)
+        // Dopo un ripristino su un telefono nuovo l'impostazione c'è, ma il promemoria va riprogrammato.
+        if (savedInstanceState == null) model.whenLoaded { Reminder.apply(application, state.value.progress.settings, keep = true) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        model.whenLoaded { opened() }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -48,6 +55,7 @@ class MainActivity : ComponentActivity() {
     private fun receive(intent: Intent) {
         when {
             intent.getBooleanExtra(Reminder.EXTRA_STUDY, false) -> model.whenLoaded { study() }
+            intent.getBooleanExtra(Reminder.EXTRA_DAILY, false) -> model.whenLoaded { toDaily() }
             intent.action == Intent.ACTION_VIEW -> intent.dataString?.let { model.receive(it) }
             intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true ->
                 IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uri -> model.receive { Qr.read(this, uri) } }

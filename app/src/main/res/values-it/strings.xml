@@ -1020,11 +1020,23 @@
     <string name="step_label_change">{a} prende {B}, la più diffusa tra i suoi vicini. In parità vince la prima in ordine alfabetico.</string>
     <string name="step_label_keep">{a} tiene {B}: tra i vicini nessuna è più diffusa.</string>
     <string name="step_label_end">Un giro intero senza cambiamenti: ci si ferma. Gruppi: {v}.</string>
-    <string name="set_reminder">Promemoria del ripasso</string>
-    <string name="set_reminder_d">Una notifica al giorno, solo se hai schede in scadenza.</string>
+    <string name="set_reminder">Schede da ripassare</string>
+    <string name="set_reminder_d">Solo quando ce n’è una in scadenza.</string>
     <string name="set_reminder_refused">Le notifiche sono bloccate: puoi permetterle dalle impostazioni del telefono.</string>
-    <string name="remind_channel">Ripasso delle schede</string>
+    <string name="remind_channel">Promemoria</string>
     <string name="remind_text">Bastano pochi minuti, prima di dimenticarle.</string>
+    <string name="set_daily_reminder_d">Solo se non l’hai ancora giocata.</string>
+    <string name="set_reminders">Promemoria</string>
+    <string name="set_reminders_d">Al massimo una notifica al giorno, senza suono. Se non apri l’app per un po’, si fanno rare e poi smettono.</string>
+    <string name="remind_daily">La sfida di oggi è pronta</string>
+    <string name="remind_daily_0">Un livello nuovo, cinque minuti.</string>
+    <string name="remind_daily_1">Ed l’ha già guardata. Dice che si può fare.</string>
+    <string name="remind_daily_2">Una rete nuova, se hai voglia di una pausa.</string>
+    <string name="remind_daily_3">Ed tiene il cronometro. Tu porta le idee.</string>
+    <string name="remind_offer">Ti avviso quando c’è una sfida nuova?</string>
+    <string name="remind_offer_d">Una notifica al giorno, senza suono, e solo se non l’hai già giocata.</string>
+    <string name="remind_yes">Avvisami</string>
+    <string name="remind_no">No, grazie</string>
     <string name="log_title">Dati di gioco</string>
     <string name="log_about">L’app segna su questo telefono com’è andato ogni livello: tempo, verifiche e aiuti. Non contiene il tuo nome e non parte da sola. Se vuoi, mandala a chi migliora il gioco.</string>
     <string name="log_export">Esporta i dati di gioco</string>
@@ -1083,5 +1095,9 @@
     <plurals name="remind_title">
         <item quantity="one">%d scheda da ripassare</item>
         <item quantity="other">%d schede da ripassare</item>
+    </plurals>
+    <plurals name="remind_also">
+        <item quantity="one">Hai anche %d scheda da ripassare.</item>
+        <item quantity="other">Hai anche %d schede da ripassare.</item>
     </plurals>
 </resources>
