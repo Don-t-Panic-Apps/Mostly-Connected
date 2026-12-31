@@ -45,6 +45,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mostlyconnected" android:host="apri" />
             </intent-filter>
+            <!-- Gli stessi link senza passare dal browser. Android controlla .well-known/assetlinks.json nel sito dell'organizzazione. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="don-t-panic-apps.github.io" />
+                <data android:pathPrefix="/Mostly-Connected/apri" />
+                <data android:pathPrefix="/Mostly-Connected/en/apri" />
+            </intent-filter>
             <!-- Un QR ricevuto come immagine, o un messaggio con il link, si possono condividere direttamente con l'app. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

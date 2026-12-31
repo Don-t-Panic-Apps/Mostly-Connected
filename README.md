@@ -98,7 +98,7 @@ Modificare questo README non avvia nulla.
 
 Un livello che arriva da fuori si rifiuta se è troppo grande, ha regole ignote o la sua soluzione non funziona. Se i livelli del viaggio cambiano numero, aumenta `CAMPAIGN` in `Share`.
 
-L'indirizzo è in `Share.BASE`: va cambiato se il sito si sposta.
+L'indirizzo è in `Share.BASE` e nel manifesto: vanno cambiati insieme se il sito si sposta. Chi ha l'app installata apre i link direttamente, senza passare dal browser: Android lo permette perché il repository `Don-t-Panic-Apps.github.io` contiene `.well-known/assetlinks.json`, con l'impronta della chiave di firma. Se la chiave cambia, va aggiunta lì.
 
 ## Tarare la difficoltà
 

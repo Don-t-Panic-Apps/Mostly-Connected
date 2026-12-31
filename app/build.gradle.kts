@@ -23,7 +23,7 @@ android {
         targetSdk = 36
         // Ogni pacchetto caricato sul Play Store vuole un numero più alto: ./gradlew -PversionCode=2 …
         versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = "0.1.0"
+        versionName = "0.1.1"
         // Pubblicità predisposta e spenta in tutte le varianti: vedi DECISIONS.md.
         buildConfigField("boolean", "ADS_ENABLED", "false")
     }

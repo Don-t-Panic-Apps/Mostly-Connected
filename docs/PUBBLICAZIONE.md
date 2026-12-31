@@ -52,7 +52,7 @@ Il pacchetto è in `app/build/outputs/bundle/release/app-release.aab`. Usa sempr
 1. **Crea app**: nome Mostly Connected, gioco, gratuita. Il pacchetto `com.dontpanicapps.mostlyconnected` diventa definitivo con il primo caricamento.
 2. **Test interno** → nuova versione → **prima di caricare** cambia la chiave di firma dell'app: scegli di fornire una copia della tua, non quella generata da Google. La Console ti dà lo strumento (PEPK) e il comando per cifrarla. Poi carica `app-release.aab`.
 
-   È l'unico momento in cui si può scegliere. Con la chiave di Google le firme sarebbero diverse, e chi ha l'app dal sito dovrebbe disinstallarla, perdendo i progressi, per passare a quella del Play Store.
+   È l'unico momento in cui si può scegliere. Così resta valida anche l'impronta in `.well-known/assetlinks.json`, che fa aprire i link delle raccolte direttamente nell'app. Con la chiave di Google le firme sarebbero diverse, e chi ha l'app dal sito dovrebbe disinstallarla, perdendo i progressi, per passare a quella del Play Store.
 3. Provala dal telefono con il link per i tester.
 4. **Contenuti dell'app:** norme sulla privacy (l'indirizzo di `privacy.html` sul sito), Sicurezza dei dati (nessun dato raccolto), nessun annuncio, classificazione, pubblico.
 5. **Scheda del negozio:** testi in italiano e inglese, icona 512 × 512, immagine 1024 × 500, almeno due schermate. Quelle nel ramo `schermate` (`sito-it-*`, `sito-en-*`) vanno bene.

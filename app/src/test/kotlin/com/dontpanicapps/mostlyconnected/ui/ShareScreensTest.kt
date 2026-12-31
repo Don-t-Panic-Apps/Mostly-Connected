@@ -329,6 +329,16 @@ class ShareScreensTest {
         rule.onNodeWithTag("reminder-offer").assertDoesNotExist()
     }
 
+    /** Se cambia l'indirizzo in Share, deve cambiare anche il manifesto. */
+    @Test
+    fun `i link condivisi si aprono nell'app, il resto del sito no`() {
+        fun opens(url: String) = app.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE), 0).any { it.activityInfo.packageName == app.packageName }
+        val link = Share.link(Pack("Prova", listOf(Content.level("1-4")!!)))
+        assertTrue(opens(link)); assertTrue(opens(link.replace("/apri/", "/en/apri/")))
+        assertFalse(opens(Share.BASE.removeSuffix("apri/")))
+        assertTrue(Share.read(link.replace("/apri/", "/en/apri/")) is Received.Levels)
+    }
+
     private val calls = mutableListOf<Pair<Boolean, Int>>()
 
     /** Le librerie possono aggiungere permessi: se succede bisogna saperlo, e aggiornare la pagina sulla privacy. */
