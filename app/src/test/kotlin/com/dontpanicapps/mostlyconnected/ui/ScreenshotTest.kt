@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.dontpanicapps.mostlyconnected.ui.screens.JourneyScreen
@@ -264,6 +266,10 @@ class ScreenshotTest {
         vm = use(at(279, dark = true))
         for (m in listOf(Metric.EDGES, Metric.DEGREE, Metric.ADAMIC_ADAR, Metric.EDGE_FAULTS, Metric.PATH, Metric.HYPER_DISTANCE, Metric.SPECTRAL)) {
             vm.browseCards(m); rule.waitForIdle(); rule.onNodeWithTag("card-${m.key}").performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}"); vm.back(); rule.waitForIdle()
+        }
+        for (m in listOf(Metric.MODULARITY, Metric.CONDUCTANCE)) {
+            vm.browseCards(m); rule.waitForIdle(); val card = rule.onNodeWithTag("card-${m.key}"); card.performClick(); rule.mainClock.advanceTimeBy(1000); shoot("legenda-${m.key}")
+            card.performTouchInput { swipeUp() }; rule.mainClock.advanceTimeBy(2000); shoot("legenda-${m.key}-esercizi"); vm.back(); rule.waitForIdle()
         }
     }
 
