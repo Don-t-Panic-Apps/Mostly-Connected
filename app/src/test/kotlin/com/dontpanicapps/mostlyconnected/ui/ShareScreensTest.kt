@@ -199,7 +199,11 @@ class ShareScreensTest {
         tap("exam"); tap("exam-${Exam.SHORT}")
         assertEquals(3, vm.state.value.exam!!.games.size)
         rule.onNodeWithTag("hint").assertDoesNotExist(); rule.onNodeWithTag("verify").assertDoesNotExist()
-        fun solve() { val l = vm.state.value.game!!.level; if (l.play == Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l) }
+        // Alcune reti partono già disegnate: si toccano solo gli archi che cambiano.
+        fun solve() {
+            val g = vm.state.value.game!!; val l = g.level
+            if (l.play == Play.BUILD) (g.edges.filter { it !in l.solution } + l.solution.filter { it !in g.edges }).forEach { vm.link(it.u, it.v) } else vm.answer(l)
+        }
         solve(); vm.tick(10.0)
         vm.openCard(vm.state.value.game!!.level.constraints[0].metric, CardOrigin.LEVEL_HELP)
         assertEquals("Le schede sarebbero un aiuto", Screen.Play, vm.state.value.screen)
