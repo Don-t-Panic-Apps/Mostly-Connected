@@ -68,6 +68,6 @@ nav .l{display:none}nav .brand{font-size:18px}
 .viaggio{grid-template-columns:minmax(0,1fr);border-radius:28px;margin-inline:-6px}.scena{order:-1}.scena canvas{height:270px}.fila{order:-1;margin-top:34px}.fila svg{width:50px;height:50px;margin-left:-25px}.fila i::before{width:6px;height:6px}.tappe{margin-top:22px}
 .aula{border-radius:28px;margin-inline:-6px}footer>div{align-items:flex-start}footer svg{width:96px;height:96px}
 .telefono{max-width:250px;border-radius:34px;padding:8px;margin:0 auto 22px}.telefono img{border-radius:27px}.lista{min-height:0}
-.inverso .tavola{order:1}.mazzo{height:570px}
+.inverso .tavola{order:1}.mazzo{height:650px}.carta .retro{padding:20px;gap:12px;font-size:15px;overflow-y:auto}.retro math{font-size:18.5px;padding:12px 4px}.retro .leg{font-size:14px;gap:4px 12px}.retro .leg math{font-size:15px}
 .aula ol{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:74%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px;padding-bottom:12px}.aula li{scroll-snap-align:start}.aula dl{grid-template-columns:minmax(0,1fr);margin-top:44px}
 }

@@ -207,6 +207,12 @@ internal fun CardAnswer(card: Flashcard, onFlip: () -> Unit = {}) {
         Text(card.definition, color = p.ink, style = MaterialTheme.typography.bodyLarge)
         FormulaBox(card.formula, stringResource(card.metric.texts.formula))
         Legend(card.legend)
+        card.exercise?.let { e ->
+            Label(R.string.cards_exercise)
+            Text(e.text, color = p.ink, style = MaterialTheme.typography.bodyLarge)
+            FormulaBox(e.formula, stringResource(if (card.metric == Metric.CONDUCTANCE) R.string.sum_conductance else R.string.sum_modularity))
+            Legend(e.legend)
+        }
         Label(R.string.cards_example)
         // La tavola dell'esempio si guarda soltanto: i tocchi girano la scheda.
         Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp)).background(p.ground).clearAndSetSemantics { contentDescription = card.example }) {

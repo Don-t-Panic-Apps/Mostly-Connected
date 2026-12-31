@@ -66,6 +66,7 @@ private fun formula(g: GameState, c: Constraint): String = stringResource(
         ConstraintType.SAME_TYPE -> R.string.sum_same_type
         ConstraintType.HOMOPHILIC, ConstraintType.HETEROPHILIC -> R.string.sum_mixing
         ConstraintType.MODULARITY -> R.string.sum_modularity
+        ConstraintType.GROUP_CONDUCTANCE -> R.string.sum_conductance
         ConstraintType.AVERAGE_CLUSTERING_MIN -> R.string.sum_average_clustering
         else -> c.metric.texts.formula
     },

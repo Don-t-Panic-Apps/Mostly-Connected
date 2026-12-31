@@ -323,6 +323,7 @@
     <string name="cards_definition">Definition</string>
     <string name="cards_simple">In plain words</string>
     <string name="cards_example">Example</string>
+    <string name="cards_exercise">In the exercises</string>
     <string name="cards_know">I know it</string>
     <string name="cards_open">Open the card</string>
     <string name="cards_empty">Your first card arrives with the first level.</string>
@@ -646,7 +647,7 @@
     <string name="lab_matrix_hint">Drag between nodes or tap the cells: network and matrix change together.</string>
     <string name="lab_groups">Groups</string>
     <string name="lab_min_density">Lowest internal density</string>
-    <string name="lab_max_conductance">Highest conductance</string>
+    <string name="lab_max_conductance">Highest conductance, simplified</string>
     <string name="lab_now_modularity">Modularity</string>
     <string name="lab_split_best">The best one</string>
     <string name="lab_split_labels">Label propagation</string>
@@ -751,6 +752,7 @@
     <string name="sum_same_type">edges between similar nodes / total edges</string>
     <string name="sum_mixing">share between similar nodes = edges between similar nodes / edges; expected = for each type (sum of degrees / (2 × edges)) squared, then add up</string>
     <string name="sum_modularity">for each group: internal edges / edges − (sum of degrees / (2 × edges)) squared; then add up the groups</string>
+    <string name="sum_conductance">for each group: boundary edges / (2 × internal edges + boundary edges); the highest one counts</string>
     <string name="sum_average_clustering">sum of the clustering of all nodes / nodes</string>
     <string name="sum_density_directed">edges present / possible edges; with n nodes and directed edges the possible ones are n(n−1)</string>
     <string name="sum_density_bipartite">edges present / possible edges; the possible ones are nodes of one group × nodes of the other</string>

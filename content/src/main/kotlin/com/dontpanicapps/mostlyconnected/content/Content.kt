@@ -32,6 +32,9 @@ data class Tutorial(
 /** Una forma del disegno di una scheda, su una tela di 160 × 100. Con [stroke] è una linea, altrimenti è piena. */
 data class Layer(val color: Char, val path: String, val stroke: Float = 0f)
 
+/** Come si fa il conto negli esercizi, quando è diverso dalla definizione: più adatto a mano, o semplificato. */
+data class Exercise(val text: String, val formula: String, val legend: List<Pair<String, String>>)
+
 /** Una scheda da sfogliare: davanti il disegno, dietro definizione, formula, parole semplici ed esempio. */
 data class Flashcard(
     val metric: Metric,
@@ -49,6 +52,7 @@ data class Flashcard(
     val layers: List<Layer>,
     /** Per i giochi con il grafo dato: l'esempio è un livello già risolto. */
     val level: Level? = null,
+    val exercise: Exercise? = null,
 )
 
 object Content {
@@ -67,6 +71,7 @@ object Content {
                 definition = w.text("definition"), legend = w.legend(), simple = w.text("simple"), example = w.text("example"),
                 // Le formule cambiano solo se contengono parole o decimali.
                 formula = if ("formula" in w.jsonObject) w.text("formula") else card.formula,
+                exercise = card.exercise?.let { e -> w.jsonObject.getValue("exercise").let { Exercise(it.text("text"), e.formula, it.legend()) } },
             )
         }
     }
@@ -100,6 +105,7 @@ object Content {
                 Layer(l.jsonArray[0].jsonPrimitive.content.single(), l.jsonArray[1].jsonPrimitive.content, l.jsonArray.getOrNull(2)?.jsonPrimitive?.float ?: 0f)
             },
             c.jsonObject["level"]?.let(::parseLevel),
+            c.jsonObject["exercise"]?.let { Exercise(it.text("text"), it.text("formula"), it.legend()) },
         )
     }
 

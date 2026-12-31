@@ -488,14 +488,14 @@
     <string name="tut_cden_mistake">Leaving a node alone: with no pairs its internal density is 0.</string>
     <string name="tut_cden_tip">Start from a triangle and add those with more edges inwards than outwards.</string>
     <string name="tut_cond_title">Conductance</string>
-    <string name="tut_cond_text">A group is well separated if few of its edges leave it. Conductance divides the edges on the boundary by the sum of the degrees of the group: 0 if it is isolated, 1 if no edge stays inside.</string>
+    <string name="tut_cond_text">A group is well separated if few of its edges leave it. Conductance divides the edges on the boundary by the sum of the degrees of the smaller side, the group or the rest. In the exercises we always divide by the degrees of the group: with two groups the highest value is still the exact one.</string>
     <string name="tut_cond_live">Highest conductance</string>
     <string name="tut_cond_goal">Divide into 2 groups and get down to 1/7</string>
-    <string name="tut_cond_formula">boundary edges / sum of the degrees of the group</string>
+    <string name="tut_cond_formula">boundary edges / sum of the degrees of the smaller side, group or rest</string>
     <string name="tut_cond_mistake">Looking only at the boundary edges: cutting off a single node cuts few of them, but its conductance is 1.</string>
     <string name="tut_cond_tip">Look for the cut that crosses the fewest edges while leaving groups of similar size.</string>
     <string name="tut_mod_title">Modularity</string>
-    <string name="tut_mod_text">How do you recognise a good division if you don’t know how many groups to look for? Modularity compares the internal edges with those there would be by chance, given the same degrees. Zero means like chance; above 0.3 the division is clear.</string>
+    <string name="tut_mod_text">How do you recognise a good division if you don’t know how many groups to look for? Modularity compares the internal edges with those there would be by chance, given the same degrees. Each group gives a contribution, and the sum holds for the whole network. Zero means like chance; above 0.3 the division is clear.</string>
     <string name="tut_mod_live">Modularity</string>
     <string name="tut_mod_goal">Bring it to at least 0.35</string>
     <string name="tut_mod_formula">internal edges − internal edges expected by chance, as a proportion</string>

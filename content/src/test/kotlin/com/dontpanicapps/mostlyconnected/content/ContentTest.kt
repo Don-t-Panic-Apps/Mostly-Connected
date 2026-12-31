@@ -177,13 +177,24 @@ class ContentTest {
     @Test
     fun `ogni lettera e ogni segno delle formule e spiegato`() {
         val signs = listOf("∑" to "\\sum", "∈" to "∈", "∩" to "∩", "∪" to "∪", "∖" to "∖", "∅" to "∅", "⊆" to "⊆", "⟺" to "⟺", "⇒" to "⇒", "⟹" to "⟹", "←" to "←", "≫" to "≫", "∼" to "∼", "∞" to "∞", "argmax" to "argmax", "|" to "|", "⟨" to "⟨", "×" to " × ", "∀" to "∀", "≠" to "≠", "∝" to "∝", "≃" to "≃", "≅" to "≅", "∉" to "∉")
-        for (language in listOf("it", "en")) for (c in Content.flashcards(language).values) {
-            val keys = c.legend.map { it.first }
+        for (language in listOf("it", "en")) for (c in Content.flashcards(language).values) for ((formula, legend) in listOfNotNull(c.formula to c.legend, c.exercise?.let { it.formula to it.legend })) {
+            val keys = legend.map { it.first }
             val known = keys.flatMap { letters(Formula.parse(it)) }.toSet()
-            assertEquals("${c.metric} $language: lettere senza spiegazione", emptySet<String>(), letters(Formula.parse(c.formula)) - known)
-            for ((sign, source) in signs) if (source in c.formula && !(sign == "×" && "\\frac" in c.formula)) assertTrue("${c.metric} $language: manca $sign", keys.any { sign in it })
-            assertTrue("${c.metric} $language", c.legend.isNotEmpty() && c.legend.all { it.second.isNotBlank() && it.second.length < 90 })
+            assertEquals("${c.metric} $language: lettere senza spiegazione", emptySet<String>(), letters(Formula.parse(formula)) - known)
+            for ((sign, source) in signs) if (source in formula && !(sign == "×" && "\\frac" in formula)) assertTrue("${c.metric} $language: manca $sign", keys.any { sign in it })
+            assertTrue("${c.metric} $language", legend.isNotEmpty() && legend.all { it.second.isNotBlank() && it.second.length < 90 })
+            assertTrue("${c.metric} $language", (c.exercise?.text?.length ?: 1) in 1..419)
         }
+    }
+
+    /** La teoria sta nella formula della scheda, il conto semplificato a parte: le due non si devono confondere. */
+    @Test
+    fun `modularita e conduttanza riportano la definizione standard`() {
+        val mod = Content.flashcards.getValue(Metric.MODULARITY)
+        val cond = Content.flashcards.getValue(Metric.CONDUCTANCE)
+        assertTrue("δ(c_{i}, c_{j})" in mod.formula && "A_{ij}" in mod.formula)
+        assertTrue("\\t{min}(\\t{vol}(C), \\t{vol}(V ∖ C))" in cond.formula)
+        assertTrue(mod.exercise != null && cond.exercise != null)
     }
 
     @Test

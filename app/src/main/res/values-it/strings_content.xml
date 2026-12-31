@@ -488,14 +488,14 @@
     <string name="tut_cden_mistake">Lasciare un nodo da solo: senza coppie la densità interna vale 0.</string>
     <string name="tut_cden_tip">Parti da un triangolo e aggiungi chi ha più archi verso l’interno che verso l’esterno.</string>
     <string name="tut_cond_title">Conduttanza</string>
-    <string name="tut_cond_text">Un gruppo è ben separato se pochi dei suoi archi escono. La conduttanza divide gli archi al confine per la somma dei gradi del gruppo: 0 se è isolato, 1 se nessun arco resta all’interno.</string>
+    <string name="tut_cond_text">Un gruppo è ben separato se pochi dei suoi archi escono. La conduttanza divide gli archi al confine per la somma dei gradi della parte più piccola, il gruppo o il resto. Negli esercizi si divide sempre per i gradi del gruppo: con due gruppi il valore più alto è comunque quello esatto.</string>
     <string name="tut_cond_live">Conduttanza più alta</string>
     <string name="tut_cond_goal">Dividi in 2 gruppi e scendi a 1/7</string>
-    <string name="tut_cond_formula">archi al confine / somma dei gradi del gruppo</string>
+    <string name="tut_cond_formula">archi al confine / somma dei gradi della parte più piccola, tra gruppo e resto</string>
     <string name="tut_cond_mistake">Guardare solo gli archi al confine: tagliare via un nodo solo ne taglia pochi, ma la sua conduttanza è 1.</string>
     <string name="tut_cond_tip">Cerca il taglio che attraversa meno archi lasciando i gruppi di grandezza simile.</string>
     <string name="tut_mod_title">Modularità</string>
-    <string name="tut_mod_text">Come si riconosce una buona divisione, se non si sa quanti gruppi cercare? La modularità confronta gli archi interni con quelli che ci sarebbero per caso, a parità di gradi. Zero vuol dire come per caso; sopra 0,3 la divisione è netta.</string>
+    <string name="tut_mod_text">Come si riconosce una buona divisione, se non si sa quanti gruppi cercare? La modularità confronta gli archi interni con quelli che ci sarebbero per caso, a parità di gradi. Ogni gruppo dà un contributo, e la somma vale per tutta la rete. Zero vuol dire come per caso; sopra 0,3 la divisione è netta.</string>
     <string name="tut_mod_live">Modularità</string>
     <string name="tut_mod_goal">Portala almeno a 0,35</string>
     <string name="tut_mod_formula">archi interni − archi interni attesi per caso, in proporzione</string>

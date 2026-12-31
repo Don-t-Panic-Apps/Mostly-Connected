@@ -22,10 +22,13 @@ object Communities {
     /** Archi interni su archi interni possibili. Un gruppo di un solo nodo non ne ha: vale 0. */
     fun density(c: Group): Reading.Ratio = c.nodes.size.let { n -> if (n < 2) Reading.Ratio(0, 1) else Checker.ratio(c.inside, n * (n - 1) / 2) }
 
-    /** Archi che escono dal gruppo sul totale dei gradi dei suoi nodi. */
+    /**
+     * Archi che escono dal gruppo sul totale dei gradi dei suoi nodi. È la forma semplificata degli esercizi: la definizione
+     * standard divide per il minore tra i gradi del gruppo e quelli del resto. Con due gruppi il massimo delle due coincide.
+     */
     fun conductance(c: Group): Reading.Ratio = Checker.ratio(c.outside, 2 * c.inside + c.outside)
 
-    /** Modularità di Newman. Il calcolo è in interi, così due divisioni uguali danno lo stesso numero. */
+    /** Modularità di Newman, raccolta per gruppi: dà lo stesso valore della somma su tutte le coppie. Il calcolo è in interi, così due divisioni uguali danno lo stesso numero. */
     fun modularity(g: Graph, colours: List<Int>): Double {
         val m = g.edgeCount
         if (m == 0) return 0.0

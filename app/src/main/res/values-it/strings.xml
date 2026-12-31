@@ -321,6 +321,7 @@
     <string name="cards_definition">Definizione</string>
     <string name="cards_simple">In parole semplici</string>
     <string name="cards_example">Esempio</string>
+    <string name="cards_exercise">Negli esercizi</string>
     <string name="cards_know">La so</string>
     <string name="cards_open">Apri la scheda</string>
     <string name="cards_empty">La prima scheda arriva con il primo livello.</string>
@@ -644,7 +645,7 @@
     <string name="lab_matrix_hint">Trascina tra i nodi o tocca le caselle: rete e matrice cambiano insieme.</string>
     <string name="lab_groups">Gruppi</string>
     <string name="lab_min_density">Densità interna più bassa</string>
-    <string name="lab_max_conductance">Conduttanza più alta</string>
+    <string name="lab_max_conductance">Conduttanza più alta, semplificata</string>
     <string name="lab_now_modularity">Modularità</string>
     <string name="lab_split_best">La migliore</string>
     <string name="lab_split_labels">Label propagation</string>
@@ -746,6 +747,7 @@
     <string name="sum_same_type">archi tra simili / archi totali</string>
     <string name="sum_mixing">quota tra simili = archi tra simili / archi; attesa = per ogni tipo (somma dei gradi / (2 × archi)) al quadrato, poi somma</string>
     <string name="sum_modularity">per ogni gruppo: archi interni / archi − (somma dei gradi / (2 × archi)) al quadrato; poi somma i gruppi</string>
+    <string name="sum_conductance">per ogni gruppo: archi al confine / (2 × archi interni + archi al confine); conta il più alto</string>
     <string name="sum_average_clustering">somma del clustering di tutti i nodi / nodi</string>
     <string name="sum_density_directed">archi presenti / archi possibili; con n nodi e archi orientati i possibili sono n(n−1)</string>
     <string name="sum_density_bipartite">archi presenti / archi possibili; i possibili sono nodi di un gruppo × nodi dell’altro</string>

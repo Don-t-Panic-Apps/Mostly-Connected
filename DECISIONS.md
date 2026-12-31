@@ -19,7 +19,7 @@
 - **Centralità armonica e PageRank si confrontano su tutta la rete,** le altre dentro la componente: sono definite anche se la rete non è connessa.
 - **Sette mondi in coda al viaggio.** Comunità, modelli, contagi, opinioni, tempo, comunità nel tempo, ipergrafi. Stanno dopo i dieci esistenti: nessun livello cambia numero.
 - **Processi senza caso.** Contagi e opinioni nei modelli originali sono casuali. Nel gioco il contagio è certo e chi parla lo sceglie il giocatore: così ogni livello ha una risposta controllabile. La scheda dichiara il modello originale.
-- **Conduttanza divisa per i gradi del gruppo,** come nelle slide del corso, non per il minimo tra gruppo e resto.
+- **Teoria standard, esercizi a parte.** Le schede riportano la definizione standard: modularità con il delta di Kronecker, conduttanza con il minore dei due volumi. Il conto degli esercizi sta nella sezione "Negli esercizi". La modularità per gruppi è esatta, solo più comoda a mano. La conduttanza divisa per i gradi del gruppo è una semplificazione: con due gruppi, come in tutti i livelli del viaggio, il valore più alto coincide con quello standard.
 - **Girvan e Newman usa il traffico grezzo,** non quello normalizzato per componente: dopo il primo distacco si confrontano archi di componenti diverse.
 - **Eventi tra comunità con soglia Jaccard 1/3.** È la più alta, tra le frazioni semplici, che riconosce unione e divisione anche tra gruppi di grandezza diversa. La letteratura usa soglie diverse.
 - **Iperarchi disegnati come raggi da un centro.** Un contorno racchiuderebbe anche nodi che non ne fanno parte.
