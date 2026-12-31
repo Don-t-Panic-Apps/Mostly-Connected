@@ -38,7 +38,7 @@ import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "it-w360dp-h800dp-xhdpi")
-class WidgetTest {
+class WidgetScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
 
