@@ -812,6 +812,7 @@ class AppViewModel(
     fun opened() { if (_state.value.progress.lastOpen != studyDay()) updateProgress { it.copy(lastOpen = studyDay()) } }
     /** Dal promemoria della sfida si arriva alla pagina iniziale. Non parte da sola: il suo tempo non si ferma. */
     fun toDaily() { if (_state.value.screen == Screen.Tabs) openTab(Tab.HOME) }
+    fun toJourney() { if (_state.value.screen == Screen.Tabs) openTab(Tab.JOURNEY) }
 
     fun openPacks() = _state.update { it.copy(screen = Screen.Packs, tab = Tab.LAB) }
     fun openPack(id: String) = _state.update { it.copy(screen = Screen.PackPage(id)) }

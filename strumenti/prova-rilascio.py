@@ -45,6 +45,12 @@ adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1")
 alive("1-apertura")
 for i, name in enumerate(["Journey", "Lab", "Notebook", "Play"]):
     tap(name); alive(f"2-{i}-{name.lower()}")
+tap("Settings"); alive("3-impostazioni")
+for _ in range(6):
+    if 'text="Choose and add"' in screen(): break
+    adb("shell", "input", "swipe", "500", "1600", "500", "900", "400"); time.sleep(1)
+tap("Choose and add"); alive("3-widget")
+adb("shell", "input", "keyevent", "BACK"); time.sleep(1); adb("shell", "input", "keyevent", "BACK"); time.sleep(1)
 adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "mostlyconnected://apri#AAAAAAAAAAAA", APP); time.sleep(4)
 alive("3-link-rovinato")
 adb("shell", "input", "keyevent", "BACK"); adb("shell", "am", "force-stop", APP)

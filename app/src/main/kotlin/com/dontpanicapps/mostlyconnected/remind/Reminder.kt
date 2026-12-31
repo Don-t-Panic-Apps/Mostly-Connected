@@ -22,6 +22,7 @@ import com.dontpanicapps.mostlyconnected.MostlyConnectedApp
 import com.dontpanicapps.mostlyconnected.R
 import com.dontpanicapps.mostlyconnected.game.Nudge
 import com.dontpanicapps.mostlyconnected.game.Settings
+import com.dontpanicapps.mostlyconnected.ui.DayZone
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -29,12 +30,17 @@ import java.time.LocalTime
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+/** Lo stesso contesto, con i testi nella lingua scelta nell'app. Serve fuori dalle sue schermate. */
+fun Context.speaking(language: String?): Context =
+    if (language == null) this else createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) })
+
 /** Il promemoria: al massimo uno al giorno, all'ora scelta, senza suono, e solo se c'è qualcosa da fare. Cosa, lo decide [Nudge]. */
 object Reminder {
     private const val WORK = "ripasso"
     private const val CHANNEL = "promemoria"
     const val EXTRA_STUDY = "ripasso"
     const val EXTRA_DAILY = "sfida"
+    const val EXTRA_JOURNEY = "viaggio"
     val HOURS = listOf(8, 13, 18, 21)
     private val LINES = listOf(R.string.remind_daily_0, R.string.remind_daily_1, R.string.remind_daily_2, R.string.remind_daily_3)
 
@@ -57,7 +63,7 @@ object Reminder {
     /** Mostra la notifica, nella lingua scelta nell'app. */
     fun show(context: Context, nudge: Nudge, language: String?, line: Int = 0) {
         if (!allowed(context)) return
-        val local = if (language == null) context else context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) })
+        val local = context.speaking(language)
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, local.getString(R.string.remind_channel), NotificationManager.IMPORTANCE_LOW))
         val open = Intent(context, MainActivity::class.java).putExtra(if (nudge.daily) EXTRA_DAILY else EXTRA_STUDY, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val note = NotificationCompat.Builder(context, CHANNEL)
@@ -80,7 +86,8 @@ object Reminder {
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val p = (applicationContext as MostlyConnectedApp).store.load().first
-            val now = LocalDate.now()
+            // La sfida non cambia a mezzanotte, ma alla stessa ora per tutti.
+            val now = LocalDate.now(DayZone)
             val epoch = now.toEpochDay().toInt()
             // Chi ha nascosto Ed non lo ritrova nelle notifiche: la prima frase non lo nomina.
             Nudge.of(p, now.year * 10000 + now.monthValue * 100 + now.dayOfMonth, epoch)?.let { show(applicationContext, it, p.settings.language.tag, if (p.settings.mascot) epoch else 0) }

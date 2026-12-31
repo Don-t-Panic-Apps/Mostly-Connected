@@ -54,6 +54,43 @@
             </intent-filter>
         </activity>
 
+        <!-- Il widget con Ed, in tre misure di partenza. -->
+        <activity
+            android:name=".widget.WidgetActivity"
+            android:exported="false"
+            android:theme="@style/Theme.MostlyConnected">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".widget.SmallWidget"
+            android:exported="false"
+            android:label="@string/widget_small">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small" />
+        </receiver>
+        <receiver
+            android:name=".widget.MediumWidget"
+            android:exported="false"
+            android:label="@string/widget_medium">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_medium" />
+        </receiver>
+        <receiver
+            android:name=".widget.LargeWidget"
+            android:exported="false"
+            android:label="@string/widget_large">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large" />
+        </receiver>
+
         <!-- La libreria la terrebbe in orizzontale. -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"

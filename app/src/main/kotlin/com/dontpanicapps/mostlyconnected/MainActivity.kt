@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.dontpanicapps.mostlyconnected.online.PlayLeaderboards
 import com.dontpanicapps.mostlyconnected.remind.Reminder
+import com.dontpanicapps.mostlyconnected.widget.Widgets
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.Qr
 import com.dontpanicapps.mostlyconnected.ui.Root
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
         when {
             intent.getBooleanExtra(Reminder.EXTRA_STUDY, false) -> model.whenLoaded { study() }
             intent.getBooleanExtra(Reminder.EXTRA_DAILY, false) -> model.whenLoaded { toDaily() }
+            intent.getBooleanExtra(Reminder.EXTRA_JOURNEY, false) -> model.whenLoaded { toJourney() }
             intent.action == Intent.ACTION_VIEW -> intent.dataString?.let { model.receive(it) }
             intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true ->
                 IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uri -> model.receive { Qr.read(this, uri) } }
@@ -66,5 +68,6 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         model.persistGame()
+        Widgets.show(applicationContext, model.state.value.progress.takeIf { model.state.value.loaded } ?: return)
     }
 }

@@ -85,6 +85,7 @@ Tre direzioni valutate a parole, senza bozzetti:
 - **Palette calda e sobria.** La prima versione aveva un colore acceso per mondo: il committente l'ha trovata infantile e faticosa. La seconda, grigia e blu, era un po' fredda. Ora il fondo è avorio, il colore principale verde petrolio, l'accento mattone segnala solo errori ed evidenze. L'albicocca è riservata a Ed, al livello scelto e alle novità.
 - **Contrasti dei colori di testo e controlli:** almeno 5:1 nel tema chiaro e 7:1 in quello scuro, oltre il 4,5:1 di WCAG AA.
 - **Logo:** in una griglia 3×3 sette nodi collegati disegnano una M e due restano fuori: una rete quasi tutta connessa, come il nome. Il nodo centrale è Ed.
+- **Un widget, non un'icona che cambia.** L'umore di Ed sta nel widget. Cambiare l'icona su Android può toglierla dalla schermata Home o chiudere l'app.
 - **Promemoria senza sensi di colpa.** Una notifica al giorno al massimo, senza suono, mai se la sfida è già stata aperta. Chi manca da più di tre giorni riceve solo gli avvisi del quinto, settimo e quattordicesimo giorno. Nessun testo parla di serie perse o di Ed triste.
 - **Il sito non è una seconda app.** La versione web con 60 livelli è stata tolta: raccontava una parte del gioco e andava tenuta allineata. Restano tre rompicapi di assaggio.
 - **Nome:** prima GraphSudoku, anche per il repository. *Mostly Connected* non promette numeri e griglie, e il motto resta in inglese perché richiama la *Guida galattica* come il nome dell'organizzazione.

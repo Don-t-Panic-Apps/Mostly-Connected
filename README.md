@@ -44,6 +44,7 @@ Un gioco per Android per imparare la network science giocando: costruisci reti c
 - **Raccolte:** livelli del viaggio o creati nel laboratorio, da mandare come QR in un'immagine o come link. Chi le riceve può rimandare il risultato. Tutto sta nel link: non c'è un server.
 - **Prova d'esame:** 3 o 6 esercizi misti con un tempo unico, senza aiuti, corretti alla consegna in trentesimi.
 - **Promemoria:** al massimo una notifica al giorno, senza suono e spenta finché non la si chiede, per la sfida non ancora giocata o le schede in scadenza. A chi non apre l'app arriva sempre più di rado, e dopo due settimane più.
+- **Widget:** Ed sulla schermata Home, con sfida di oggi, schede da ripassare e prossimo livello. Tre misure ridimensionabili, trasparenza e colori a scelta.
 - **Profilo:** nome, avatar, livello e dettaglio dei punti.
 - **Classifiche:** punti, sfida del giorno e serie, con Google Play Giochi. Pronte ma spente: per accenderle vedi [docs/CLASSIFICHE.md](docs/CLASSIFICHE.md).
 - **137 schede:** disegno, definizione formale, formula con ogni simbolo spiegato, parole semplici ed esempio verificato dal motore. Si raccolgono giocando; 15 approfondimenti si aggiungono insieme alla misura che li introduce.

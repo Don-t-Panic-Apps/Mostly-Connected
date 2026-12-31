@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solo per l'anteprima nell'elenco dei widget: poi i colori li decide Widgets. -->
+    <color name="widget_paper">#FFFDF9</color>
+    <color name="widget_ink">#2E2825</color>
+    <dimen name="widget_corner">22dp</dimen>
+</resources>

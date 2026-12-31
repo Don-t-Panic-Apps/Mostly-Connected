@@ -80,6 +80,7 @@ import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.CardOrigin
 import com.dontpanicapps.mostlyconnected.ui.ActionButton
+import com.dontpanicapps.mostlyconnected.widget.WidgetActivity
 import com.dontpanicapps.mostlyconnected.ui.GraphText
 import com.dontpanicapps.mostlyconnected.ui.IconTile
 import com.dontpanicapps.mostlyconnected.ui.MetricIcon
@@ -353,6 +354,12 @@ fun SettingsScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
             Toggle(stringResource(R.string.set_haptics), null, s.haptics) { on -> vm.settings { it.copy(haptics = on) } }
             Toggle(stringResource(R.string.set_mascot), stringResource(R.string.set_mascot_d), s.mascot) { on -> vm.settings { it.copy(mascot = on) } }
             Toggle(stringResource(R.string.set_no_timer), stringResource(R.string.set_no_timer_d), s.noTimer) { on -> vm.settings { it.copy(noTimer = on) } }
+        }
+        Sheet {
+            val context = LocalContext.current
+            Heading(stringResource(R.string.widget_page))
+            Text(stringResource(R.string.widget_about), color = p.faded(0.8f), style = MaterialTheme.typography.bodyMedium)
+            ActionButton(stringResource(R.string.widget_open), { WidgetActivity.open(context) }, Modifier.fillMaxWidth().testTag("widget-open"))
         }
         Sheet {
             Heading(stringResource(R.string.set_reminders))
