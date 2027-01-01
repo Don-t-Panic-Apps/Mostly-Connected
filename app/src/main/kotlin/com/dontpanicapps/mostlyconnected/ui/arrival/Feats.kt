@@ -229,9 +229,9 @@ private fun Pen.liftTheSun(t: Float) {
     val awake = lift > 0.5f
     if (awake) for (s in listOf(-1f, 1f)) { oval(s * 17, sunY - 6, 4.5f, 7f, Hue.INK); oval(s * 30, sunY + 7, 7f, 4f, Hue.RUST, 0.4f) } else for (s in listOf(-1f, 1f)) shape(Hue.INK, 1f, 3.2f) { go(s * 17 - 7, sunY - 4); quad(s * 17f, sunY + 3, s * 17 + 7, sunY - 4) }
     shape(Hue.INK, 1f, 3.6f) { go(-11f, sunY + 12); quad(0f, sunY + (if (awake) 25 else 15), 11f, sunY + 12) }
-    hills(F + 34, 26f, 330f, Hue.LEAF, 82f); ground(F + 50, Hue.LEAF)
-    shape(Hue.TEAL) { go(-230f, F + 80); quad(-90f, F - 2, 0f, F); quad(90f, F - 2, 230f, F + 80); close() }
-    ground(F + 78, Hue.TEAL)
+    hills(F + 34, 26f, 330f, Hue.SAGE, 82f); ground(F + 50, Hue.SAGE)
+    shape(Hue.LEAF) { go(-230f, F + 80); quad(-90f, F - 2, 0f, F); quad(90f, F - 2, 230f, F + 80); close() }
+    ground(F + 78, Hue.LEAF)
     val come = part(t, 0.3f, 0.9f)
     val act = when {
         come < 1 -> dash(t, 3f).copy(night = true)
