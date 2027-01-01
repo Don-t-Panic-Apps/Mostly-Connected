@@ -670,8 +670,13 @@ private fun Pen.archipelago(t: Float) {
 }
 
 // 19. Algoritmi di comunità: la macchina che colora i gruppi da sola, quando Ed tira la leva.
+// Tutto un po' più in basso: Ed sta in cima alla macchina, e sopra di lui c'è il titolo.
 private fun Pen.factory(t: Float) {
     sky(Hue.SAND, Hue.MIST)
+    at(0f, 36f) { assembly(t) }
+}
+
+private fun Pen.assembly(t: Float) {
     val go = t - 2.15f
     val speed = if (go > 0) t * 0.5f + go * 1.5f else t * 0.5f
     fun gear(x: Float, y: Float, r: Float, teeth: Int, turn: Float, color: Long) = at(x, y, 1f, turn) {

@@ -571,6 +571,18 @@ class ScreenshotTest {
         }
     }
 
+    /** Dal risultato, con entrambi i pulsanti e qualche fotogramma dell'azione. */
+    @Test
+    fun arrivoDalRisultato() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(MemoryStore(progressAt(36).let { p -> p.copy(stars = p.stars - Content.worlds[4].levels.map { it.id }.toSet() + Content.worlds[3].levels.take(6).associate { it.id to 3 } - Content.worlds[3].levels.drop(6).map { it.id }.toSet()) }), background = Dispatchers.Unconfined)
+        rule.setContent { Root(vm) }
+        vm.play("4-7"); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        for (e in Content.level("4-7")!!.solution) vm.link(e.u, e.v)
+        vm.verify(); rule.mainClock.advanceTimeBy(1500); vm.onward(next = true)
+        for (i in 0..5) { rule.mainClock.advanceTimeBy(if (i == 0) 350 else 900); rule.onRoot().captureRoboImage("build/schermate/arrivo-azione-$i.png") }
+    }
+
     @Test fun arrivi() = arrivals(2..28, "arrivo")
     @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun arriviInglese() = arrivals(listOf(7, 19, 25), "arrivo-en")
     @Test @Config(qualifiers = "it-w800dp-h360dp-land-xhdpi") fun arriviOrizzontale() = arrivals(listOf(4, 18, 24), "arrivo-largo")

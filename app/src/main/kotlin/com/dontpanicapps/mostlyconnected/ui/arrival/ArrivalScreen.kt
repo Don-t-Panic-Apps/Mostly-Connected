@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -137,7 +135,7 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
         }
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).widthIn(max = 480.dp).graphicsLayer {
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 480.dp).graphicsLayer {
                     val s = shown(time)
                     alpha = s * iris.value
                     translationY = (1 - spring(s)) * -28.dp.toPx()
@@ -151,7 +149,6 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
                 )
                 Text(stringResource(arrivalLine(world)), color = ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
             if (ready) {
                 val whole = Modifier.widthIn(max = if (low) 560.dp else 420.dp).fillMaxWidth().graphicsLayer { alpha = iris.value }
                 val stay = stringResource(if (arrival.then == Arrival.Then.NEXT_LEVEL) R.string.next_level else R.string.arrive_continue)
