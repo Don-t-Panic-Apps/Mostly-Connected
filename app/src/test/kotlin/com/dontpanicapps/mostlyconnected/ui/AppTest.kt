@@ -112,7 +112,7 @@ class AppTest {
 
     @Test
     fun `la serie si festeggia ogni cinque livelli e si consola quando finisce`() {
-        fun start(run: Int) = AppViewModel(MemoryStore(progressAt(43).copy(seriesRun = run)), background = Dispatchers.Unconfined).apply { playSeries(); rule.waitForIdle(); while (state.value.screen == Screen.Card) closeCard() }
+        fun start(run: Int) = AppViewModel(MemoryStore(progressAt(43).copy(seriesRun = run, calculatorSeen = true)), background = Dispatchers.Unconfined).apply { playSeries(); rule.waitForIdle(); while (state.value.screen == Screen.Card) closeCard() }
         fun finish(vm: AppViewModel, win: Boolean): Feat? {
             assertEquals(com.dontpanicapps.mostlyconnected.game.Mode.SERIES, vm.state.value.game?.mode)
             if (win) vm.win() else vm.lose()
