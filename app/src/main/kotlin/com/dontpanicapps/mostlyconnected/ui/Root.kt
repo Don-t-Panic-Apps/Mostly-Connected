@@ -1,6 +1,7 @@
 package com.dontpanicapps.mostlyconnected.ui
 
 import androidx.compose.material3.TextButton
+import com.dontpanicapps.mostlyconnected.ui.arrival.ArrivalScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.ExamScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.EditorScreen
 import com.dontpanicapps.mostlyconnected.ui.screens.BuilderScreen
@@ -90,7 +91,8 @@ private fun Screens(state: UiState, vm: AppViewModel) {
         }
         if (!state.loaded) return@GraphTheme Box(Modifier.fillMaxSize().background(LocalPalette.current.ground))
         if (state.opening) return@GraphTheme OpeningScreen(state.progress.settings.mascot, vm::endOpening)
-        BackHandler(enabled = state.screen != Screen.Tabs || state.tab != Tab.HOME) { vm.back() }
+        BackHandler(enabled = state.arrival != null || state.screen != Screen.Tabs || state.tab != Tab.HOME) { vm.back() }
+        state.arrival?.let { return@GraphTheme ArrivalScreen(it, state.progress.settings.mascot, vm) }
         val safe = WindowInsets.safeDrawing.asPaddingValues()
         when (val screen = state.screen) {
             Screen.Play -> PlayScreen(state, vm)

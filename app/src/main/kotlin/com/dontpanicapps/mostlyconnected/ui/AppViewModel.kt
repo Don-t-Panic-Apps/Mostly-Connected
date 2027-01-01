@@ -190,6 +190,11 @@ data class EditorState(
 /** Un avviso da leggere e chiudere: qualcosa è arrivato, o non si è potuto aprire. */
 enum class Notice { BROKEN, NEWER, NOT_FOUND, NO_CAMERA, REPORT_IN, REPORT_LOST, NO_NETWORK, NO_MEASURES }
 
+/** Ed arriva in un mondo nuovo. [then] è ciò che si stava per fare. */
+data class Arrival(val world: Int, val then: Then) {
+    enum class Then { NEXT_LEVEL, LEAVE, NOTHING }
+}
+
 data class UiState(
     val editor: EditorState? = null,
     val exam: Exam? = null,
@@ -222,6 +227,8 @@ data class UiState(
     val ranked: Boolean = false,
     /** Animazione di apertura: solo all'avvio, mai se c'è una partita da riprendere. */
     val opening: Boolean = false,
+    /** L'animazione a schermo pieno di un mondo appena aperto. */
+    val arrival: Arrival? = null,
 )
 
 class AppViewModel(
@@ -443,10 +450,11 @@ class AppViewModel(
     /** Tasto indietro. Falso se deve occuparsene il sistema. */
     fun back(): Boolean {
         val s = _state.value
+        if (s.arrival != null) { endArrival(explore = false); return true }
         when (val screen = s.screen) {
             Screen.Tabs -> if (s.tab == Tab.HOME) return false else openTab(Tab.HOME)
             Screen.Card -> closeCard()
-            Screen.Play -> leaveGame()
+            Screen.Play -> onward(next = false)
             is Screen.BoardsPage -> _state.update { it.copy(screen = if (screen.fromProfile) Screen.ProfilePage else Screen.Tabs) }
             Screen.SettingsPage -> { leave(s); _state.update { it.copy(screen = Screen.Tabs) } }
             Screen.ProfilePage, is Screen.MetricPage, is Screen.Cards, Screen.Study, Screen.Packs, Screen.Editor -> _state.update { it.copy(screen = Screen.Tabs) }
@@ -454,6 +462,29 @@ class AppViewModel(
             Screen.ExamPage -> _state.update { it.copy(screen = Screen.Tabs, exam = null) }
         }
         return true
+    }
+
+    /** Dal risultato si va avanti o si esce. Se la partita ha aperto un mondo, prima si vede Ed che ci arriva. */
+    fun onward(next: Boolean) {
+        val world = _state.value.outcome?.news?.filterIsInstance<Unlock.World>()?.lastOrNull()?.world
+        if (world != null) _state.update { it.copy(arrival = Arrival(world, if (next) Arrival.Then.NEXT_LEVEL else Arrival.Then.LEAVE)) }
+        else if (next) playNext() else leaveGame()
+    }
+
+    /** Dal viaggio si può rivedere un arrivo. */
+    fun watchArrival(world: Int) = _state.update { if (it.progress.isWorldOpen(world)) it.copy(arrival = Arrival(world, Arrival.Then.NOTHING)) else it }
+
+    fun arrivalCue(landed: Boolean) = cue(if (landed) Cue.ARRIVED else Cue.ADVENTURE)
+
+    fun endArrival(explore: Boolean) {
+        val a = _state.value.arrival ?: return
+        feedback.hush()
+        _state.update { it.copy(arrival = null) }
+        when {
+            a.then == Arrival.Then.NOTHING -> Unit
+            explore || a.then == Arrival.Then.LEAVE -> leaveGame()
+            else -> playNext()
+        }
     }
 
     fun leaveGame() {

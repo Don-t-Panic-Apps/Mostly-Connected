@@ -112,6 +112,16 @@ class ProgressionTest {
     }
 
     @Test
+    fun `l'arrivo in un mondo usa solo le parole di quel mondo`() = each { context ->
+        assertEquals((2..Content.worlds.size).toList(), com.dontpanicapps.mostlyconnected.ui.arrival.ArrivalWorlds.toList())
+        for (w in 2..Content.worlds.size) {
+            val text = context.getString(com.dontpanicapps.mostlyconnected.ui.arrival.arrivalLine(w))
+            val found = violations(text, Metric.entries.filter { it.world <= w }.toSet())
+            assertTrue("Mondo $w: $found in \"$text\"", found.isEmpty())
+        }
+    }
+
+    @Test
     fun `ogni mondo, traguardo e vincolo ha il suo testo`() = each { context ->
         for (w in Content.worlds.indices) assertTrue(context.getString(com.dontpanicapps.mostlyconnected.ui.screens.worldName(w + 1)).isNotBlank())
         assertEquals(Metric.entries.size, Metric.entries.map { context.getString(it.texts.title) }.toSet().size)

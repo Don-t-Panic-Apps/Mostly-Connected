@@ -1316,4 +1316,36 @@
     <string name="s_h_fac">Facce da {p}: {v}</string>
     <string name="c_h_hol">Restano {v} buchi</string>
     <string name="s_h_hol">Buchi: {v}</string>
+
+    <!-- Arrivo in un mondo nuovo -->
+    <string name="arrive_explore">Esplora il nuovo mondo</string>
+    <string name="arrive_continue">Continua</string>
+    <string name="arrive_again">Rivedi l’arrivo di Ed</string>
+    <string name="arrive_line_2">Un passo, poi un altro: la strada si accende sotto i piedi di Ed.</string>
+    <string name="arrive_line_3">Ed parte, gira, e si ritrova dove aveva cominciato. Ancora!</string>
+    <string name="arrive_line_4">L’abisso non fa paura, se ogni pezzo regge gli altri.</string>
+    <string name="arrive_line_5">C’è un posto da cui si vede tutto. Ed ci è saltato sopra.</string>
+    <string name="arrive_line_6">Basta un legame nel punto giusto, e due isole diventano vicine.</string>
+    <string name="arrive_line_7">Non tutti sono amici, all’inizio. Ed tiene alto lo scudo e sorride.</string>
+    <string name="arrive_line_8">Cade un fulmine, cede una strada. Ed ne trova subito un’altra.</string>
+    <string name="arrive_line_9">Tutto crolla intorno. Ed resta dove il terreno tiene.</string>
+    <string name="arrive_line_10">Il primo passo è nel vuoto. Il legame arriva dopo.</string>
+    <string name="arrive_line_11">Qui si va in un verso solo: avanti.</string>
+    <string name="arrive_line_12">Lo stesso passo, ripetuto, diventa una danza.</string>
+    <string name="arrive_line_13">Due sponde diverse, e nel mezzo solo il vento.</string>
+    <string name="arrive_line_14">La corrente spinge, le rocce si avvicinano. Ed salta.</string>
+    <string name="arrive_line_15">Zeri e uno, fino in cima. Ed sale un gradino alla volta.</string>
+    <string name="arrive_line_16">Da un seme a una rete intera, fin sopra le nuvole.</string>
+    <string name="arrive_line_17">Più guardi da vicino, più il mondo si fa grande.</string>
+    <string name="arrive_line_18">Ogni isola ha le sue luci. Ed vuole conoscerle tutte.</string>
+    <string name="arrive_line_19">Ed tira la leva. Al resto pensano gli ingranaggi.</string>
+    <string name="arrive_line_20">L’onda avanza ovunque. Ed le va incontro.</string>
+    <string name="arrive_line_21">Ogni porta chiede qualcosa in più. Ed non rallenta.</string>
+    <string name="arrive_line_22">Mille voci diverse, e un solo cielo. Si sale!</string>
+    <string name="arrive_line_23">La folla decide dove andare. Ed si lascia portare, a occhi aperti.</string>
+    <string name="arrive_line_24">Ogni legame dura un istante. Bisogna correre.</string>
+    <string name="arrive_line_25">I gruppi si uniscono, si dividono, cambiano. Ed ci scivola sopra.</string>
+    <string name="arrive_line_26">Stessi nodi, piani diversi. Ed punta al più alto.</string>
+    <string name="arrive_line_27">Un solo lancio, e sono tutti insieme.</string>
+    <string name="arrive_line_28">Tutto gira intorno al vuoto. Ed ci si tuffa.</string>
 </resources>

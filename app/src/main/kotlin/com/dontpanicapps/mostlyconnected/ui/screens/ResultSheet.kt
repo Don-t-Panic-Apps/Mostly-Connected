@@ -189,20 +189,20 @@ private fun Buttons(g: GameState, o: Outcome, won: Boolean, state: UiState, vm: 
     val primary: Pair<String, () -> Unit> = when {
         !won -> stringResource(R.string.retry) to vm::retry
         g.mode == Mode.PACK && state.progress.pack(g.pack)?.levels?.indices?.contains(g.tag + 1) == true -> stringResource(R.string.next_level) to { vm.playPack(g.pack, g.tag + 1) }
-        g.mode == Mode.CAMPAIGN && Content.next(g.level.id)?.let { state.progress.isOpen(it.id) } == true -> stringResource(R.string.next_level) to vm::playNext
+        g.mode == Mode.CAMPAIGN && Content.next(g.level.id)?.let { state.progress.isOpen(it.id) } == true -> stringResource(R.string.next_level) to { vm.onward(next = true) }
         g.mode == Mode.SERIES -> stringResource(R.string.next_level) to vm::playSeries
         g.mode == Mode.DAILY -> stringResource(R.string.share) to {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, share)
             context.startActivity(Intent.createChooser(send, null))
         }
-        else -> stringResource(R.string.done) to vm::leaveGame
+        else -> stringResource(R.string.done) to { vm.onward(next = false) }
     }
     ActionButton(primary.first, primary.second, Modifier.fillMaxWidth().testTag("primary"), strong = true, enabled = !state.busy)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (won) ActionButton(stringResource(R.string.look_graph), { vm.showResult(false) }, Modifier.weight(1f))
         else ActionButton(stringResource(R.string.show_solution), vm::reveal, Modifier.weight(1f))
         if (won && g.mode == Mode.CAMPAIGN && o.stars < 3) ActionButton(stringResource(R.string.replay), vm::retry, Modifier.weight(1f))
-        else ActionButton(stringResource(if (g.mode == Mode.CAMPAIGN) R.string.to_map else if (g.mode == Mode.PACK) R.string.to_pack else if (g.mode == Mode.TRIAL) R.string.back else R.string.to_home), vm::leaveGame, Modifier.weight(1f))
+        else ActionButton(stringResource(if (g.mode == Mode.CAMPAIGN) R.string.to_map else if (g.mode == Mode.PACK) R.string.to_pack else if (g.mode == Mode.TRIAL) R.string.back else R.string.to_home), { vm.onward(next = false) }, Modifier.weight(1f))
     }
 }
 

@@ -72,6 +72,7 @@ import com.dontpanicapps.mostlyconnected.ui.ActionButton
 import com.dontpanicapps.mostlyconnected.ui.AppIcons
 import com.dontpanicapps.mostlyconnected.ui.AppViewModel
 import com.dontpanicapps.mostlyconnected.ui.Ed
+import com.dontpanicapps.mostlyconnected.ui.arrival.ArrivalWorlds
 import com.dontpanicapps.mostlyconnected.ui.IconTile
 import com.dontpanicapps.mostlyconnected.ui.Mood
 import com.dontpanicapps.mostlyconnected.ui.StarRow
@@ -216,7 +217,7 @@ private fun WorldPage(world: Int, state: UiState, vm: AppViewModel, visible: Boo
     val current = progress.current?.takeIf { Content.worldOf(it) == world }?.let { id -> levels.indexOfFirst { it.id == id } } ?: -1
     var chosen by rememberSaveable(world, current) { mutableIntStateOf(if (current >= 0) current else 0) }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val graph = (maxHeight - 236.dp).coerceIn(290.dp, 560.dp)
+        val graph = (maxHeight - 248.dp).coerceIn(290.dp, 560.dp)
         Column(
             Modifier.widthIn(max = 640.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -225,7 +226,10 @@ private fun WorldPage(world: Int, state: UiState, vm: AppViewModel, visible: Boo
                 Text(stringResource(R.string.journey_world, world), Modifier.weight(1f), color = p.primary, style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.journey_progress, progress.worldStars(world), 3 * levels.size), color = p.ink, style = MaterialTheme.typography.labelMedium)
             }
-            Text(stringResource(worldName(world)), color = p.ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(30), maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(worldName(world)), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(30), maxLines = 1)
+                if (world in ArrivalWorlds) IconTile(AppIcons.Play, stringResource(R.string.arrive_again), { vm.watchArrival(world) }, Modifier.testTag("arrival-again"))
+            }
             Text(stringResource(worldAbout(world)), color = p.ink, style = MaterialTheme.typography.bodyLarge)
             WorldGraph(world, progress, current, chosen, visible, graph) { chosen = it }
             LevelPanel(world, chosen, progress, vm)

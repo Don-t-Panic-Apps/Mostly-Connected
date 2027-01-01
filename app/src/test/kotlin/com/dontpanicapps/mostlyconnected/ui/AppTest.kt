@@ -761,4 +761,56 @@ internal fun AppViewModel.answer(l: com.dontpanicapps.mostlyconnected.engine.Lev
     a.order.forEachIndexed { i, n -> arena.order(l, state.value.game!!.marks)[i].let { if (it != n) { head(it); head(n) } } }
     if (a.cells.isNotEmpty()) for ((i, j) in arena.wrongCells(l, state.value.game!!.marks)) while (i to j in arena.wrongCells(l, state.value.game!!.marks)) cell(i, j)
     for (i in a.answers.keys.sorted()) answer(a.answers.getValue(i))
+
+    private fun AppViewModel.solve(id: String) {
+        play(id); while (state.value.screen == Screen.Card) closeCard()
+        for (e in Content.level(id)!!.solution) link(e.u, e.v)
+        verify()
+    }
+
+    @Test
+    fun `un mondo nuovo si apre con l'arrivo di Ed, poi si va dove si voleva`() {
+        val before = progressAt(Content.TO_UNLOCK_NEXT - 1)
+        val last = "1-${Content.TO_UNLOCK_NEXT}"
+        val vm = launch(MemoryStore(before))
+        vm.solve(last); rule.waitForIdle()
+        assertNull("Prima si legge il risultato", vm.state.value.arrival)
+        rule.onNodeWithTag("primary").performClick(); rule.waitForIdle()
+        assertEquals(Arrival(2, Arrival.Then.NEXT_LEVEL), vm.state.value.arrival)
+        rule.onNodeWithTag("arrival").assertIsDisplayed()
+        rule.onNodeWithTag("arrival-continue").performClick(); rule.waitForIdle()
+        assertNull(vm.state.value.arrival)
+        assertEquals("1-${Content.TO_UNLOCK_NEXT + 1}", vm.state.value.game?.level?.id)
+        // Un livello che non apre nulla passa subito al successivo.
+        vm.leaveGame(); vm.solve("1-${Content.TO_UNLOCK_NEXT + 1}"); vm.onward(next = false)
+        assertNull(vm.state.value.arrival)
+        assertEquals(Screen.Tabs, vm.state.value.screen)
+    }
+
+    @Test
+    fun `dall'arrivo si esplora il mondo nuovo, e dal viaggio si rivede`() {
+        val vm = launch(MemoryStore(progressAt(Content.TO_UNLOCK_NEXT - 1)))
+        vm.solve("1-${Content.TO_UNLOCK_NEXT}"); vm.back(); rule.waitForIdle()
+        assertEquals(Arrival(2, Arrival.Then.LEAVE), vm.state.value.arrival)
+        rule.onNodeWithTag("arrival-explore").performClick(); rule.waitForIdle()
+        assertEquals(Tab.JOURNEY, vm.state.value.tab)
+        rule.onNodeWithTag("arrival-again").performClick(); rule.waitForIdle()
+        assertEquals(Arrival(2, Arrival.Then.NOTHING), vm.state.value.arrival)
+        vm.back(); rule.waitForIdle()
+        assertNull(vm.state.value.arrival)
+        assertEquals(Tab.JOURNEY, vm.state.value.tab)
+        vm.watchArrival(3)
+        assertNull("Un mondo chiuso resta una sorpresa", vm.state.value.arrival)
+    }
+
+    @Test
+    fun `un tocco salta l'animazione senza chiuderla`() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(MemoryStore(progressAt(Content.TO_UNLOCK_NEXT)), background = Dispatchers.Unconfined)
+        rule.setContent { Root(vm) }
+        vm.watchArrival(2); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithTag("arrival-continue").assertDoesNotExist()
+        rule.onNodeWithTag("arrival").performClick(); rule.mainClock.advanceTimeBy(100)
+        rule.onNodeWithTag("arrival-continue").assertIsDisplayed()
+    }
 }

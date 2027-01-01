@@ -1316,4 +1316,36 @@
     <string name="s_h_fac">{p}-node faces: {v}</string>
     <string name="c_h_hol">{v} holes are left</string>
     <string name="s_h_hol">Holes: {v}</string>
+
+    <!-- Arrivo in un mondo nuovo -->
+    <string name="arrive_explore">Explore the new world</string>
+    <string name="arrive_continue">Continue</string>
+    <string name="arrive_again">Watch Ed arrive again</string>
+    <string name="arrive_line_2">One step, then another: the road lights up under Ed’s feet.</string>
+    <string name="arrive_line_3">Ed sets off, goes round, and is back where he began. Again!</string>
+    <string name="arrive_line_4">The abyss is not scary when every piece holds up the others.</string>
+    <string name="arrive_line_5">There is one spot from which you see everything. Ed jumped on it.</string>
+    <string name="arrive_line_6">One tie in the right place, and two islands become neighbours.</string>
+    <string name="arrive_line_7">Not everyone is a friend at first. Ed keeps his shield up and smiles.</string>
+    <string name="arrive_line_8">Lightning strikes, a road gives way. Ed finds another one at once.</string>
+    <string name="arrive_line_9">Everything crumbles around him. Ed stays where the ground holds.</string>
+    <string name="arrive_line_10">The first step is into the void. The tie comes after.</string>
+    <string name="arrive_line_11">Here you can only go one way: forward.</string>
+    <string name="arrive_line_12">The same step, repeated, becomes a dance.</string>
+    <string name="arrive_line_13">Two different shores, and only wind in between.</string>
+    <string name="arrive_line_14">The current pushes, the rocks get closer. Ed jumps.</string>
+    <string name="arrive_line_15">Zeros and ones, all the way up. Ed climbs one step at a time.</string>
+    <string name="arrive_line_16">From a seed to a whole network, up above the clouds.</string>
+    <string name="arrive_line_17">The closer you look, the bigger the world gets.</string>
+    <string name="arrive_line_18">Every island has its own lights. Ed wants to meet them all.</string>
+    <string name="arrive_line_19">Ed pulls the lever. The gears do the rest.</string>
+    <string name="arrive_line_20">The wave is spreading everywhere. Ed runs to meet it.</string>
+    <string name="arrive_line_21">Every door asks for a little more. Ed does not slow down.</string>
+    <string name="arrive_line_22">A thousand different voices, one sky. Up we go!</string>
+    <string name="arrive_line_23">The crowd decides where to go. Ed lets it carry him, eyes open.</string>
+    <string name="arrive_line_24">Every tie lasts an instant. You have to run.</string>
+    <string name="arrive_line_25">Groups merge, split and change. Ed slides along on top.</string>
+    <string name="arrive_line_26">Same nodes, different floors. Ed aims for the highest.</string>
+    <string name="arrive_line_27">A single throw, and they are all together.</string>
+    <string name="arrive_line_28">Everything turns around the void. Ed dives in.</string>
 </resources>

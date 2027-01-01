@@ -559,4 +559,21 @@ class ScreenshotTest {
         vm.closeCard(); vm.back(); vm.openTab(Tab.HOME); shoot("testo200-home")
         vm.openTab(Tab.JOURNEY); shoot("testo200-viaggio")
     }
+
+    private fun arrivals(worlds: Iterable<Int>, prefix: String, settings: Settings = Settings()) {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(MemoryStore(progressAt(280).copy(settings = settings)), background = Dispatchers.Unconfined)
+        rule.setContent { Root(vm) }
+        for (w in worlds) {
+            vm.watchArrival(w); rule.mainClock.advanceTimeBy(5000)
+            rule.onRoot().captureRoboImage("build/schermate/$prefix-$w.png")
+            vm.endArrival(explore = false); rule.mainClock.advanceTimeBy(100)
+        }
+    }
+
+    @Test fun arrivi() = arrivals(2..28, "arrivo")
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun arriviInglese() = arrivals(listOf(7, 19, 25), "arrivo-en")
+    @Test @Config(qualifiers = "it-w800dp-h360dp-land-xhdpi") fun arriviOrizzontale() = arrivals(listOf(4, 18, 24), "arrivo-largo")
+    @Test @Config(fontScale = 2f) fun arriviTestoGrande() = arrivals(listOf(19, 23), "arrivo-testo200")
+    @Test fun arriviSenzaEd() = arrivals(listOf(2, 23), "arrivo-nodo", Settings(mascot = false, theme = ThemeMode.DARK))
 }
