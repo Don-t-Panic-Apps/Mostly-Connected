@@ -399,9 +399,7 @@
     <string name="avatar_shy">Shy Ed</string>
     <string name="avatar_guide">Ed pointing</string>
     <string name="points_title">Your points</string>
-    <string name="points_journey">%1$s × %2$d</string>
     <string name="points_series">Points of your best run</string>
-    <string name="points_awards">%1$d × %3$d, out of %2$d</string>
     <string name="points_note">Your best result counts: replaying a level only gives points if you earn new stars.</string>
     <string name="level_up">You are now at level %1$d!</string>
     <string name="stat_levels">Levels solved</string>
@@ -442,6 +440,14 @@
     <plurals name="points_gained">
         <item quantity="one">+%d point</item>
         <item quantity="other">+%d points</item>
+    </plurals>
+    <plurals name="points_journey">
+        <item quantity="one">%1$d star out of %2$d, %3$d points each</item>
+        <item quantity="other">%1$d stars out of %2$d, %3$d points each</item>
+    </plurals>
+    <plurals name="points_awards">
+        <item quantity="one">%1$d achievement out of %2$d, %3$d points each</item>
+        <item quantity="other">%1$d achievements out of %2$d, %3$d points each</item>
     </plurals>
     <plurals name="points_daily">
         <item quantity="one">%1$d challenge solved, up to %2$d points each</item>

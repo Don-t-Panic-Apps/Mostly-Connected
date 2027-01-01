@@ -397,9 +397,7 @@
     <string name="avatar_shy">Ed è timido</string>
     <string name="avatar_guide">Ed indica</string>
     <string name="points_title">I tuoi punti</string>
-    <string name="points_journey">%1$s × %2$d</string>
     <string name="points_series">Punti della serie migliore</string>
-    <string name="points_awards">%1$d × %3$d, su %2$d in tutto</string>
     <string name="points_note">Conta il risultato migliore: rigiocare un livello dà punti solo se guadagni nuove stelle.</string>
     <string name="level_up">Ora sei al livello %1$d!</string>
     <string name="stat_levels">Livelli risolti</string>
@@ -440,6 +438,14 @@
     <plurals name="points_gained">
         <item quantity="one">+%d punto</item>
         <item quantity="other">+%d punti</item>
+    </plurals>
+    <plurals name="points_journey">
+        <item quantity="one">%1$d stella su %2$d, %3$d punti ciascuna</item>
+        <item quantity="other">%1$d stelle su %2$d, %3$d punti ciascuna</item>
+    </plurals>
+    <plurals name="points_awards">
+        <item quantity="one">%1$d traguardo su %2$d, %3$d punti ciascuno</item>
+        <item quantity="other">%1$d traguardi su %2$d, %3$d punti ciascuno</item>
     </plurals>
     <plurals name="points_daily">
         <item quantity="one">%1$d sfida risolta, fino a %2$d punti ciascuna</item>

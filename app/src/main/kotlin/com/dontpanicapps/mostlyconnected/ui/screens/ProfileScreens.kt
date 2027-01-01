@@ -149,10 +149,10 @@ fun ProfileScreen(state: UiState, vm: AppViewModel, padding: PaddingValues) {
                 Text(stringResource(R.string.points_title), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.titleLarge)
                 Text(number(b.total), Modifier.testTag("total"), color = p.primary, style = MaterialTheme.typography.headlineMedium)
             }
-            Source(AppIcons.Map, R.string.nav_journey, stringResource(R.string.points_journey, pluralStringResource(R.plurals.stars, b.stars, b.stars), Points.STAR), b.journey, b.total)
-            Source(AppIcons.Sun, R.string.daily_title, pluralStringResource(R.plurals.points_daily, b.dailyWins, b.dailyWins, Points.DAILY_MAX), b.daily, b.total)
-            Source(AppIcons.Bolt, R.string.series_title, stringResource(R.string.points_series), b.series, b.total)
-            Source(AppIcons.Star, R.string.notebook_awards, stringResource(R.string.points_awards, b.awards, Achievement.entries.size, Points.ACHIEVEMENT), b.achievements, b.total)
+            Source(AppIcons.Map, R.string.nav_journey, pluralStringResource(R.plurals.points_journey, b.stars, b.stars, 3 * Content.levels.size, Points.STAR), b.journey, 3 * Content.levels.size * Points.STAR)
+            Source(AppIcons.Sun, R.string.daily_title, pluralStringResource(R.plurals.points_daily, b.dailyWins, b.dailyWins, Points.DAILY_MAX), b.daily)
+            Source(AppIcons.Bolt, R.string.series_title, stringResource(R.string.points_series), b.series)
+            Source(AppIcons.Star, R.string.notebook_awards, pluralStringResource(R.plurals.points_awards, b.awards, b.awards, Achievement.entries.size, Points.ACHIEVEMENT), b.achievements, Achievement.entries.size * Points.ACHIEVEMENT)
             Text(stringResource(R.string.points_note), color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
         }
         ActionButton(stringResource(R.string.boards_title), { vm.openBoards(fromProfile = true) }, Modifier.fillMaxWidth().testTag("boards"), strong = true)
@@ -181,9 +181,9 @@ private fun NameField(name: String, onChange: (String) -> Unit) {
     )
 }
 
-/** Una fonte di punti: quanti, perché e quanto pesano sul totale. */
+/** Una fonte di punti: quanti e perché. La barra va verso [max], e manca dove un massimo non esiste. */
 @Composable
-private fun Source(icon: ImageVector, title: Int, how: String, points: Int, total: Int) {
+private fun Source(icon: ImageVector, title: Int, how: String, points: Int, max: Int? = null) {
     val p = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) { },
@@ -195,7 +195,7 @@ private fun Source(icon: ImageVector, title: Int, how: String, points: Int, tota
                 Text(stringResource(title), Modifier.weight(1f), color = p.ink, style = MaterialTheme.typography.titleMedium)
                 Text(number(points), color = p.ink, style = MaterialTheme.typography.titleMedium)
             }
-            ProgressBar(if (total == 0) 0f else points / total.toFloat())
+            max?.let { ProgressBar(points / it.toFloat()) }
             Text(how, color = p.faded(0.85f), style = MaterialTheme.typography.bodyMedium)
         }
     }
