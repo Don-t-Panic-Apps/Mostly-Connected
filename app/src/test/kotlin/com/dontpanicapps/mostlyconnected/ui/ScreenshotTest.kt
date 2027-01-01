@@ -446,7 +446,7 @@ class ScreenshotTest {
         val l = vm.state.value.game!!.level
         if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.forEach { vm.link(it.u, it.v) } else vm.answer(l)
         vm.verify(); rule.mainClock.advanceTimeBy(2500); shoot("serie-vinta"); vm.showResult(false)
-        vm.playSeries(); vm.closeAll(); vm.tick(9999.0); rule.mainClock.advanceTimeBy(1500); shoot("serie-persa")
+        vm.playSeries(); vm.closeAll(); vm.tick(9999.0); vm.endArrival(explore = false); rule.mainClock.advanceTimeBy(1500); shoot("serie-persa")
         vm.leaveGame(); rule.onNodeWithTag("series").performScrollTo(); shoot("serie-home"); vm.openProfile(); shoot("serie-profilo")
     }
 

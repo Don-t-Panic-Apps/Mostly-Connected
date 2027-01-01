@@ -513,7 +513,7 @@ class AppViewModel(
         if (g != null && g.playing && g.mode == Mode.SERIES) updateProgress { it.seriesEnded() }
         // La sfida invece resta aperta: chi rientra ritrova la rete, le verifiche usate e il tempo che intanto è passato.
         if (g != null && g.mode == Mode.DAILY && g.playing) updateProgress { it.copy(openDaily = Game.tick(g, 0.0, clock())) }
-        _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
+        _state.update { it.copy(screen = Screen.Tabs, tab = it.game?.mode?.let(::tabOf) ?: it.tab, game = null, arrival = null, outcome = null, resultVisible = false, message = null, picked = 0, busy = false, today = today()) }
         saveGame(null)
         when (g?.mode) {
             Mode.PACK -> _state.update { it.copy(screen = if (it.progress.pack(g.pack) != null) Screen.PackPage(g.pack) else Screen.Packs) }

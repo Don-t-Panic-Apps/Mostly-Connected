@@ -103,14 +103,19 @@ class AppTest {
         assertNull("Un mondo chiuso resta una sorpresa", vm.state.value.arrival)
     }
 
-    private fun AppViewModel.lose() { clear(); repeat(com.dontpanicapps.mostlyconnected.game.Game.ATTEMPTS) { verify() } }
+    private fun AppViewModel.lose() = tick(99_999.0)
+    private fun AppViewModel.win() {
+        val l = state.value.game!!.level
+        if (l.play == com.dontpanicapps.mostlyconnected.engine.Play.BUILD) l.solution.forEach { link(it.u, it.v) } else answer(l)
+        verify()
+    }
 
     @Test
     fun `la serie si festeggia ogni cinque livelli e si consola quando finisce`() {
         fun start(run: Int) = AppViewModel(MemoryStore(progressAt(43).copy(seriesRun = run)), background = Dispatchers.Unconfined).apply { playSeries(); rule.waitForIdle(); while (state.value.screen == Screen.Card) closeCard() }
         fun finish(vm: AppViewModel, win: Boolean): Feat? {
             assertEquals(com.dontpanicapps.mostlyconnected.game.Mode.SERIES, vm.state.value.game?.mode)
-            if (win) { vm.answer(vm.state.value.game!!.level); vm.verify() } else vm.lose()
+            if (win) vm.win() else vm.lose()
             assertFalse(vm.state.value.game!!.playing)
             return vm.state.value.arrival?.feat
         }
@@ -130,7 +135,7 @@ class AppTest {
         rule.onNodeWithTag("arrival-continue").performClick(); rule.waitForIdle()
         rule.onNodeWithTag("result").assertIsDisplayed()
         vm.retry(); rule.waitForIdle(); while (vm.state.value.screen == Screen.Card) vm.closeCard()
-        vm.answer(vm.state.value.game!!.level); vm.verify(); rule.waitForIdle()
+        vm.win(); rule.waitForIdle()
         assertTrue(vm.state.value.arrival?.feat is Feat.DailyWon)
         vm.back(); rule.waitForIdle()
         rule.onNodeWithTag("result").assertIsDisplayed()
