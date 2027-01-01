@@ -446,8 +446,8 @@
         <item quantity="other">%1$d stars out of %2$d, %3$d points each</item>
     </plurals>
     <plurals name="points_awards">
-        <item quantity="one">%1$d achievement out of %2$d, %3$d points each</item>
-        <item quantity="other">%1$d achievements out of %2$d, %3$d points each</item>
+        <item quantity="one">%1$d award out of %2$d, %3$d points each</item>
+        <item quantity="other">%1$d awards out of %2$d, %3$d points each</item>
     </plurals>
     <plurals name="points_daily">
         <item quantity="one">%1$d challenge solved, up to %2$d points each</item>
