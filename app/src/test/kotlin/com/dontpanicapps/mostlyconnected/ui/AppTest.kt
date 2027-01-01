@@ -730,11 +730,11 @@ class AppTest {
     }
 
     @Test
-    fun `il settimo livello apre un mondo e il risultato lo dice`() {
+    fun `l'ultimo livello apre un mondo e il risultato lo dice`() {
         val vm = launch()
-        for (i in 1..7) {
+        for (i in 1..10) {
             vm.win("1-$i"); rule.waitForIdle()
-            if (i == 7) rule.onNodeWithText("Nuovo mondo: Cammini").assertExists()
+            rule.onNodeWithText("Nuovo mondo: Cammini").apply { if (i == 10) assertExists() else assertDoesNotExist() }
             vm.leaveGame()
         }
         vm.openTab(Tab.JOURNEY); rule.waitForIdle()

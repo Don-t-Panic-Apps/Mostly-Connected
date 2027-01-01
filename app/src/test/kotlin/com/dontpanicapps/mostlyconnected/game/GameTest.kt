@@ -195,12 +195,16 @@ class GameTest {
     }
 
     @Test
-    fun `progressione - livelli in ordine e mondi dopo sette`() {
+    fun `progressione - livelli in ordine e mondi uno dopo l'altro`() {
         var p = Progress()
         assertEquals("1-1", p.current)
         assertFalse(p.isOpen("1-2"))
-        for (i in 1..7) p = Scoring.record(p, Game.verify(Game.campaign(level("1-$i")).solve())).first
-        assertTrue(p.isOpen("1-8") && p.isOpen("2-1"))
+        fun win(i: Int) { p = Scoring.record(p, Game.verify(Game.campaign(level("1-$i")).solve())).first }
+        for (i in 1..9) win(i)
+        assertTrue(p.isOpen("1-10"))
+        assertFalse("Manca ancora un livello", p.isOpen("2-1"))
+        win(10)
+        assertTrue(p.isOpen("2-1"))
         assertFalse(p.isOpen("2-2") || p.isOpen("3-1"))
     }
 
