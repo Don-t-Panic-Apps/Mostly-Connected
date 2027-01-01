@@ -17,7 +17,7 @@ private const val F = 95f
 private const val TAU = 2 * PI.toFloat()
 
 /** Le scene con il cielo scuro: il titolo è chiaro. */
-internal val NightScenes = setOf(5, 8, 9, 10, 12, 15, 17, 18, 20, 23, 25, 26, 28)
+internal val NightScenes = setOf(5, 8, 9, 10, 12, 15, 17, 18, 20, 23, 25, 26, 28) + NightFeats
 internal val ArrivalWorlds = 2..28
 
 /** La scena, con la ripresa che si stringe su Ed quando arriva. */
@@ -27,6 +27,7 @@ internal fun Pen.scene(world: Int, t: Float) {
 }
 
 private fun Pen.play(world: Int, t: Float) = when (world) {
+    in FeatScenes -> feat(world, t)
     2 -> steppingStones(t)
     3 -> loop(t)
     4 -> trussBridge(t)

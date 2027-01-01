@@ -72,7 +72,7 @@ import kotlinx.coroutines.launch
 private const val READY = HERO + 0.5f
 
 /**
- * Ed arriva in un mondo nuovo: una scena a schermo pieno, poi il nome del mondo e i pulsanti.
+ * Ed arriva in un mondo nuovo, o compie un'impresa: una scena a schermo pieno, poi il titolo e i pulsanti.
  * Un tocco salta all'arrivo. Con le animazioni spente nel telefono si vede subito l'ultima immagine.
  */
 @Composable
@@ -80,7 +80,9 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
     val p = LocalPalette.current
     val still = LocalReducedMotion.current
     val world = arrival.world
-    val night = world in NightScenes
+    val feat = arrival.feat
+    val scene = feat?.scene ?: world
+    val night = scene in NightScenes
     val ink = if (night) Color(Hue.WHITE) else Color(Hue.INK)
     val scope = rememberCoroutineScope()
     // Il tempo si legge solo nel disegno: niente ricomposizioni a ogni fotogramma.
@@ -89,8 +91,8 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
     val iris = remember(arrival) { Animatable(if (still) 1f else 0f) }
 
     LaunchedEffect(arrival) {
-        if (still) return@LaunchedEffect vm.arrivalCue(landed = true)
-        vm.arrivalCue(landed = false)
+        if (still) return@LaunchedEffect vm.arrivalCue(arrival, landed = true)
+        vm.arrivalCue(arrival, landed = false)
         launch { iris.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
         var last = withFrameNanos { it }
         var landed = false
@@ -98,7 +100,7 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
             // Dopo una pausa dell'app la scena riprende da dov'era.
             time += ((now - last) / 1e9f).coerceIn(0f, 0.1f)
             last = now
-            if (!landed && time >= HERO - 0.25f) { landed = true; vm.arrivalCue(landed = true) }
+            if (!landed && time >= HERO - 0.25f) { landed = true; vm.arrivalCue(arrival, landed = true) }
         }
         while (time < READY) withFrameNanos(::step)
         ready = true
@@ -127,7 +129,7 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
             hole.addOval(Rect(center, iris.value * hypot(size.width, size.height)))
             clipPath(hole) {
                 val k = minOf(size.width / 360f, size.height / 640f)
-                withTransform({ translate(center.x, center.y); scale(k, k, Offset.Zero) }) { ComposePen(this, path, -center.x / k, (size.width - center.x) / k, -center.y / k, (size.height - center.y) / k, !mascot).scene(world, time) }
+                withTransform({ translate(center.x, center.y); scale(k, k, Offset.Zero) }) { ComposePen(this, path, -center.x / k, (size.width - center.x) / k, -center.y / k, (size.height - center.y) / k, !mascot).scene(scene, time) }
                 // Un velo in alto, perché il titolo si legga su qualunque scena.
                 val veil = Color(if (night) Hue.NIGHT else Hue.WHITE)
                 drawRect(Brush.verticalGradient(listOf(veil.copy(alpha = 0.82f * shown(time)), veil.copy(alpha = 0.6f * shown(time)), veil.copy(alpha = 0f)), endY = size.height * 0.46f))
@@ -142,12 +144,12 @@ fun ArrivalScreen(arrival: Arrival, mascot: Boolean, vm: AppViewModel) {
                 }.then(if (ready) Modifier.testTag("arrival-title").semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite } else Modifier.clearAndSetSemantics { }),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(stringResource(R.string.journey_world, world), color = ink, style = MaterialTheme.typography.titleMedium)
+                Text(if (feat == null) stringResource(R.string.journey_world, world) else stringResource(if (feat is Feat.Streak || feat is Feat.StreakOver) R.string.series_title else R.string.daily_title), color = ink, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(worldName(world)), Modifier.graphicsLayer { val s = 0.7f + 0.3f * spring(shown(time)); scaleX = s; scaleY = s },
+                    if (feat == null) stringResource(worldName(world)) else title(feat), Modifier.graphicsLayer { val s = 0.7f + 0.3f * spring(shown(time)); scaleX = s; scaleY = s },
                     color = ink, style = MaterialTheme.typography.displaySmall, fontSize = capped(36), lineHeight = capped(40), textAlign = TextAlign.Center,
                 )
-                Text(stringResource(arrivalLine(world)), color = ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Text(stringResource(if (feat == null) arrivalLine(world) else featLine(feat.scene)), color = ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
             if (ready) {
                 val whole = Modifier.widthIn(max = if (low) 560.dp else 420.dp).fillMaxWidth().graphicsLayer { alpha = iris.value }
@@ -198,8 +200,29 @@ internal fun arrivalLine(world: Int): Int = when (world) {
     else -> R.string.arrive_line_28
 }
 
+@Composable
+private fun title(feat: Feat): String = when (feat) {
+    is Feat.Streak -> stringResource(R.string.feat_streak, feat.run)
+    is Feat.StreakOver -> stringResource(R.string.feat_streak_over, feat.run)
+    is Feat.DailyWon -> stringResource(R.string.feat_daily_won)
+    is Feat.DailyLost -> stringResource(R.string.feat_daily_lost)
+}
+
+internal fun featLine(scene: Int): Int = when (scene) {
+    101 -> R.string.feat_line_101
+    102 -> R.string.feat_line_102
+    103 -> R.string.feat_line_103
+    104 -> R.string.feat_line_104
+    105 -> R.string.feat_line_105
+    111 -> R.string.feat_line_111
+    112 -> R.string.feat_line_112
+    113 -> R.string.feat_line_113
+    114 -> R.string.feat_line_114
+    else -> R.string.feat_line_115
+}
+
 /** La penna su un Canvas di Compose. Il tracciato è uno solo e si riusa: niente oggetti nuovi per ogni forma. */
-private class ComposePen(
+internal class ComposePen(
     private val g: DrawScope, private val path: Path,
     override val left: Float, override val right: Float, override val top: Float, override val bottom: Float, override val plain: Boolean,
 ) : Pen, Track {

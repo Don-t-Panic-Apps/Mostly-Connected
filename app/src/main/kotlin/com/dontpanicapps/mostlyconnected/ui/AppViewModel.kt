@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.dontpanicapps.mostlyconnected.BuildConfig
 import com.dontpanicapps.mostlyconnected.engine.Constraint
 import com.dontpanicapps.mostlyconnected.engine.Generator
+import com.dontpanicapps.mostlyconnected.ui.arrival.Feat
 import com.dontpanicapps.mostlyconnected.game.Attempt
 import com.dontpanicapps.mostlyconnected.game.Exam
 import com.dontpanicapps.mostlyconnected.game.Log
@@ -190,8 +191,8 @@ data class EditorState(
 /** Un avviso da leggere e chiudere: qualcosa è arrivato, o non si è potuto aprire. */
 enum class Notice { BROKEN, NEWER, NOT_FOUND, NO_CAMERA, REPORT_IN, REPORT_LOST, NO_NETWORK, NO_MEASURES }
 
-/** Ed arriva in un mondo nuovo. [then] è ciò che si stava per fare. */
-data class Arrival(val world: Int, val then: Then) {
+/** Un'animazione a schermo pieno: Ed arriva in un mondo nuovo, o compie un'impresa. [then] è ciò che si stava per fare. */
+data class Arrival(val world: Int, val then: Then, val feat: Feat? = null) {
     enum class Then { NEXT_LEVEL, LEAVE, NOTHING }
 }
 
@@ -474,7 +475,22 @@ class AppViewModel(
     /** Dal viaggio si può rivedere un arrivo. */
     fun watchArrival(world: Int) = _state.update { if (it.progress.isWorldOpen(world)) it.copy(arrival = Arrival(world, Arrival.Then.NOTHING)) else it }
 
-    fun arrivalCue(landed: Boolean) = cue(if (landed) Cue.ARRIVED else Cue.ADVENTURE)
+    /** Una sconfitta non ha la musica dell'avventura: solo una nota quando Ed si rialza. */
+    fun arrivalCue(a: Arrival, landed: Boolean) {
+        if (a.feat?.won == false) { if (landed) cue(Cue.STAR) } else cue(if (landed) Cue.ARRIVED else Cue.ADVENTURE)
+    }
+
+    /** L'impresa da festeggiare, o da consolare: serie ogni cinque livelli, serie finite, sfida del giorno. */
+    private fun feat(g: GameState, o: Outcome, p: Progress): Feat? {
+        val won = g.status == Status.WON
+        return when {
+            g.mode == Mode.SERIES && won -> Feat.Streak(o.seriesRun).takeIf { o.seriesRun % Feat.STEP == 0 }
+            g.mode == Mode.SERIES -> Feat.StreakOver(o.seriesRun).takeIf { o.seriesRun >= Feat.WORTH_A_FALL }
+            g.mode == Mode.DAILY && won -> Feat.DailyWon(g.tag, p.daily[g.tag]?.points ?: 0)
+            g.mode == Mode.DAILY -> Feat.DailyLost(g.tag)
+            else -> null
+        }
+    }
 
     fun endArrival(explore: Boolean) {
         val a = _state.value.arrival ?: return
@@ -591,7 +607,7 @@ class AppViewModel(
     private fun start(game: GameState) {
         _state.update { it.copy(calculating = false, sums = Calculator()) }
         _state.update {
-            it.copy(screen = Screen.Play, game = game, picked = 0, message = Message.Start, outcome = null, resultVisible = false, busy = false)
+            it.copy(screen = Screen.Play, game = game, picked = 0, message = Message.Start, outcome = null, resultVisible = false, busy = false, arrival = null)
         }
         saveGame(game)
     }
@@ -739,13 +755,17 @@ class AppViewModel(
     private fun finish(g: GameState) {
         log(g)
         val (progress, outcome) = Scoring.record(_state.value.progress, g)
-        cue(if (g.status == Status.WON) Cue.WIN else Cue.FAIL)
+        val feat = feat(g, outcome, progress)
+        // La scena della vittoria ha già la sua musica.
+        if (g.status != Status.WON) cue(Cue.FAIL) else if (feat == null) cue(Cue.WIN)
         // Gli sblocchi di una partita si leggono nel risultato.
         updateProgress(announce = false) { progress }
         _state.update { it.copy(
                 // Un avviso non ancora sparito passa nel risultato, così non ricompare dopo.
                 outcome = outcome.copy(news = (outcome.news + it.news.filter { u -> u !is Unlock.Award }).distinct()),
                 news = emptyList(), resultVisible = true, message = null, picked = 0,
+                // Prima l'animazione, e sotto il risultato è già pronto.
+                arrival = feat?.let { f -> Arrival(0, Arrival.Then.NOTHING, f) },
             )
         }
         saveGame(null)

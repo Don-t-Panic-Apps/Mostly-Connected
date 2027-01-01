@@ -30,6 +30,7 @@
 - **Previsioni: si chiede cosa dice ogni misura,** non quale legame nascerà davvero. A parità di punteggio vale una qualsiasi delle coppie migliori.
 - **Attacchi:** contano solo i nodi rimasti. Il commento finale confronta il risultato con la media di tutte le rimozioni casuali dello stesso numero di nodi.
 - **Arrivi disegnati dal codice.** Ogni scena in `ui/arrival` è una funzione del solo tempo, su una penna che non conosce Android: niente video, pochi KB, e si può provare fuori dall'app. Parte quando si lascia il risultato, non prima: le stelle appena vinte si vedono comunque. Un tocco salta alla fine; con le animazioni spente nel telefono si vede solo l'ultima immagine.
+- **Imprese con misura.** La serie si festeggia ogni cinque livelli di fila e si consola solo se ne aveva almeno tre: più spesso stancherebbe. Le sconfitte finiscono sempre con Ed che si rialza. Qui la scena viene prima del risultato, nei mondi nuovi dopo.
 
 ## Livelli
 

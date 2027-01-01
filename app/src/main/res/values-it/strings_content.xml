@@ -1348,4 +1348,20 @@
     <string name="arrive_line_26">Stessi nodi, piani diversi. Ed punta al più alto.</string>
     <string name="arrive_line_27">Un solo lancio, e sono tutti insieme.</string>
     <string name="arrive_line_28">Tutto gira intorno al vuoto. Ed ci si tuffa.</string>
+
+    <!-- Serie infinita e sfida del giorno -->
+    <string name="feat_streak">%1$d di fila!</string>
+    <string name="feat_streak_over">Serie finita a %1$d</string>
+    <string name="feat_daily_won">Sfida vinta!</string>
+    <string name="feat_daily_lost">Oggi non è andata</string>
+    <string name="feat_line_101">Ed cavalca il fulmine, e la tempesta resta sotto.</string>
+    <string name="feat_line_102">Destinazione: sempre più su.</string>
+    <string name="feat_line_103">Un cerchio dopo l’altro, senza sfiorarne uno.</string>
+    <string name="feat_line_104">Un giro, poi un altro. Questa serie non vuole finire.</string>
+    <string name="feat_line_105">La torre cade, la rete tiene. Si riparte da qui.</string>
+    <string name="feat_line_111">Il sole di oggi lo ha alzato Ed.</string>
+    <string name="feat_line_112">Un ultimo scatto, e il nastro è tuo.</string>
+    <string name="feat_line_113">Ancora un salto, ed è la cima.</string>
+    <string name="feat_line_114">Piove, ma Ed ha l’ombrello. E poi torna il sole.</string>
+    <string name="feat_line_115">Anche gli esploratori si riposano. Poi si riparte.</string>
 </resources>

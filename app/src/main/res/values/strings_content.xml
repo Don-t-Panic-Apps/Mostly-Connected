@@ -1348,4 +1348,20 @@
     <string name="arrive_line_26">Same nodes, different floors. Ed aims for the highest.</string>
     <string name="arrive_line_27">A single throw, and they are all together.</string>
     <string name="arrive_line_28">Everything turns around the void. Ed dives in.</string>
+
+    <!-- Serie infinita e sfida del giorno -->
+    <string name="feat_streak">%1$d in a row!</string>
+    <string name="feat_streak_over">Run over at %1$d</string>
+    <string name="feat_daily_won">Challenge won!</string>
+    <string name="feat_daily_lost">Not today</string>
+    <string name="feat_line_101">Ed rides the lightning, and the storm stays below.</string>
+    <string name="feat_line_102">Destination: higher and higher.</string>
+    <string name="feat_line_103">One hoop after another, without touching any.</string>
+    <string name="feat_line_104">One lap, then another. This run does not want to end.</string>
+    <string name="feat_line_105">The tower falls, the net holds. We start again from here.</string>
+    <string name="feat_line_111">Today’s sun was lifted by Ed.</string>
+    <string name="feat_line_112">One last sprint, and the ribbon is yours.</string>
+    <string name="feat_line_113">One more jump, and it is the summit.</string>
+    <string name="feat_line_114">It is raining, but Ed has an umbrella. Then the sun comes back.</string>
+    <string name="feat_line_115">Explorers rest too. Then they set off again.</string>
 </resources>

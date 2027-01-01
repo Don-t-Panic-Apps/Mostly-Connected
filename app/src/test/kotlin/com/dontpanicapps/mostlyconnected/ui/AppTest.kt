@@ -26,6 +26,7 @@ import com.dontpanicapps.mostlyconnected.online.Leaderboards
 import com.dontpanicapps.mostlyconnected.online.NoLeaderboards
 import com.dontpanicapps.mostlyconnected.online.Span
 import com.dontpanicapps.mostlyconnected.online.scores
+import com.dontpanicapps.mostlyconnected.ui.arrival.Feat
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -100,6 +101,39 @@ class AppTest {
         assertEquals(Tab.JOURNEY, vm.state.value.tab)
         vm.watchArrival(3)
         assertNull("Un mondo chiuso resta una sorpresa", vm.state.value.arrival)
+    }
+
+    private fun AppViewModel.lose() { clear(); repeat(com.dontpanicapps.mostlyconnected.game.Game.ATTEMPTS) { verify() } }
+
+    @Test
+    fun `la serie si festeggia ogni cinque livelli e si consola quando finisce`() {
+        fun start(run: Int) = AppViewModel(MemoryStore(progressAt(43).copy(seriesRun = run)), background = Dispatchers.Unconfined).apply { playSeries(); rule.waitForIdle(); while (state.value.screen == Screen.Card) closeCard() }
+        fun finish(vm: AppViewModel, win: Boolean): Feat? {
+            assertEquals(Mode.SERIES, vm.state.value.game?.mode)
+            if (win) { vm.answer(vm.state.value.game!!.level); vm.verify() } else vm.lose()
+            assertFalse(vm.state.value.game!!.playing)
+            return vm.state.value.arrival?.feat
+        }
+        assertEquals(Feat.Streak(5), finish(start(4), win = true))
+        assertNull(finish(start(5), win = true))
+        assertEquals(Feat.Streak(10), finish(start(9), win = true))
+        assertEquals(Feat.StreakOver(3), finish(start(3), win = false))
+        assertNull("Una serie corta finisce senza cerimonie", finish(start(2), win = false))
+    }
+
+    @Test
+    fun `la sfida del giorno ha la sua animazione, poi il risultato`() {
+        val vm = launch(MemoryStore(progressAt(43)))
+        vm.playDaily(); rule.waitForIdle(); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        vm.lose(); rule.waitForIdle()
+        assertEquals(Feat.DailyLost(20270101), vm.state.value.arrival?.feat)
+        rule.onNodeWithTag("arrival-continue").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("result").assertIsDisplayed()
+        vm.retry(); rule.waitForIdle(); while (vm.state.value.screen == Screen.Card) vm.closeCard()
+        vm.answer(vm.state.value.game!!.level); vm.verify(); rule.waitForIdle()
+        assertTrue(vm.state.value.arrival?.feat is Feat.DailyWon)
+        vm.back(); rule.waitForIdle()
+        rule.onNodeWithTag("result").assertIsDisplayed()
     }
 
     @Test

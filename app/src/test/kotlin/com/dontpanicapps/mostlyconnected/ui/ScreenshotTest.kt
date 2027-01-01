@@ -19,7 +19,10 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import com.dontpanicapps.mostlyconnected.ui.arrival.ArrivalScreen
+import com.dontpanicapps.mostlyconnected.ui.arrival.Feat
 import com.dontpanicapps.mostlyconnected.ui.screens.JourneyScreen
+import com.dontpanicapps.mostlyconnected.ui.screens.OpeningScreen
 import com.dontpanicapps.mostlyconnected.ui.theme.GraphTheme
 import com.dontpanicapps.mostlyconnected.ui.theme.LocalPalette
 import com.dontpanicapps.mostlyconnected.content.Content
@@ -102,7 +105,7 @@ class ScreenshotTest {
         val vm = AppViewModel(MemoryStore(), background = Dispatchers.Unconfined, opening = true)
         rule.mainClock.autoAdvance = false
         rule.setContent { Root(vm) }
-        for (i in 0..31) {
+        for (i in 0..50) {
             rule.onRoot().captureRoboImage("build/schermate/animazioni/apertura-%02d.png".format(i))
             rule.mainClock.advanceTimeBy(80)
         }
@@ -581,6 +584,28 @@ class ScreenshotTest {
         for (e in Content.level("4-7")!!.solution) vm.link(e.u, e.v)
         vm.verify(); rule.mainClock.advanceTimeBy(1500); vm.onward(next = true)
         for (i in 0..5) { rule.mainClock.advanceTimeBy(if (i == 0) 350 else 900); rule.onRoot().captureRoboImage("build/schermate/arrivo-azione-$i.png") }
+    }
+
+    /** Le imprese: serie infinita e sfida del giorno, all'arrivo. */
+    private fun feats(prefix: String, feats: List<Feat>, settings: Settings = Settings()) {
+        rule.mainClock.autoAdvance = false
+        for (f in feats) check(f.scene in 101..115)
+        val vm = AppViewModel(MemoryStore(progressAt(43).copy(settings = settings)), background = Dispatchers.Unconfined)
+        val shown = mutableStateOf(Arrival(0, Arrival.Then.NOTHING, feats.first()))
+        rule.setContent { GraphTheme(settings.theme) { key(shown.value) { ArrivalScreen(shown.value, settings.mascot, vm) } } }
+        for (f in feats) { shown.value = Arrival(0, Arrival.Then.NOTHING, f); rule.mainClock.advanceTimeBy(5000); rule.onRoot().captureRoboImage("build/schermate/$prefix-${f.scene}.png") }
+    }
+    private val everyFeat = listOf(5, 10, 15, 20).map { Feat.Streak(it) } + Feat.StreakOver(7) + (0..2).map { Feat.DailyWon(20270101 + it, 87) } + (0..1).map { Feat.DailyLost(20270101 + it) }
+
+    @Test fun imprese() = feats("impresa", everyFeat)
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun impreseInglese() = feats("impresa-en", everyFeat.take(5), Settings(theme = ThemeMode.DARK))
+
+    @Test
+    fun aperturaFinale() {
+        rule.mainClock.autoAdvance = false
+        val dark = mutableStateOf(false)
+        rule.setContent { GraphTheme(if (dark.value) ThemeMode.DARK else ThemeMode.LIGHT) { key(dark.value) { OpeningScreen(!dark.value) {} } } }
+        for (d in listOf(false, true)) { dark.value = d; rule.mainClock.advanceTimeBy(3500); rule.onRoot().captureRoboImage("build/schermate/apertura-finale-${if (d) "scuro" else "chiaro"}.png") }
     }
 
     @Test fun arrivi() = arrivals(2..28, "arrivo")
