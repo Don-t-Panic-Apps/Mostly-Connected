@@ -70,8 +70,8 @@ class AppTest {
 
     @Test
     fun `un mondo nuovo si apre con l'arrivo di Ed, poi si va dove si voleva`() {
-        val before = progressAt(Content.TO_UNLOCK_NEXT - 1)
-        val last = "1-${Content.TO_UNLOCK_NEXT}"
+        val before = progressAt(9)
+        val last = "1-10"
         val vm = launch(MemoryStore(before))
         vm.solve(last); rule.waitForIdle()
         assertNull("Prima si legge il risultato", vm.state.value.arrival)
@@ -80,17 +80,17 @@ class AppTest {
         rule.onNodeWithTag("arrival").assertIsDisplayed()
         rule.onNodeWithTag("arrival-continue").performClick(); rule.waitForIdle()
         assertNull(vm.state.value.arrival)
-        assertEquals("1-${Content.TO_UNLOCK_NEXT + 1}", vm.state.value.game?.level?.id)
+        assertEquals("2-1", vm.state.value.game?.level?.id)
         // Un livello che non apre nulla passa subito al successivo.
-        vm.leaveGame(); vm.solve("1-${Content.TO_UNLOCK_NEXT + 1}"); vm.onward(next = false)
+        vm.leaveGame(); vm.solve("2-1"); vm.onward(next = false)
         assertNull(vm.state.value.arrival)
         assertEquals(Screen.Tabs, vm.state.value.screen)
     }
 
     @Test
     fun `dall'arrivo si esplora il mondo nuovo, e dal viaggio si rivede`() {
-        val vm = launch(MemoryStore(progressAt(Content.TO_UNLOCK_NEXT - 1)))
-        vm.solve("1-${Content.TO_UNLOCK_NEXT}"); vm.back(); rule.waitForIdle()
+        val vm = launch(MemoryStore(progressAt(9)))
+        vm.solve("1-10"); vm.back(); rule.waitForIdle()
         assertEquals(Arrival(2, Arrival.Then.LEAVE), vm.state.value.arrival)
         rule.onNodeWithTag("arrival-explore").performClick(); rule.waitForIdle()
         assertEquals(Tab.JOURNEY, vm.state.value.tab)
@@ -144,7 +144,7 @@ class AppTest {
     @Test
     fun `un tocco salta l'animazione senza chiuderla`() {
         rule.mainClock.autoAdvance = false
-        val vm = AppViewModel(MemoryStore(progressAt(Content.TO_UNLOCK_NEXT)), background = Dispatchers.Unconfined)
+        val vm = AppViewModel(MemoryStore(progressAt(10)), background = Dispatchers.Unconfined)
         rule.setContent { Root(vm) }
         vm.watchArrival(2); rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithTag("arrival-continue").assertDoesNotExist()

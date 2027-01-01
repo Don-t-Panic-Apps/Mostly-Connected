@@ -13,11 +13,14 @@ class UnlockTest {
 
     @Test
     fun `un mondo si annuncia quando si apre, non prima`() {
-        assertEquals(emptyList<Unlock>(), Unlock.between(solved(5), solved(6)).filterIsInstance<Unlock.World>())
-        assertEquals(listOf(Unlock.World(2)), Unlock.between(solved(6), solved(7)).filterIsInstance<Unlock.World>())
-        assertEquals(listOf(1), solved(6).openWorlds)
-        assertEquals(2 to 1, solved(6).nextWorld)
-        assertEquals(3 to 7, solved(7).nextWorld)
+        assertEquals(emptyList<Unlock>(), Unlock.between(solved(8), solved(9)).filterIsInstance<Unlock.World>())
+        assertEquals(listOf(Unlock.World(2)), Unlock.between(solved(9), solved(10)).filterIsInstance<Unlock.World>())
+        assertEquals(listOf(1), solved(9).openWorlds)
+        assertEquals(2 to 1, solved(9).nextWorld)
+        assertEquals(3 to 10, solved(10).nextWorld)
+        // Chi aveva già cominciato un mondo con la regola di prima non lo perde.
+        val started = solved(7).let { it.copy(stars = it.stars + ("2-1" to 1)) }
+        assertEquals(listOf(1, 2), started.openWorlds)
         assertEquals(null, solved(280).nextWorld)
     }
 

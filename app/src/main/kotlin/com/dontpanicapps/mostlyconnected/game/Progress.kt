@@ -125,15 +125,15 @@ data class Progress(
     fun worldStars(world: Int) = Content.worlds[world - 1].levels.sumOf { stars[it.id] ?: 0 }
     fun solved(id: String) = id in stars
 
-    /** Un mondo resta aperto anche se in seguito ne viene inserito uno prima. */
+    /** Un mondo si apre quando il precedente è finito. Uno già iniziato resta aperto, anche se in seguito ne viene inserito uno prima. */
     fun isWorldOpen(world: Int) = unlockAll || world == 1 || Content.worlds[world - 1].levels.any { solved(it.id) } ||
-        Content.worlds[world - 2].levels.count { solved(it.id) } >= Content.TO_UNLOCK_NEXT
+        Content.worlds[world - 2].levels.all { solved(it.id) }
 
     val openWorlds: List<Int> get() = Content.worlds.indices.map { it + 1 }.filter { isWorldOpen(it) }
     /** Il prossimo mondo ancora nascosto, e quanti livelli mancano per aprirlo. */
     val nextWorld: Pair<Int, Int>?
         get() = Content.worlds.indices.map { it + 1 }.firstOrNull { !isWorldOpen(it) }
-            ?.let { w -> w to Content.TO_UNLOCK_NEXT - Content.worlds[w - 2].levels.count { l -> solved(l.id) } }
+            ?.let { w -> w to Content.worlds[w - 2].levels.count { l -> !solved(l.id) } }
 
     /** Quanti suggerimenti restano oggi. [world] è 0 fuori dal viaggio. */
     fun hintsLeft(day: Int, world: Int) = (HINTS_A_DAY - (hints[world] ?: 0).let { if (hintDay == day) it else 0 }).coerceAtLeast(0)

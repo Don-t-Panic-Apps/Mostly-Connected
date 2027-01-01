@@ -56,9 +56,6 @@ data class Flashcard(
 )
 
 object Content {
-    /** Livelli da risolvere in un mondo per aprire il successivo. */
-    const val TO_UNLOCK_NEXT = 7
-
     val worlds: List<World> by lazy { parseWorlds(resource("/campaign.json")) }
     val tutorials: Map<Metric, Tutorial> by lazy { parseTutorials(resource("/tutorials.json")).associateBy { it.metric } }
     /** In italiano. Disegni, reti ed esempi verificati valgono per tutte le lingue: vedi [flashcards] con la lingua. */

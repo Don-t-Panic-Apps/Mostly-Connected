@@ -35,6 +35,7 @@
 ## Livelli
 
 - **Cicli e percorsi subito dopo Cammini,** le altre novità dopo Centralità: Resilienza e Previsioni usano ponti, gradi e triangoli.
+- **Un mondo si apre a mondo finito.** Servono tutti i livelli del precedente, non più sette su dieci: così la mappa resta una sorpresa e l'arrivo è il premio. Niente salti: per i livelli duri ci sono suggerimenti e aiuti. Un mondo già iniziato resta aperto.
 - **Progressi conservati.** I mondi inseriti hanno cambiato numero a quelli successivi: il salvataggio converte le stelle, e un mondo già iniziato resta aperto. Una partita lasciata a metà prima dell'aggiornamento si ricomincia.
 - **Giochi nelle sfide.** Circa un terzo delle sfide del giorno e dei livelli della serie dal terzo in poi. Sonda assente in Traccia, dove non serve, e in Prossimo legame, dove darebbe la risposta.
 - **Mai nominare una misura non ancora introdotta.** Vale per schede, vincoli, commenti, laboratorio, quaderno e livelli generati.
